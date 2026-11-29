@@ -509,7 +509,7 @@ body.fishbg .tabs.open #t-more{background:#2f5d62!important;color:#fff!important
 <style>body.fishbg .pwr small{color:#fff}body.fishbg .pwr b{color:#d6e2f7}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.1.89（2026-11-29）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.1.90（2026-11-29）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2759,7 +2759,12 @@ function v5Stack(col){
     const i=chs.findIndex(a=>a[1]-a[0]>cw*1.35); if(i<0) break;
     const [a,b]=chs[i], inner=runs.filter(r=>r[0]>a && r[1]<=b);
     let best=-1,bv=1e9; for(let j=0;j<inner.length;j++){ const cut=inner[j][0], h1=cut-a, h2=b-cut; const v=Math.abs(h1-cw)+Math.abs(h2-cw)*0.5; if(h1>=cw*0.4 && h2>=cw*0.3 && v<bv){ bv=v; best=cut; } }
-    if(best<0) break;
+    if(best<0){
+      /* ver.1.90：字と字がくっついて すき間がない時（帯の白い字など）は、1字ぶん下あたりの、字の線が一番少ない所で切る */
+      let vy=-1,vv=1e9; for(let y=Math.round(a+cw*0.75);y<=Math.min(b-Math.round(cw*0.3),Math.round(a+cw*1.25));y++){ if(row[y]<vv){ vv=row[y]; vy=y; } }
+      if(vy<0 || vv>cw*0.35) break;
+      chs.splice(i,1,[a,vy],[vy,b]); continue;
+    }
     const gapEnd=best, prevEnd=Math.max(...runs.filter(r=>r[1]<=best).map(r=>r[1]));
     chs.splice(i,1,[a,prevEnd],[gapEnd,b]);
   }
@@ -2820,6 +2825,36 @@ function v5Deskew(src,vert){
   const t=-best*Math.PI/180, W=src.width, H=src.height, nw=Math.ceil(Math.abs(W*Math.cos(t))+Math.abs(H*Math.sin(t))), nh=Math.ceil(Math.abs(W*Math.sin(t))+Math.abs(H*Math.cos(t)));
   const o=document.createElement("canvas"); o.width=nw; o.height=nh; const og=o.getContext("2d"); og.fillStyle=dark?"#fff":"#000"; og.fillRect(0,0,nw,nh);
   og.translate(nw/2,nh/2); og.rotate(vert?t:-t); og.drawImage(src,-W/2,-H/2); return o;
+}
+/* ver.1.90：色の帯の白い字（赤地に白など）で、囲みのふちに白い所や黄色い線がかかると、白黒の向きを間違えて読めなかった。
+   字と地を色で分け直し、「明るい方が字」「暗い方が字」の両方で、囲みのふちに触れている物（はみ出した白い所・線）を消した白黒の絵を作る */
+function v5Polar(src){
+  const k=Math.min(1,1000/Math.max(src.width,src.height)), w=Math.max(1,Math.round(src.width*k)), h=Math.max(1,Math.round(src.height*k)), n=w*h;
+  const c=document.createElement("canvas"); c.width=w; c.height=h; const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(src,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data;
+  const chans=[i=>.299*d[i]+.587*d[i+1]+.114*d[i+2],i=>d[i],i=>d[i+1],i=>d[i+2]];
+  const otsu=f=>{ const hs=new Float64Array(256); for(let j=0;j<n;j++) hs[Math.round(f(j*4))]++;
+    let mu=0; for(let t=0;t<256;t++) mu+=t*hs[t]/n; let tv=0; for(let t=0;t<256;t++) tv+=hs[t]/n*(t-mu)*(t-mu);
+    let w0=0,m0=0,b=0,th=128; for(let t=0;t<256;t++){ w0+=hs[t]/n; m0+=t*hs[t]/n; if(w0<=0||w0>=1) continue; const v=(mu*w0-m0)**2/(w0*(1-w0)); if(v>b){ b=v; th=t; } }
+    return {s:tv>0?b/tv:0,th}; };
+  let bf=chans[0], bo=otsu(bf); for(let i=1;i<4;i++){ const o=otsu(chans[i]); if(o.s>bo.s+0.04){ bo=o; bf=chans[i]; } }
+  const gray=new Float32Array(n); for(let j=0;j<n;j++) gray[j]=bf(j*4);
+  const outs=[];
+  for(const bright of [true,false]){
+    const ink=new Uint8Array(n); let cnt=0; for(let j=0;j<n;j++) if(bright?gray[j]>bo.th:gray[j]<=bo.th){ ink[j]=1; cnt++; }
+    // ふちに触れている かたまりを消す
+    const st=new Int32Array(n); let sp=0;
+    const push=q=>{ if(ink[q]===1){ ink[q]=0; st[sp++]=q; } };
+    for(let x=0;x<w;x++){ push(x); push((h-1)*w+x); } for(let y=0;y<h;y++){ push(y*w); push(y*w+w-1); }
+    while(sp){ const q=st[--sp], x=q%w; if(x>0) push(q-1); if(x<w-1) push(q+1); if(q>=w) push(q-w); if(q<n-w) push(q+w); }
+    let left=0; for(let j=0;j<n;j++) left+=ink[j];
+    if(left<n*0.01 || left<cnt*0.15) continue;   // ほとんど消えた＝この向きは字ではない
+    const pad=Math.round(Math.max(w,h)*0.04)+8, o=document.createElement("canvas"); o.width=w+pad*2; o.height=h+pad*2;
+    const og=o.getContext("2d"); const im=og.createImageData(o.width,o.height), od=im.data; od.fill(255);
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(ink[y*w+x]){ const i=((y+pad)*o.width+x+pad)*4; od[i]=od[i+1]=od[i+2]=0; }
+    og.putImageData(im,0,0); outs.push(o);
+  }
+  return outs;
 }
 async function v5Read(img){
   await loadV5();
@@ -2920,6 +2955,14 @@ async function v5DictFix(best){
   if(known(cs.join(""))) return best;
   for(let m=1;m<(1<<pos.length);m++){ const t=cs.slice(); pos.forEach((k,i)=>{ if(m>>i&1) t[k]=V5_SJ2.get(cs[k]); });
     const w=t.join(""); if(known(w)) return Object.assign({},best,{text:w,lines:[{t:w,c:best.conf,sc:null}]}); }
+  /* ver.1.90：全体が辞書にない時（有明海產海苔使 など）も、前後の字と合わせた2〜3字が、直すと辞書の言葉になり直さないとならない字は直す（海產→海産） */
+  const t=cs.slice(); let ch=false;
+  for(const k of pos){ let ok=false;
+    for(let L=2;L<=3&&!ok;L++) for(let a=Math.max(0,k-L+1);a<=k&&a+L<=cs.length;a++){
+      const o=cs.slice(a,a+L).join(""), nw=cs.slice(a,a+L).map((c,i)=>a+i===k?V5_SJ2.get(c):c).join("");
+      if(known(nw) && !known(o)){ ok=true; break; } }
+    if(ok){ t[k]=V5_SJ2.get(cs[k]); ch=true; } }
+  if(ch){ const w=t.join(""); return Object.assign({},best,{text:w,lines:[{t:w,c:best.conf,sc:null}]}); }
   return best;
 }
 /* ver.1.85：写真全体を読む時は、字のある場所を見つける部品（PP-OCRv5 モバイル版、約5MB）で行ごとに切り出して読む */
@@ -3177,6 +3220,12 @@ async function ocrBest(img,plan,alive,onStep,depth){
       cstat.textContent="読み取っています…";
       v=camSelR?await v5Read(img):await v5Photo(img); ok=true;
       if(!alive()) return null;
+      /* ver.1.90：読めない・自信がない時は、色で字を分け直した白黒の絵（白い字も黒い字も）で読み直し、良い方を採る */
+      if(camSelR && (!v || !v.text || v.conf<60) && (img.height/img.width>1.3 || img.height/img.width<0.72)){   // 正方形に近い1字の囲みは、下の形の重ね合わせに任せる
+        for(const pi of v5Polar(img)){ const r=await v5Read(pi); if(!alive()) return null;
+          const ln=x=>[...String(x||"").replace(/\s+/g,"")].length;
+          if(r && r.text && (!v || !v.text || (ln(r.text)>ln(v.text) && r.conf>=v.conf-5))) v=r; }   // 字の数が増える時だけ（同じ字数で旧字が今の字に変わるのを防ぐ）
+      }
       let b=v;
       /* ver.1.86〜1.88：1字だけを囲んで、新しいエンジンに自信がない（または読めない）時は、手書きエンジンと形の表の候補も集め、
          字の形（明朝・ゴシック）と重ね合わせて一番合う字を選ぶ。印刷の珍しい字（吚・呣など）は形の重ね合わせで、手書きは手書きエンジンの1位で決める */

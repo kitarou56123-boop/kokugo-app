@@ -27,7 +27,7 @@ async def main():
     pg=await ctx.new_page(); pg.set_default_timeout(0); pg.on('console',lambda m: print(m.text[:150],flush=True) if m.text.startswith('CASE') or 'rror' in m.text else None)
     print("goto",flush=True); await pg.goto(os.environ.get("URL","http://localhost:8765/index.html"),wait_until="domcontentloaded",timeout=60000); print("loaded",flush=True); await pg.wait_for_timeout(3000); print("eval",flush=True)
     if MODE=='js':
-      print(await pg.evaluate(open(os.environ['JS']).read()),flush=True); await b.close(); return
+      await pg.evaluate('window.__N='+os.environ.get('N','200')); print(await pg.evaluate(open(os.environ['JS']).read()),flush=True); await b.close(); return
     if MODE=='dbg':
       await pg.evaluate("async()=>{ const im=new Image(); im.src='_reg/0000.png'; await im.decode(); const c=document.createElement('canvas'); c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0); window.__c=c; }")
       for step in ["ocrTry(ocrPrep(fitTextSize(cleanEdges(__c))),'jpn',6)","ocrTry(ocrPrep(fitTextSize(cleanEdges(__c))),'jpn_vert',5)","ocrTry(ocrPrep(fitTextSize(cleanEdges(__c))),'jpn',10)","getOcrWorker('jpn_vert').then(()=>'v')","loadV5()","loadYomi().then(()=>'y')","getOcrWorker('jpn').then(()=>'t')","loadHandModel().then(()=>'h')"]:

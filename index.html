@@ -509,7 +509,7 @@ body.fishbg .tabs.open #t-more{background:#2f5d62!important;color:#fff!important
 <style>body.fishbg .pwr small{color:#fff}body.fishbg .pwr b{color:#d6e2f7}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.1.88（2026-11-28）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.1.89（2026-11-29）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2703,12 +2703,12 @@ async function v5Line(src){
   for(let i=0;i<n;i++){ x[i]=d[i*4+2]/127.5-1; x[n+i]=d[i*4+1]/127.5-1; x[2*n+i]=d[i*4]/127.5-1; }   // BGRの順
   const feeds={}; feeds[v5Sess.inputNames[0]]=new ort.Tensor("float32",x,[1,3,H,W]);
   const out=(await v5Sess.run(feeds))[v5Sess.outputNames[0]], [,T,C]=out.dims, o=out.data;
-  let s="", pmin=1, prev=-1;
+  let s="", pmin=1, prev=-1, psum=0, pn=0;
   for(let t=0;t<T;t++){ let bi=0,bv=-1; for(let k=0;k<C;k++){ const v=o[t*C+k]; if(v>bv){ bv=v; bi=k; } }
-    if(bi!==prev && bi!==0){ s+=v5Dict[bi]||""; if(bv<pmin) pmin=bv; } prev=bi; }
+    if(bi!==prev && bi!==0){ s+=v5Dict[bi]||""; if(bv<pmin) pmin=bv; psum+=bv; pn++; } prev=bi; }
   s=[...s.trim()].map(c=>V5_SJ.get(c)||({"·":"・","•":"・"})[c]||c).join("");
   if(/\p{Script=Han}/u.test(s)) s=s.replace(/[□◻▢]/g,"口");   // 漢字といっしょの「□」は、たいてい「口」   // 中国で使う形（変→变 など）で読んだ時は、日本の形に直す
-  return {t:s, p:s?pmin:0};
+  return {t:s, p:s?pmin:0, pa:pn?psum/pn:0};
 }
 /* 囲んだ所が何行かある時は、字のない すき間で1行ずつに分ける（縦書きは右の列から） */
 function v5Split(src,vert){
@@ -2769,7 +2769,38 @@ function v5Stack(col){
   const og=o.getContext("2d"); og.fillStyle=dark?"#fff":"#000"; og.fillRect(0,0,o.width,o.height);
   chs.forEach(([a,b],i)=>{ const sx=(x0-pad)/k, sy=(a-pad)/k, sw=cellW/k, sh=(b-a+pad*2)/k;
     og.drawImage(col,sx,sy,sw,sh,i*cellW/k,(o.height-sh)/2,sw,sh); });
+  /* 小さいかな（っ・ょ など）の場所を覚えておく：ほかの字より縦も横も小さい字 */
+  const dims=chs.map(([a,b])=>{ let xa=w,xb=-1,ya=b,yb=a-1; for(let y=a;y<b;y++) for(let x=0;x<w;x++) if(ink(x,y)){ if(x<xa)xa=x; if(x>xb)xb=x; if(y<ya)ya=y; if(y>yb)yb=y; } return [Math.max(0,xb-xa+1),Math.max(0,yb-ya+1)]; });
+  const med=a=>{ const t=a.slice().sort((x,y)=>x-y); return t[Math.floor(t.length/2)]||1; }, mw=med(dims.map(d=>d[0])), mh=med(dims.map(d=>d[1]));
+  o.dims=dims; o.cw=cw;
+  o.nch=chs.length; o.geo={x0,x1,top:chs[0][0],bot:chs[chs.length-1][1],k,dark};
   return o;
+}
+/* ver.1.89：縦1列を、同じ高さで n 字に等分して横に並べ直す（すき間で切るのが うまくいかない時の、もう一つの案） */
+function v5StackN(col,g,n){
+  const {x0,x1,top,bot,k,dark}=g, cw=x1-x0+1, H=(bot-top)/n, pad=Math.round(cw*0.08), cellW=cw+pad*2;
+  const o=document.createElement("canvas"); o.width=Math.round(n*cellW/k); o.height=Math.round((H+pad*2)/k);
+  const og=o.getContext("2d"); og.fillStyle=dark?"#fff":"#000"; og.fillRect(0,0,o.width,o.height);
+  for(let i=0;i<n;i++){ const sx=(x0-pad)/k, sy=(top+i*H-pad)/k, sw=cellW/k, sh=(H+pad*2)/k; og.drawImage(col,sx,sy,sw,sh,i*cellW/k,0,sw,sh); }
+  return o;
+}
+const V5_FULLH={"つ":0.63,"よ":0.83,"ゆ":0.85,"や":0.86,"ツ":0.76,"ヨ":0.7,"ヤ":0.8,"ユ":0.65};   // よく使う小さいかな（っ・ょ・ゅ・ゃ）だけ
+const V5_SMALL={"つ":"っ","よ":"ょ","や":"ゃ","ゆ":"ゅ","あ":"ぁ","い":"ぃ","う":"ぅ","え":"ぇ","お":"ぉ","ツ":"ッ","ヨ":"ョ","ヤ":"ャ","ユ":"ュ","ア":"ァ","イ":"ィ","ウ":"ゥ","エ":"ェ","オ":"ォ"};
+/* 縦1列を読む：すき間で切った案と、等分した案（字の数 ±1）を読み比べ、一番自信の高いものを選ぶ */
+async function v5ReadColumn(part){
+  const st=v5Stack(part); let best=await v5Line(st);
+  /* 小さいかな：読んだかなの、ふつうの大きさの時の高さ（字の大きさに対する割合）より はっきり低ければ、小さいかなにする（つ→っ、よ→ょ） */
+  if(st.dims && [...best.t].length===st.nch){ const a=[...best.t], em=Math.max(st.cw/0.95, Math.max(...st.dims.map(d=>d[1]))/0.94);
+    a.forEach((c,i)=>{ const full=V5_FULLH[c]; if(full && st.dims[i][1]/em<full*0.9) a[i]=V5_SMALL[c]; }); best.t=a.join(""); }
+  if(st.geo && best.pa<0.97){
+    const n0=st.nch;
+    const L=x=>[...x.t].length;
+    for(const n of [n0-1,n0,n0+1]){ if(n<1||n>20) continue; const x=await v5Line(v5StackN(part,st.geo,n));
+      if(!x.t) continue;
+      const okLen=L(x)>=L(best) || (L(x)>=2 && L(x)>=L(best)-1);   // 字を減らすのは1字まで（2字の言葉が1字になるのは防ぐ）
+      if((x.pa>best.pa+0.05 && x.p>=best.p && okLen) || (L(best)<n0 && L(x)>L(best) && L(x)<=n0 && x.pa>=0.85)) best=x; }   // 字が抜けた時は、等分して字の数がそろった案を採る
+  }
+  return best;
 }
 /* 囲んだ所を読む。縦長の囲みは縦書きとして、列ごとに左へ90度回して読む */
 /* 字の並びの傾きを調べ（-12〜12度）、まっすぐに直した絵を返す。ほぼまっすぐなら null */
@@ -2793,15 +2824,19 @@ function v5Deskew(src,vert){
 async function v5Read(img){
   await loadV5();
   const r=img.height/img.width, vert=r>1.25;
-  const read=async v=>{ const ls=[]; for(const part of v5Split(img,v)){ const x=await v5Line(v?v5Stack(part):part); if(x.t) ls.push(x); } return ls; };
+  const read=async v=>{ const ls=[]; for(const part of v5Split(img,v)){ const x=v?await v5ReadColumn(part):await v5Line(part); if(x.t) ls.push(x); } return ls; };
   let ls=await read(vert);
   /* ver.1.85：斜めに撮った字は、傾きを直して読み直す（縦書きは特に、1字ずつ切る所がずれて読めなくなる） */
   { const len=x=>x.reduce((a,b)=>a+[...b.t].length,0), pm=x=>x.length?Math.min(...x.map(y=>y.p)):0;
     const sk=vert?v5Deskew(img,true):null;   // 横書きは傾いていても読めるので、縦書きだけ
     if(sk){ const keep=img; img=sk; const l2=await read(vert); img=keep;
-      if(len(l2)>len(ls) || (len(l2)===len(ls) && pm(l2)>=pm(ls)-0.1)) ls=l2; } }
+      const pa=x=>x.length?x.reduce((a,b)=>a+(b.pa||b.p),0)/x.length:0;
+      if((len(l2)>len(ls) && pa(l2)>=pa(ls)-0.05) || (len(l2)===len(ls) && pa(l2)>pa(ls)+0.03)) ls=l2; } }   // ver.1.89：傾きを直した方が はっきり良い時だけ
   // 正方形に近い囲み（1〜2字）で自信がない時は、もう一方の向きでも読んでみる
-  if(r>0.6 && r<1.6){ const pm=ls.length?Math.min(...ls.map(x=>x.p)):0; if(pm<0.8){ const l2=await read(!vert); const p2=l2.length?Math.min(...l2.map(x=>x.p)):0; if(p2>pm) ls=l2; } }
+  if(r>0.6 && r<1.6){ const pm=ls.length?Math.min(...ls.map(x=>x.p)):0, ln=x=>x.reduce((a,b)=>a+[...b.t].length,0);
+    if(pm<0.8){ const l2=await read(!vert); const p2=l2.length?Math.min(...l2.map(x=>x.p)):0; if(p2>pm) ls=l2; }
+    /* ver.1.89：少し縦長の囲みで1字しか読めなかった時は、縦書き2字（景色 など）の可能性も調べる */
+    else if(!vert && r>1.1 && ln(ls)===1){ const l2=await read(true); if(ln(l2)===2 && l2.every(x=>(x.pa||x.p)>=0.85)) ls=l2; } }
   if(!ls.length) return null;
   const p=Math.min(...ls.map(x=>x.p)), text=ls.map(x=>x.t).join("\n");
   return {text,lines:ls.map(x=>({t:x.t,c:x.p*100,sc:null})),score:100*p+Math.min(jpCount(text),20),conf:p*100,lang:vert?"jpn_vert":"jpn",psm:0,v5:true,sure:p>=0.9};
@@ -2834,7 +2869,7 @@ async function v5Variant(prepped,best){
   const L=vert?y1-y0+1:x1-x0+1, Tk=vert?x1-x0+1:y1-y0+1;
   /* 字が1つ抜けた時（濵田→田）：幅から見て1字多いはずなら、1字ずつ切って読み直す */
   const est=Math.round(L/(Tk*1.02));
-  if(est===n+1 && n<=4){
+  if(est===n+1 && n<=4 && !/[\u3040-\u30ff]/.test(chars.join(""))){   // ver.1.89：漢字だけの時（名前など。かな混じりは字の大きさがまちまちなので、しない）
     const re=[]; for(let k=0;k<est;k++){ const a=Math.round(L*k/est), b=Math.round(L*(k+1)/est);
       const c=document.createElement("canvas"), sw=vert?Tk:b-a, sh=vert?b-a:Tk, pad=Math.round(Tk*0.15); c.width=sw+pad*2; c.height=sh+pad*2;
       const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(prepped,vert?x0:x0+a,vert?y0+a:y0,sw,sh,pad,pad,sw,sh);
@@ -2875,7 +2910,7 @@ async function v5Variant(prepped,best){
 }
 /* ver.1.84：日本でも使う字だが、中国の形として読まれやすい字（売→壳 など）。読んだ言葉が辞書になく、
    この表で直すと辞書にある言葉になる時だけ直す（発壳→発売） */
-const V5_SJ2=(()=>{ const m=new Map(); for(const p of "无無 刘劉 价価 冲衝 种種 儿児 适適 脉脈 听聴 两両 愿願 迁遷 挂掛 几幾 荐薦 渊淵 吴呉 构構 灾災 洼窪 启啓 吃喫 涂塗 范範 并並 肤膚 网網 园園 圣聖 达達 荣栄 胶膠 佛仏 异異 采採 粮糧 阴陰 扑撲 卷巻 养養 咏詠 关関 窑窯 杰傑 仆僕 弃棄 册冊 从従 众衆 气気 宁寧 咨諮 减減 于於 游遊 笔筆 犹猶 沟溝 惊驚 阳陽 耻恥 凉涼 溪渓 棱稜 舍舎 泪涙 凑湊 个個 穗穂 叠畳 决決 迹跡 运運 广広 筝箏 响響 涌湧 云雲 灵霊 壳売 韵韻 复復 确確 烟煙 盖蓋 丰豊 离離 况況 岭嶺 夸誇 梦夢 吓嚇 开開 极極 坏壊 瓮甕".split(" ")){ const a=[...p]; m.set(a[0],a[1]); } return m; })();
+const V5_SJ2=(()=>{ const m=new Map(); for(const p of "產産 无無 刘劉 价価 冲衝 种種 儿児 适適 脉脈 听聴 两両 愿願 迁遷 挂掛 几幾 荐薦 渊淵 吴呉 构構 灾災 洼窪 启啓 吃喫 涂塗 范範 并並 肤膚 网網 园園 圣聖 达達 荣栄 胶膠 佛仏 异異 采採 粮糧 阴陰 扑撲 卷巻 养養 咏詠 关関 窑窯 杰傑 仆僕 弃棄 册冊 从従 众衆 气気 宁寧 咨諮 减減 于於 游遊 笔筆 犹猶 沟溝 惊驚 阳陽 耻恥 凉涼 溪渓 棱稜 舍舎 泪涙 凑湊 个個 穗穂 叠畳 决決 迹跡 运運 广広 筝箏 响響 涌湧 云雲 灵霊 壳売 韵韻 复復 确確 烟煙 盖蓋 丰豊 离離 况況 岭嶺 夸誇 梦夢 吓嚇 开開 极極 坏壊 瓮甕".split(" ")){ const a=[...p]; m.set(a[0],a[1]); } return m; })();
 async function v5DictFix(best){
   if(!best || (best.lines||[]).length!==1) return best;
   const cs=[...best.text.replace(/\s+/g,"")], pos=cs.map((c,k)=>V5_SJ2.has(c)?k:-1).filter(k=>k>=0);

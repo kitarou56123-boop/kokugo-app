@@ -457,9 +457,9 @@ body.fishbg .tabs.open #t-more{background:#2f5d62!important;color:#fff!important
     </div>
     <div class="meta" id="cmeta"></div>
     <div id="camView" hidden>
-      <div class="phint" id="phint">👇 読みたい字の上を、指でなぞってください</div><div class="photo" id="photo"><canvas id="pc"></canvas><div class="selbox" id="selbox" hidden></div></div>
-      <div class="zbar2"><button class="btn" id="zOut">－ 縮小</button><button class="btn" id="zFit">全体</button><button class="btn" id="zIn">＋ 拡大</button><button class="btn" id="panBtn" aria-pressed="false">✋ 動かす</button></div>
-            <div class="row camrow"><button class="btn primary" id="furiBtn">囲んだ所を読む</button><button class="btn" id="hereBtn" hidden disabled></button></div>
+      <div class="phint" id="phint">読みたい字の上をなぞってください</div><div class="photo" id="photo"><canvas id="pc"></canvas><div class="selbox" id="selbox" hidden></div></div>
+      <div class="zhint">指2本で 拡大・縮小・移動</div><div class="zbar2" style="display:none"><button class="btn" id="zOut">－ 縮小</button><button class="btn" id="zFit">全体</button><button class="btn" id="zIn">＋ 拡大</button><button class="btn" id="panBtn" aria-pressed="false">✋ 動かす</button></div>
+            <div class="row camrow" style="display:none"><button class="btn primary" id="furiBtn">囲んだ所を読む</button><button class="btn" id="hereBtn" hidden disabled></button></div>
     </div>
     <div class="meta" id="cstat"></div>
     <div id="camRes"></div>
@@ -504,13 +504,14 @@ body.fishbg .tabs.open #t-more{background:#2f5d62!important;color:#fff!important
 .photo{position:relative}
 .phint{margin-top:10px;scroll-margin-top:8px;text-align:center;font-weight:700;color:var(--ink);line-height:1.4}  /* ver.2.1：字を隠さないよう、写真の上（外）に出す */
 .phint+.photo{margin-top:4px}
+.zhint{text-align:center;font-size:.8rem;color:var(--sub);margin-top:2px}  /* ver.2.3：ボタンをやめ、指2本で拡大・縮小・移動 */
 </style>
 <style>.reqlink{display:block;margin:10px auto 0;padding:8px 16px;border:1.5px solid var(--accent);border-radius:999px;background:var(--surface);color:var(--accent);font-size:.85rem;font-weight:700;width:max-content;text-decoration:none}
 .reqfoot{display:block;text-align:center;margin:4px 0 0;font-size:.8rem;color:var(--accent);text-decoration:underline}body.fishbg .reqfoot{color:#d6e2f7}</style>
 <style>body.fishbg .pwr small{color:#fff}body.fishbg .pwr b{color:#d6e2f7}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.2（2026-11-30）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.3（2026-11-30）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -1871,7 +1872,7 @@ const selEnd=e=>{
   if(isTrace(path)){ traceRead(path); return; }
   hideTrace();
   const min=Math.max(pc.width,pc.height)*0.008;
-  if(!sel||sel.w<min||sel.h<min){ sel=prevSel; showSel(); hereBtn.disabled=!sel; } else hereBtn.disabled=false;
+  if(!sel||sel.w<min||sel.h<min){ sel=prevSel; showSel(); hereBtn.disabled=!sel; } else { hereBtn.disabled=false; runSelectionOCR(); }   // ver.2.3：囲んだ時も、指を離したらすぐ読む
 };
 photoEl.addEventListener("pointerup",selEnd); photoEl.addEventListener("pointercancel",selEnd);
 /* なぞった線から、字の並び（行・列）を見つけて、なぞった最初から最後までをぴったり囲み、すぐ読む */
@@ -2048,7 +2049,7 @@ function showOcrText(text){
   // 縦書きOCRでは1文字ごとに改行されることがあるため、短い行は横につなぐ
   if(lines.length>1 && lines.every(x=>[...x].length<=2)) lines=[lines.join("")];
   if(!lines.length){ cstat.textContent="文字を読み取れませんでした。文字を大きく、明るく写して再度お試しください。"; return false; }
-  const note=document.createElement("p"); note.className="meta"; note.textContent="読み取った文字です。漢字を押すと、その漢字の読み方・意味を確認できます。"; camRes.appendChild(note);
+  
   for(const line of lines){
     const p=document.createElement("p"); p.className="furi";
     for(const ch of [...line]){
@@ -2291,7 +2292,7 @@ async function showEnglishOcr(text){
     words.sort((a,b)=>(a.w.length<=3&&EJTOP.has(a.w.toLowerCase()))-(b.w.length<=3&&EJTOP.has(b.w.toLowerCase())));
     for(const f of words.slice(0,30)){ const c=eCard(f, f.asked.toLowerCase()!==f.w.toLowerCase()?`（${f.asked} の元の形）`:""); c.id="ew-"+f.w.toLowerCase(); wordInfo.appendChild(c); }
   }
-  cstat.textContent=words.length?"読み取りが終わりました。違う単語に読み取られた時は、なぞり直してください。":"辞書にある単語が見つかりませんでした。囲み直してもう一度押してください。";
+  cstat.textContent=words.length?"":"辞書にある単語が見つかりませんでした。なぞり直してください。";
 }
 
 /* ===== 読みがな（kuromoji：無料の形態素解析）と意味（ウィクショナリー・ウィキペディア） ===== */
@@ -2745,7 +2746,7 @@ async function showWordResult(text,info){
     shown++;
   }
   if(!shown){ t2.remove(); box.remove(); }
-  cstat.textContent=shown?"漢字のボタンを押すと、1字ずつの読み方も見られます。違う字に読み取られた時は、なぞり直してください。":"意味は見つかりませんでした。囲み直してもう一度押すか、「詳しく見る」で調べてください。";
+  cstat.textContent=shown?"":"意味は見つかりませんでした。なぞり直すか、「詳しく見る」で調べてください。";
 }
 
 /* ===== OCR（無料・端末内で処理） ===== */
@@ -3238,7 +3239,7 @@ function stopOcrWorkers(){ for(const k in ocrWorkers){ const w=ocrWorkers[k]; oc
 function camStopUI(on){
   let b=document.getElementById("camStop");
   if(!b){ b=document.createElement("button"); b.type="button"; b.id="camStop"; b.className="btn"; b.textContent="✋ 中止する"; b.style.marginTop="8px"; b.style.width="100%";
-    b.onclick=()=>{ camGen++; stopOcrWorkers(); ocrLog=null; camBusy=false; furiBtn.disabled=false; hereBtn.disabled=!sel; camStopUI(false); cstat.textContent="中止しました。なぞり直すか、もう一度押してください。"; };
+    b.onclick=()=>{ camGen++; stopOcrWorkers(); ocrLog=null; camBusy=false; furiBtn.disabled=false; hereBtn.disabled=!sel; camStopUI(false); cstat.textContent="中止しました。なぞり直してください。"; };
     cstat.insertAdjacentElement("afterend",b); }
   b.hidden=!on;
 }
@@ -5339,7 +5340,7 @@ html,body{overflow-x:clip}
 const H={
  "t-write":["手で書く",["枠に漢字を1字書くと、下に候補が出ます。","候補を押すと上の欄にたまります。続けて次の字を書くと、4字までの言葉をまとめて調べられます（「この言葉を調べる」）。","上の欄の字（✎印）を押すと、選び直し・くわしく見る・消すができます。","「部品で探す」では、字の中に見える部品を押していくと候補が絞られます。","保険証や戸籍で見る古い形（木へんに神の「榊」など）で書いても、元の字が候補に出ます。","字の画面の「昔の形」「ほかの形」の絵を押すと、その形を文字か画像でコピーできます。"]],
  "t-read":["よみで探す",["1文字の漢字は、入力するとすぐ下に出ます。","地名は、読みがはっきり地名と分かるとき（例：ながさき）だけ出ます。","熟語や言葉は「探す」かキーボードの決定で探します。","難しい漢字は、コピーして貼り付けても調べられます。"]],
- "t-cam":["カメラ",["読めない字を大きく、はっきり写すほど正確に読めます。","読みたい字の上を指でなぞると、すぐ読みます（なぞっている間は指の下が丸く拡大されます）。四角く囲んで「囲んだ所の読みがなと意味を見る」を押す読み方もできます。","写真を動かすときは「✋ 動かす」を押してから指で動かします（なぞる時は「〰 なぞる」に戻します）。2本指で広げると拡大できます。","英語を読むときは、上の「英語を読む」に切り替えます。"]],
+ "t-cam":["カメラ",["読めない字を大きく、はっきり写すほど正確に読めます。","読みたい字の上を指でなぞると、すぐ読みます（なぞっている間は指の下が丸く拡大されます）。斜めに指を動かして四角く囲んでも、指を離すとすぐ読みます。","写真は、指2本で広げると拡大、つまむと縮小、そのまま2本指で動かすと移動できます。","英語を読むときは、上の「英語を読む」に切り替えます。"]],
  "t-eng":["英語の辞書",["英語を入れると日本語の意味（英和）、日本語を入れると英語（和英）が出ます。","医学用語も調べられます。","🔊を押すと英語の発音が聞けます。"]],
  "t-kot":["ことわざ・四字熟語",["上の行（あ・か・さ…）を押すと、その行へ飛びます。同じ行をもう一度押すと、あ→い→う…と次の字へ進みます。","一覧の言葉を押すと意味が見られます。","下の入力欄に言葉を入れると、それを含むものを探せます。"]],
  "t-fish":["魚偏",["字を押すと、料理や漁法が見られます。","赤い枠は毒やトゲに注意する魚です。","「番外編」には魚偏ではない魚や海の生き物があります。"]]

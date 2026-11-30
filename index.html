@@ -457,7 +457,7 @@ body.fishbg .tabs.open #t-more{background:#2f5d62!important;color:#fff!important
     </div>
     <div class="meta" id="cmeta"></div>
     <div id="camView" hidden>
-      <div class="photo" id="photo"><canvas id="pc"></canvas><div class="selbox" id="selbox" hidden></div><div class="phint" id="phint">指でなぞって囲む</div></div>
+      <div class="photo" id="photo"><canvas id="pc"></canvas><div class="selbox" id="selbox" hidden></div><div class="phint" id="phint">字の上を指でなぞる</div></div>
       <div class="zbar2"><button class="btn" id="zOut">－ 縮小</button><button class="btn" id="zFit">全体</button><button class="btn" id="zIn">＋ 拡大</button><button class="btn" id="panBtn" aria-pressed="false">✋ 動かす</button></div>
             <div class="row camrow"><button class="btn primary" id="furiBtn">囲んだ所を読む</button><button class="btn" id="hereBtn" hidden disabled></button></div>
     </div>
@@ -509,7 +509,7 @@ body.fishbg .tabs.open #t-more{background:#2f5d62!important;color:#fff!important
 <style>body.fishbg .pwr small{color:#fff}body.fishbg .pwr b{color:#d6e2f7}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.1.92（2026-11-30）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.0（2026-11-30）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -828,7 +828,7 @@ function clearQ(){ try{ const q=document.getElementById("q"); if(!q||!q.value) r
 let camWarmed=false;
 function camPrewarm(){ if(camWarmed) return; camWarmed=true;
   setTimeout(()=>{ try{ loadKuromoji().catch(()=>{ camWarmed=false; }); }catch(e){ camWarmed=false; }
-    try{ if(typeof loadV5==="function") loadV5().catch(()=>{}); }catch(e){} },50); }
+    try{ if(typeof loadV5Det==="function") loadV5Det().catch(()=>{}); else if(typeof loadV5==="function") loadV5().catch(()=>{}); }catch(e){} },50); }   // ver.2.0：なぞった所を探す部品も
 function showTab(n){
   if(n==="cam") camPrewarm();
   if(n!==curTabN){ resetTab(curTabN); if(n==="read") clearQ(); curTabN=n; }
@@ -1793,7 +1793,7 @@ document.getElementById("zFit").onclick=()=>{ pz=1; pc.style.width=baseW()+"px";
 function imgPt(e){ const r=pc.getBoundingClientRect(); return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*pc.width, Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))*pc.height]; }
 let selStart=null, prevSel=null;
 function showSel(){
-  
+  if(typeof showTrace==="function" && trPath) showTrace();
   { const ph=document.getElementById("phint"); if(ph) ph.hidden=!!sel; }
   if(!sel){ selbox.hidden=true; return; }
   const s=pc.clientWidth/pc.width;
@@ -1801,14 +1801,48 @@ function showSel(){
 }
 const ptrs=new Map(); let pinch=null, panMode=false, pan=null;
 const panBtn=document.getElementById("panBtn");
-panBtn.onclick=()=>{ panMode=!panMode; panBtn.setAttribute("aria-pressed",panMode); panBtn.textContent=panMode?"□ 囲む":"✋ 動かす"; };
+panBtn.onclick=()=>{ panMode=!panMode; panBtn.setAttribute("aria-pressed",panMode); panBtn.textContent=panMode?"〰 なぞる":"✋ 動かす"; };
 function vp(e){ const r=photoEl.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; }
+/* ver.2.0：字の上を指でなぞるだけで読む。なぞった線（黄色）と、指の下を拡大する丸い窓（ルーペ）を出す。
+   細長くなぞった時は「なぞる」、斜めに大きく動かした時は今まで通り「囲む」 */
+let trPath=null;
+const trSvg=document.createElementNS("http://www.w3.org/2000/svg","svg"); trSvg.id="trc";
+trSvg.style.cssText="position:absolute;pointer-events:none;overflow:visible;display:none";
+const trLine=document.createElementNS("http://www.w3.org/2000/svg","polyline");
+trLine.setAttribute("fill","none"); trLine.setAttribute("stroke","rgba(240,190,0,.6)"); trLine.setAttribute("stroke-linecap","round"); trLine.setAttribute("stroke-linejoin","round");
+trLine.setAttribute("stroke-width","12"); trLine.setAttribute("vector-effect","non-scaling-stroke"); trSvg.appendChild(trLine); photoEl.appendChild(trSvg);
+const loupe=document.createElement("canvas"); loupe.width=loupe.height=240;
+loupe.style.cssText="position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #2f5f63;background:#fff;pointer-events:none;z-index:5;display:none"; photoEl.appendChild(loupe);
+function showTrace(){
+  if(!trPath||trPath.length<2){ trSvg.style.display="none"; return; }
+  Object.assign(trSvg.style,{left:pc.offsetLeft+"px",top:pc.offsetTop+"px",width:pc.clientWidth+"px",height:pc.clientHeight+"px"});
+  trSvg.setAttribute("viewBox","0 0 "+pc.width+" "+pc.height); trLine.setAttribute("points",trPath.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")); trSvg.style.display="block";
+}
+function showLoupe(e,p){
+  const v=vp(e), s=pc.clientWidth/pc.width, mag=2.4, half=60/(s*mag);
+  const g=loupe.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,240,240); g.imageSmoothingQuality="high";
+  g.drawImage(pc,p[0]-half,p[1]-half,half*2,half*2,0,0,240,240);
+  if(trPath&&trPath.length>1){ g.strokeStyle="rgba(240,190,0,.55)"; g.lineWidth=14; g.lineCap="round"; g.lineJoin="round"; g.beginPath();
+    trPath.forEach((q,i)=>{ const X=(q[0]-p[0]+half)/(half*2)*240, Y=(q[1]-p[1]+half)/(half*2)*240; i?g.lineTo(X,Y):g.moveTo(X,Y); }); g.stroke(); }
+  let L=photoEl.scrollLeft+v[0]-60, T=photoEl.scrollTop+v[1]-170;
+  if(T<photoEl.scrollTop+4) T=photoEl.scrollTop+v[1]+50;   // 上に場所がない時は指の下に出す
+  L=Math.max(photoEl.scrollLeft+4,Math.min(L,photoEl.scrollLeft+photoEl.clientWidth-128));
+  loupe.style.left=L+"px"; loupe.style.top=T+"px"; loupe.style.display="block";
+}
+function hideTrace(){ trPath=null; trSvg.style.display="none"; loupe.style.display="none"; }
+// なぞった線が細長いか（なぞる）、四角く広がっているか（囲む）
+function isTrace(path){
+  if(!path||path.length<3) return false;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const p of path){ if(p[0]<x0)x0=p[0]; if(p[0]>x1)x1=p[0]; if(p[1]<y0)y0=p[1]; if(p[1]>y1)y1=p[1]; }
+  const a=Math.max(x1-x0,y1-y0), b=Math.min(x1-x0,y1-y0), s=pc.clientWidth/pc.width;
+  return a*s>=14 && b<=a*0.22;
+}
 photoEl.addEventListener("pointerdown",e=>{
   photoEl.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,vp(e));
   if(ptrs.size===1 && panMode){ const v=vp(e); pan={x:v[0],y:v[1],sl:photoEl.scrollLeft,st:photoEl.scrollTop}; }
-  else if(ptrs.size===1){ prevSel=sel; selStart=imgPt(e); sel={x:selStart[0],y:selStart[1],w:0,h:0}; showSel(); }
+  else if(ptrs.size===1){ prevSel=sel; selStart=imgPt(e); trPath=[selStart]; sel=null; selbox.hidden=true; showLoupe(e,selStart); }
   else if(ptrs.size===2){
-    pan=null; if(selStart){ selStart=null; sel=prevSel; showSel(); }
+    pan=null; if(selStart){ selStart=null; hideTrace(); sel=prevSel; showSel(); }
     const [a,b]=[...ptrs.values()];
     pinch={d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1, z0:pz, m0:[(a[0]+b[0])/2,(a[1]+b[1])/2], sl:photoEl.scrollLeft, st:photoEl.scrollTop};
   }
@@ -1823,18 +1857,154 @@ photoEl.addEventListener("pointermove",e=>{
     return;
   }
   if(pan){ const v=vp(e); photoEl.scrollLeft=pan.sl-(v[0]-pan.x); photoEl.scrollTop=pan.st-(v[1]-pan.y); return; }
-  if(!selStart) return; const p=imgPt(e);
-  sel={x:Math.min(p[0],selStart[0]),y:Math.min(p[1],selStart[1]),w:Math.abs(p[0]-selStart[0]),h:Math.abs(p[1]-selStart[1])}; showSel();
+  if(!selStart) return; const p=imgPt(e); trPath.push(p);
+  if(isTrace(trPath)||trPath.length<4){ sel=null; selbox.hidden=true; showTrace(); }
+  else { trSvg.style.display="none"; sel={x:Math.min(p[0],selStart[0]),y:Math.min(p[1],selStart[1]),w:Math.abs(p[0]-selStart[0]),h:Math.abs(p[1]-selStart[1])}; showSel(); }
+  showLoupe(e,p);
 });
 const selEnd=e=>{
   ptrs.delete(e.pointerId);
   if(pinch){ if(ptrs.size<2) pinch=null; return; }
   if(pan){ pan=null; return; }
-  if(!selStart) return; selStart=null;
+  if(!selStart) return; selStart=null; loupe.style.display="none";
+  const path=trPath;
+  if(isTrace(path)){ traceRead(path); return; }
+  hideTrace();
   const min=Math.max(pc.width,pc.height)*0.008;
   if(!sel||sel.w<min||sel.h<min){ sel=prevSel; showSel(); hereBtn.disabled=!sel; } else hereBtn.disabled=false;
 };
 photoEl.addEventListener("pointerup",selEnd); photoEl.addEventListener("pointercancel",selEnd);
+/* なぞった線から、字の並び（行・列）を見つけて、なぞった最初から最後までをぴったり囲み、すぐ読む */
+let traceGen=0;
+async function traceRead(path){
+  const my=++traceGen;
+  if(camBusy){ const b=document.getElementById("camStop"); if(b&&!b.hidden) b.click(); }
+  cstat.textContent="なぞった所を探しています…"; camRes.innerHTML=""; wordInfo.innerHTML="";
+  let box=null; try{ box=await traceBox(path); }catch(e){ box=null; }
+  if(my!==traceGen) return;
+  hideTrace();
+  if(!box){ cstat.textContent="字が見つかりませんでした。字の真上をもう一度なぞってください。"; sel=prevSel; showSel(); return; }
+  sel=box; showSel(); hereBtn.disabled=false;
+  runSelectionOCR();
+}
+// 写真の一部を、細かい元の写真から切り出す（なければ画面の写真から）
+async function cropHi(x,y,w,h,maxSide){
+  let src=photo, tmp=null;
+  if(photoHi){ try{ const kk=Math.min(1,4096/Math.max(photoHi.W,photoHi.H)); const o={imageOrientation:"from-image"};
+      if(kk<1){ o.resizeWidth=Math.round(photoHi.W*kk); o.resizeHeight=Math.round(photoHi.H*kk); o.resizeQuality="high"; }
+      tmp=await createImageBitmap(photoHi.file,o); src=tmp; }catch(e){ src=photo; tmp=null; } }
+  const f=src.width/photo.width, k=Math.min(f,maxSide/Math.max(w,h));
+  const c=document.createElement("canvas"); c.width=Math.max(8,Math.round(w*k)); c.height=Math.max(8,Math.round(h*k));
+  const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.imageSmoothingQuality="high";
+  g.drawImage(src,x*f,y*f,w*f,h*f,0,0,c.width,c.height); if(tmp&&tmp.close) tmp.close();
+  return {c,k};   // k：写真の1ドットが切り出しの何ドットか
+}
+async function traceBox(path){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const p of path){ if(p[0]<x0)x0=p[0]; if(p[0]>x1)x1=p[0]; if(p[1]<y0)y0=p[1]; if(p[1]>y1)y1=p[1]; }
+  const vert=(y1-y0)>=(x1-x0), A=vert?1:0, P=vert?0:1;                 // A：なぞった向き、P：それと直角の向き
+  const a0=vert?y0:x0, a1=vert?y1:x1, L=Math.max(1,a1-a0);
+  const cs=path.map(p=>p[P]).sort((u,v)=>u-v), c=cs[cs.length>>1];      // 線の真ん中
+  const s=pc.clientWidth/pc.width, Rmin=45/s, R=Math.max(L*0.45,Rmin), E=Math.max(L*0.35,Rmin);
+  const W=photo.width, H=photo.height;
+  const rx0=Math.max(0,vert?c-R:a0-E), ry0=Math.max(0,vert?a0-E:c-R), rx1=Math.min(W,vert?c+R:a1+E), ry1=Math.min(H,vert?a1+E:c+R);
+  if(rx1-rx0<4||ry1-ry0<4) return null;
+  const {c:img,k}=await cropHi(rx0,ry0,rx1-rx0,ry1-ry0,1400);
+  // 1) 字の場所を見つける部品で、字の並びの四角を探す
+  let boxes=[]; try{ await loadV5Det(); boxes=(await v5Boxes(img)).map(b=>({x0:rx0+b.x0/k,y0:ry0+b.y0/k,x1:rx0+b.x1/k,y1:ry0+b.y1/k})); }catch(e){ boxes=[]; }
+  const lo=b=>vert?b.x0:b.y0, hi=b=>vert?b.x1:b.y1, alo=b=>vert?b.y0:b.x0, ahi=b=>vert?b.y1:b.x1;
+  const hits=b=>path.filter(p=>p[P]>=lo(b)&&p[P]<=hi(b)&&p[A]>=alo(b)-(hi(b)-lo(b))*0.3&&p[A]<=ahi(b)+(hi(b)-lo(b))*0.3).length;
+  let best=null, bh=0; for(const b of boxes){ const h=hits(b); if(h>bh){ bh=h; best=b; } }
+  let plo, phi, blo, bhi;
+  if(best && bh>=path.length*0.3){
+    plo=lo(best); phi=hi(best); blo=alo(best); bhi=ahi(best);
+    for(const b of boxes){ if(b===best||!hits(b)) continue; const ov=Math.min(phi,hi(b))-Math.max(plo,lo(b));
+      if(ov>0.5*Math.min(phi-plo,hi(b)-lo(b))){ plo=Math.min(plo,lo(b)); phi=Math.max(phi,hi(b)); blo=Math.min(blo,alo(b)); bhi=Math.max(bhi,ahi(b)); } }
+  } else {
+    // 2) 見つからない時は、なぞった線のまわりの字の濃さで、字の幅を決める
+    const band=inkBand(img,k,rx0,ry0,vert,c,a0,a1); if(!band) return null; [plo,phi]=band; blo=0; bhi=vert?H:W;
+  }
+  let t=Math.max(1,phi-plo);
+  /* 3) なぞった列（行）を1字ずつに分け、なぞった範囲に真ん中が入る字だけを囲む。最初や最後の字の途中から なぞっても、その字がまるごと入る。
+     かっこ「」のような小さい印は、となりの字とつなげない（一 の前の「 を入れて 二 と読まないように） */
+  const prof=bandInk(img,k,rx0,ry0,vert,plo,phi,a0,a1);
+  let s0=a0-0.5*t, s1=a1+0.5*t;
+  if(prof){
+    const cw=prof.cw, r0=Math.max(0,Math.min(blo,a0-1.5*cw)), r1=Math.min(vert?H:W,Math.max(bhi,a1+1.5*cw)), stp=Math.max(0.5,1/k), thr=prof.max*0.04;
+    const runs=[]; let on=-1, ex=0;
+    for(let a=r0;a<=r1+stp;a+=stp){ const v=a<=r1?prof(a):-1, ink=v>thr; if(ink){ if(on<0){ on=a; ex=0; } ex=Math.max(ex,prof.ex(a)); } else if(on>=0){ runs.push({a:on,b:a,ex}); on=-1; } }
+    const segs=[];
+    for(const r of runs){ const c=segs[segs.length-1];
+      if(c){ const gap=r.a-c.b, both=r.b-c.a, nar=c.ex<cw*0.6&&r.ex>=cw*0.8&&gap>=cw*0.12;
+        if(!nar && (gap<cw*0.12 || both<=cw*1.1)){ c.b=r.b; c.ex=Math.max(c.ex,r.ex); continue; } }
+      segs.push({a:r.a,b:r.b,ex:r.ex}); }
+    // くっついて2字以上になった所は、1字の大きさで等分する
+    // くっついて2字以上になった所は、1字ぶん先あたりの、字の線が一番少ない所で切る
+    const S=[]; for(const g of segs){ let a=g.a;
+      let soft=false;
+      while(g.b-a>cw*1.35){ let vb=-1,vv=1e18; for(let x=a+cw*0.8;x<=Math.min(g.b-cw*0.3,a+cw*1.3);x+=stp){ const v=prof(x); if(v>=0&&v<vv){ vv=v; vb=x; } } if(vb<0) break; S.push({a,b:vb,ex:g.ex,sa:soft,sb:true}); a=vb; soft=true; }
+      S.push({a,b:g.b,ex:g.ex,sa:soft,sb:false}); }
+    const inc=S.map(g=>{ const m=(g.a+g.b)/2; return m>=a0-0.3*cw && m<=a1+0.3*cw; });
+    for(let j=0;j<S.length;j++){ if(inc[j]) continue;   // 字の一部（言の点など）が離れて残った時は、すぐとなりの字につける
+      if(j+1<S.length&&inc[j+1]&&S[j+1].a-S[j].b<cw*0.12&&S[j+1].b-S[j].a<=cw*1.2) inc[j]=true;
+      else if(j>0&&inc[j-1]&&S[j].a-S[j-1].b<cw*0.12&&S[j].b-S[j-1].a<=cw*1.2) inc[j]=true; }
+    const sel2=S.filter((g,j)=>inc[j]);
+    if(sel2.length){ const i0=S.indexOf(sel2[0]), i1=S.indexOf(sel2[sel2.length-1]);
+      // 字のまわりに少し余白をとる（となりの字には かからないように、すき間の真ん中まで）
+      s0=Math.max(S[i0].a-cw*0.3, i0>0?(S[i0-1].b+S[i0].a)/2:-1e9); s1=Math.min(S[i1].b+cw*0.3, i1+1<S.length?(S[i1].b+S[i1+1].a)/2:1e9);
+      // すき間のない字（くっついた字）の区切りは目安なので、字が欠けないよう少し広げる
+      if(S[i0].sa) s0=S[i0].a-cw*0.15; if(S[i1].sb) s1=S[i1].b+cw*0.15; }
+    plo=Math.max(plo,prof.lo-cw*0.18); phi=Math.min(phi,prof.hi+cw*0.18); t=Math.max(cw,1);
+  }
+  s0=Math.max(s0,blo-t*1.0,0); s1=Math.min(s1,bhi+t*1.0,vert?H:W);   // 字の場所を見つける部品は、細い字（一など）を見落とすことがあるので1字ぶんまでは はみ出してよい
+  if(s1-s0<t*0.5){ const m=(s0+s1)/2; s0=m-t*0.4; s1=m+t*0.4; }
+  const pad=t*0.12; plo=Math.max(0,plo-pad,c-R*1.2); phi=Math.min(vert?W:H,phi+pad,c+R*1.2);   // なぞった線から離れすぎた所までは囲まない
+  return vert?{x:plo,y:s0,w:phi-plo,h:s1-s0}:{x:s0,y:plo,w:s1-s0,h:phi-plo};
+}
+// 切り出しの白黒（字＝少ない方の色）
+function inkOf(img){
+  const g=img.getContext("2d",{willReadFrequently:true}), d=g.getImageData(0,0,img.width,img.height).data, n=img.width*img.height, gray=new Uint8Array(n), hs=new Float64Array(256);
+  for(let i=0,j=0;j<n;i+=4,j++){ const v=Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2]); gray[j]=v; hs[v]++; }
+  let mu=0; for(let t=0;t<256;t++) mu+=t*hs[t]/n; let w0=0,m0=0,b=-1,th=128; for(let t=0;t<256;t++){ w0+=hs[t]/n; m0+=t*hs[t]/n; if(w0<=0||w0>=1) continue; const v=(mu*w0-m0)**2/(w0*(1-w0)); if(v>b){ b=v; th=t; } }
+  let dk=0; for(let j=0;j<n;j++) if(gray[j]<=th) dk++; const dark=dk<=n/2, ink=new Uint8Array(n); for(let j=0;j<n;j++) ink[j]=((gray[j]<=th)===dark)?1:0;
+  return ink;
+}
+function bandInk(img,k,rx0,ry0,vert,plo,phi,a0,a1){
+  // 字の帯（なぞった行・列）の中だけで白黒を決める。帯の端の、全部が濃い（または全部が明るい）すじ（ラベルのふちなど）は除く
+  const w=img.width, h=img.height, g=img.getContext("2d",{willReadFrequently:true}), d=g.getImageData(0,0,w,h).data;
+  const q0=Math.max(0,Math.floor(((vert?plo-rx0:plo-ry0))*k)), q1=Math.min(vert?w:h,Math.ceil(((vert?phi-rx0:phi-ry0))*k)), N=vert?h:w;
+  const o=vert?ry0:rx0, i0=Math.max(0,Math.floor((a0-o)*k)), i1=Math.min(N,Math.ceil((a1-o)*k));
+  const Lm=(i,q)=>{ const j=(vert?(i*w+q):(q*w+i))*4; return .299*d[j]+.587*d[j+1]+.114*d[j+2]; };
+  const hs=new Float64Array(256); let n=0; for(let i=i0;i<i1;i++) for(let q=q0;q<q1;q++){ hs[Math.round(Lm(i,q))]++; n++; }
+  if(!n) return null;
+  let mu=0; for(let t=0;t<256;t++) mu+=t*hs[t]/n; let w0=0,m0=0,bb=-1,th=128; for(let t=0;t<256;t++){ w0+=hs[t]/n; m0+=t*hs[t]/n; if(w0<=0||w0>=1) continue; const v=(mu*w0-m0)**2/(w0*(1-w0)); if(v>bb){ bb=v; th=t; } }
+  let dk=0; for(let t=0;t<=th;t++) dk+=hs[t]; const dark=dk<=n/2, isInk=(i,q)=>(Lm(i,q)<=th)===dark;
+  // 直角の向きの濃さ（なぞった範囲だけ）で、字の太さ（cw）と、使うすじを決める
+  const span=Math.max(1,i1-i0), perp=[]; for(let q=q0;q<q1;q++){ let c=0; for(let i=i0;i<i1;i++) if(isInk(i,q)) c++; perp.push(c/span); }
+  const use=perp.map(f=>f<0.9);
+  const pm=Math.max(...perp.filter((f,j)=>use[j]),0), pth=Math.max(0.04,pm*0.15);
+  let f0=-1,f1=-1; perp.forEach((f,j)=>{ if(use[j]&&f>pth){ if(f0<0) f0=j; f1=j; } });
+  if(f0<0) return null;
+  const cw=(f1-f0+1)/k;
+  const P=new Float64Array(N), EX=new Float64Array(N); let mx=1;
+  for(let i=0;i<N;i++){ let c=0,ea=-1,eb=-1; for(let q=q0+f0;q<=q0+f1;q++) if(use[q-q0]&&isInk(i,q)){ c++; if(ea<0) ea=q; eb=q; } P[i]=c; EX[i]=ea<0?0:(eb-ea+1); if(c>mx) mx=c; }
+  // 帯をまるごと横切る太いすじ（ラベルのふち・色の境目など）は字ではないので消す（細い一の線は残す）
+  { const full=(f1-f0+1)*0.9, minRun=Math.max(2,(f1-f0+1)*0.25); for(let i=0;i<N;){ if(P[i]>=full){ let j=i; while(j<N&&P[j]>=full) j++; if(j-i>minRun) for(let q=i;q<j;q++){ P[q]=0; EX[q]=0; } i=j; } else i++; }
+    mx=1; for(let i=0;i<N;i++) if(P[i]>mx) mx=P[i]; }
+  const f=a=>{ const i=Math.round((a-o)*k); return (i<0||i>=N)?-1:P[i]; };
+  f.ex=a=>{ const i=Math.round((a-o)*k); return (i<0||i>=N)?0:EX[i]/k; };
+  f.max=mx; f.cw=cw; f.lo=(vert?rx0:ry0)+(q0+f0)/k; f.hi=(vert?rx0:ry0)+(q0+f1+1)/k; return f;
+}
+function inkBand(img,k,rx0,ry0,vert,c,a0,a1){
+  if(!img._ink) img._ink=inkOf(img); const ink=img._ink, w=img.width, h=img.height;
+  const b0=Math.max(0,Math.floor(((vert?a0-ry0:a0-rx0))*k)), b1=Math.min(vert?h:w,Math.ceil(((vert?a1-ry0:a1-rx0))*k));
+  const N=vert?w:h, prof=new Float64Array(N); for(let q=0;q<N;q++){ let s=0; for(let i=b0;i<b1;i++) s+=vert?ink[i*w+q]:ink[q*w+i]; prof[q]=s; }
+  const cq=Math.round((c-(vert?rx0:ry0))*k); if(cq<0||cq>=N) return null;
+  const thr=Math.max(1,(b1-b0)*0.01); let lo=cq, hi=cq; const maxGap=Math.max(3,(b1-b0)*0.08);
+  for(let g=0,q=cq;q>=0;q--){ if(prof[q]>thr){ lo=q; g=0; } else if(++g>maxGap) break; }
+  for(let g=0,q=cq;q<N;q++){ if(prof[q]>thr){ hi=q; g=0; } else if(++g>maxGap) break; }
+  if(hi-lo<2) return null;
+  const o=vert?rx0:ry0; return [o+lo/k,o+(hi+1)/k];
+}
 addEventListener("resize",()=>{ if(photo){ pc.style.width=(baseW()*pz)+"px"; showSel(); } });
 function toBlob(c){ return new Promise(r=>c.toBlob(r,"image/jpeg",0.9)); }
 
@@ -2092,7 +2262,7 @@ eq.addEventListener("input",()=>{ clearTimeout(eTimer); eTimer=setTimeout(engSea
 async function showEnglishOcr(text){
   camRes.innerHTML=""; wordInfo.innerHTML="";
   const lines=String(text||"").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(x=>/[A-Za-z]{2,}/.test(x));
-  if(!lines.length){ cstat.textContent="英語を読み取れませんでした。単語や文だけを小さめに囲んで、もう一度押してください。"; return; }
+  if(!lines.length){ cstat.textContent="英語を読み取れませんでした。単語の上をもう一度なぞってください。"; return; }
   cstat.textContent="辞書で意味を調べています…";
   await loadEJ();
   const head=document.createElement("p"); head.className="section-t"; head.textContent="読み取った英語（単語を押すと意味を表示）"; camRes.appendChild(head);
@@ -2121,7 +2291,7 @@ async function showEnglishOcr(text){
     words.sort((a,b)=>(a.w.length<=3&&EJTOP.has(a.w.toLowerCase()))-(b.w.length<=3&&EJTOP.has(b.w.toLowerCase())));
     for(const f of words.slice(0,30)){ const c=eCard(f, f.asked.toLowerCase()!==f.w.toLowerCase()?`（${f.asked} の元の形）`:""); c.id="ew-"+f.w.toLowerCase(); wordInfo.appendChild(c); }
   }
-  cstat.textContent=words.length?"読み取りが終わりました。違う単語に読み取られた時は、囲み直してもう一度押してください。":"辞書にある単語が見つかりませんでした。囲み直してもう一度押してください。";
+  cstat.textContent=words.length?"読み取りが終わりました。違う単語に読み取られた時は、なぞり直してください。":"辞書にある単語が見つかりませんでした。囲み直してもう一度押してください。";
 }
 
 /* ===== 読みがな（kuromoji：無料の形態素解析）と意味（ウィクショナリー・ウィキペディア） ===== */
@@ -2478,7 +2648,7 @@ async function showWordResult(text,info){
   if(items.length>1 && items.every(x=>[...x.t].length<=2)) items=[{t:items.map(x=>x.t).join(""),c:null}];
   let lines=items.map(x=>x.t);
   let all=lines.join("");
-  if(!all){ cstat.textContent="文字を読み取れませんでした。言葉だけを小さめに囲んで、もう一度押してください。"; return; }
+  if(!all){ cstat.textContent="文字を読み取れませんでした。字の真上をもう一度なぞってください。"; return; }
   // 英語だけの時は英和辞書で意味を出す
   if(!/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff々]/.test(all) && /[A-Za-z]{2,}/.test(all)){ return showEnglishOcr(lines.join("\n")); }
   cstat.textContent="読みがなを調べています（初回は辞書の準備に少し時間がかかります）…";
@@ -2575,7 +2745,7 @@ async function showWordResult(text,info){
     shown++;
   }
   if(!shown){ t2.remove(); box.remove(); }
-  cstat.textContent=shown?"漢字のボタンを押すと、1字ずつの読み方も見られます。違う字に読み取られた時は、囲み直してもう一度押してください。":"意味は見つかりませんでした。囲み直してもう一度押すか、「詳しく見る」で調べてください。";
+  cstat.textContent=shown?"漢字のボタンを押すと、1字ずつの読み方も見られます。違う字に読み取られた時は、なぞり直してください。":"意味は見つかりませんでした。囲み直してもう一度押すか、「詳しく見る」で調べてください。";
 }
 
 /* ===== OCR（無料・端末内で処理） ===== */
@@ -2800,9 +2970,15 @@ function v5Stack(col){
   if(chs.length<=1) return col;
   const pad=Math.round(cw*0.12), H=Math.max(...chs.map(a=>a[1]-a[0]))+pad*2, cellW=cw+pad*2;
   const o=document.createElement("canvas"); o.width=Math.round(chs.length*cellW/k); o.height=Math.round(H/k);
+  /* ver.2.0：すき間を、紙の色（字のない所の平均の色）でうめる。真っ白でうめると、色のついた紙では字の箱のふちが線に見え、一 を 二 と読んでいた */
+  let br=0,bgc=0,bb=0,bn=0; for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(!ink(x,y)){ const i=(y*w+x)*4; br+=d[i]; bgc+=d[i+1]; bb+=d[i+2]; bn++; }
+  const avg=bn?[br/bn,bgc/bn,bb/bn].map(Math.round):null, plain=!avg||(dark?Math.min(...avg)>=235:Math.max(...avg)<=20);   // 白い紙（黒い地）は今まで通り
   const og=o.getContext("2d"); og.fillStyle=dark?"#fff":"#000"; og.fillRect(0,0,o.width,o.height);
   chs.forEach(([a,b],i)=>{ const sx=(x0-pad)/k, sy=(a-pad)/k, sw=cellW/k, sh=(b-a+pad*2)/k;
     og.drawImage(col,sx,sy,sw,sh,i*cellW/k,(o.height-sh)/2,sw,sh); });
+  /* ver.2.0：色のついた紙は、紙の色が白になるように明るさをそろえる（字の箱のふちが線に見えて、一 を 二 と読まないように） */
+  if(!plain && dark){ try{ const im=og.getImageData(0,0,o.width,o.height), q=im.data, f=avg.map(v=>255/Math.max(40,v));
+    for(let i=0;i<q.length;i+=4){ q[i]=Math.min(255,q[i]*f[0]); q[i+1]=Math.min(255,q[i+1]*f[1]); q[i+2]=Math.min(255,q[i+2]*f[2]); } og.putImageData(im,0,0); }catch(e){} }
   /* 小さいかな（っ・ょ など）の場所を覚えておく：ほかの字より縦も横も小さい字 */
   const dims=chs.map(([a,b])=>{ let xa=w,xb=-1,ya=b,yb=a-1; for(let y=a;y<b;y++) for(let x=0;x<w;x++) if(ink(x,y)){ if(x<xa)xa=x; if(x>xb)xb=x; if(y<ya)ya=y; if(y>yb)yb=y; } return [Math.max(0,xb-xa+1),Math.max(0,yb-ya+1)]; });
   const med=a=>{ const t=a.slice().sort((x,y)=>x-y); return t[Math.floor(t.length/2)]||1; }, mw=med(dims.map(d=>d[0])), mh=med(dims.map(d=>d[1]));
@@ -2933,7 +3109,9 @@ async function v5Variant(prepped,best){
   const L=vert?y1-y0+1:x1-x0+1, Tk=vert?x1-x0+1:y1-y0+1;
   /* 字が1つ抜けた時（濵田→田）：幅から見て1字多いはずなら、1字ずつ切って読み直す */
   const est=Math.round(L/(Tk*1.02));
-  if(est===n+1 && n<=4 && !/[\u3040-\u30ff]/.test(chars.join(""))){   // ver.1.89：漢字だけの時（名前など。かな混じりは字の大きさがまちまちなので、しない）
+  /* ver.2.0：字と字の間があいた印刷（本の縦書きなど）では、3字でも 3.5字ぶんの長さになり、1字多いと誤解していた（漏→滬網）。
+     はっきり1字ぶん長い時（0.7字以上）だけにする */
+  if(est===n+1 && L/(Tk*1.02)>=n+0.7 && n<=4 && !/[\u3040-\u30ff]/.test(chars.join(""))){   // ver.1.89：漢字だけの時（名前など。かな混じりは字の大きさがまちまちなので、しない）
     const re=[]; for(let k=0;k<est;k++){ const a=Math.round(L*k/est), b=Math.round(L*(k+1)/est);
       const c=document.createElement("canvas"), sw=vert?Tk:b-a, sh=vert?b-a:Tk, pad=Math.round(Tk*0.15); c.width=sw+pad*2; c.height=sh+pad*2;
       const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(prepped,vert?x0:x0+a,vert?y0+a:y0,sw,sh,pad,pad,sw,sh);
@@ -2974,7 +3152,7 @@ async function v5Variant(prepped,best){
 }
 /* ver.1.84：日本でも使う字だが、中国の形として読まれやすい字（売→壳 など）。読んだ言葉が辞書になく、
    この表で直すと辞書にある言葉になる時だけ直す（発壳→発売） */
-const V5_SJ2=(()=>{ const m=new Map(); for(const p of "產産 无無 刘劉 价価 冲衝 种種 儿児 适適 脉脈 听聴 两両 愿願 迁遷 挂掛 几幾 荐薦 渊淵 吴呉 构構 灾災 洼窪 启啓 吃喫 涂塗 范範 并並 肤膚 网網 园園 圣聖 达達 荣栄 胶膠 佛仏 异異 采採 粮糧 阴陰 扑撲 卷巻 养養 咏詠 关関 窑窯 杰傑 仆僕 弃棄 册冊 从従 众衆 气気 宁寧 咨諮 减減 于於 游遊 笔筆 犹猶 沟溝 惊驚 阳陽 耻恥 凉涼 溪渓 棱稜 舍舎 泪涙 凑湊 个個 穗穂 叠畳 决決 迹跡 运運 广広 筝箏 响響 涌湧 云雲 灵霊 壳売 韵韻 复復 确確 烟煙 盖蓋 丰豊 离離 况況 岭嶺 夸誇 梦夢 吓嚇 开開 极極 坏壊 瓮甕".split(" ")){ const a=[...p]; m.set(a[0],a[1]); } return m; })();
+const V5_SJ2=(()=>{ const m=new Map(); for(const p of "產産 查査 无無 刘劉 价価 冲衝 种種 儿児 适適 脉脈 听聴 两両 愿願 迁遷 挂掛 几幾 荐薦 渊淵 吴呉 构構 灾災 洼窪 启啓 吃喫 涂塗 范範 并並 肤膚 网網 园園 圣聖 达達 荣栄 胶膠 佛仏 异異 采採 粮糧 阴陰 扑撲 卷巻 养養 咏詠 关関 窑窯 杰傑 仆僕 弃棄 册冊 从従 众衆 气気 宁寧 咨諮 减減 于於 游遊 笔筆 犹猶 沟溝 惊驚 阳陽 耻恥 凉涼 溪渓 棱稜 舍舎 泪涙 凑湊 个個 穗穂 叠畳 决決 迹跡 运運 广広 筝箏 响響 涌湧 云雲 灵霊 壳売 韵韻 复復 确確 烟煙 盖蓋 丰豊 离離 况況 岭嶺 夸誇 梦夢 吓嚇 开開 极極 坏壊 瓮甕".split(" ")){ const a=[...p]; m.set(a[0],a[1]); } return m; })();
 async function v5DictFix(best){
   if(!best || (best.lines||[]).length!==1) return best;
   const cs=[...best.text.replace(/\s+/g,"")], pos=cs.map((c,k)=>V5_SJ2.has(c)?k:-1).filter(k=>k>=0);
@@ -3060,7 +3238,7 @@ function stopOcrWorkers(){ for(const k in ocrWorkers){ const w=ocrWorkers[k]; oc
 function camStopUI(on){
   let b=document.getElementById("camStop");
   if(!b){ b=document.createElement("button"); b.type="button"; b.id="camStop"; b.className="btn"; b.textContent="✋ 中止する"; b.style.marginTop="8px"; b.style.width="100%";
-    b.onclick=()=>{ camGen++; stopOcrWorkers(); ocrLog=null; camBusy=false; furiBtn.disabled=false; hereBtn.disabled=!sel; camStopUI(false); cstat.textContent="中止しました。囲み直すか、もう一度押してください。"; };
+    b.onclick=()=>{ camGen++; stopOcrWorkers(); ocrLog=null; camBusy=false; furiBtn.disabled=false; hereBtn.disabled=!sel; camStopUI(false); cstat.textContent="中止しました。なぞり直すか、もう一度押してください。"; };
     cstat.insertAdjacentElement("afterend",b); }
   b.hidden=!on;
 }
@@ -3476,7 +3654,7 @@ function selPlan(r){
 // 囲みがある場合は囲んだ範囲を読み取る。囲みがない場合だけ写真全体を読む
 furiBtn.onclick=()=>{
   if(!photo) return;
-  if(!sel){ cstat.textContent="先に、読みたい言葉を指でなぞって四角く囲んでください。"; return; }
+  if(!sel){ cstat.textContent="先に、読みたい字の上を指でなぞってください（四角く囲んでもよい）。"; return; }
   runSelectionOCR();
 };
 hereBtn.onclick=runSelectionOCR;
@@ -5161,7 +5339,7 @@ html,body{overflow-x:clip}
 const H={
  "t-write":["手で書く",["枠に漢字を1字書くと、下に候補が出ます。","候補を押すと上の欄にたまります。続けて次の字を書くと、4字までの言葉をまとめて調べられます（「この言葉を調べる」）。","上の欄の字（✎印）を押すと、選び直し・くわしく見る・消すができます。","「部品で探す」では、字の中に見える部品を押していくと候補が絞られます。","保険証や戸籍で見る古い形（木へんに神の「榊」など）で書いても、元の字が候補に出ます。","字の画面の「昔の形」「ほかの形」の絵を押すと、その形を文字か画像でコピーできます。"]],
  "t-read":["よみで探す",["1文字の漢字は、入力するとすぐ下に出ます。","地名は、読みがはっきり地名と分かるとき（例：ながさき）だけ出ます。","熟語や言葉は「探す」かキーボードの決定で探します。","難しい漢字は、コピーして貼り付けても調べられます。"]],
- "t-cam":["カメラ",["読めない字を大きく、はっきり写すほど正確に読めます。","読みたい言葉を指でなぞって四角く囲み、「囲んだ所を読む」を押します。","写真を動かすときは「✋ 動かす」を押してから指で動かします。2本指で広げると拡大できます。","英語を読むときは、上の「英語を読む」に切り替えます。"]],
+ "t-cam":["カメラ",["読めない字を大きく、はっきり写すほど正確に読めます。","読みたい字の上を指でなぞると、すぐ読みます（なぞっている間は指の下が丸く拡大されます）。四角く囲んで「囲んだ所の読みがなと意味を見る」を押す読み方もできます。","写真を動かすときは「✋ 動かす」を押してから指で動かします（なぞる時は「〰 なぞる」に戻します）。2本指で広げると拡大できます。","英語を読むときは、上の「英語を読む」に切り替えます。"]],
  "t-eng":["英語の辞書",["英語を入れると日本語の意味（英和）、日本語を入れると英語（和英）が出ます。","医学用語も調べられます。","🔊を押すと英語の発音が聞けます。"]],
  "t-kot":["ことわざ・四字熟語",["上の行（あ・か・さ…）を押すと、その行へ飛びます。同じ行をもう一度押すと、あ→い→う…と次の字へ進みます。","一覧の言葉を押すと意味が見られます。","下の入力欄に言葉を入れると、それを含むものを探せます。"]],
  "t-fish":["魚偏",["字を押すと、料理や漁法が見られます。","赤い枠は毒やトゲに注意する魚です。","「番外編」には魚偏ではない魚や海の生き物があります。"]]

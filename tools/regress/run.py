@@ -9,6 +9,9 @@ async def main():
     ctx=await b.new_context(service_workers="block")
     async def cdn(route):
       u=route.request.url; fn=u.split('/')[-1].split('?')[0]
+      if "/npm/kuromoji@" in u:   # 読みがなの辞書（npm i kuromoji@0.1.2）
+        lp="/tmp/ortweb/node_modules/kuromoji/"+u.split("/npm/")[1].split("/",1)[1]
+        if os.path.exists(lp): return await route.fulfill(path=lp,headers={"Access-Control-Allow-Origin":"*","Content-Type":ct(fn)})
       if "@tesseract.js-data" in u:
         lp="/tmp/ortweb/node_modules/"+u.split("/npm/")[1]
         if os.path.exists(lp): return await route.fulfill(path=lp,headers={"Access-Control-Allow-Origin":"*"})

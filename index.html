@@ -509,7 +509,7 @@ body.fishbg .tabs.open #t-more{background:#2f5d62!important;color:#fff!important
 <style>body.fishbg .pwr small{color:#fff}body.fishbg .pwr b{color:#d6e2f7}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.1.91（2026-11-30）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.1.92（2026-11-30）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -608,6 +608,15 @@ for(const [o,st] of [["𠮷",6],["髙",11],["姬",null],["淸",11],["靑",8]]){
 
 /* ver.1.12：読みが2つある言葉、神社・地名、ギリシャ文字・数学の記号 */
 const EXTRA_WORDS=[
+ /* ver.1.92：仏教の言葉で「漏」を「ろ」と読むもの（一切漏経典を いっさいも… と読んでいた） */
+ ["一切漏経典",["いっさいろきょうでん"],"仏教の経典「一切漏経（いっさいろきょう）」のこと。パーリ仏典『中部』の第2経で、心の汚れ（漏＝煩悩）をなくす方法を説く。"],
+ ["一切漏経",["いっさいろきょう"],"仏教の経典。パーリ仏典『中部』の第2経で、心の汚れ（漏＝煩悩）をなくす方法を説く。"],
+ ["有漏",["うろ"],"仏教の言葉。煩悩（漏）があること。迷いの世界にあること。"],
+ ["無漏",["むろ"],"仏教の言葉。煩悩（漏）がないこと。悟りの世界にあること。"],
+ ["有漏路",["うろじ"],"仏教の言葉。煩悩のある迷いの世界。一休の歌「有漏路より無漏路へ帰る一休み」で知られる。"],
+ ["無漏路",["むろじ"],"仏教の言葉。煩悩のない悟りの世界。"],
+ ["漏尽",["ろじん"],"仏教の言葉。煩悩（漏）が尽きてなくなること。"],
+ ["漏尽通",["ろじんつう"],"仏教の言葉。煩悩が尽きたことを知る力。六神通のひとつ。"],
  /* ver.1.66：名字の読み（地名の読みとちがうもの） */
  ["勘解由小路",["かでのこうじ","かげゆこうじ"],"名字（かでのこうじ）。公家の勘解由小路家など。京都の通りの名前でもある。京都市上京区の町名「勘解由小路町」は、かげゆこうじちょうと読む。"],
  ["栗花落",["つゆり","つゆいり","ついり"],"名字（つゆり・つゆいり）。栗の花が落ちるころに梅雨に入ることから「梅雨入り（ついり）」の意味。"],
@@ -2391,8 +2400,11 @@ async function atejiFix(line,tk){
   }
   return cs.join("");
 }
+let EXTRA_RMAP=null;
 function dictReading(w){
   { const aj=ATEJI.get(w); if(aj) return aj.r; }
+  /* ver.1.92：ガリ勉に足した言葉（一切漏経典など）は、文の途中にあってもその読みにする */
+  { if(!EXTRA_RMAP){ EXTRA_RMAP=new Map(); for(const x of EXTRA_WORDS) if(x[1]&&x[1][0]&&!EXTRA_RMAP.has(x[0])) EXTRA_RMAP.set(x[0],x[1][0]); } const r=EXTRA_RMAP.get(w); if(r) return r; }
   { const kn=KNAME.find(x=>x.w===w&&x.r); if(kn && !(YOMI&&YOMI.get(w))) return kn.r; }
   if(!MEDWMAP){ MEDWMAP=new Map(); const rows=Array.isArray(MEDW)?MEDW:String(MEDW).split("\n").map(l=>l.split("|")); for(const w of rows){ if(w&&w[0]&&w[1]&&!MEDWMAP.has(w[0])) MEDWMAP.set(w[0],w[1]); } }
   if(MEDWMAP.has(w)) return MEDWMAP.get(w);
@@ -2447,6 +2459,15 @@ async function fixReadings(toks){
     }
     if(!done){ out.push(toks[i]); i++; }
   }
+  /* ver.1.92：漢字にはさまれた1字の漢字が、送りがなを落とした訓読み（漏る→も）になっている時は、音読みにする */
+  const kunStem=(c,rd)=>{ const e=DB.get(c); if(!e||!rd) return false; const h=toHira(rd);
+    return (e.kun||[]).some(k=>k.includes(".")&&toHira(k.split(".")[0].replace(/-/g,""))===h) && !(e.kun||[]).some(k=>!k.includes(".")&&toHira(k.replace(/-/g,""))===h); };
+  for(let i=0;i<out.length;i++){ const x=out[i], c=x.surface_form;
+    if([...c].length!==1||!hasKanji(c)) continue;
+    const pk=i>0&&hasKanji(out[i-1].surface_form), nk=i<out.length-1&&hasKanji(out[i+1].surface_form);
+    if(!(pk&&nk) || !kunStem(c,x.reading)) continue;
+    const e=DB.get(c), on=(e.on||[])[0]; if(!on) continue;
+    out[i]=Object.assign({},x,{reading:toKata(on.replace(/[.\-].*$/,""))}); }
   return out;
 }
 let camSure=false;

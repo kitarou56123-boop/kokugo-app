@@ -531,7 +531,7 @@ body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.18（2026-12-01）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.19（2026-12-01）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -5998,7 +5998,7 @@ function manboShape(g,S,ph){   // マンボウ（横から、右向き）。S=�
   /* ver.2.15：ウミガメとマンボウが、ときどきゆっくり横切る */
   const GU=[];   // 泳いでいるお客さん
   let KM=null;   // ウミガメの絵（最初に1回だけ作る）
-  let nextKame=40000, nextManbo=60000;
+  let nextKame=50000, nextManbo=60000;
   function startGuest(kind,quick){
     const dir=Math.random()<.5?1:-1, S=kind==="kame"?Math.min(100,W*.27):Math.min(95,W*.26);
     GU.push({kind:kind,S:S,dir:dir,x:quick?(dir>0?S*.1:W-S*.1):(dir>0?-S:W+S),y0:H*(.25+.6*Math.random()),y:0,t:Math.random()*100,v:kind==="kame"?.5:.28});
@@ -6156,7 +6156,7 @@ function jinDraw(g,J,ph,dir){   // 尾を左右に振る（横から見ると、
     const dt=Math.min(2,(ts-last)/16.7||1); last=ts; t+=dt*.01;
     nextSlow-=dt*16.7; if(nextSlow<=0){ startBig(false); nextSlow=9000+Math.random()*4000; }
     nextFast-=dt*16.7; if(nextFast<=0){ startBig(true); nextFast=19000+Math.random()*8000;   /* ver.2.12：横に流れる大群は少し減らす */ }
-    nextKame-=dt*16.7; if(nextKame<=0){ startGuest("kame"); nextKame=40000; }
+    nextKame-=dt*16.7; if(nextKame<=0){ startGuest("kame"); nextKame=50000; }
     nextManbo-=dt*16.7; if(nextManbo<=0){ startGuest("manbo"); nextManbo=60000; }
     stepGuests(dt);
     if(!JN){ nextJin-=dt*16.7; if(nextJin<=0){ startJin(); nextJin=180000; } } else stepJin(dt);
@@ -6194,7 +6194,7 @@ function jinDraw(g,J,ph,dir){   // 尾を左右に振る（横から見ると、
   }
   function sync(){
     const on=document.body.classList.contains("fishbg") && !document.hidden;
-    if(on && !running){ if(!ready) init(); if(!GU.some(g=>g.kind==="kame")){ nextKame=40000; startGuest("kame",1); } running=true; last=performance.now(); requestAnimationFrame(step); }
+    if(on && !running){ if(!ready) init(); if(!GU.some(g=>g.kind==="kame")){ nextKame=50000; startGuest("kame",1); } running=true; last=performance.now(); requestAnimationFrame(step); }
     else if(!on && running){ running=false; }
   }
   new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});

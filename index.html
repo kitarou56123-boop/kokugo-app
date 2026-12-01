@@ -531,7 +531,7 @@ body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.12（2026-12-01）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.13（2026-12-01）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -5698,7 +5698,7 @@ function radicalOf(k){
     }
   }
   /* ver.2.10：イワシの莫大な大群が、本当にたまに現れて渦を巻く（長く魚偏を見ていると出会える程度） */
-  let U=null, nextUzu=90000;   // 1分30秒ごと（魚偏を見ている時間だけ数える）
+  let U=null, nextUzu=60000;   // 1分ごと（魚偏を見ている時間だけ数える）
   function startUzu(){
     const n=Math.min(1400,Math.round(W*H/180)), R=Math.min(W*.47,H*.3), rot=Math.random()<.5?1:-1, phi=Math.random()*6.2832, ex=Math.cos(phi), ey=Math.sin(phi), off=Math.hypot(W,H)*.85;   // 右・左・上・下・斜め、どこからでも入ってくる
     const cx=W*.5, cy=Math.max(170,H*.52), fish=[];
@@ -5738,7 +5738,7 @@ function radicalOf(k){
   }
   window._gbUzu=()=>{ startUzu(); };   // 見本の確認用
   /* ver.2.12：たまにシュモクザメ（ハンマーヘッド）が、奥をゆっくり横切る。近くの小魚は逃げる */
-  let SH=null, nextShark=60000;   // 1分に1回くらい（魚偏を見ている時間だけ数える）
+  let SH=null, nextShark=30000;   // 30秒に1回くらい（魚偏を見ている時間だけ数える）
   function startShark(){
     const L=Math.min(W*.8,H*.45,320), phi=Math.random()*6.2832, ex=Math.cos(phi), ey=Math.sin(phi);
     const cx=W*(.1+.8*Math.random()), cy=H*(.15+.75*Math.random()),   /* 通る場所は毎回ランダム */ d=Math.hypot(W,H)*.5+L;
@@ -5797,8 +5797,8 @@ function sharkShape(g,L,ph){
     const dt=Math.min(2,(ts-last)/16.7||1); last=ts; t+=dt*.01;
     nextSlow-=dt*16.7; if(nextSlow<=0){ startBig(false); nextSlow=9000+Math.random()*4000; }
     nextFast-=dt*16.7; if(nextFast<=0){ startBig(true); nextFast=19000+Math.random()*8000;   /* ver.2.12：横に流れる大群は少し減らす */ }
-    if(!SH){ nextShark-=dt*16.7; if(nextShark<=0){ if(U) nextShark=8000; else { startShark(); nextShark=60000; } } } else stepShark(dt);
-    if(!U){ nextUzu-=dt*16.7; if(nextUzu<=0){ startUzu(); nextUzu=90000; } } else stepUzu(dt);
+    if(!SH){ nextShark-=dt*16.7; if(nextShark<=0){ if(U) nextShark=8000; else { startShark(); nextShark=30000; } } } else stepShark(dt);
+    if(!U){ nextUzu-=dt*16.7; if(nextUzu<=0){ startUzu(); nextUzu=60000; } } else stepUzu(dt);
     const gx=W*.5+Math.cos(t*.6)*W*.4, gy=H*.6+Math.sin(t*.8)*H*.28;
     for(const f of F){
       let cx=0,cy=0,ax=0,ay=0,sx=0,sy=0,n=0;

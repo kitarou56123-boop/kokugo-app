@@ -531,7 +531,7 @@ body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.25（2026-12-02）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.26（2026-12-02）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -5877,7 +5877,7 @@ function hariShape(g,S,pf,ph){   // S=大きさ（体長）、pf=膨らみ 0〜1
   g.strokeStyle="#6a4a28"; g.lineWidth=S*.02; g.beginPath(); g.arc(rx*.98,ry*.12,S*.035,1.8,4.3); g.stroke();
 }
   /* ver.2.14：ハリセンボンがときどきのんびり横切る。サメが近づくか、途中で一度ぷくっと膨らむ */
-  let HF=null, nextHari=45000;
+  let HF=null, nextHari=56000;
   function startHari(){
     const dir=Math.random()<.5?1:-1, S=Math.min(64,W*.17);
     HF={S:S,dir:dir,x:dir>0?-S:W+S,y:H*(.25+.6*Math.random()),y0:0,t:0,pf:0,want:0,hold:0,mid:W*(.3+.4*Math.random()),done:0};
@@ -6341,10 +6341,10 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
   return {cv,W0,H0,ox,oy,SP,dpr};
 }
   /* ver.2.25：マンタが奥から近づいてきて、だんだん大きくなり、頭の上を通って画面から消えていく */
-  let MA=null, MS=null, MSb=null, nextManta=90000;   // 最初は90秒後、その後は2分30秒ごと（魚偏を見ている時間だけ数える）
+  let mOut=Math.random()<.5, MA=null, MS=null, MSb=null, nextManta=90000;   // 最初は90秒後、その後は2分30秒ごと（魚偏を見ている時間だけ数える）
   function startManta(){
     const md=Math.min(dpr,1.5); if(!MS||MS.dpr!==md){ MS=mantaMake(700,md); MSb=mantaTopMake(700,md); }
-    MA={out:Math.random()<.5,t:0,dur:11,vx:W*(.3+.4*Math.random()),vy:H*(.34+.12*Math.random()),drift:(Math.random()-.5)*W*.25,ph:Math.random()*6.28,rot:(Math.random()-.5)*.25};
+    mOut=!mOut; MA={out:mOut,t:0,dur:11,vx:W*(.3+.4*Math.random()),vy:H*(.34+.12*Math.random()),drift:(Math.random()-.5)*W*.25,ph:Math.random()*6.28,rot:(Math.random()-.5)*.25};
   }
   function stepManta(dt){ const m=MA; m.t+=dt*16.7/1000; m.ph+=dt*.034; if(m.t>m.dur) MA=null; }
   function drawManta(){
@@ -6373,7 +6373,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     if(!PG){ nextPeng-=dt*16.7; if(nextPeng<=0){ if(U||JN||MA) nextPeng=8000;   /* ペンギンは、マンタ・ジンベイと同時に出さない */ else { startPeng(); nextPeng=120000; } } } else stepPeng(dt);
     if(!MA){ nextManta-=dt*16.7; if(nextManta<=0){ if(U||JN||PG) nextManta=8000; else { startManta(); nextManta=150000; } } } else stepManta(dt);
     if(!JN){ nextJin-=dt*16.7; if(nextJin<=0){ if(MA||PG) nextJin=8000; else { startJin(); nextJin=180000; } } } else stepJin(dt);   /* ジンベイは、マンタ・ペンギンと同時に出さない */
-    if(!HF){ nextHari-=dt*16.7; if(nextHari<=0){ startHari(); nextHari=45000; } } else stepHari(dt);
+    if(!HF){ nextHari-=dt*16.7; if(nextHari<=0){ startHari(); nextHari=56000;   /* ver.2.26：約2割減 */ } } else stepHari(dt);
     if(!SH){ nextShark-=dt*16.7; if(nextShark<=0){ if(U) nextShark=8000; else { startShark(); nextShark=30000; } } } else stepShark(dt);
     if(!U){ nextUzu-=dt*16.7; if(nextUzu<=0){ startUzu(); nextUzu=60000; } } else stepUzu(dt);
     const gx=W*.5+Math.cos(t*.6)*W*.4, gy=H*.6+Math.sin(t*.8)*H*.28;

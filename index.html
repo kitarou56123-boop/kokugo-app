@@ -505,6 +505,10 @@ body.fishbg .tabs.open #t-more{background:#2f5d62!important;color:#fff!important
 #p-cam>.row{position:sticky;top:0;z-index:5;padding:6px 0;margin-top:0;background:var(--bg)}  /* ver.2.4：下へ動かしても、写真を撮る・選ぶボタンがいつも見える */
 .phint{margin-top:10px;scroll-margin-top:70px;text-align:center;font-weight:700;color:var(--ink);line-height:1.4}  /* ver.2.1：字を隠さないよう、写真の上（外）に出す */
 .phint+.photo{margin-top:4px}
+#cmeta:empty,#cstat:empty{display:none}   /* ver.2.6：空の行のすき間を詰め、言葉の読みと意味まで画面に収める */
+#p-cam .phint{margin-top:2px}
+#camRes .furi{line-height:2.1;margin:0 0 2px}
+#wordInfo>.section-t{margin-top:6px}
 .zhint{text-align:center;font-size:.8rem;color:var(--sub);margin-top:2px}  /* ver.2.3：ボタンをやめ、指2本で拡大・縮小・移動 */
 </style>
 <style>.reqlink{display:block;margin:10px auto 0;padding:8px 16px;border:1.5px solid var(--accent);border-radius:999px;background:var(--surface);color:var(--accent);font-size:.85rem;font-weight:700;width:max-content;text-decoration:none}
@@ -512,7 +516,7 @@ body.fishbg .tabs.open #t-more{background:#2f5d62!important;color:#fff!important
 <style>body.fishbg .pwr small{color:#fff}body.fishbg .pwr b{color:#d6e2f7}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.5（2026-12-01）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.6（2026-12-01）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>

@@ -531,7 +531,7 @@ body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.16（2026-12-01）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.17（2026-12-01）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -5654,15 +5654,15 @@ function radicalOf(k){
   const cv=document.getElementById("fishSea"); if(!cv) return;
   const ctx=cv.getContext("2d"); let W=0,H=0,dpr=Math.min(2,window.devicePixelRatio||1);
   const K=[
-    {c:["#5fc4cf","#a6e0e0","#e6f6f3"],fin:"#59b7c9",slim:.27,al:.55},
-    {c:["#5b8fd6","#a9c6ee","#e8f0fb"],fin:"#6aa0e0",slim:.27,al:.55},
-    {c:["#a79be0","#cfc8f2","#eeeafa"],fin:"#9a8fdc",slim:.27,al:.55},
-    {c:["#f3a7b9","#f9d3cf","#fdeedd"],fin:"#f08aa6",slim:.27,al:.5},
+    {c:["#1f9fb0","#7fd3d6","#e6f6f3"],fin:"#3aa9bd",slim:.27,al:.6,acc:"#f2d35b",pat:"tail"},
+    {c:["#2f68c4","#8ab2ea","#e8f0fb"],fin:"#4d86d6",slim:.27,al:.6,acc:"#f5c84c",pat:"fins"},
+    {c:["#7f6fd0","#bcb2ee","#eeeafa"],fin:"#8a7dd6",slim:.27,al:.6,acc:"#4a3f86",pat:"band"},
+    {c:["#e9718f","#f6bcc0","#fdeedd"],fin:"#ec7d9b",slim:.27,al:.55,acc:"#d9506f",pat:"spots"},
     {c:["#15405c","#4d88ab","#e4eff5"],fin:"#1f5575",slim:.15,al:.72},
     {c:["#14504f","#4b9a98","#e2f0ee"],fin:"#1e6a68",slim:.15,al:.72},
-    {c:["#5fc4cf","#a6e0e0","#e6f6f3"],fin:"#59b7c9",slim:.27,al:.3},
-    {c:["#5b8fd6","#a9c6ee","#e8f0fb"],fin:"#6aa0e0",slim:.27,al:.3},
-    {c:["#a79be0","#cfc8f2","#eeeafa"],fin:"#9a8fdc",slim:.27,al:.3},
+    {c:["#1f9fb0","#7fd3d6","#e6f6f3"],fin:"#3aa9bd",slim:.27,al:.3,acc:"#f2d35b",pat:"tail"},
+    {c:["#2f68c4","#8ab2ea","#e8f0fb"],fin:"#4d86d6",slim:.27,al:.3,acc:"#f5c84c",pat:"fins"},
+    {c:["#7f6fd0","#bcb2ee","#eeeafa"],fin:"#8a7dd6",slim:.27,al:.3,acc:"#4a3f86",pat:"band"},
     {c:["#1f4c78","#9fbcd2","#eef4f8"],fin:"#2d5f8c",slim:.17,al:.72}   // 9：イワシ（渦を巻く大群用）
   ];
   const FR=8, BL=40, SP=[];   // 魚の絵：種類ごとに、尾の振れ方を8コマ
@@ -5677,7 +5677,59 @@ function radicalOf(k){
     g.beginPath(); g.arc(L*.39,-d*.15,Math.max(.6,d*.13),0,6.28); g.fillStyle="#1f3040"; g.fill();
     return {c:c,w:w,h:h};
   }
-  function build(){ K.forEach((k,i)=>{ SP[i]=[]; for(let f=0;f<FR;f++) SP[i].push(sprite(k,Math.sin(f/FR*6.2832)*.3)); }); }
+function rgba(h,a){ const n=parseInt(h.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; }
+/* ver.2.17：カラフルな中くらいの魚をリアルに（うろこ・側線・えらぶた・すけるひれ・目の虹彩・つや） */
+function sprite2(k,wag,S){
+  const L=40, d=L*k.slim, w=Math.ceil(L*1.72), h=Math.ceil(d*3.6);
+  const c=document.createElement("canvas"); c.width=w*S; c.height=h*S; const g=c.getContext("2d"); g.scale(S,S); g.translate(w*.53,h*.5);
+  const body=()=>{ g.beginPath(); g.moveTo(L*.54,d*.08); g.bezierCurveTo(L*.44,-d*.95,L*.05,-d*1.18,-L*.36,-d*.55); g.quadraticCurveTo(-L*.46,-d*.3,-L*.5,-d*.16); g.lineTo(-L*.5,d*.16); g.quadraticCurveTo(-L*.46,d*.3,-L*.36,d*.5); g.bezierCurveTo(L*.02,d*1.08,L*.42,d*.88,L*.54,d*.08); g.closePath(); };
+  const finG=(x0,y0,x1,y1,col)=>{ const gr=g.createLinearGradient(x0,y0,x1,y1); gr.addColorStop(0,rgba(col,.85)); gr.addColorStop(1,rgba(col,.3)); return gr; };
+  const rays=(pts,n)=>{ g.save(); g.clip(); g.strokeStyle="rgba(255,255,255,.3)"; g.lineWidth=.3; g.beginPath(); for(let i=0;i<=n;i++){ const t=i/n; g.moveTo(pts[0][0]+(pts[1][0]-pts[0][0])*t,pts[0][1]+(pts[1][1]-pts[0][1])*t); g.lineTo(pts[2][0]+(pts[3][0]-pts[2][0])*t,pts[2][1]+(pts[3][1]-pts[2][1])*t); } g.stroke(); g.restore(); };
+  const tailCol=k.pat==="tail"?k.acc:k.fin, finCol=k.pat==="fins"?k.acc:k.fin;
+  // 尾びれ（二又、すける）
+  g.save(); g.translate(-L*.48,0); g.rotate(wag);
+  g.beginPath(); g.moveTo(0,-d*.18); g.quadraticCurveTo(-L*.16,-d*.7,-L*.32,-d*1.45); g.quadraticCurveTo(-L*.2,-d*.2,-L*.24,0); g.quadraticCurveTo(-L*.2,d*.2,-L*.32,d*1.45); g.quadraticCurveTo(-L*.16,d*.7,0,d*.18); g.closePath();
+  g.fillStyle=finG(0,0,-L*.32,0,tailCol); g.fill(); rays([[0,-d*.15],[0,d*.15],[-L*.31,-d*1.4],[-L*.31,d*1.4]],9); g.restore();
+  // 背びれ・しりびれ
+  g.beginPath(); g.moveTo(L*.22,-d*.9); g.quadraticCurveTo(L*.12,-d*1.5,-L*.02,-d*1.48); g.quadraticCurveTo(-L*.24,-d*1.4,-L*.36,-d*.95); g.lineTo(-L*.38,-d*.5); g.closePath(); g.fillStyle=finG(0,-d,0,-d*1.6,finCol); g.fill(); rays([[L*.2,-d*.9],[-L*.36,-d*.52],[L*.08,-d*1.6],[-L*.38,-d*1.0]],10);
+  g.beginPath(); g.moveTo(-L*.06,d*.85); g.quadraticCurveTo(-L*.18,d*1.3,-L*.34,d*.98); g.lineTo(-L*.36,d*.5); g.closePath(); g.fillStyle=finG(0,d,0,d*1.3,finCol); g.fill(); rays([[-L*.06,d*.85],[-L*.36,d*.52],[-L*.16,d*1.35],[-L*.36,d*1.0]],6);
+  // 体（背は濃く腹は白い）
+  const gr=g.createLinearGradient(0,-d,0,d); gr.addColorStop(0,k.c[0]); gr.addColorStop(.42,k.c[1]); gr.addColorStop(.7,k.c[2]); gr.addColorStop(1,"#ffffff");
+  body(); g.fillStyle=gr; g.fill();
+  g.save(); body(); g.clip();
+  // 模様
+  if(k.pat==="band"){ g.fillStyle=rgba(k.acc,.55); g.beginPath(); g.moveTo(L*.3,-d*1.2); g.lineTo(L*.44,-d*1.2); g.lineTo(L*.4,d*1.2); g.lineTo(L*.26,d*1.2); g.fill(); g.beginPath(); g.moveTo(-L*.05,-d*1.2); g.lineTo(L*.08,-d*1.2); g.lineTo(L*.02,d*1.2); g.lineTo(-L*.1,d*1.2); g.fill(); }
+  if(k.pat==="spots"){ g.fillStyle=rgba(k.acc,.5); [[.1,-.45,.12],[-.08,-.2,.1],[-.25,-.4,.09],[.0,.15,.08],[-.2,.1,.08],[.22,-.1,.08]].forEach(([x,y,r])=>{ g.beginPath(); g.arc(L*x,d*y,d*r*1.6,0,6.28); g.fill(); }); }
+  // うろこ（細かい弧を並べる）
+  const sz=d*.32; g.lineWidth=.3;
+  for(let row=-4;row<=4;row++) for(let col=-9;col<=9;col++){
+    const x=col*sz*.9+(row&1?sz*.45:0), y=row*sz*.62;
+    g.strokeStyle=row<0?"rgba(0,30,60,.13)":"rgba(255,255,255,.3)";
+    g.beginPath(); g.arc(x,y,sz*.55,-1.2,1.2); g.stroke();
+  }
+  // つや（上側に細い光の帯）
+  const sh=g.createLinearGradient(0,-d*.7,0,-d*.1); sh.addColorStop(0,"rgba(255,255,255,0)"); sh.addColorStop(.5,"rgba(255,255,255,.45)"); sh.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle=sh; g.fillRect(-L*.5,-d*.7,L,d*.6);
+  // 腹側の影
+  const sd=g.createLinearGradient(0,d*.3,0,d); sd.addColorStop(0,"rgba(0,0,0,0)"); sd.addColorStop(1,"rgba(40,60,90,.18)"); g.fillStyle=sd; g.fillRect(-L*.5,d*.3,L,d*.8);
+  g.restore();
+  // 側線
+  g.strokeStyle="rgba(30,60,90,.35)"; g.lineWidth=.4; g.beginPath(); g.moveTo(L*.24,-d*.35); g.quadraticCurveTo(-L*.05,-d*.55,-L*.44,-d*.05); g.stroke();
+  // えらぶた
+  g.strokeStyle="rgba(30,50,80,.4)"; g.lineWidth=.55; g.beginPath(); g.moveTo(L*.26,-d*.62); g.quadraticCurveTo(L*.17,0,L*.27,d*.62); g.stroke();
+  // 胸びれ
+  g.beginPath(); g.moveTo(L*.17,d*.12); g.quadraticCurveTo(L*.0,-d*.05,-L*.06,d*.3); g.quadraticCurveTo(L*.05,d*.42,L*.17,d*.24); g.closePath(); g.fillStyle=rgba(finCol,.55); g.fill();
+  // 目（虹彩・瞳・光）
+  const ex=L*.38, ey=-d*.15, er=Math.max(1.1,d*.24);
+  g.beginPath(); g.arc(ex,ey,er,0,6.28); g.fillStyle="#f1e9c8"; g.fill();
+  g.beginPath(); g.arc(ex,ey,er*.82,0,6.28); g.fillStyle=k.pat==="band"?"#c9a640":"#d6b04a"; g.fill();
+  g.beginPath(); g.arc(ex+er*.08,ey,er*.55,0,6.28); g.fillStyle="#0e1a24"; g.fill();
+  g.beginPath(); g.arc(ex-er*.12,ey-er*.25,er*.2,0,6.28); g.fillStyle="#fff"; g.fill();
+  // 口
+  g.strokeStyle="rgba(60,40,50,.5)"; g.lineWidth=.45; g.beginPath(); g.moveTo(L*.54,d*.08); g.lineTo(L*.47,d*.18); g.stroke();
+  return {c:c,w:w,h:h};
+}
+  function build(){ K.forEach((k,i)=>{ SP[i]=[]; for(let f=0;f<FR;f++){ const wag=Math.sin(f/FR*6.2832)*.3; SP[i].push(k.pat?sprite2(k,wag,i>=6?2:3):sprite(k,wag)); } }); }
   function mk(kind,x,y,s){ return {kind:kind,x:x,y:y,a:Math.random()*6.28,v:.5+Math.random()*.4,ph:Math.random()*6.28,s:s}; }
   let F=[],big=[],B=[],ready=false,running=false,last=0,t=0,nextSlow=1200,nextFast=3500;
   function size(){ W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; }

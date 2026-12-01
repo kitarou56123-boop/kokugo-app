@@ -531,7 +531,7 @@ body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.13（2026-12-01）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.14（2026-12-01）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -5786,6 +5786,63 @@ function sharkShape(g,L,ph){
     ctx.globalAlpha=.26; ctx.drawImage(SHC,-size/2,-size/2); ctx.globalAlpha=1;
   }
   window._gbShark=()=>{ startShark(); };   // 見本の確認用
+function hariShape(g,S,pf,ph){   // S=大きさ（体長）、pf=膨らみ 0〜1、ph=ひれの動き。右向き
+  const rx=S*(.36+.14*pf), ry=S*(.22+.28*pf);
+  // 尾びれ
+  const tw=Math.sin(ph)*S*.04;
+  g.fillStyle="#c9a86a";
+  g.beginPath(); g.moveTo(-rx*.85,0); g.quadraticCurveTo(-rx-S*.12,-S*.13+tw,-rx-S*.2,-S*.1+tw); g.quadraticCurveTo(-rx-S*.15,tw,-rx-S*.2,S*.1+tw); g.quadraticCurveTo(-rx-S*.12,S*.13+tw,-rx*.85,0); g.fill();
+  // とげ（膨らむと立つ）
+  const n=34; g.strokeStyle="#8a6a3a"; g.lineWidth=Math.max(1,S*.018); g.lineCap="round";
+  g.beginPath();
+  for(let i=0;i<n;i++){ const t=i/n*6.2832+.09, cx=Math.cos(t)*rx, cy=Math.sin(t)*ry;
+    if(Math.cos(t)<-.9) continue;
+    const nx=Math.cos(t)*ry, ny=Math.sin(t)*rx, nl=Math.hypot(nx,ny), ux=nx/nl, uy=ny/nl;
+    const len=S*(.03+.13*pf), back=1-pf;   // しぼんでいる時は後ろへ寝る
+    const dx=ux*(1-back*.8)-back*.8, dy=uy*(1-back*.8);
+    const dl=Math.hypot(dx,dy);
+    g.moveTo(cx*.97,cy*.97); g.lineTo(cx+dx/dl*len,cy+dy/dl*len); }
+  g.stroke();
+  // 体
+  const gr=g.createLinearGradient(0,-ry,0,ry); gr.addColorStop(0,"#b8935a"); gr.addColorStop(.45,"#e2c98f"); gr.addColorStop(.62,"#f6efdc"); gr.addColorStop(1,"#fbf8f0");
+  g.fillStyle=gr; g.beginPath(); g.ellipse(0,0,rx,ry,0,0,6.2832); g.fill();
+  // 斑点
+  g.fillStyle="rgba(90,62,30,.55)";
+  [[-.3,-.45,.07],[.05,-.6,.06],[-.55,-.1,.06],[.3,-.35,.05],[-.1,-.2,.05],[-.4,-.7,.045]].forEach(([a,b,r])=>{ g.beginPath(); g.arc(a*rx,b*ry,r*S,0,6.2832); g.fill(); });
+  // 胸びれ
+  g.fillStyle="rgba(214,180,110,.9)";
+  g.beginPath(); g.ellipse(rx*.15,ry*.15,S*.07,S*.035+Math.abs(Math.sin(ph*2))*S*.02,-.6,0,6.2832); g.fill();
+  // 目と口
+  const ex=rx*.55, ey=-ry*.28, er=S*.085;
+  g.fillStyle="#fff"; g.beginPath(); g.arc(ex,ey,er,0,6.2832); g.fill();
+  g.fillStyle="#2a6a5a"; g.beginPath(); g.arc(ex+er*.15,ey,er*.62,0,6.2832); g.fill();
+  g.fillStyle="#111"; g.beginPath(); g.arc(ex+er*.2,ey,er*.35,0,6.2832); g.fill();
+  g.fillStyle="#fff"; g.beginPath(); g.arc(ex+er*.05,ey-er*.25,er*.15,0,6.2832); g.fill();
+  g.strokeStyle="#6a4a28"; g.lineWidth=S*.02; g.beginPath(); g.arc(rx*.98,ry*.12,S*.035,1.8,4.3); g.stroke();
+}
+  /* ver.2.14：ハリセンボンがときどきのんびり横切る。サメが近づくか、途中で一度ぷくっと膨らむ */
+  let HF=null, nextHari=45000;
+  function startHari(){
+    const dir=Math.random()<.5?1:-1, S=Math.min(64,W*.17);
+    HF={S:S,dir:dir,x:dir>0?-S:W+S,y:H*(.25+.6*Math.random()),y0:0,t:0,pf:0,want:0,hold:0,mid:W*(.3+.4*Math.random()),done:0};
+    HF.y0=HF.y;
+  }
+  function stepHari(dt){
+    const f=HF; f.t+=dt;
+    const near=SH && Math.hypot(SH.x-f.x,SH.y-f.y)<SH.L*.9;
+    if(!f.done && (f.dir>0?f.x>f.mid:f.x<f.mid)){ f.done=1; f.hold=200; }
+    if(near) f.hold=Math.max(f.hold,60);
+    if(f.hold>0){ f.hold-=dt; f.want=1; } else f.want=0;
+    f.pf+=(f.want-f.pf)*(f.want?.12:.03)*dt; if(f.pf<0) f.pf=0;
+    const sp=(.55-.4*f.pf)*(near?1.6:1);
+    f.x+=f.dir*sp*dt; f.y=f.y0+Math.sin(f.t*.03)*8;
+    if(f.dir>0?f.x>W+f.S*1.5:f.x<-f.S*1.5) HF=null;
+  }
+  function drawHari(){
+    const f=HF; ctx.setTransform(dpr*f.dir,0,0,dpr,f.x*dpr,f.y*dpr); ctx.globalAlpha=.85;
+    hariShape(ctx,f.S,f.pf,f.t*.15); ctx.globalAlpha=1;
+  }
+  window._gbHari=()=>{ startHari(); };   // 見本の確認用
   function drawFish(f){
     const sp=SP[f.kind][((f.ph/6.2832%1+1)%1*FR)|0], k=K[f.kind], sc=f.s*34/BL*(1), c=Math.cos(f.a), sn=Math.sin(f.a), m=dpr*sc;
     ctx.globalAlpha=k.al;
@@ -5797,6 +5854,7 @@ function sharkShape(g,L,ph){
     const dt=Math.min(2,(ts-last)/16.7||1); last=ts; t+=dt*.01;
     nextSlow-=dt*16.7; if(nextSlow<=0){ startBig(false); nextSlow=9000+Math.random()*4000; }
     nextFast-=dt*16.7; if(nextFast<=0){ startBig(true); nextFast=19000+Math.random()*8000;   /* ver.2.12：横に流れる大群は少し減らす */ }
+    if(!HF){ nextHari-=dt*16.7; if(nextHari<=0){ startHari(); nextHari=45000; } } else stepHari(dt);
     if(!SH){ nextShark-=dt*16.7; if(nextShark<=0){ if(U) nextShark=8000; else { startShark(); nextShark=30000; } } } else stepShark(dt);
     if(!U){ nextUzu-=dt*16.7; if(nextUzu<=0){ startUzu(); nextUzu=60000; } } else stepUzu(dt);
     const gx=W*.5+Math.cos(t*.6)*W*.4, gy=H*.6+Math.sin(t*.8)*H*.28;
@@ -5822,6 +5880,7 @@ function sharkShape(g,L,ph){
     for(const b of B){ b.y-=b.v*dt; b.x+=Math.sin(t*20+b.r)*.15; if(b.y<-6){ b.y=H+6; b.x=Math.random()*W; }
       ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.28); ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=1; ctx.stroke(); ctx.fillStyle="rgba(255,255,255,.25)"; ctx.fill(); }
     F.forEach(drawFish);
+    if(HF) drawHari();
     ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1;
     requestAnimationFrame(step);
   }

@@ -531,7 +531,7 @@ body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.19（2026-12-01）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.20（2026-12-01）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6145,6 +6145,100 @@ function jinDraw(g,J,ph,dir){   // 尾を左右に振る（横から見ると、
     ctx.globalAlpha=1;
   }
   window._gbJin=()=>{ startJin(); };   // 見本の確認用
+  /* ver.2.20：ペンギンの群れが、小魚の群れに飛び込んで襲う。小魚は逃げまどい、ときどき食べられる */
+  let PG=null, nextPeng=45000, PSP=null;   // 最初は45秒後、その後は2分ごと（魚偏を見ている時間だけ数える）
+  function pengSprites(){   // ペンギン（横向き・右向き）を、羽ばたき8コマで先に描いておく
+    const out=[], S=3, Lp=72, w=Math.ceil(Lp*1.3), h=Math.ceil(Lp*.9);
+    for(let f=0;f<8;f++){
+      const c=document.createElement("canvas"); c.width=w*S; c.height=h*S; const g=c.getContext("2d"); g.scale(S,S); g.translate(w*.5,h*.5);
+      const fl=Math.sin(f/8*6.2832);
+      // 足と尾
+      g.fillStyle="#2a2a2e"; g.beginPath(); g.moveTo(-Lp*.42,-Lp*.02); g.lineTo(-Lp*.56,Lp*.0); g.lineTo(-Lp*.42,Lp*.05); g.fill();
+      g.fillStyle="#e7a07c"; g.beginPath(); g.ellipse(-Lp*.43,Lp*.08,Lp*.07,Lp*.025,.3,0,6.28); g.fill();
+      // 体（背は黒、腹は白）
+      const body=()=>{ g.beginPath(); g.moveTo(Lp*.36,-Lp*.02); g.bezierCurveTo(Lp*.3,-Lp*.17,-Lp*.1,-Lp*.2,-Lp*.44,-Lp*.04); g.quadraticCurveTo(-Lp*.47,Lp*.02,-Lp*.4,Lp*.06); g.bezierCurveTo(-Lp*.1,Lp*.2,Lp*.26,Lp*.15,Lp*.36,Lp*.03); g.closePath(); };
+      body(); g.fillStyle="#f5f6f4"; g.fill();
+      g.save(); body(); g.clip();
+      const bg=g.createLinearGradient(0,-Lp*.2,0,Lp*.05); bg.addColorStop(0,"#15171c"); bg.addColorStop(1,"#2b313a");
+      g.fillStyle=bg; g.beginPath(); g.moveTo(Lp*.4,-Lp*.3); g.lineTo(Lp*.4,Lp*.0); g.bezierCurveTo(Lp*.2,-Lp*.02,-Lp*.1,Lp*.07,-Lp*.5,Lp*.04); g.lineTo(-Lp*.5,-Lp*.3); g.fill();
+      const sh=g.createLinearGradient(0,Lp*.02,0,Lp*.17); sh.addColorStop(0,"rgba(0,0,0,0)"); sh.addColorStop(1,"rgba(80,100,120,.25)"); g.fillStyle=sh; g.fillRect(-Lp*.5,0,Lp,Lp*.2);
+      // 首の黄色いもよう
+      const yg=g.createRadialGradient(Lp*.22,Lp*.02,0,Lp*.22,Lp*.02,Lp*.08); yg.addColorStop(0,"rgba(255,196,60,.95)"); yg.addColorStop(1,"rgba(255,196,60,0)");
+      g.fillStyle=yg; g.fillRect(Lp*.1,-Lp*.08,Lp*.25,Lp*.18);
+      g.restore();
+      // くちばし
+      g.fillStyle="#1d1f24"; g.beginPath(); g.moveTo(Lp*.35,-Lp*.04); g.quadraticCurveTo(Lp*.47,-Lp*.02,Lp*.52,Lp*.0); g.quadraticCurveTo(Lp*.45,Lp*.02,Lp*.35,Lp*.025); g.fill();
+      g.strokeStyle="#ef8a3a"; g.lineWidth=.9; g.beginPath(); g.moveTo(Lp*.37,Lp*.012); g.lineTo(Lp*.47,Lp*.006); g.stroke();
+      // 目
+      g.fillStyle="#fff"; g.beginPath(); g.arc(Lp*.28,-Lp*.06,Lp*.022,0,6.28); g.fill();
+      g.fillStyle="#111"; g.beginPath(); g.arc(Lp*.285,-Lp*.06,Lp*.013,0,6.28); g.fill();
+      // つばさ（羽ばたく）
+      g.save(); g.translate(Lp*.1,-Lp*.02); g.rotate(.35+fl*.55);
+      g.fillStyle="#1a1c22"; g.beginPath(); g.moveTo(0,-Lp*.03); g.quadraticCurveTo(-Lp*.18,-Lp*.05,-Lp*.32,Lp*.02); g.quadraticCurveTo(-Lp*.16,Lp*.04,0,Lp*.03); g.fill();
+      g.strokeStyle="rgba(255,255,255,.5)"; g.lineWidth=.7; g.beginPath(); g.moveTo(0,Lp*.03); g.quadraticCurveTo(-Lp*.16,Lp*.04,-Lp*.31,Lp*.02); g.stroke();
+      g.restore();
+      out.push({c:c,w:w,h:h});
+    }
+    return out;
+  }
+  function startPeng(){
+    if(!PSP) PSP=pengSprites();
+    const dir=Math.random()<.5?1:-1, cx=W*(.35+.3*Math.random()), cy=Math.max(200,H*(.38+.3*Math.random())), fish=[], peng=[];
+    const gs=()=>(Math.random()+Math.random()+Math.random()-1.5);
+    for(let i=0;i<170;i++) fish.push({x:cx+gs()*70,y:cy+gs()*40,vx:(Math.random()-.5),vy:(Math.random()-.5),a:0,ph:Math.random()*6.28,s:.26+Math.random()*.06,kind:9});
+    for(let i=0;i<6;i++) peng.push({x:dir>0?-50-i*38-Math.random()*20:W+50+i*38+Math.random()*20,y:cy-140+i*18+Math.random()*30,vx:dir*4.3,vy:1.6,a:dir>0?.35:Math.PI-.35,ph:Math.random()*8,tg:null,re:0,cool:0,gone:0});
+    PG={t:0,dir:dir,cx:cx,cy:cy,gx:cx,gy:cy,fish:fish,peng:peng,bub:[]};
+  }
+  function stepPeng(dt){
+    const P=PG; P.t+=dt*16.7/1000; const T=P.t, F2=P.fish;
+    // 群れの中心と、群れが向かう場所
+    let mx=0,my=0; for(const f of F2){ mx+=f.x; my+=f.y; } if(F2.length){ mx/=F2.length; my/=F2.length; }
+    if(T>15){ P.gx+= -P.dir*3*dt; } else { P.gx=P.cx+Math.sin(T*.7)*30; P.gy=P.cy+Math.cos(T*.5)*20; }
+    for(const f of F2){
+      let ax=(mx-f.x)*.0025+(P.gx-mx)*.002, ay=(my-f.y)*.0035+(P.gy-my)*.002, panic=0;
+      for(const q of P.peng){ if(q.gone) continue; const dx=f.x-q.x, dy=f.y-q.y, d2=dx*dx+dy*dy; if(d2<85*85){ const d=Math.sqrt(d2)||1; ax+=dx/d*(85-d)*.025; ay+=dy/d*(85-d)*.025; panic=1; } }
+      f.vx=(f.vx+ax*dt)*Math.pow(.95,dt); f.vy=(f.vy+ay*dt)*Math.pow(.95,dt);
+      const sp=Math.hypot(f.vx,f.vy), mxs=panic?3.6:(T>15?3:1.4); if(sp>mxs){ f.vx*=mxs/sp; f.vy*=mxs/sp; }
+      f.x+=f.vx*dt; f.y+=f.vy*dt; if(sp>.05) f.a=Math.atan2(f.vy,f.vx); f.ph+=(.6+sp*.5)*dt;
+    }
+    for(const q of P.peng){
+      if(q.gone) continue;
+      q.ph+=.45*dt; q.cool-=dt; q.re-=dt;
+      let tx,ty;
+      if(T>11||!F2.length){ tx=q.x+P.dir*200; ty=-120; }   // 満足して上へ帰っていく
+      else {
+        if(!q.tg||F2.indexOf(q.tg)<0||q.re<=0){ let best=null,bd=1e9; for(let k=0;k<12;k++){ const f=F2[(Math.random()*F2.length)|0], d=Math.hypot(f.x-q.x,f.y-q.y); if(d<bd){bd=d;best=f;} } q.tg=best; q.re=40+Math.random()*40; }
+        tx=q.tg.x; ty=q.tg.y;
+      }
+      const want=Math.atan2(ty-q.y,tx-q.x); let da=want-q.a; while(da>Math.PI) da-=6.2832; while(da<-Math.PI) da+=6.2832;
+      q.a+=Math.max(-.075,Math.min(.075,da))*dt;
+      const v=q.cool>0?3.2:4.6+Math.sin(q.ph*.5)*.6;
+      q.x+=Math.cos(q.a)*v*dt; q.y+=Math.sin(q.a)*v*dt;
+      if(T<=11&&q.tg&&q.cool<=0&&Math.hypot(q.tg.x-q.x,q.tg.y-q.y)<11){   // ぱくっ
+        const k=F2.indexOf(q.tg); if(k>=0) F2.splice(k,1); q.tg=null; q.cool=35;
+        for(let b=0;b<5;b++) P.bub.push({x:q.x,y:q.y,r:1+Math.random()*2,v:.6+Math.random()*.8,l:60});
+      }
+      if(Math.random()<.18*dt) P.bub.push({x:q.x-Math.cos(q.a)*18,y:q.y-Math.sin(q.a)*18,r:.8+Math.random()*1.6,v:.5+Math.random()*.6,l:70});
+      if(T>11&&(q.y<-60||q.x<-80||q.x>W+80)) q.gone=1;
+    }
+    for(let i=P.bub.length-1;i>=0;i--){ const b=P.bub[i]; b.y-=b.v*dt; b.x+=Math.sin(b.y*.1)*.2; b.l-=dt; if(b.l<=0) P.bub.splice(i,1); }
+    if(T>24 || (T>15 && F2.every(f=>f.x<-40||f.x>W+40))) PG=null;
+  }
+  function drawPeng(){
+    const P=PG;
+    for(const f of P.fish) drawFish(f);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    for(const b of P.bub){ ctx.globalAlpha=Math.min(1,b.l/30)*.8; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.28); ctx.strokeStyle="#fff"; ctx.lineWidth=.8; ctx.stroke(); }
+    for(const q of P.peng){
+      if(q.gone) continue;
+      const sp=PSP[((q.ph/6.2832%1+1)%1*8)|0], c=Math.cos(q.a), sn=Math.sin(q.a), m=dpr/3*3;
+      ctx.globalAlpha=.95;
+      if(c<0) ctx.setTransform(c*dpr,sn*dpr,sn*dpr,-c*dpr,q.x*dpr,q.y*dpr); else ctx.setTransform(c*dpr,sn*dpr,-sn*dpr,c*dpr,q.x*dpr,q.y*dpr);
+      ctx.drawImage(sp.c,-sp.w/2,-sp.h/2,sp.w,sp.h);
+    }
+    ctx.globalAlpha=1;
+  }
+  window._gbPeng=()=>{ startPeng(); };   // 見本の確認用
   function drawFish(f){
     const sp=SP[f.kind][((f.ph/6.2832%1+1)%1*FR)|0], k=K[f.kind], sc=f.s*34/BL*(1), c=Math.cos(f.a), sn=Math.sin(f.a), m=dpr*sc;
     ctx.globalAlpha=k.al;
@@ -6159,6 +6253,7 @@ function jinDraw(g,J,ph,dir){   // 尾を左右に振る（横から見ると、
     nextKame-=dt*16.7; if(nextKame<=0){ startGuest("kame"); nextKame=50000; }
     nextManbo-=dt*16.7; if(nextManbo<=0){ startGuest("manbo"); nextManbo=60000; }
     stepGuests(dt);
+    if(!PG){ nextPeng-=dt*16.7; if(nextPeng<=0){ if(U||JN) nextPeng=8000; else { startPeng(); nextPeng=120000; } } } else stepPeng(dt);
     if(!JN){ nextJin-=dt*16.7; if(nextJin<=0){ startJin(); nextJin=180000; } } else stepJin(dt);
     if(!HF){ nextHari-=dt*16.7; if(nextHari<=0){ startHari(); nextHari=45000; } } else stepHari(dt);
     if(!SH){ nextShark-=dt*16.7; if(nextShark<=0){ if(U) nextShark=8000; else { startShark(); nextShark=30000; } } } else stepShark(dt);
@@ -6188,6 +6283,7 @@ function jinDraw(g,J,ph,dir){   // 尾を左右に振る（横から見ると、
     F.forEach(drawFish);
     drawGuests();
     if(HF) drawHari();
+    if(PG) drawPeng();
     if(JN) drawJin();   // ジンベイザメはいちばん手前（ほかの魚はすべて後ろ）
     ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1;
     requestAnimationFrame(step);

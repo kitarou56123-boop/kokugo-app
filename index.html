@@ -531,7 +531,7 @@ body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.17（2026-12-01）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.18（2026-12-01）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6018,6 +6018,133 @@ function manboShape(g,S,ph){   // マンボウ（横から、右向き）。S=�
     ctx.globalAlpha=1;
   }
   window._gbGuest=(k)=>{ startGuest(k); };   // 見本の確認用
+function jinMake(L,dpr){   // L=全長（点）。右向き、原点は体の中心
+  const sc=L*dpr, W0=Math.ceil(1.15*sc), H0=Math.ceil(.5*sc), ox=Math.round(.62*sc), oy=Math.round(.25*sc);
+  const cv=document.createElement("canvas"); cv.width=W0; cv.height=H0; const g=cv.getContext("2d");
+  g.setTransform(sc,0,0,sc,ox,oy);
+  let sd=11; const R=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
+  const body=()=>{ g.beginPath();
+    g.moveTo(.5,.002);
+    g.bezierCurveTo(.503,-.022,.475,-.038,.42,-.048);     // 頭は低く細い（横から見ると平たい）
+    g.bezierCurveTo(.3,-.068,.16,-.092,.02,-.103);         // 背中へゆるやかに高くなる（いちばん高いのは背びれの所）
+    g.bezierCurveTo(-.1,-.106,-.25,-.07,-.36,-.034);       // 長く細くなっていく
+    g.lineTo(-.415,-.024); g.lineTo(-.415,.011);           // 尾の付け根（細い）
+    g.bezierCurveTo(-.32,.022,-.16,.062,.0,.07);           // お腹
+    g.bezierCurveTo(.16,.072,.34,.056,.44,.03);            // あご下
+    g.bezierCurveTo(.485,.02,.505,.012,.5,.002); g.closePath(); };
+  const path=(a)=>{ if(typeof a==="function"){ a(); return; } g.beginPath(); g.moveTo(a[0][0],a[0][1]); for(let i=1;i<a.length;i+=2) g.quadraticCurveTo(a[i][0],a[i][1],a[i+1][0],a[i+1][1]); g.closePath(); };
+  const finFill=(a,c0,c1,x0,y0,x1,y1)=>{ path(a); const gr=g.createLinearGradient(x0,y0,x1,y1); gr.addColorStop(0,c0); gr.addColorStop(1,c1); g.fillStyle=gr; g.fill(); };
+  // 奥側の胸びれ
+  finFill(()=>{ g.beginPath(); g.moveTo(.215,.06); g.bezierCurveTo(.19,.09,.15,.115,.118,.124); g.quadraticCurveTo(.1,.128,.108,.112); g.bezierCurveTo(.13,.095,.15,.08,.165,.066); g.closePath(); },"#1b2833","#131d26",0,.06,0,.125);   // 奥の胸びれ（お腹の下に見える）
+  // 尾びれ：普通のサメと同じ形（上が長く大きく、下は短い）
+  const TAIL=()=>{ g.beginPath(); g.moveTo(-.395,-.034);   // うしろのふちは、上の先から下の先まで1本のやわらかい弧
+    g.bezierCurveTo(-.45,-.07,-.54,-.15,-.598,-.228); g.quadraticCurveTo(-.614,-.243,-.607,-.218);
+    g.bezierCurveTo(-.52,-.1,-.488,.0,-.532,.074); g.quadraticCurveTo(-.542,.09,-.526,.084);
+    g.bezierCurveTo(-.48,.06,-.43,.03,-.395,.014); g.closePath(); };
+  finFill(TAIL,"#33475a","#1c2833",-.4,0,-.57,-.1);
+  // 背びれ・第2背びれ・しりびれ・腹びれ
+  const DOR=()=>{ g.beginPath(); g.moveTo(.005,-.102); g.bezierCurveTo(-.03,-.13,-.07,-.175,-.098,-.188); g.quadraticCurveTo(-.115,-.195,-.116,-.178); g.bezierCurveTo(-.118,-.15,-.13,-.115,-.15,-.093); g.closePath(); };
+  finFill(DOR,"#2f4253","#1d2a35",0,-.12,-.08,-.22);
+  finFill([[-.27,-.062],[-.29,-.092],[-.318,-.104],[-.31,-.064],[-.33,-.05]],"#2f4253","#1d2a35",0,-.06,0,-.11);
+  finFill([[-.285,.03],[-.31,.058],[-.335,.07],[-.325,.042],[-.335,.025]],"#3a4c5c","#24323e",0,.03,0,.08);
+  finFill(()=>{ g.beginPath(); g.moveTo(-.1,.062); g.bezierCurveTo(-.12,.085,-.15,.1,-.175,.1); g.quadraticCurveTo(-.19,.098,-.185,.085); g.quadraticCurveTo(-.18,.068,-.18,.054); g.closePath(); },"#3a4c5c","#24323e",0,.08,0,.13);
+  // 体（光は上から：背の上だけ少し明るく、横腹は濃く、腹は白）
+  body(); const gr=g.createLinearGradient(0,-.105,0,.075);
+  gr.addColorStop(0,"#3b5163"); gr.addColorStop(.18,"#2a3b4a"); gr.addColorStop(.55,"#26364a"); gr.addColorStop(.66,"#4e6274"); gr.addColorStop(.74,"#b9c6cf"); gr.addColorStop(.86,"#dfe6ea"); gr.addColorStop(1,"#c3ccd3");
+  g.fillStyle=gr; g.fill();
+  g.save(); body(); g.clip();
+  const bellyY=x=>.022+(x<0? .016+x*.03 : .016*(1-x*2));           // このyより下は白い腹
+  const topY=x=>x>.38? -.096+(x-.38)*.8 : x>-.02? -.096-.03*Math.sin((.38-x)/.4*3.14159*.5) : -.121+(-.02-x)*.22;
+  // 腹とのさかい目をぼかす
+  for(let x=-.42;x<.5;x+=.004){ const y=bellyY(x); const gg=g.createLinearGradient(0,y-.012,0,y+.01); gg.addColorStop(0,"rgba(38,54,72,0)"); gg.addColorStop(.5,"rgba(60,80,98,.35)"); gg.addColorStop(1,"rgba(215,225,230,0)"); g.fillStyle=gg; g.fillRect(x,y-.012,.0045,.022); }
+  // 白い縦じま（細く、うすく）
+  g.strokeStyle="rgba(215,228,235,.32)"; g.lineCap="round";
+  const cols=[]; for(let x=.34;x>-.4;x-=.026) cols.push(x);
+  cols.forEach(x=>{ g.lineWidth=.0022; g.beginPath(); g.moveTo(x,-.12); g.quadraticCurveTo(x-.008,(bellyY(x)-.12)/2,x+.003,bellyY(x)); g.stroke(); });
+  // 横の隆起（3本の明るいすじ）
+  g.lineWidth=.0035;
+  [[-.08,.45],[-.055,.4],[-.028,.32]].forEach(([y0,a])=>{ g.strokeStyle=`rgba(200,218,230,${a})`; g.beginPath(); g.moveTo(.33,y0+.035); g.bezierCurveTo(.12,y0+.004,-.16,y0+.016,-.41,y0*.18); g.stroke(); });
+  // 白い斑点：しまの間に、たてに並ぶ
+  for(let c=0;c<cols.length-1;c++){
+    const xm=(cols[c]+cols[c+1])/2;
+    for(let y=-.12;y<.05;y+=.0125){
+      const x=xm+(R()-.5)*.008, yy=y+(R()-.5)*.006; if(yy>bellyY(x)-.004) continue;
+      const fade=Math.min(1,(bellyY(x)-yy)/.03), tailK=x<-.2? .75:1;
+      g.fillStyle=`rgba(232,240,244,${.85*fade})`; g.beginPath(); g.arc(x,yy,(.0028+R()*.0018)*tailK,0,6.2832); g.fill();
+    }
+  }
+  // 頭は小さな点がびっしり
+  for(let i=0;i<300;i++){ const x=.34+R()*.17, y=-.07+R()*.1; if(y>bellyY(x)-.004) continue; g.fillStyle=`rgba(232,240,244,${.55+R()*.35})`; g.beginPath(); g.arc(x,y,.0012+R()*.0012,0,6.2832); g.fill(); }
+  // 立体感：上のふちの光と、下のふちの影
+  const lt=g.createLinearGradient(0,-.11,0,-.05); lt.addColorStop(0,"rgba(150,200,235,.35)"); lt.addColorStop(1,"rgba(150,200,235,0)"); g.fillStyle=lt; g.fillRect(-.6,-.14,1.2,.07);
+  const sh=g.createLinearGradient(0,.04,0,.075); sh.addColorStop(0,"rgba(50,70,90,0)"); sh.addColorStop(1,"rgba(50,70,90,.4)"); g.fillStyle=sh; g.fillRect(-.6,.04,1.2,.04);
+  g.restore();
+  // ひれにも斑点（背びれ・尾びれの付け根あたり）
+  [DOR,TAIL].forEach((A,k)=>{ g.save(); path(A); g.clip(); for(let i=0;i<(k?90:60);i++){ const x=k? -.4-R()*.2 : .0-R()*.15, y=k? -.2+R()*.27 : -.19+R()*.1; g.fillStyle="rgba(225,235,240,.55)"; g.beginPath(); g.arc(x,y,.0016+R()*.0016,0,6.2832); g.fill(); } g.restore(); });
+  // えら穴（5本、胸びれの上）
+  g.strokeStyle="rgba(15,24,32,.6)"; g.lineWidth=.0028;
+  for(let i=0;i<5;i++){ const x=.33-i*.016; g.beginPath(); g.moveTo(x,-.045+i*.003); g.quadraticCurveTo(x-.01,.0,x-.003,.038-i*.003); g.stroke();
+    g.strokeStyle="rgba(190,210,220,.25)"; g.beginPath(); g.moveTo(x+.003,-.045+i*.003); g.quadraticCurveTo(x-.007,.0,x,.038-i*.003); g.stroke(); g.strokeStyle="rgba(15,24,32,.6)"; }
+  // 口（頭の先に横長）と目
+  g.strokeStyle="#10171d"; g.lineWidth=.006; g.beginPath(); g.moveTo(.502,.003); g.quadraticCurveTo(.48,.012,.445,.013); g.stroke();
+  g.strokeStyle="rgba(200,215,225,.35)"; g.lineWidth=.003; g.beginPath(); g.moveTo(.498,.009); g.quadraticCurveTo(.476,.018,.447,.019); g.stroke();
+  g.fillStyle="#0b1116"; g.beginPath(); g.ellipse(.445,-.016,.005,.0038,0,0,6.2832); g.fill();
+  g.fillStyle="rgba(255,255,255,.55)"; g.beginPath(); g.arc(.446,-.0172,.0013,0,6.2832); g.fill();
+  // 手前の胸びれ（大きく後ろへ反る）
+  const PEC=()=>{ g.beginPath(); g.moveTo(.29,.028);   // 手前の胸びれ：えらの後ろから、ほぼ後ろ向きに大きく張り出す（先は丸い）
+    g.bezierCurveTo(.23,.04,.16,.06,.112,.078); g.bezierCurveTo(.088,.087,.09,.112,.115,.108);
+    g.bezierCurveTo(.16,.1,.215,.08,.25,.058); g.closePath(); };
+  finFill(PEC,"#3c5163","#1f2b36",0,.03,0,.095);
+  g.strokeStyle="rgba(170,200,220,.45)"; g.lineWidth=.003; g.beginPath(); g.moveTo(.285,.03); g.bezierCurveTo(.23,.042,.16,.062,.114,.079); g.stroke();   // 胸びれの上のふちに光
+  g.save(); path(PEC); g.clip(); for(let i=0;i<35;i++){ const x=.11+R()*.18, y=.03+R()*.07; g.fillStyle="rgba(225,235,240,.6)"; g.beginPath(); g.arc(x,y,.0016+R()*.0016,0,6.2832); g.fill(); }
+  const pl=g.createLinearGradient(0,.045,0,.075); pl.addColorStop(0,"rgba(150,190,215,.3)"); pl.addColorStop(1,"rgba(150,190,215,0)"); g.fillStyle=pl; g.fillRect(.1,.02,.2,.05); g.restore();
+  // 肌のざらつきと、水の青み
+  g.setTransform(1,0,0,1,0,0);
+  const im=g.getImageData(0,0,W0,H0), d=im.data;
+  for(let k=0;k<d.length;k+=4){ if(!d[k+3]) continue; const n=(Math.random()-.5)*14; d[k]=Math.max(0,Math.min(255,d[k]*.9+n)); d[k+1]=Math.max(0,Math.min(255,d[k+1]*.97+n+4)); d[k+2]=Math.max(0,Math.min(255,d[k+2]*1.02+n+10)); }
+  g.putImageData(im,0,0);
+  const cvD=document.createElement("canvas"); cvD.width=W0; cvD.height=H0; const gd=cvD.getContext("2d");   // 尾がこちら・向こうへ向いた時の暗い絵
+  gd.drawImage(cv,0,0); gd.globalCompositeOperation="source-atop"; gd.fillStyle="rgba(5,15,28,.75)"; gd.fillRect(0,0,W0,H0);
+  return {cv,cvD,W0,H0,ox,oy,L,dpr};
+}
+function jinDraw(g,J,ph,dir){   // 尾を左右に振る（横から見ると、尾が縮んだり伸びたりし、向きが変わると暗くなる）
+  const n=120, sw=J.W0/n, d=J.dpr, L=J.L, A=.45;
+  let cur=(J.W0-J.ox)/d;
+  for(let i=n-1;i>=0;i--){
+    const sx=i*sw, xu=(sx+sw/2-J.ox)/(L*d), u=Math.max(0,(.36-xu)/.9);
+    const head=xu>.15? .1*Math.cos(ph+.8)*(xu-.15)/.35 : 0;            // 頭もわずかに振れる（反動）
+    const slope=A*(2*u*Math.sin(ph-u*3)-3*u*u*Math.cos(ph-u*3))/.9+head;
+    const c=Math.cos(Math.atan(slope)), pw=(sw/d)*c;
+    g.drawImage(J.cv,sx,0,sw+1,J.H0,cur-pw,-J.oy/d,pw+.6,J.H0/d);
+    const dk=Math.min(.85,(1-c)*2.6);
+    if(dk>.02){ const a0=g.globalAlpha; g.globalAlpha=a0*dk; g.drawImage(J.cvD,sx,0,sw+1,J.H0,cur-pw,-J.oy/d,pw+.6,J.H0/d); g.globalAlpha=a0; }
+    cur-=pw;
+  }
+}
+  /* ver.2.18：レアな巨大ジンベイザメ。頭が画面から消えても尾はまだ入ってこないほど大きい。ほかの魚はすべてジンベイの後ろを泳ぐ */
+  let JN=null, JS=null, nextJin=20000;   // 最初は20秒後、その後は3分ごと（魚偏を見ている時間だけ数える）
+  function startJin(){
+    const L=Math.max(W*3.5,1000), dir=Math.random()<.5?1:-1, jd=Math.min(dpr,1.5);   // 全長は画面の幅の約3.5倍
+    if(!JS||JS.L!==L||JS.dpr!==jd) JS=jinMake(L,jd);
+    JN={L:L,dir:dir,x:dir>0?-.52*L-10:W+.52*L+10,y0:H*(.32+.4*Math.random()),t:0,v:(W+1.15*L+10)/540,
+      pf:[[.36,.085,4],[.31,.1,0],[.27,.092,4],[.2,.11,4],[.06,.105,0],[.01,.118,4],[-.04,.1,4],[.44,.055,0]].map(([x,y,k])=>({x,y,k,ph:Math.random()*6.28,o:Math.random()*6.28}))};   // おなかの下について泳ぐ小魚   // 9秒ほどで通り抜ける
+  }
+  function stepJin(dt){
+    const j=JN; j.t+=dt; j.x+=j.dir*j.v*(1+.28*Math.sin(j.t*.06))*dt;   // 尾のひとかきごとに少し進む
+    if(j.dir>0? j.x-.63*j.L>W : j.x+.63*j.L<0) JN=null;
+  }
+  function drawJin(){
+    const j=JN, y=j.y0+Math.sin(j.t*.012)*45;
+    ctx.setTransform(dpr*j.dir,0,0,dpr,j.x*dpr,y*dpr); ctx.rotate(Math.sin(j.t*.012+1)*.065); ctx.globalAlpha=.97;
+    jinDraw(ctx,JS,j.t*.03,j.dir);   // 尾はゆったり左右に振る
+    for(const f of j.pf){   // ジンベイについて泳ぐ小魚（ジンベイより手前）
+      f.ph+=.35; const sp=SP[f.k][((f.ph/6.2832%1+1)%1*FR)|0], sc=.42;
+      const fx=f.x*j.L+Math.sin(j.t*.02+f.o)*8, fy=f.y*j.L+Math.sin(j.t*.031+f.o)*5;
+      ctx.globalAlpha=.9; ctx.save(); ctx.translate(fx,fy); ctx.rotate(Math.sin(j.t*.02+f.o)*.12); ctx.scale(sc,sc); ctx.drawImage(sp.c,-sp.w/2,-sp.h/2,sp.w,sp.h); ctx.restore();
+    }
+    ctx.globalAlpha=1;
+  }
+  window._gbJin=()=>{ startJin(); };   // 見本の確認用
   function drawFish(f){
     const sp=SP[f.kind][((f.ph/6.2832%1+1)%1*FR)|0], k=K[f.kind], sc=f.s*34/BL*(1), c=Math.cos(f.a), sn=Math.sin(f.a), m=dpr*sc;
     ctx.globalAlpha=k.al;
@@ -6032,6 +6159,7 @@ function manboShape(g,S,ph){   // マンボウ（横から、右向き）。S=�
     nextKame-=dt*16.7; if(nextKame<=0){ startGuest("kame"); nextKame=40000; }
     nextManbo-=dt*16.7; if(nextManbo<=0){ startGuest("manbo"); nextManbo=60000; }
     stepGuests(dt);
+    if(!JN){ nextJin-=dt*16.7; if(nextJin<=0){ startJin(); nextJin=180000; } } else stepJin(dt);
     if(!HF){ nextHari-=dt*16.7; if(nextHari<=0){ startHari(); nextHari=45000; } } else stepHari(dt);
     if(!SH){ nextShark-=dt*16.7; if(nextShark<=0){ if(U) nextShark=8000; else { startShark(); nextShark=30000; } } } else stepShark(dt);
     if(!U){ nextUzu-=dt*16.7; if(nextUzu<=0){ startUzu(); nextUzu=60000; } } else stepUzu(dt);
@@ -6060,6 +6188,7 @@ function manboShape(g,S,ph){   // マンボウ（横から、右向き）。S=�
     F.forEach(drawFish);
     drawGuests();
     if(HF) drawHari();
+    if(JN) drawJin();   // ジンベイザメはいちばん手前（ほかの魚はすべて後ろ）
     ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1;
     requestAnimationFrame(step);
   }

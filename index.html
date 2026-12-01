@@ -289,6 +289,21 @@ window.addEventListener("load",()=>setTimeout(()=>{ (typeof loadHandModel==="fun
 body.fishbg .tabs #t-more{background:#fff!important;color:#1c3f44!important;border-color:#fff!important}
 body.fishbg .tabs.open #t-more{background:#2f5d62!important;color:#fff!important;border-color:#fff!important}
 </style>
+<style>/* ver.2.10：魚偏では、どのボタン・枠も魚が透けて見えるように半透明にする */
+body.fishbg .tabs button:not(#t-more){background:rgba(255,255,255,.5)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+body.fishbg .tabs button[aria-selected="true"]:not(#t-more){background:rgba(255,255,255,.72)!important}
+body.fishbg .tabs #t-more{background:rgba(255,255,255,.55)!important}
+body.fishbg .tabs.open #t-more{background:rgba(47,93,98,.82)!important}
+body.fishbg .helpbtn,body.fishbg .histbtn{opacity:1;background:rgba(255,255,255,.55)!important}
+body.fishbg .histbtn{background:rgba(47,93,98,.82)!important}
+body.fishbg .fmode{background:rgba(255,255,255,.5)!important}
+body.fishbg .flegend,body.fishbg #fmeta{background:rgba(255,255,255,.5)!important}
+body.fishbg .fbtn{background:rgba(255,255,255,.5)!important}
+body.fishbg .fbtn.c-shell{background:rgba(233,241,249,.58)!important}
+body.fishbg .fbtn.c-part{background:rgba(232,244,237,.58)!important}
+body.fishbg .fbtn.c-ani{background:rgba(249,241,217,.6)!important}
+body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
+</style>
 </head>
 <body>
 <style>
@@ -516,7 +531,7 @@ body.fishbg .tabs.open #t-more{background:#2f5d62!important;color:#fff!important
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.9（2026-12-01）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.10（2026-12-01）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -5647,7 +5662,8 @@ function radicalOf(k){
     {c:["#14504f","#4b9a98","#e2f0ee"],fin:"#1e6a68",slim:.15,al:.72},
     {c:["#5fc4cf","#a6e0e0","#e6f6f3"],fin:"#59b7c9",slim:.27,al:.3},
     {c:["#5b8fd6","#a9c6ee","#e8f0fb"],fin:"#6aa0e0",slim:.27,al:.3},
-    {c:["#a79be0","#cfc8f2","#eeeafa"],fin:"#9a8fdc",slim:.27,al:.3}
+    {c:["#a79be0","#cfc8f2","#eeeafa"],fin:"#9a8fdc",slim:.27,al:.3},
+    {c:["#1f4c78","#9fbcd2","#eef4f8"],fin:"#2d5f8c",slim:.17,al:.72}   // 9：イワシ（渦を巻く大群用）
   ];
   const FR=8, BL=40, SP=[];   // 魚の絵：種類ごとに、尾の振れ方を8コマ
   function sprite(k,wag){
@@ -5681,6 +5697,46 @@ function radicalOf(k){
       b.dir=dir; b.wob=Math.random()*6.28; b.a=dir>0?0:Math.PI; big.push(b);
     }
   }
+  /* ver.2.10：イワシの莫大な大群が、本当にたまに現れて渦を巻く（長く魚偏を見ていると出会える程度） */
+  let U=null, nextUzu=90000;   // 1分30秒ごと（魚偏を見ている時間だけ数える）
+  function startUzu(){
+    const n=Math.min(1400,Math.round(W*H/180)), R=Math.min(W*.47,H*.3), rot=Math.random()<.5?1:-1, phi=Math.random()*6.2832, ex=Math.cos(phi), ey=Math.sin(phi), off=Math.hypot(W,H)*.85;   // 右・左・上・下・斜め、どこからでも入ってくる
+    const cx=W*.5, cy=Math.max(170,H*.52), fish=[];
+    for(let i=0;i<n;i++){
+      const q=Math.random(), r=R*(.42+.58*Math.sqrt(q)), th=Math.random()*6.2832;
+      const back=off+60+Math.random()*W*.9, side=(Math.random()-.5)*R*1.4; const sx=cx-ex*back-ey*side, sy=cy-ey*back+ex*side;
+      fish.push({kind:9,x:sx,y:sy,px:sx,py:sy,a:phi,ph:Math.random()*6.28,s:.24+Math.random()*.08,
+        r:r,th:th,tz:(Math.random()-.5)*R*.3,k:.025+Math.random()*.05,om:(1.9-1.1*r/R)*(.9+Math.random()*.2)});
+    }
+    U={t:0,rot:rot,ex:ex,ey:ey,off:off,cx:cx,cy:cy,R:R,f:fish};
+  }
+  function ease(x){ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); }
+  function stepUzu(dt){
+    const u=U; u.t+=dt*16.7/1000; const T=u.t;
+    // 群れの中心：横から入って（0〜5秒）真ん中で渦を巻き（〜19秒）反対側へ抜ける（〜25秒）
+    const m=T<5? -(1-ease(T/5)) : T<19? 0 : ease((T-19)/6);
+    const ccx=u.cx+u.ex*u.off*m, ccy=u.cy+u.ey*u.off*m+Math.sin(T*.5)*12, tilt=.62+.1*Math.sin(T*.3);
+    let alive=0;
+    for(const f of u.f){
+      const ang=f.th+f.om*T*u.rot;
+      const tx=ccx+Math.cos(ang)*f.r, ty=ccy+Math.sin(ang)*f.r*tilt+f.tz;
+      f.px=f.x; f.py=f.y; const kk=1-Math.pow(1-f.k,dt);
+      f.x+=(tx-f.x)*kk; f.y+=(ty-f.y)*kk;
+      const vx=f.x-f.px, vy=f.y-f.py; if(vx*vx+vy*vy>.01) f.a=Math.atan2(vy,vx);
+      f.depth=Math.sin(ang);   // 手前ほど少し大きく濃く
+      f.ph+=(.5+Math.hypot(vx,vy)*.15)*dt;
+      if(f.x>-80&&f.x<W+80&&f.y>-80&&f.y<H+80) alive++;
+    }
+    if(T>26||(T>20&&!alive)) U=null;
+  }
+  function drawUzu(){
+    for(const f of U.f){
+      if(f.x<-40||f.x>W+40||f.y<-40||f.y>H+40) continue;
+      const s0=f.s; f.s=s0*(1+.25*f.depth); const k=K[9], al=k.al; k.al=al*(.7+.3*(f.depth+1)/2);
+      drawFish(f); f.s=s0; k.al=al;
+    }
+  }
+  window._gbUzu=()=>{ startUzu(); };   // 見本の確認用
   function drawFish(f){
     const sp=SP[f.kind][((f.ph/6.2832%1+1)%1*FR)|0], k=K[f.kind], sc=f.s*34/BL*(1), c=Math.cos(f.a), sn=Math.sin(f.a), m=dpr*sc;
     ctx.globalAlpha=k.al;
@@ -5692,6 +5748,7 @@ function radicalOf(k){
     const dt=Math.min(2,(ts-last)/16.7||1); last=ts; t+=dt*.01;
     nextSlow-=dt*16.7; if(nextSlow<=0){ startBig(false); nextSlow=9000+Math.random()*4000; }
     nextFast-=dt*16.7; if(nextFast<=0){ startBig(true); nextFast=14000+Math.random()*6000; }
+    if(!U){ nextUzu-=dt*16.7; if(nextUzu<=0){ startUzu(); nextUzu=90000; } } else stepUzu(dt);
     const gx=W*.5+Math.cos(t*.6)*W*.4, gy=H*.6+Math.sin(t*.8)*H*.28;
     for(const f of F){
       let cx=0,cy=0,ax=0,ay=0,sx=0,sy=0,n=0;
@@ -5708,6 +5765,7 @@ function radicalOf(k){
     big=big.filter(b=>b.dir>0?b.x<W+80:b.x>-80);
     ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
     big.forEach(drawFish);
+    if(U) drawUzu();
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1;
     for(const b of B){ b.y-=b.v*dt; b.x+=Math.sin(t*20+b.r)*.15; if(b.y<-6){ b.y=H+6; b.x=Math.random()*W; }
       ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.28); ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=1; ctx.stroke(); ctx.fillStyle="rgba(255,255,255,.25)"; ctx.fill(); }

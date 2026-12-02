@@ -581,7 +581,7 @@ body.engbg #eq{background:rgba(255,255,255,.75)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.43（2026-12-02）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.44（2026-12-02）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6897,7 +6897,19 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
    ["Rome was not built in a day.","ローマは一日にして成らず"],
    ["No pain, no gain.","苦労なくして得るものなし"],
    ["Easier said than done.","言うは易く行うは難し"],
-   ["Two heads are better than one.","三人寄れば文殊の知恵"]];   /* 英語の格言20個（英語, 日本語訳） */
+   ["Two heads are better than one.","三人寄れば文殊の知恵"],
+   ["Look before you leap.","転ばぬ先の杖"],
+   ["Strike while the iron is hot.","鉄は熱いうちに打て"],
+   ["Birds of a feather flock together.","類は友を呼ぶ"],
+   ["All's well that ends well.","終わりよければすべてよし"],
+   ["The early bird catches the worm.","早起きは三文の徳"],
+   ["Even Homer sometimes nods.","猿も木から落ちる"],
+   ["A friend in need is a friend indeed.","まさかの時の友こそ真の友"],
+   ["Don't count your chickens before they hatch.","捕らぬ狸の皮算用"],
+   ["It is no use crying over spilt milk.","覆水盆に返らず"],
+   ["Many hands make light work.","人手が多ければ仕事は楽になる"]];   /* 英語の格言30個（英語, 日本語訳） */
+  /* ver.2.44：格言は「情報提供先一覧」より下だけに書く（画面の字と重ねない） */
+  const topY=()=>{ const e=document.querySelector(".credx"); return e?Math.max(0,e.getBoundingClientRect().bottom+22):H*.6; };
   let pi=R()*PH.length|0;
   function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); }
   function mkD(){ return { x:R()*W, y:R()*H, r:1+R()*1.6, vx:(R()-.5)*5, vy:-2+R()*5, ph:R()*6.28, tw:.3+R()*.6 }; }
@@ -6916,11 +6928,13 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     for(const it of items){ const add=it.slot+(lines[lines.length-1].length?sp:0); if(cw+add>maxw&&lines[lines.length-1].length){ lines.push([]); cw=0; } lines[lines.length-1].push(it); cw+=it.slot+(lines[lines.length-1].length>1?sp:0); }
     const lw=lines.map(L=>L.reduce((s,it,i)=>s+it.slot+(i?sp:0),0)); const tw=Math.max(...lw);
     const lh=fs*1.35, h=lh*lines.length+fs*1.2;
-    const x=W*.05+R()*Math.max(0,W*.9-tw); const y=H*(.58+R()*Math.max(0,.36-h/H));
-    if(ws.some(o=>!(y+h<o.y-fs||y-fs>o.y+o.h))) return null;
+    const rot=(-3+R()*2)*Math.PI/180, lift=tw*Math.sin(-rot)+fs*1.1;   /* 右肩が上がる分も見込む */
+    const T=topY(), room=H-12-T-lift-h; if(room<0) return null;
+    const x=W*.05+R()*Math.max(0,W*.9-tw); const y=T+lift+R()*room;
+    if(ws.some(o=>!(y+h<o.y-o.lift||y-lift>o.y+o.h))) return null;
     const total=lw.reduce((a,b)=>a+b,0);
-    return { lines, lw, total, ja, fs, sp, x, y, h, lh, rot:(-3+R()*2)*Math.PI/180, age:0, wr:Math.max(3.5,en.length*.12), hold:6+R()*3, fade:3 }; }
-  function drawW(o){ const p=Math.min(1,o.age/o.wr); let a=1; const end=o.wr+o.hold; if(o.age>end) a=Math.max(0,1-(o.age-end)/o.fade);
+    return { lines, lw, total, ja, fs, sp, x, y, h, lh, rot, lift, k:1, age:0, wr:Math.max(3.5,en.length*.12), hold:6+R()*3, fade:3 }; }
+  function drawW(o){ const p=Math.min(1,o.age/o.wr); let a=o.k; const end=o.wr+o.hold; if(o.age>end) a=Math.max(0,1-(o.age-end)/o.fade);
     let left=o.total*p; cx.save(); cx.translate(o.x,o.y); cx.rotate(o.rot); let pen=null;
     o.lines.forEach((L,li)=>{ const by=li*o.lh; let x=0; const show=Math.max(0,Math.min(o.lw[li],left)); left-=o.lw[li];
       if(show<=0) return;
@@ -6935,7 +6949,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
   function step(t){ const dt=Math.min(.05,(t-last)/1000); last=t; clock+=dt; beamT+=dt; cx.clearRect(0,0,W,H);
     beam();
     if(clock>nextW && ws.length<3){ const o=mkW(); if(o) ws.push(o); nextW=clock+4+R()*3; }
-    ws=ws.filter(o=>{ o.age+=dt; drawW(o); return o.age<o.wr+o.hold+o.fade; });
+    const T=topY(); ws=ws.filter(o=>{ o.age+=dt; if(o.y-o.lift<T) o.k=Math.max(0,o.k-dt*3); drawW(o); return o.k>0&&o.age<o.wr+o.hold+o.fade; });   /* 検索結果などで画面の字が下に伸びてきたら、重なる格言はすぐ消す */
     for(const d of dust){ d.ph+=d.tw*dt; d.x+=(d.vx+Math.sin(d.ph)*3)*dt; d.y+=(d.vy+Math.cos(d.ph*.7)*2)*dt;
       if(d.x<-5) d.x=W+5; if(d.x>W+5) d.x=-5; if(d.y<-5) d.y=H+5; if(d.y>H+5) d.y=-5;
       const b=beamA(d.x,d.y); const a=(.12+.75*b)*(.6+.4*Math.sin(d.ph*2)); if(a<.05) continue;

@@ -351,6 +351,13 @@ body.engbg #eq{background:rgba(255,255,255,.75)!important}
 :root[data-theme="dark"] body.engbg .tabs button:not(#t-more),:root[data-theme="dark"] body.engbg .helpbtn,:root[data-theme="dark"] body.engbg #eq{background:rgba(30,38,43,.62)!important}
 :root[data-theme="dark"] body.engbg .tabs button[aria-selected="true"]:not(#t-more),:root[data-theme="dark"] body.engbg .tabs.open #t-more,:root[data-theme="dark"] body.engbg .histbtn{background:var(--accent)!important}
 </style>
+<style>/* ver.2.46：夜（18:30〜6:00）は、月の出た夜桜ライトアップ */
+html:root body.kotbg.kotnight{background:radial-gradient(ellipse 90% 40% at 72% 108%,rgba(255,168,120,.30),rgba(255,168,120,0) 70%),radial-gradient(ellipse 70% 30% at 15% 106%,rgba(255,150,180,.20),rgba(255,150,180,0) 70%),linear-gradient(180deg,#070b1f 0%,#11153a 40%,#211a3c 75%,#33213c 100%)!important;background-attachment:fixed!important}
+html:root body.kotbg.kotnight #sakuraTree{background-image:url("sakura-tree-night.webp");filter:none}
+html:root body.kotbg.kotnight #kq,html:root body.kotbg.kotnight .kitem{background:rgba(16,18,40,.78)!important}
+html:root body.kotbg.kotnight #p-kot,html:root body.kotbg.kotnight h1.logo .tag{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6)}
+html:root body.kotbg.kotnight .tabs button:not(#t-more),html:root body.kotbg.kotnight .helpbtn,html:root body.kotbg.kotnight .kmodes button[aria-pressed="false"],html:root body.kotbg.kotnight .krows button[aria-pressed="false"]{background:rgba(20,22,48,.55)!important}
+</style>
 </head>
 <body>
 <style>
@@ -581,7 +588,7 @@ body.engbg #eq{background:rgba(255,255,255,.75)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.45（2026-12-02）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.46（2026-12-03）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6831,8 +6838,13 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
 /* ver.2.42：ことわざ・四字熟語は、静かで幻想的な桜（花びら・光の粒・霞） */
 (function(){
   const cv=document.getElementById("sakura"); if(!cv) return;
-  const cx=cv.getContext("2d"); let W=0,H=0,dpr=1,ps=[],lt=[],mi=[],raf=0,running=false,last=0;
+  const cx=cv.getContext("2d"); let W=0,H=0,dpr=1,ps=[],lt=[],mi=[],st=[],raf=0,running=false,last=0,clk=0,chk=0,night=false,themed=false;
   const R=Math.random;
+  /* ver.2.46：夕方18時30分〜朝6時は、月の出た夜桜ライトアップに切り替える */
+  const nightNow=()=>{ const d=new Date(), m=d.getHours()*60+d.getMinutes(); return m>=18*60+30||m<6*60; };
+  function applyNight(){ const on=document.body.classList.contains("kotbg")&&nightNow(); document.body.classList.toggle("kotnight",on); night=on; const h=document.documentElement;
+    if(on&&!h.hasAttribute("data-theme")){ h.setAttribute("data-theme","dark"); themed=true; }   /* 夜は画面の字を夜用の明るい色に */
+    else if(!on&&themed){ h.removeAttribute("data-theme"); themed=false; } }
   function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); }
   function mkP(top){ const s=6+R()*6; return { x0:R()*W, x:0, y:top?-20-R()*H*.4:R()*H, s, vy:8.5+R()*8.5+s*.5, sw:20+R()*30, sp:.25+R()*.4, ph:R()*6.28,
     rot:R()*6.28, vr:(R()-.5)*.6, fl:R()*6.28, vf:.6+R()*1.1, c:["#f6c3d1","#f3b2c5","#f9d3dd"][R()*3|0], a:.5+R()*.3, g:0 }; }
@@ -6840,29 +6852,41 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
   function mkM(i){ return { x:R()*W, y:H*(.15+i*.22+R()*.08), rx:W*(.55+R()*.4), ry:40+R()*50, vx:(4+R()*5)*(R()<.5?-1:1), a:.18+R()*.12 }; }
   function init(){ size(); ps=[]; lt=[]; mi=[];
     const n=Math.round(Math.min(22,Math.max(11,W*H/16000)));   /* ver.2.45：花びらを少し増やす */ for(let i=0;i<n;i++) ps.push(mkP(false));
-    for(let i=0;i<22;i++) lt.push(mkL(true)); for(let i=0;i<4;i++) mi.push(mkM(i)); }
-  function mist(m){ const g=cx.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,`rgba(255,255,255,${m.a*1.6})`); g.addColorStop(.5,`rgba(236,218,236,${m.a*.9})`); g.addColorStop(1,"rgba(236,218,236,0)");
+    for(let i=0;i<22;i++) lt.push(mkL(true)); for(let i=0;i<4;i++) mi.push(mkM(i));
+    st=[]; for(let i=0;i<46;i++) st.push({ x:R()*W, y:R()*H*.55, r:.4+R()*1.1, ph:R()*6.28, tw:.5+R()*1.5 }); }
+  let mc=null,mr=0;
+  function moon(){ const mx=W*.775, my=32, r=Math.min(W,H)*.06;   /* 三日月 */
+    if(!mc||mr!==r){ mr=r; mc=document.createElement("canvas"); const S=Math.ceil(r*2.4); mc.width=mc.height=S*dpr; const c=mc.getContext("2d"); c.scale(dpr,dpr); c.translate(S/2,S/2); c.rotate(-.45);
+      const g=c.createRadialGradient(-r*.5,0,r*.1,0,0,r); g.addColorStop(0,"#fffdf2"); g.addColorStop(.8,"#fbf0cf"); g.addColorStop(1,"#f0dfb2");
+      c.fillStyle=g; c.beginPath(); c.arc(0,0,r,0,6.283); c.fill(); c.globalCompositeOperation="destination-out"; c.beginPath(); c.arc(r*.42,-r*.12,r*.9,0,6.283); c.fill(); }
+    const g=cx.createRadialGradient(mx,my,r*.4,mx,my,r*4); g.addColorStop(0,"rgba(255,244,214,.16)"); g.addColorStop(.4,"rgba(255,244,214,.05)"); g.addColorStop(1,"rgba(255,244,214,0)");
+    cx.fillStyle=g; cx.beginPath(); cx.arc(mx,my,r*4,0,6.283); cx.fill();
+    const S=mc.width/dpr; cx.save(); cx.shadowColor="rgba(255,236,190,.85)"; cx.shadowBlur=r*.9; cx.drawImage(mc,mx-S/2,my-S/2,S,S); cx.restore(); }
+  function stars(dt){ for(const t of st){ t.ph+=t.tw*dt; const a=.25+.6*Math.max(0,Math.sin(t.ph)); cx.fillStyle=`rgba(255,250,235,${a})`; cx.beginPath(); cx.arc(t.x,t.y,t.r,0,6.283); cx.fill(); } }
+  function mist(m){ const g=cx.createRadialGradient(0,0,0,0,0,1); if(night){ g.addColorStop(0,`rgba(200,190,235,${m.a*.45})`); g.addColorStop(.5,`rgba(170,160,220,${m.a*.25})`); g.addColorStop(1,"rgba(170,160,220,0)"); }
+    else { g.addColorStop(0,`rgba(255,255,255,${m.a*1.6})`); g.addColorStop(.5,`rgba(236,218,236,${m.a*.9})`); g.addColorStop(1,"rgba(236,218,236,0)"); }
     cx.save(); cx.translate(m.x,m.y); cx.scale(m.rx,m.ry); cx.fillStyle=g; cx.beginPath(); cx.arc(0,0,1,0,6.283); cx.fill(); cx.restore(); }
   function light(l){ const a=.25+.75*Math.max(0,Math.sin(l.ph)); const r=l.r*6; const g=cx.createRadialGradient(l.x,l.y,0,l.x,l.y,r);
     const c=l.gold?"214,170,80":"226,150,175"; g.addColorStop(0,`rgba(255,252,240,${.95*a})`); g.addColorStop(.18,`rgba(${c},${.75*a})`); g.addColorStop(.45,`rgba(${c},${.22*a})`); g.addColorStop(1,`rgba(${c},0)`);
     cx.fillStyle=g; cx.beginPath(); cx.arc(l.x,l.y,r,0,6.283); cx.fill(); }
   function petal(p){ cx.save(); cx.translate(p.x,p.y); cx.rotate(p.rot); cx.scale(1,Math.max(.18,Math.abs(Math.cos(p.fl))));
-    const s=p.s; if(p.g>0){ cx.shadowColor=`rgba(255,250,240,${p.g})`; cx.shadowBlur=14*p.g; }
-    cx.globalAlpha=Math.min(1,p.a+p.g*.35); cx.fillStyle=p.c; cx.beginPath();
+    const s=p.s; if(p.g>0){ cx.shadowColor=`rgba(255,250,240,${p.g})`; cx.shadowBlur=14*p.g; } else if(night){ cx.shadowColor="rgba(255,175,205,.7)"; cx.shadowBlur=7; }
+    cx.globalAlpha=Math.min(1,p.a+p.g*.35+(night?.15:0)); cx.fillStyle=p.c; cx.beginPath();
     cx.moveTo(0,s); cx.bezierCurveTo(-s*.95,s*.35,-s*.75,-s*.85,-s*.18,-s); cx.lineTo(0,-s*.72); cx.lineTo(s*.18,-s); cx.bezierCurveTo(s*.75,-s*.85,s*.95,s*.35,0,s); cx.fill();
     if(p.g>0){ cx.shadowBlur=0; cx.globalAlpha=p.g*.6; cx.fillStyle="#fff"; cx.beginPath(); cx.ellipse(-s*.15,-s*.1,s*.25,s*.5,0,0,6.283); cx.fill(); }
     cx.restore(); }
-  function step(t){ const dt=Math.min(.05,(t-last)/1000); last=t; cx.clearRect(0,0,W,H);
+  function step(t){ const dt=Math.min(.05,(t-last)/1000); last=t; clk+=dt; if(clk>chk){ chk=clk+20; applyNight(); } cx.clearRect(0,0,W,H);
+    if(night){ stars(dt); moon(); }
     for(const m of mi){ m.x+=m.vx*dt; if(m.x-m.rx>W) m.x=-m.rx; if(m.x+m.rx<0) m.x=W+m.rx; mist(m); }
-    
+    if(night) cx.globalCompositeOperation="lighter";
     for(const l of lt){ l.y-=l.vy*dt; l.x+=l.vx*dt+Math.sin(l.ph*.5)*.15; l.ph+=l.tw*dt; if(l.y<-10) Object.assign(l,mkL(false)); light(l); }
-    
+    cx.globalCompositeOperation="source-over";
     for(const p of ps){ p.ph+=p.sp*dt; p.y+=p.vy*dt; p.x=p.x0+Math.sin(p.ph)*p.sw; p.rot+=p.vr*dt; p.fl+=p.vf*dt;
       if(p.g>0) p.g=Math.max(0,p.g-dt*.8); else if(R()<dt*.06) p.g=1;
       if(p.y>H+20) Object.assign(p,mkP(true)); petal(p); }
     raf=requestAnimationFrame(step); }
-  function sync(){ const on=document.body.classList.contains("kotbg")&&!document.hidden;
-    if(on&&!running){ if(!ps.length) init(); running=true; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(step); }
+  function sync(){ applyNight(); const on=document.body.classList.contains("kotbg")&&!document.hidden;
+    if(on&&!running){ if(!ps.length) init(); chk=clk+20; running=true; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(step); }
     else if(!on&&running){ running=false; cancelAnimationFrame(raf); } }
   new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});
   document.addEventListener("visibilitychange",sync);

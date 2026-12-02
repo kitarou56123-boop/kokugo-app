@@ -581,7 +581,7 @@ body.engbg #eq{background:rgba(255,255,255,.75)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.44（2026-12-02）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.45（2026-12-02）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6834,12 +6834,12 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
   const cx=cv.getContext("2d"); let W=0,H=0,dpr=1,ps=[],lt=[],mi=[],raf=0,running=false,last=0;
   const R=Math.random;
   function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); }
-  function mkP(top){ const s=6+R()*6; return { x0:R()*W, x:0, y:top?-20-R()*H*.4:R()*H, s, vy:7+R()*7+s*.4, sw:20+R()*30, sp:.25+R()*.4, ph:R()*6.28,
+  function mkP(top){ const s=6+R()*6; return { x0:R()*W, x:0, y:top?-20-R()*H*.4:R()*H, s, vy:8.5+R()*8.5+s*.5, sw:20+R()*30, sp:.25+R()*.4, ph:R()*6.28,
     rot:R()*6.28, vr:(R()-.5)*.6, fl:R()*6.28, vf:.6+R()*1.1, c:["#f6c3d1","#f3b2c5","#f9d3dd"][R()*3|0], a:.5+R()*.3, g:0 }; }
   function mkL(any){ return { x:R()*W, y:any?R()*H:H+10, r:1.4+R()*1.8, vy:4+R()*7, vx:(R()-.5)*4, ph:R()*6.28, tw:.4+R()*.8, gold:R()<.55 }; }
   function mkM(i){ return { x:R()*W, y:H*(.15+i*.22+R()*.08), rx:W*(.55+R()*.4), ry:40+R()*50, vx:(4+R()*5)*(R()<.5?-1:1), a:.18+R()*.12 }; }
   function init(){ size(); ps=[]; lt=[]; mi=[];
-    const n=Math.round(Math.min(16,Math.max(8,W*H/22000))); for(let i=0;i<n;i++) ps.push(mkP(false));
+    const n=Math.round(Math.min(22,Math.max(11,W*H/16000)));   /* ver.2.45：花びらを少し増やす */ for(let i=0;i<n;i++) ps.push(mkP(false));
     for(let i=0;i<22;i++) lt.push(mkL(true)); for(let i=0;i<4;i++) mi.push(mkM(i)); }
   function mist(m){ const g=cx.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,`rgba(255,255,255,${m.a*1.6})`); g.addColorStop(.5,`rgba(236,218,236,${m.a*.9})`); g.addColorStop(1,"rgba(236,218,236,0)");
     cx.save(); cx.translate(m.x,m.y); cx.scale(m.rx,m.ry); cx.fillStyle=g; cx.beginPath(); cx.arc(0,0,1,0,6.283); cx.fill(); cx.restore(); }

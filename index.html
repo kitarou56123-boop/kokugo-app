@@ -531,7 +531,7 @@ body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.37（2026-12-02）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.38（2026-12-02）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6092,6 +6092,13 @@ function manboShape(g,S,ph){   // マンボウ（横から、右向き）。S=�
     ctx.globalAlpha=1;
   }
   window._gbGuest=(k)=>{ startGuest(k); };   // 見本の確認用
+let NOISE=null;
+function skinNoise(g,W0,H0,tint){   // 小さなざらつき模様を作っておき、絵の上に重ねる（とても速い）
+  if(!NOISE){ NOISE=document.createElement("canvas"); NOISE.width=NOISE.height=96; const ng=NOISE.getContext("2d"), im=ng.createImageData(96,96), d=im.data;
+    for(let k=0;k<d.length;k+=4){ const v=Math.random()<.5?0:255; d[k]=d[k+1]=d[k+2]=v; d[k+3]=Math.random()*14; } ng.putImageData(im,0,0); }
+  g.save(); g.globalCompositeOperation="source-atop"; g.fillStyle=g.createPattern(NOISE,"repeat"); g.fillRect(0,0,W0,H0);
+  if(tint){ g.fillStyle=tint; g.fillRect(0,0,W0,H0); } g.restore();
+}
 function jinMake(L,dpr){   // L=全長（点）。右向き、原点は体の中心
   const sc=L*dpr, W0=Math.ceil(1.15*sc), H0=Math.ceil(.5*sc), ox=Math.round(.62*sc), oy=Math.round(.25*sc);
   const cv=document.createElement("canvas"); cv.width=W0; cv.height=H0; const g=cv.getContext("2d");
@@ -6174,9 +6181,7 @@ function jinMake(L,dpr){   // L=全長（点）。右向き、原点は体の中
   const pl=g.createLinearGradient(0,.045,0,.075); pl.addColorStop(0,"rgba(150,190,215,.3)"); pl.addColorStop(1,"rgba(150,190,215,0)"); g.fillStyle=pl; g.fillRect(.1,.02,.2,.05); g.restore();
   // 肌のざらつきと、水の青み
   g.setTransform(1,0,0,1,0,0);
-  const im=g.getImageData(0,0,W0,H0), d=im.data;
-  for(let k=0;k<d.length;k+=4){ if(!d[k+3]) continue; const n=(Math.random()-.5)*14; d[k]=Math.max(0,Math.min(255,d[k]*.9+n)); d[k+1]=Math.max(0,Math.min(255,d[k+1]*.97+n+4)); d[k+2]=Math.max(0,Math.min(255,d[k+2]*1.02+n+10)); }
-  g.putImageData(im,0,0);
+  skinNoise(g,W0,H0,"rgba(20,70,130,.10)");   // ver.2.38：1点ずつの計算をやめ、ざらつきの模様を重ねる（出る直前に止まらないように）
   const cvD=document.createElement("canvas"); cvD.width=W0; cvD.height=H0; const gd=cvD.getContext("2d");   // 尾がこちら・向こうへ向いた時の暗い絵
   gd.drawImage(cv,0,0); gd.globalCompositeOperation="source-atop"; gd.fillStyle="rgba(5,15,28,.75)"; gd.fillRect(0,0,W0,H0);
   return {cv,cvD,W0,H0,ox,oy,L,dpr};
@@ -6197,9 +6202,11 @@ function jinDraw(g,J,ph,dir){   // 尾を左右に振る（横から見ると、
 }
   /* ver.2.18：レアな巨大ジンベイザメ。頭が画面から消えても尾はまだ入ってこないほど大きい。ほかの魚はすべてジンベイの後ろを泳ぐ */
   let JN=null, JS=null, nextJin=20000;   // 最初は20秒後、その後は3分ごと（魚偏を見ている時間だけ数える）
+  let frameN=0;
+  function jinPrep(){ const L=Math.max(W*3.5,1000), jd=1; if(!JS||JS.L!==L||JS.dpr!==jd) JS=jinMake(L,jd); }   // ver.2.38：解像度を下げて軽く（大きく映るので見た目は変わらない）
   function startJin(){
-    const L=Math.max(W*3.5,1000), dir=Math.random()<.5?1:-1, jd=Math.min(dpr,1.5);   // 全長は画面の幅の約3.5倍
-    if(!JS||JS.L!==L||JS.dpr!==jd) JS=jinMake(L,jd);
+    const L=Math.max(W*3.5,1000), dir=Math.random()<.5?1:-1;   // 全長は画面の幅の約3.5倍
+    jinPrep();
     const yLo=Math.max(H*.1,.08*L), yHi=Math.max(yLo,H*.5-.13*L-45);   // 体（胸びれ含む）が画面の真ん中より下へ出ないように
     JN={L:L,dir:dir,x:dir>0?-.52*L-10:W+.52*L+10,y0:yLo+(yHi-yLo)*Math.random(),t:0,v:(W+1.15*L+10)/540,
       pf:[[.36,.085,4],[.31,.1,0],[.27,.092,4],[.2,.11,4],[.06,.105,0],[.01,.118,4],[-.04,.1,4],[.44,.055,0]].map(([x,y,k])=>({x,y,k,ph:Math.random()*6.28,o:Math.random()*6.28}))};   // おなかの下について泳ぐ小魚   // 9秒ほどで通り抜ける
@@ -6361,9 +6368,7 @@ function mantaMake(SP,dpr,back){   // back=後ろ姿（遠ざかっていく時�
     const cg=g.createLinearGradient(k*.06,0,k*.1,0); if(back==="dorsal"){ cg.addColorStop(0,"#3a444c"); cg.addColorStop(1,"#232a30"); } else { cg.addColorStop(0,"#e9eef0"); cg.addColorStop(1,"#8a969e"); } g.fillStyle=cg; g.fill();
     g.strokeStyle="#2b343b"; g.lineWidth=.004; g.stroke(); });
   // 肌のざらつき
-  g.setTransform(1,0,0,1,0,0); const im=g.getImageData(0,0,W0,H0), d=im.data;
-  for(let k=0;k<d.length;k+=4){ if(!d[k+3]) continue; const n=(Math.random()-.5)*10; d[k]=Math.max(0,Math.min(255,d[k]*.94+n)); d[k+1]=Math.max(0,Math.min(255,d[k+1]*.98+n+2)); d[k+2]=Math.max(0,Math.min(255,d[k+2]+n+8)); }
-  g.putImageData(im,0,0);
+  g.setTransform(1,0,0,1,0,0); skinNoise(g,W0,H0,"rgba(20,60,120,.07)");   // ver.2.38：ざらつきは模様を重ねる
   return {cv,W0,H0,ox,oy,SP,dpr};
 }
 function mantaDraw(g,M,ph,sc){   // 羽ばたき：つばさの先ほど上下に大きく動き、上がると少し縮んで見える
@@ -6406,9 +6411,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
   g.strokeStyle="rgba(140,170,190,.35)"; g.lineWidth=.008;
   g.beginPath(); g.moveTo(-.07,-.19); g.bezierCurveTo(-.24,-.19,-.4,-.09,-.5,.0); g.stroke(); g.beginPath(); g.moveTo(.07,-.19); g.bezierCurveTo(.24,-.19,.4,-.09,.5,.0); g.stroke();
   g.restore();
-  g.setTransform(1,0,0,1,0,0); const im=g.getImageData(0,0,W0,H0), d=im.data;
-  for(let k=0;k<d.length;k+=4){ if(!d[k+3]) continue; const n=(Math.random()-.5)*10; d[k]=Math.max(0,Math.min(255,d[k]+n)); d[k+1]=Math.max(0,Math.min(255,d[k+1]+n+2)); d[k+2]=Math.max(0,Math.min(255,d[k+2]+n+6)); }
-  g.putImageData(im,0,0);
+  g.setTransform(1,0,0,1,0,0); skinNoise(g,W0,H0,"rgba(20,60,120,.07)");   // ver.2.38：ざらつきは模様を重ねる
   return {cv,W0,H0,ox,oy,SP,dpr};
 }
   /* ver.2.25：マンタが奥から近づいてきて、だんだん大きくなり、頭の上を通って画面から消えていく */
@@ -6715,6 +6718,8 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     if(U&&U.peng&&!U.pdone&&U.t>7.5&&!PG&&!JN&&!MA){ U.pdone=1; startPeng(1); }
     if(!PG){ nextPeng-=dt*16.7; if(nextPeng<=0){ if(U||JN||MA) nextPeng=8000;   /* ペンギンは、マンタ・ジンベイと同時に出さない */ else { startPeng(); nextPeng=120000; } } } else stepPeng(dt);
     if(!MA){ nextManta-=dt*16.7; if(nextManta<=0){ if(U||JN||PG) nextManta=8000; else { startManta(); nextManta=150000; } } } else stepManta(dt);
+    if(!JN&&nextJin<6000) jinPrep();   // ver.2.38：出る少し前に絵を用意しておく
+    if(JS&&!JN&&(frameN=(frameN+1)%20)===0){ ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=.01; ctx.drawImage(JS.cv,0,0,2,2,-4,-4,2,2); ctx.drawImage(JS.cvD,0,0,2,2,-4,-4,2,2); ctx.globalAlpha=1; }   // 大きな絵を時々ほんの少し使い、しまいこまれないようにする
     if(!JN){ nextJin-=dt*16.7; if(nextJin<=0){ if(MA||PG) nextJin=8000; else { startJin(); nextJin=225000;   /* ver.2.30：2割減 */ } } } else stepJin(dt);   /* ジンベイは、マンタ・ペンギンと同時に出さない */
     if(!DL){ nextDol-=dt*16.7; if(nextDol<=0){ if(JN||MA||PG) nextDol=8000; else { startDol(); nextDol=120000; } } } else stepDol(dt);
     if(!SQ){ nextSq-=dt*16.7; if(nextSq<=0){ if(JN||MA||PG||DL) nextSq=8000; else { startSq(); nextSq=150000; } } } else stepSq(dt);

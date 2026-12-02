@@ -531,7 +531,7 @@ body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.29（2026-12-02）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.30（2026-12-02）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -5794,7 +5794,7 @@ function sprite2(k,wag,S){
   }
   window._gbUzu=()=>{ startUzu(); };   // 見本の確認用
   /* ver.2.12：たまにシュモクザメ（ハンマーヘッド）が、奥をゆっくり横切る。近くの小魚は逃げる */
-  let SH=null, nextShark=30000;   // 30秒に1回くらい（魚偏を見ている時間だけ数える）
+  let SH=null, nextShark=37000;   // 37秒に1回くらい（ver.2.30で2割減）（魚偏を見ている時間だけ数える）
   function startShark(){
     const L=Math.min(W*.8,H*.45,320), phi=Math.random()*6.2832, ex=Math.cos(phi), ey=Math.sin(phi);
     const cx=W*(.1+.8*Math.random()), cy=H*(.15+.75*Math.random()),   /* 通る場所は毎回ランダム */ d=Math.hypot(W,H)*.5+L;
@@ -6384,8 +6384,8 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
   }
   function startDol(){
     const dd=Math.min(dpr,2), Lp=Math.min(130,W*.36); if(!DSP||DSP.dpr!==dd||DSP.L!==Lp) DSP=dolMake(Lp,dd);
-    const dir=Math.random()<.5?1:-1, y0=H*(.3+.4*Math.random()), m=5+((Math.random()*2)|0), dol=[];
-    for(let i=0;i<m;i++) dol.push({ox:-i*Lp*.55-Math.random()*Lp*.4,oy:(i%2?1:-1)*(20+i*14)+Math.random()*20,ph:Math.random()*6.28,wp:Math.random()*6.28,sc:.85+Math.random()*.3,loop:-1});
+    const dir=Math.random()<.5?1:-1, y0=H*(.1+.1*Math.random()), m=5+((Math.random()*2)|0), dol=[];   // イルカは画面の上3分の1だけ
+    for(let i=0;i<m;i++) dol.push({ox:-i*Lp*.55-Math.random()*Lp*.4,oy:(i%2?1:-1)*(8+i*7)+Math.random()*10,ph:Math.random()*6.28,wp:Math.random()*6.28,sc:.85+Math.random()*.3,loop:-1});
     dol[(1+Math.random()*(m-1))|0].loop=3+Math.random()*3;   // くるっと宙返りする1頭
     DL={t:0,dir:dir,x:dir>0?-Lp:W+Lp,y0:y0,v:3.4,dol:dol,L:Lp};
   }
@@ -6394,7 +6394,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
   function drawDol(){
     const D=DL;
     for(const q of D.dol){
-      let x=D.x+D.dir*q.ox, y=D.y0+q.oy+Math.sin(D.t*2.2+q.wp)*22;     // 波のように上下
+      let x=D.x+D.dir*q.ox, y=Math.min(H*.33-20,D.y0+q.oy+Math.sin(D.t*2.2+q.wp)*22);     // 波のように上下
       let a=Math.atan2(Math.cos(D.t*2.2+q.wp)*22*2.2/60,D.v)*1;        // 上下に合わせて体も傾く
       if(q.loop>0&&D.t>q.loop&&D.t<q.loop+1.4){ const k=(D.t-q.loop)/1.4, th=k*6.2832; x+=D.dir*Math.sin(th)*45; y+=-(1-Math.cos(th))*45; a-=th; }   // 宙返り
       const c=Math.cos(a), sn=Math.sin(a), s=q.sc;
@@ -6544,13 +6544,17 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     const dir=Math.random()<.5?1:-1, x=dir>0?-30:W+30;
     CR.push({kind:kind,dir:dir,x:x,t:0,ph:0,stop:0,v:kind==="kani"?.55+Math.random()*.3:.5,flick:0,col:kind==="kani"?(Math.random()<.5?"#e0573e":"#ef7d3a"):"#f29a86"});
   }
+  function crabGroup(n){   // カニの群れ：同じ向きに、少しずつずれて歩く
+    const dir=Math.random()<.5?1:-1;
+    for(let i=0;i<n;i++){ startCrab("kani"); const c=CR[CR.length-1]; c.dir=dir; c.x=(dir>0?-30:W+30)-dir*(i*(n>2?14:40)+Math.random()*(n>2?30:20)); c.v=(n>2?.7:.55)+Math.random()*.3; if(n>2) c.stopOff=1; }
+  }
   function stepCrabs(dt){
     for(const c of CR){
       c.t+=dt;
-      if(c.kind==="kani"){ if(c.stop>0){ c.stop-=dt; } else { c.x+=c.dir*c.v*dt; c.ph+=.25*dt; if(Math.random()<.004*dt) c.stop=60+Math.random()*70; } }   // 横歩き、ときどき止まってハサミを上げる
+      if(c.kind==="kani"){ if(c.stopOff&&c.stop<=0){ c.x+=c.dir*c.v*dt; c.ph+=.3*dt; } else if(c.stop>0){ c.stop-=dt; } else { c.x+=c.dir*c.v*dt; c.ph+=.25*dt; if(Math.random()<.004*dt) c.stop=60+Math.random()*70; } }   // 横歩き、ときどき止まってハサミを上げる
       else { if(c.flick>0){ c.flick-=dt; c.x-=c.dir*6*dt*(c.flick/18); } else { c.x+=c.dir*c.v*dt; c.ph+=.35*dt; if(Math.random()<.003*dt) c.flick=18; } }   // エビはときどきピンと後ろへ跳ねる
     }
-    CR=CR.filter(c=>c.x>-60&&c.x<W+60);
+    CR=CR.filter(c=>c.dir>0? c.x<W+60 : c.x>-60);   // まだ画面に入っていない群れの後ろのカニは消さない
   }
   function drawCrab(c){
     const y=SB.sandY(c.x)+SB.hb*.18, s=Math.min(1.2,W/360);
@@ -6578,7 +6582,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     ctx.fillStyle="#111"; ctx.beginPath(); ctx.arc(16,-9,1.6,0,6.28); ctx.fill();
     ctx.globalAlpha=1;
   }
-  window._gbCrab=()=>{ startCrab("kani"); }; window._gbEbi=()=>{ startCrab("ebi"); };   // 見本の確認用
+  window._gbCrab=()=>{ startCrab("kani"); }; window._gbCrabs=(n)=>{ crabGroup(n||15); }; window._gbEbi=()=>{ startCrab("ebi"); };   // 見本の確認用
   /* ver.2.29：砂からチンアナゴ（白に黒い点）やニシキアナゴ（オレンジと白のしま）が、ひょろひょろ顔を出す */
   let AN=null, nextAna=20000;
   function startAna(){
@@ -6632,13 +6636,13 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     if(U&&U.peng&&!U.pdone&&U.t>7.5&&!PG&&!JN&&!MA){ U.pdone=1; startPeng(1); }
     if(!PG){ nextPeng-=dt*16.7; if(nextPeng<=0){ if(U||JN||MA) nextPeng=8000;   /* ペンギンは、マンタ・ジンベイと同時に出さない */ else { startPeng(); nextPeng=120000; } } } else stepPeng(dt);
     if(!MA){ nextManta-=dt*16.7; if(nextManta<=0){ if(U||JN||PG) nextManta=8000; else { startManta(); nextManta=150000; } } } else stepManta(dt);
-    if(!JN){ nextJin-=dt*16.7; if(nextJin<=0){ if(MA||PG) nextJin=8000; else { startJin(); nextJin=180000; } } } else stepJin(dt);   /* ジンベイは、マンタ・ペンギンと同時に出さない */
+    if(!JN){ nextJin-=dt*16.7; if(nextJin<=0){ if(MA||PG) nextJin=8000; else { startJin(); nextJin=225000;   /* ver.2.30：2割減 */ } } } else stepJin(dt);   /* ジンベイは、マンタ・ペンギンと同時に出さない */
     if(!DL){ nextDol-=dt*16.7; if(nextDol<=0){ if(JN||MA||PG) nextDol=8000; else { startDol(); nextDol=120000; } } } else stepDol(dt);
     if(!SQ){ nextSq-=dt*16.7; if(nextSq<=0){ if(JN||MA||PG||DL) nextSq=8000; else { startSq(); nextSq=150000; } } } else stepSq(dt);
     if(!HF){ nextHari-=dt*16.7; if(nextHari<=0){ startHari(); nextHari=56000;   /* ver.2.26：約2割減 */ } } else stepHari(dt);
-    if(!SH){ nextShark-=dt*16.7; if(nextShark<=0){ if(U) nextShark=8000; else { startShark(); nextShark=30000; } } } else stepShark(dt);
-    nextCrab-=dt*16.7; if(nextCrab<=0){ startCrab("kani"); nextCrab=35000+Math.random()*20000; }
-    nextEbi-=dt*16.7; if(nextEbi<=0){ startCrab("ebi"); nextEbi=50000+Math.random()*25000; }
+    if(!SH){ nextShark-=dt*16.7; if(nextShark<=0){ if(U) nextShark=8000; else { startShark(); nextShark=37000; } } } else stepShark(dt);
+    nextCrab-=dt*16.7; if(nextCrab<=0){ const r=Math.random(), n=r<.55?1:r<.85?2:12+((Math.random()*10)|0); crabGroup(n); nextCrab=35000+Math.random()*20000; }   /* 1匹・2匹・ときどき大群 */
+    nextEbi-=dt*16.7; if(nextEbi<=0){ startCrab("ebi"); nextEbi=22000+Math.random()*13000;   /* エビは多めに */ }
     stepCrabs(dt);
     if(!AN){ nextAna-=dt*16.7; if(nextAna<=0&&SB){ startAna(); nextAna=45000+Math.random()*25000; } } else stepAna(dt);
     if(!U){ nextUzu-=dt*16.7; if(nextUzu<=0){ startUzu(); nextUzu=60000; } } else stepUzu(dt);

@@ -358,6 +358,24 @@ html:root body.kotbg.kotnight #kq,html:root body.kotbg.kotnight .kitem{backgroun
 html:root body.kotbg.kotnight #p-kot,html:root body.kotbg.kotnight h1.logo .tag{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6)}
 html:root body.kotbg.kotnight .tabs button:not(#t-more),html:root body.kotbg.kotnight .helpbtn,html:root body.kotbg.kotnight .kmodes button[aria-pressed="false"],html:root body.kotbg.kotnight .krows button[aria-pressed="false"]{background:rgba(20,22,48,.55)!important}
 </style>
+<style>/* ver.2.47：魚偏の夜の海（18:30〜6:00）。昼用の字の色・白いボタンを夜用に */
+#fishNight{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+body.fishbg.fishnight #fishNight{display:block}
+html body.fishbg.fishnight{background:linear-gradient(180deg,#0d2a4d 0%,#08203d 35%,#051428 75%,#030b18 100%) fixed!important}
+html body.fishbg.fishnight #fishSea{filter:brightness(.5) saturate(.75) hue-rotate(-8deg)}
+html body.fishbg.fishnight h1,html body.fishbg.fishnight .wrap>p,html body.fishbg.fishnight .wrap>p a{color:#d8eef7!important}
+html body.fishbg.fishnight h1.logo .txt{color:#eaf5f9;-webkit-text-stroke:1.5px #eaf5f9}
+html body.fishbg.fishnight h1.logo .tag,html body.fishbg.fishnight .reqfoot{color:#9fd0e0}
+html body.fishbg.fishnight .pwr small{color:#cfe3ea} html body.fishbg.fishnight .pwr b{color:#a9c8f0}
+html body.fishbg.fishnight .fbtn{background:rgba(10,32,56,.6)!important;color:#e6f2f6}
+html body.fishbg.fishnight .fbtn span,html body.fishbg.fishnight .fbtn[class*="c-"] span{color:#a9c3cc}
+html body.fishbg.fishnight .fbtn.c-shell{background:rgba(22,44,78,.62)!important} html body.fishbg.fishnight .fbtn.c-part{background:rgba(18,56,46,.62)!important}
+html body.fishbg.fishnight .fbtn.c-ani{background:rgba(64,52,20,.62)!important} html body.fishbg.fishnight .fbtn.c-etc{background:rgba(46,30,68,.62)!important}
+html body.fishbg.fishnight .flegend,html body.fishbg.fishnight #fmeta{background:rgba(10,32,56,.62)!important;color:#e6f2f6!important}
+html body.fishbg.fishnight .fmode,html body.fishbg.fishnight .tabs button:not(#t-more),html body.fishbg.fishnight .helpbtn{background:rgba(10,32,56,.55)!important}
+html body.fishbg.fishnight .tabs button[aria-selected="true"]:not(#t-more),html body.fishbg.fishnight .tabs.open #t-more,html body.fishbg.fishnight .histbtn{background:var(--accent)!important;color:var(--accentInk)!important}
+html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rgba(255,255,255,.5)!important}
+</style>
 </head>
 <body>
 <style>
@@ -459,6 +477,7 @@ html:root body.kotbg.kotnight .tabs button:not(#t-more),html:root body.kotbg.kot
 
 <canvas id="sea2" aria-hidden="true"></canvas>
 <canvas id="fishSea" aria-hidden="true"></canvas>
+<canvas id="fishNight" aria-hidden="true"></canvas>
 <div id="sakuraTree" aria-hidden="true"></div>
 <canvas id="sakura" aria-hidden="true"></canvas>
 <canvas id="study" aria-hidden="true"></canvas>
@@ -588,7 +607,7 @@ html:root body.kotbg.kotnight .tabs button:not(#t-more),html:root body.kotbg.kot
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.46（2026-12-03）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.47（2026-12-03）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6835,6 +6854,77 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
 })();
 </script>
 <script>
+/* ver.2.47：魚偏も夕方18時30分〜朝6時は「夜の海」。月の光の筋、青く光る夜光虫、ときどきホタルイカの群れ、光るクラゲ、提灯を光らせるチョウチンアンコウ */
+window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classList, h=document.documentElement; const need=b.contains("kotnight")||b.contains("fishnight");
+  if(need&&!h.hasAttribute("data-theme")){ h.setAttribute("data-theme","dark"); h.setAttribute("data-gbn","1"); }
+  else if(!need&&h.hasAttribute("data-gbn")){ h.removeAttribute("data-theme"); h.removeAttribute("data-gbn"); } };
+(function(){
+  const cv=document.getElementById("fishNight"); if(!cv) return;
+  const cx=cv.getContext("2d"); let W=0,H=0,dpr=1,raf=0,running=false,last=0,clk=0,chk=0,night=false;
+  let nc=[],jf=[],sq=null,ang=null,nextSq=4,nextAng=11; const R=Math.random;
+  const nightNow=()=>{ const d=new Date(), m=d.getHours()*60+d.getMinutes(); return m>=18*60+30||m<6*60; };
+  function applyNight(){ const on=document.body.classList.contains("fishbg")&&nightNow(); document.body.classList.toggle("fishnight",on); night=on; window.gbNightSync(); }
+  function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); }
+  function init(){ size(); nc=[]; for(let i=0;i<70;i++) nc.push({ x:R()*W, y:R()*H, r:.8+R()*1.6, vx:(R()-.5)*5, vy:(R()-.5)*4, ph:R()*6.28, tw:.5+R()*1.4 });
+    jf=[]; for(let i=0;i<2;i++) jf.push(mkJ(true)); }
+  function mkJ(any){ const s=16+R()*14; return { x:W*(.15+R()*.7), y:any?H*(.3+R()*.6):H+s*3, s, vy:5+R()*5, ph:R()*6.28, hue:R()*360 }; }
+  /* 月の光の筋 */
+  function rays(){ cx.save(); cx.globalCompositeOperation="lighter";
+    for(let i=0;i<5;i++){ const x=W*(.1+i*.2)+Math.sin(clk*.18+i*1.7)*W*.05, w=W*(.06+.04*Math.sin(clk*.23+i)), a=.05+.035*Math.sin(clk*.3+i*2.1);
+      const g=cx.createLinearGradient(0,0,0,H*.85); g.addColorStop(0,`rgba(170,205,255,${a})`); g.addColorStop(1,"rgba(170,205,255,0)");
+      cx.fillStyle=g; cx.beginPath(); cx.moveTo(x-w*.4,0); cx.lineTo(x+w*.4,0); cx.lineTo(x+w*1.6+H*.12,H*.85); cx.lineTo(x-w*.2+H*.12,H*.85); cx.closePath(); cx.fill(); }
+    const g=cx.createLinearGradient(0,0,0,H*.12); g.addColorStop(0,"rgba(180,210,255,.10)"); g.addColorStop(1,"rgba(180,210,255,0)"); cx.fillStyle=g; cx.fillRect(0,0,W,H*.12);   /* 海面のゆらめき */
+    cx.restore(); }
+  function glow(x,y,r,c,a){ const g=cx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,`rgba(${c},${a})`); g.addColorStop(.3,`rgba(${c},${a*.35})`); g.addColorStop(1,`rgba(${c},0)`); cx.fillStyle=g; cx.beginPath(); cx.arc(x,y,r,0,6.283); cx.fill(); }
+  /* 夜光虫 */
+  function noct(dt){ for(const n of nc){ n.ph+=n.tw*dt; n.x+=(n.vx+Math.sin(n.ph*.6)*3)*dt; n.y+=(n.vy+Math.cos(n.ph*.5)*2)*dt;
+      if(n.x<-5)n.x=W+5; if(n.x>W+5)n.x=-5; if(n.y<-5)n.y=H+5; if(n.y>H+5)n.y=-5;
+      const a=.15+.75*Math.max(0,Math.sin(n.ph)); glow(n.x,n.y,n.r*5,"90,200,255",a); } }
+  /* クラゲ */
+  function jelly(j,dt){ j.ph+=dt*1.6; j.y-=j.vy*(.6+.4*Math.max(0,Math.sin(j.ph)))*dt; j.hue=(j.hue+dt*12)%360; if(j.y<-j.s*4) Object.assign(j,mkJ(false));
+    const s=j.s, p=1+.08*Math.sin(j.ph), x=j.x+Math.sin(j.ph*.3)*6, y=j.y, c=`hsla(${j.hue},80%,75%,`;
+    const g=cx.createRadialGradient(x,y,0,x,y,s*2.6); g.addColorStop(0,c+".35)"); g.addColorStop(1,c+"0)"); cx.fillStyle=g; cx.beginPath(); cx.arc(x,y,s*2.6,0,6.283); cx.fill();
+    cx.fillStyle=c+".55)"; cx.beginPath(); cx.ellipse(x,y,s*p,s*.75/p,0,Math.PI,0); cx.quadraticCurveTo(x,y+s*.18,x-s*p,y); cx.fill();
+    cx.strokeStyle=c+".45)"; cx.lineWidth=1.1; for(let k=0;k<5;k++){ const tx=x-s*.7+k*s*.35; cx.beginPath(); cx.moveTo(tx,y+s*.1);
+      for(let q=1;q<=6;q++) cx.lineTo(tx+Math.sin(j.ph*1.3+q*.9+k)*3,y+s*.1+q*s*.38); cx.stroke(); } }
+  /* ホタルイカの群れ */
+  function mkSq(){ const dir=R()<.5?1:-1, cy=H*(.3+R()*.45), n=14+R()*8|0, m=[]; for(let i=0;i<n;i++) m.push({ dx:(R()-.5)*W*.5, dy:(R()-.5)*90, s:5+R()*3, ph:R()*6.28 });
+    return { dir, x:dir>0?-W*.4:W*1.4, cy, v:(26+R()*10)*dir, m }; }
+  function squid(o,dt){ o.x+=o.v*dt; for(const m of o.m){ m.ph+=dt*3; const x=o.x+m.dx, y=o.cy+m.dy+Math.sin(m.ph*.5)*4, s=m.s, d=o.dir;
+      cx.save(); cx.translate(x,y); cx.scale(d,1);
+      cx.fillStyle="rgba(120,150,200,.25)"; cx.beginPath(); cx.ellipse(0,0,s*1.4,s*.45,0,0,6.283); cx.fill();
+      cx.strokeStyle="rgba(120,150,200,.22)"; cx.lineWidth=.8; for(let k=-1;k<=1;k++){ cx.beginPath(); cx.moveTo(-s*1.3,k*s*.15); cx.lineTo(-s*2.4,k*s*.35+Math.sin(m.ph+k)*1.5); cx.stroke(); }
+      cx.restore(); const b=.55+.45*Math.sin(m.ph);
+      glow(x+d*s*.9,y,s*2.2,"70,150,255",.9*b); glow(x-d*s*.2,y-s*.15,s*1.2,"110,190,255",.7*b); glow(x-d*s*1.8,y,s*1.1,"80,170,255",.75*b); }
+    return o.dir>0?o.x-W*.3<W+40:o.x+W*.3>-40; }
+  /* チョウチンアンコウ */
+  function mkAng(){ const dir=R()<.5?1:-1; return { dir, x:dir>0?-60:W+60, y:H*(.62+R()*.25), v:(14+R()*5)*dir, ph:0 }; }
+  function angler(o,dt){ o.x+=o.v*dt; o.ph+=dt; const s=26, x=o.x, y=o.y+Math.sin(o.ph*.8)*4, d=o.dir;
+    cx.save(); cx.translate(x,y); cx.scale(d,1);
+    cx.fillStyle="rgba(40,48,70,.9)"; cx.beginPath(); cx.moveTo(s*1.05,s*.05); cx.quadraticCurveTo(s*.9,-s*.95,-s*.2,-s*.7); cx.quadraticCurveTo(-s*.9,-s*.4,-s*1.1,0); cx.quadraticCurveTo(-s*.9,s*.5,-s*.1,s*.7); cx.quadraticCurveTo(s*.8,s*.75,s*1.05,s*.05); cx.fill();
+    cx.beginPath(); cx.moveTo(-s*1.05,0); cx.lineTo(-s*1.7,-s*.5+Math.sin(o.ph*4)*3); cx.lineTo(-s*1.7,s*.5+Math.sin(o.ph*4)*3); cx.closePath(); cx.fill();
+    cx.strokeStyle="rgba(230,235,245,.75)"; cx.lineWidth=1.2; cx.beginPath(); for(let k=0;k<5;k++){ const tx=s*.35+k*s*.13; cx.moveTo(tx,s*.12); cx.lineTo(tx+s*.04,s*.3); } cx.stroke();
+    cx.fillStyle="rgba(210,230,255,.85)"; cx.beginPath(); cx.arc(s*.55,-s*.3,s*.09,0,6.283); cx.fill();
+    cx.strokeStyle="rgba(60,70,95,.95)"; cx.lineWidth=1.6; const lx=s*1.45, ly=-s*1.05+Math.sin(o.ph*1.7)*3; cx.beginPath(); cx.moveTo(s*.2,-s*.7); cx.quadraticCurveTo(s*.9,-s*1.6,lx,ly); cx.stroke();
+    cx.restore(); const b=.75+.25*Math.sin(o.ph*2.3); glow(x+d*s*1.45,y-s*1.05+Math.sin(o.ph*1.7)*3,s*1.6,"230,255,170",.9*b); glow(x+d*s*1.45,y-s*1.05,s*.35,"255,255,225",1);
+    return d>0?x<W+80:x>-80; }
+  function step(t){ const dt=Math.min(.05,(t-last)/1000); last=t; clk+=dt; if(clk>chk){ chk=clk+20; applyNight(); }
+    cx.clearRect(0,0,W,H);
+    if(night){ rays(); cx.save(); cx.globalCompositeOperation="lighter"; noct(dt); cx.restore();
+      for(const j of jf){ cx.save(); cx.globalCompositeOperation="lighter"; jelly(j,dt); cx.restore(); }
+      if(!sq&&clk>nextSq) sq=mkSq(); if(sq){ cx.save(); const keep=squid(sq,dt); cx.restore(); if(!keep){ sq=null; nextSq=clk+25+R()*20; } }
+      if(!ang&&clk>nextAng) ang=mkAng(); if(ang){ cx.save(); const keep=angler(ang,dt); cx.restore(); if(!keep){ ang=null; nextAng=clk+40+R()*30; } } }
+    raf=requestAnimationFrame(step); }
+  function sync(){ applyNight(); const on=document.body.classList.contains("fishbg")&&!document.hidden;
+    if(on&&!running){ if(!nc.length) init(); running=true; chk=clk+20; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(step); }
+    else if(!on&&running){ running=false; cancelAnimationFrame(raf); } }
+  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  document.addEventListener("visibilitychange",sync);
+  addEventListener("resize",()=>{ if(nc.length) init(); });
+  sync();
+})();
+</script>
+<script>
 /* ver.2.42：ことわざ・四字熟語は、静かで幻想的な桜（花びら・光の粒・霞） */
 (function(){
   const cv=document.getElementById("sakura"); if(!cv) return;
@@ -6842,9 +6932,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
   const R=Math.random;
   /* ver.2.46：夕方18時30分〜朝6時は、月の出た夜桜ライトアップに切り替える */
   const nightNow=()=>{ const d=new Date(), m=d.getHours()*60+d.getMinutes(); return m>=18*60+30||m<6*60; };
-  function applyNight(){ const on=document.body.classList.contains("kotbg")&&nightNow(); document.body.classList.toggle("kotnight",on); night=on; const h=document.documentElement;
-    if(on&&!h.hasAttribute("data-theme")){ h.setAttribute("data-theme","dark"); themed=true; }   /* 夜は画面の字を夜用の明るい色に */
-    else if(!on&&themed){ h.removeAttribute("data-theme"); themed=false; } }
+  function applyNight(){ const on=document.body.classList.contains("kotbg")&&nightNow(); document.body.classList.toggle("kotnight",on); night=on; window.gbNightSync(); }   /* 夜は画面の字を夜用の明るい色に（魚偏の夜の海と共通） */
   function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); }
   function mkP(top){ const s=6+R()*6; return { x0:R()*W, x:0, y:top?-20-R()*H*.4:R()*H, s, vy:8.5+R()*8.5+s*.5, sw:20+R()*30, sp:.25+R()*.4, ph:R()*6.28,
     rot:R()*6.28, vr:(R()-.5)*.6, fl:R()*6.28, vf:.6+R()*1.1, c:["#f6c3d1","#f3b2c5","#f9d3dd"][R()*3|0], a:.5+R()*.3, g:0 }; }

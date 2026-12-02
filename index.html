@@ -531,7 +531,7 @@ body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.32（2026-12-02）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.33（2026-12-02）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2686,7 +2686,7 @@ async function fixReadings(toks){
 /* ver.2.32：漢字ばかりが続く専門用語（総掌側指神経・下唇下制筋・浅掌動脈弓など）は、音読みでそろえる
    ・続きの中に音読みの熟語（神経・動脈・下制など）があるか、筋・骨・腺などで終わる時だけ、専門用語とみなす
    ・その中の訓読み（指＝ゆび、筋＝すじ、下唇＝したくちびる）を音読み（し・きん・かしん）にする */
-const SINO_END=new Set([..."筋骨腱膜管腺炎脈核溝窩孔弓靭胞腔洞突隆"]);
+const SINO_END=new Set([..."筋骨腱膜管腺炎脈核溝窩孔弓靭胞腔洞突隆枝幹叢縁嚢弁鞘索束"]);   // ver.2.33：〜枝（膝蓋下枝など）も
 const SINO_LAST=new Set(["神経","動脈","静脈","関節","靭帯","軟骨","筋膜","腱鞘","神経節","神経叢","動脈弓","静脈弓"]);
 const SINO_KEEP=new Set([..."右左前後上下中内外横両片"]);
 function onList(c){ const e=DB.get(c); return e?[...new Set((e.on||[]).map(o=>toHira(String(o).replace(/[.\-]/g,""))).filter(Boolean))]:[]; }
@@ -2715,7 +2715,7 @@ function sinoRun(out){
         if(onMatch(w,x.reading)) continue;
         let nr="";
         if(cs.length===1){ if(k===i&&SINO_KEEP.has(w)) continue; nr=onList(w)[0]||""; }   // 先頭の右・左・前などは、そのまま
-        else { nr=altReadings(w).find(r=>onMatch(w,r))||""; if(!nr&&!SINO_KEEP.has(cs[0])&&cs.every(c=>onList(c).length)) nr=cs.map(c=>onList(c)[0]).join(""); }   // 熟語は、辞書の音読みの読み。なければ各字の音読み（右足・前腕などはそのまま）
+        else { nr=altReadings(w).find(r=>onMatch(w,r))||""; if(!nr&&!/^[右左両片]/.test(w)&&cs.every(c=>onList(c).length)) nr=cs.map(c=>onList(c)[0]).join(""); }   // 熟語は、辞書の音読みの読み。なければ各字の音読み（右足・前腕などはそのまま）
         if(nr) out[k]=Object.assign({},x,{reading:toKata(nr)});
       }
     }

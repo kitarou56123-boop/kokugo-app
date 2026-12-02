@@ -531,7 +531,7 @@ body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.36（2026-12-02）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.37（2026-12-02）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2614,7 +2614,10 @@ async function atejiFix(line,tk){
   return cs.join("");
 }
 let EXTRA_RMAP=null;
+/* ver.2.37：熟字訓や難読語で、いちばんよく使う読みを先に出す（蒲公英＝たんぽぽ など） */
+const JUKU_FIX=new Map(Object.entries({"蒲公英":"たんぽぽ","海豹":"あざらし","土竜":"もぐら","啄木鳥":"きつつき","不如帰":"ほととぎす","時鳥":"ほととぎす","杜鵑":"ほととぎす","強ち":"あながち","御御御付け":"おみおつけ","御御御付":"おみおつけ","燻る":"くすぶる","海星":"ひとで","海鼠":"なまこ","海胆":"うに","水母":"くらげ","寄居虫":"やどかり","蜥蜴":"とかげ","蝸牛":"かたつむり","蟋蟀":"こおろぎ","鼈":"すっぽん","山茶花":"さざんか","木通":"あけび","无花果":"いちじく","無花果":"いちじく","石榴":"ざくろ","柘榴":"ざくろ","玉蜀黍":"とうもろこし","馬鈴薯":"じゃがいも","甘藷":"さつまいも","胡瓜":"きゅうり","南瓜":"かぼちゃ","西瓜":"すいか","糸瓜":"へちま","土筆":"つくし","山葵":"わさび","生姜":"しょうが","大蒜":"にんにく","秋桜":"コスモス","雲雀":"ひばり","百足":"むかで","蝙蝠":"こうもり","栗鼠":"りす","駱駝":"らくだ","麒麟":"きりん","河馬":"かば","犀":"さい","鸚鵡":"おうむ","梟":"ふくろう","木菟":"みみずく","鶯":"うぐいす","雀":"すずめ","烏賊":"いか","蛸":"たこ","章魚":"たこ","鮟鱇":"あんこう"}));
 function dictReading(w){
+  { const jf=JUKU_FIX.get(w); if(jf) return jf; }
   { const aj=ATEJI.get(w); if(aj) return aj.r; }
   /* ver.1.92：ガリ勉に足した言葉（一切漏経典など）は、文の途中にあってもその読みにする */
   { if(!EXTRA_RMAP){ EXTRA_RMAP=new Map(); for(const x of EXTRA_WORDS) if(x[1]&&x[1][0]&&!EXTRA_RMAP.has(x[0])) EXTRA_RMAP.set(x[0],x[1][0]); } const r=EXTRA_RMAP.get(w); if(r) return r; }
@@ -2681,6 +2684,7 @@ async function fixReadings(toks){
     if(!(pk&&nk) || !kunStem(c,x.reading)) continue;
     const e=DB.get(c), on=(e.on||[])[0]; if(!on) continue;
     out[i]=Object.assign({},x,{reading:toKata(on.replace(/[.\-].*$/,""))}); }
+  for(let i=0;i<out.length;i++){ const jf=JUKU_FIX.get(out[i].surface_form); if(jf) out[i]=Object.assign({},out[i],{reading:toKata(jf),fixed:1}); }   // ver.2.37：1語の熟字訓も
   return sinoRun(out);
 }
 /* ver.2.32：漢字ばかりが続く専門用語（総掌側指神経・下唇下制筋・浅掌動脈弓など）は、音読みでそろえる

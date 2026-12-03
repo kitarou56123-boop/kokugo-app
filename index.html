@@ -607,7 +607,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.54（2026-12-03）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.55（2026-12-03）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -7005,13 +7005,13 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     cx.fillStyle=g; cx.beginPath(); cx.arc(mx,my,r*4,0,6.283); cx.fill();
     const S=mc.width/dpr; cx.save(); cx.shadowColor="rgba(255,236,190,.85)"; cx.shadowBlur=r*.9; cx.drawImage(mc,mx-S/2,my-S/2,S,S); cx.restore(); }
   /* ver.2.54：ときどき流れ星。最初は開いて5〜10秒後に左下へ。その後は1分くらいおきに、左下へ・右下へ・流星群のどれか */
-  let mets=[], nextMet=5+Math.random()*5, metN=0;
+  let mets=[], nextMet=5+Math.random()*5, metN=0, lastShower=0;
   function addMet(dir,x,y,delay,sp){ mets.push({ x, y, vx:dir*(430+R()*130)*sp, vy:(215+R()*80)*sp, t:-delay, life:.6+R()*.2 }   /* シャーッと速く、細く */); }
   function meteor(dt){
-    if(clk>nextMet){ const k=metN++===0?0:R();
+    if(clk>nextMet){ let k=metN++===0?0:R(); if(metN>1&&clk-lastShower>=230) k=.99;   /* ver.2.55：流星群は、見ている時間で5分以内に必ず1回は出す */
       if(k<.45) addMet(-1,W*(.5+R()*.45),H*(.01+R()*.07),0,1);          // 左下へ
       else if(k<.78) addMet(1,W*(.05+R()*.45),H*(.01+R()*.07),0,1);     // 右下へ
-      else { const n=10+(R()*5|0); for(let i=0;i<n;i++) addMet(-1,W*(.3+R()*.8),H*(-.03+R()*.16),i*.3+R()*.3,.9+R()*.3); }   // 流星群：4秒ほどの間に10〜14個が同じ向きに次々と
+      else { lastShower=clk; const n=10+(R()*5|0); for(let i=0;i<n;i++) addMet(-1,W*(.3+R()*.8),H*(-.03+R()*.16),i*.3+R()*.3,.9+R()*.3); }   // 流星群：4秒ほどの間に10〜14個が同じ向きに次々と
       nextMet=clk+50+R()*20; }
     mets=mets.filter(m=>{ m.t+=dt; if(m.t<0) return true; m.x+=m.vx*dt; m.y+=m.vy*dt; const k=m.t/m.life; if(k>=1) return false;
       const a=k<.08?k/.08:1-Math.pow((k-.08)/.92,1.6), L=.26, tx=m.x-m.vx*L, ty=m.y-m.vy*L;

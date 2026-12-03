@@ -607,7 +607,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.51（2026-12-03）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.52（2026-12-03）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6794,13 +6794,13 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     nextKame-=dt*16.7; if(nextKame<=0){ startGuest("kame"); nextKame=200000; }
     nextManbo-=dt*16.7; if(nextManbo<=0){ startGuest("manbo"); nextManbo=240000; }
     stepGuests(dt);
-    if(U&&U.peng&&!U.pdone&&U.t>7.5&&!PG&&!JN&&!MA){ U.pdone=1; startPeng(1); }
-    if(!PG){ nextPeng-=dt*16.7; if(nextPeng<=0){ if(U||JN||MA) nextPeng=8000;   /* ペンギンは、マンタ・ジンベイと同時に出さない */ else { startPeng(); nextPeng=120000; } } } else stepPeng(dt);
+    if(U&&U.peng&&!U.pdone&&U.t>7.5&&!PG&&!JN&&!MA&&!document.body.classList.contains("fishnight")){ U.pdone=1; startPeng(1); }
+    if(!PG){ nextPeng-=dt*16.7; if(nextPeng<=0){ if(U||JN||MA||document.body.classList.contains("fishnight")) nextPeng=8000;   /* ver.2.52：夜の海ではペンギンは出さない */   /* ペンギンは、マンタ・ジンベイと同時に出さない */ else { startPeng(); nextPeng=120000; } } } else stepPeng(dt);
     if(!MA){ nextManta-=dt*16.7; if(nextManta<=0){ if(U||JN||PG) nextManta=8000; else { startManta(); nextManta=150000; } } } else stepManta(dt);
     if(!JN&&nextJin<6000) jinPrep();   // ver.2.38：出る少し前に絵を用意しておく
     if(JS&&!JN&&(frameN=(frameN+1)%20)===0){ ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=.01; ctx.drawImage(JS.cv,0,0,2,2,-4,-4,2,2); ctx.drawImage(JS.cvD,0,0,2,2,-4,-4,2,2); ctx.globalAlpha=1; }   // 大きな絵を時々ほんの少し使い、しまいこまれないようにする
     if(!JN){ nextJin-=dt*16.7; if(nextJin<=0){ if(MA||PG) nextJin=8000; else { startJin(); nextJin=225000;   /* ver.2.30：2割減 */ } } } else stepJin(dt);   /* ジンベイは、マンタ・ペンギンと同時に出さない */
-    if(!DL){ nextDol-=dt*16.7; if(nextDol<=0){ if(JN||MA||PG) nextDol=8000; else { startDol(); nextDol=120000; } } } else stepDol(dt);
+    if(!DL){ nextDol-=dt*16.7; if(nextDol<=0){ if(JN||MA||PG||document.body.classList.contains("fishnight")) nextDol=8000;   /* ver.2.52：夜の海ではイルカは出さない */ else { startDol(); nextDol=120000; } } } else stepDol(dt);
     if(!SQ){ nextSq-=dt*16.7; if(nextSq<=0){ if(JN||MA||PG||DL) nextSq=8000; else { startSq(); nextSq=150000; } } } else stepSq(dt);
     if(!HF){ nextHari-=dt*16.7; if(nextHari<=0){ startHari(); nextHari=56000;   /* ver.2.26：約2割減 */ } } else stepHari(dt);
     if(!SH){ nextShark-=dt*16.7; if(nextShark<=0){ if(U) nextShark=8000; else { startShark(); nextShark=37000; } } } else stepShark(dt);

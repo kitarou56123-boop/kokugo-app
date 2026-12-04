@@ -607,7 +607,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.60（2026-12-04）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.61（2026-12-04）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6989,7 +6989,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
 /* ver.2.42：ことわざ・四字熟語は、静かで幻想的な桜（花びら・光の粒・霞） */
 (function(){
   const cv=document.getElementById("sakura"); if(!cv) return;
-  const cx=cv.getContext("2d"); let W=0,H=0,dpr=1,ps=[],lt=[],mi=[],st=[],raf=0,running=false,last=0,clk=0,chk=0,night=false,themed=false;
+  let cx=cv.getContext("2d"); let W=0,H=0,dpr=1,ps=[],lt=[],mi=[],st=[],raf=0,running=false,last=0,clk=0,chk=0,night=false,themed=false;
   const R=Math.random;
   /* ver.2.46：夕方18時30分〜朝6時は、月の出た夜桜ライトアップに切り替える */
   const nightNow=()=>{ const d=new Date(), m=d.getHours()*60+d.getMinutes(); return m>=18*60+30||m<6*60; };
@@ -7179,9 +7179,10 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     cx.moveTo(0,s); cx.bezierCurveTo(-s*.95,s*.35,-s*.75,-s*.85,-s*.18,-s); cx.lineTo(0,-s*.72); cx.lineTo(s*.18,-s); cx.bezierCurveTo(s*.75,-s*.85,s*.95,s*.35,0,s); cx.fill();
     if(p.g>0){ cx.shadowBlur=0; cx.globalAlpha=p.g*.6; cx.fillStyle="#fff"; cx.beginPath(); cx.ellipse(-s*.15,-s*.1,s*.25,s*.5,0,0,6.283); cx.fill(); }
     cx.restore(); }
-  /* ver.2.59：夜桜に、ときどきフクロウ（見え方はマンタと同じきまり。ver.2.60で枝に止まる流れに変えた）
-     近づく時：遠くでは横線、近づくほど胸・足・尾が見え、頭の上を抜ける瞬間に全体。最後は羽ばたきを止めて滑空
-     遠ざかる時：目の高さより下を、頭を奥に向けて飛び去る。背中と後ろ頭が見え、奥の桜の中へ横線になって消える */
+  /* ver.2.59：夜桜に、ときどきフクロウ（見え方はマンタと同じきまり）
+     ver.2.61：来かた（手前から・横から）と去りかた（こちらへ・横へ・桜の向こうの夜空へ）を毎回くじで選ぶ。
+     翼は本物に合わせて長く、手首の黒い斑。体は桜になじむよう少しぼかし、目だけはくっきり。
+     止まる・飛び立つ時は、体を起こして翼を上げ、跳び出して力強く3回打ってから、ゆっくり2回打って滑る飛び方へ */
   /* 見え方のきまり（フクロウもマンタも同じ）
      目の高さより少し上を、まっすぐ近づいて（遠ざかって）いく。
      ・遠い時は真横から見るので、翼の面はつぶれて「横線」。羽ばたきの上下だけが見える
@@ -7194,7 +7195,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
 
   function owlWingPts(ty,spread,sq,fk){
     const L=[],T=[],N=14;
-    for(let i=0;i<=N;i++){ const t=i/N, x=.75+t*4.5*spread, lift=ty*Math.pow(t,1.25)*fk;
+    for(let i=0;i<=N;i++){ const t=i/N, x=.75+t*5.9*spread, lift=ty*Math.pow(t,1.25)*fk;
       L.push([x,(-.75-.5*Math.sin(Math.PI*Math.min(t*1.1,1))+.2*t)*sq+lift]);
       T.push([x,(1.4-1.3*Math.pow(t,1.6))*sq+lift*.92]); }
     return {L,T};
@@ -7204,7 +7205,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     const {L,T}=owlWingPts(ty,spread,sq,fk), N=L.length-1;
     const mid=(i,f)=>[L[i][0]+(T[i][0]-L[i][0])*f, L[i][1]+(T[i][1]-L[i][1])*f];
     /* 風切羽：翼の先から指のように広がる羽（横じま入り）。翼の面と一緒につぶれる */
-    for(let k=0;k<6;k++){ const i=N-k, p=mid(i,.55), a=-.75+k*.27, len=1.6-k*.14;
+    for(let k=0;k<6;k++){ const i=N-k, p=mid(i,.55), a=-.75+k*.27, len=1.9-k*.15;
       cx.save(); cx.translate(p[0]*u,p[1]*u); cx.scale(1,sq); cx.rotate(a+ty*.05*fk);
       const g=cx.createLinearGradient(0,0,len*u,0); g.addColorStop(0,"#9c876b"); g.addColorStop(1,"#5a4838");
       cx.fillStyle=g; cx.beginPath(); cx.moveTo(0,-.17*u); cx.quadraticCurveTo(len*.8*u,-.2*u,len*u,0); cx.quadraticCurveTo(len*.8*u,.2*u,0,.17*u); cx.closePath(); cx.fill();
@@ -7217,7 +7218,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     for(let i=N;i>=0;i--){ const p=T[i], q=T[Math.max(i-1,0)];
       cx.quadraticCurveTo(((p[0]+q[0])/2)*u,(Math.max(p[1],q[1])+.14*sq)*u,q[0]*u,q[1]*u); }
     cx.closePath();
-    const g=cx.createLinearGradient(0,-1.2*u*sq,0,1.4*u*sq+.01); if(back){ g.addColorStop(0,"#5a4433"); g.addColorStop(.5,"#7a5f47"); g.addColorStop(1,"#8f7458"); } else { g.addColorStop(0,"#6e5440"); g.addColorStop(.4,"#a58d6d"); g.addColorStop(1,"#cdbb9a"); }
+    const g=cx.createLinearGradient(0,-1.2*u*sq,0,1.4*u*sq+.01); if(back){ g.addColorStop(0,"#5a4433"); g.addColorStop(.5,"#7a5f47"); g.addColorStop(1,"#8f7458"); } else { g.addColorStop(0,"#7a5e44"); g.addColorStop(.35,"#cbbb9c"); g.addColorStop(1,"#e9e0cc"); }   /* 翼の裏は淡いクリーム色 */
     cx.fillStyle=g; cx.fill();
     /* 横線に近い時は、翼の厚み（前のふち）が見える */
     cx.strokeStyle="#5e4836"; cx.lineWidth=Math.max(.7,u*.16*(1-sq)); cx.beginPath(); cx.moveTo(L[0][0]*u,L[0][1]*u); for(const p of L) cx.lineTo(p[0]*u,p[1]*u); cx.stroke();
@@ -7227,6 +7228,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     for(const f of [.5,.66,.82]){ cx.beginPath(); for(let i=3;i<=N;i++){ const p=mid(i,f); i===3?cx.moveTo(p[0]*u,p[1]*u):cx.lineTo(p[0]*u,p[1]*u); }
       const lg=cx.createLinearGradient(L[3][0]*u,0,L[N][0]*u,0); lg.addColorStop(0,"rgba(70,52,36,0)"); lg.addColorStop(1,"rgba(70,52,36,.75)");
       cx.strokeStyle=lg; cx.lineWidth=Math.max(.8,u*.11*sq); cx.stroke(); }
+    if(!back){ cx.fillStyle="rgba(45,32,22,.8)"; for(let k=0;k<4;k++){ const q=mid(Math.round(N*.5)+k,.42+k*.03); cx.beginPath(); cx.ellipse(q[0]*u,q[1]*u,u*(.32-k*.04),u*(.32-k*.04)*sq+.3,0,0,6.283); cx.fill(); } }   /* 手首の黒い斑 */
     cx.fillStyle="rgba(88,66,47,.9)"; cx.beginPath(); cx.moveTo(L[0][0]*u,L[0][1]*u);
     for(const p of L) cx.lineTo(p[0]*u,p[1]*u);
     for(let i=N;i>=0;i--){ const p=mid(i,.3); cx.lineTo(p[0]*u,p[1]*u); } cx.fill();
@@ -7274,12 +7276,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     cx.fillStyle=g; cx.beginPath(); cx.ellipse(-.42*u,-.08*u,.53*u,.65*u,.1,0,6.283); cx.ellipse(.42*u,-.08*u,.53*u,.65*u,-.1,0,6.283); cx.fill();
     cx.strokeStyle="rgba(120,96,70,.45)"; cx.lineWidth=Math.max(.5,u*.03);
     for(const s of [-1,1]) for(let r=.38;r<.62;r+=.09){ cx.beginPath(); cx.ellipse(s*.42*u,-.1*u,r*u,r*1.15*u,-s*.1,0,6.283); cx.stroke(); }
-    for(const s of [-1,1]){ const ex=s*.4*u, ey=-.18*u;
-      cx.fillStyle="#2a1f17"; cx.beginPath(); cx.arc(ex,ey,.31*u,0,6.283); cx.fill();
-      const ig=cx.createRadialGradient(ex,ey,.05*u,ex,ey,.27*u); ig.addColorStop(0,"#ffe680"); ig.addColorStop(1,"#e09a1c");
-      cx.fillStyle=ig; cx.beginPath(); cx.arc(ex,ey,.26*u,0,6.283); cx.fill();
-      cx.fillStyle="#0c0805"; cx.beginPath(); cx.arc(ex,ey,.16*u,0,6.283); cx.fill();
-      cx.fillStyle="rgba(255,255,255,.9)"; cx.beginPath(); cx.arc(ex-.07*u,ey-.08*u,.05*u,0,6.283); cx.fill(); }
+    for(const s of [-1,1]){ const ex=s*.4*u, ey=-.18*u; eyeF(cx,ex,ey,u); EYES.push({k:"f",T:cx.getTransform(),a:cx.globalAlpha,ex,ey,u}); }
     cx.fillStyle="#cdb47a"; cx.beginPath(); cx.moveTo(-.1*u,.08*u); cx.quadraticCurveTo(0,.02*u,.1*u,.08*u); cx.lineTo(0,.42*u); cx.closePath(); cx.fill();
     cx.restore();
   }
@@ -7292,8 +7289,10 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     cx.restore();
   }
   /* away=true：遠ざかる（目の高さより下を、頭を奥＝画面の上に向けて飛んでいく。背中側が見える） */
-  function owlDraw(x,y,u,ph,glide,sq,fk,away){
-    const f=Math.sin(ph), ty=(-f*1.9)*(1-glide)+(-.12*glide), spread=1-.12*Math.abs(f)*(1-glide);
+  function owlDraw(x,y,u,ph,glide,sq,fk,away,open){
+    if(open===undefined) open=1;   /* open：翼の開き（0＝たたんで体のわきに下ろしている） */
+    const f=Math.sin(ph); let ty=(-f*1.9)*(1-glide)+(-.12*glide), spread=1-.12*Math.abs(f)*(1-glide);
+    ty=ty*open+1.3*(1-open); spread*=.22+.78*open;
     const bob=(Math.cos(ph)*.22)*(1-glide)*fk;
     cx.save(); cx.translate(x,y+bob*u);
     if(away){ owlWing(1,ty,spread,u,sq,fk,1); owlWing(-1,ty,spread,u,sq,fk,1); owlBack(u,sq); owlBackHead(u); }
@@ -7304,7 +7303,8 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
      front：0＝背中を向けている、1＝こちらを向いている
      turn：顔だけ振り向く（0＝後ろ頭、1＝顔がこちら。フクロウは首が180度回る）
      blink：まばたき（0〜1） */
-  function owlPerch(x,y,pu,front,turn,blink){
+  function owlPerch(x,y,pu,front,turn,blink,look){
+    look=look||0;   /* look：正面向きのまま、首を左右へ向ける（-1〜1） */
     cx.save(); cx.translate(x,y);
     const P=(a,b)=>[a*pu,b*pu];
     if(front<.5){
@@ -7330,52 +7330,203 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     const hk=front<.5?turn:1, w=Math.max(.06,Math.abs(Math.cos(Math.PI*hk)));
     const hu=pu*1.05/1.46;
     cx.save(); cx.translate(0,-3.55*pu); cx.scale(w,1);
-    if(hk>.5){ owlFace(hu,1);
-      if(blink>0){ for(const s of [-1,1]){ cx.fillStyle="#8a6d52"; cx.beginPath(); cx.ellipse(s*.52*hu,-.234*hu,.42*hu,.42*hu*blink,0,0,6.283); cx.fill(); } } }
+    if(hk>.5){ if(front>=.5&&look){ cx.translate(look*.28*pu,0); cx.scale(1-.32*Math.abs(look),1); } owlFace(hu,1);
+      if(blink>0) EYES.push({k:"lid",T:cx.getTransform(),a:cx.globalAlpha,u:hu,b:blink}); }
     else owlBackHead(hu);
     cx.restore();
     cx.restore();
   }
 
   /* 1回の訪問：手前から来て枝に止まる → 振り向く → しばらくいる → こちらを向き直す → こちらへ飛んで頭の上を抜ける */
-  const PU=8, SB=PU*14.4;   /* 枝の所でのフクロウの大きさ（メジロの約3倍）。SB＝その時の翼の広さの基準 */
-  const T_ARR=5.5, T_LAND=.45, T_TURN=2.2, T_LOOK=5.5, T_BACK=.5, T_WAIT=1.3, T_DEP=3.6;
-  /* フクロウの羽ばたき：ゆっくり大きく2回打って、翼を広げたまま すーっと滑る。をくり返す */
+  const PU=8, OSB=PU*14.4;   /* 枝の所でのフクロウの大きさ（メジロの約3倍）。OSB＝その時の翼の広さの基準 */
   function owlFlap(t){ const P=2.4, B=1.3, tt=((t%P)+P)%P;
     if(tt<B) return {ph:tt/B*2*Math.PI*2, g:0};
     return {ph:0, g:Math.min(1,(tt-B)/.25)}; }
   function oseg(t,a,b){ return Math.min(1,Math.max(0,(t-a)/(b-a))); }
   function opath(sc,scB,scE,pB,pE){ const f=(sc-scB)/(scE-scB); return [pB[0]+(pE[0]-pB[0])*f, pB[1]+(pE[1]-pB[1])*f, f]; }   /* 見た目の大きさに比例して動く＝遠近が正しい */
+  function obez(a,c,b,t){ return [(1-t)*(1-t)*a[0]+2*(1-t)*t*c[0]+t*t*b[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*c[1]+t*t*b[1]]; }
+
+  /* 斜め横から見たフクロウ（飛んでいる時）。face=1 右向き、-1 左向き。原点＝体の中心
+     本物の写真のように、体は少しこちらを向き、細長く幅の広い翼を大きく振る。翼は立体として回すので、
+     見る向きによって裏（淡いクリーム色に手首の黒い斑）か表（茶色）が見える。顔はこちらを見ている
+     wf：羽ばたき（1＝翼が上、-1＝下）、feet：足を前に出す、fold：翼をたたむ */
+  function owlSide(x,y,pu,face,wf,feet,fold,pitch,perch){
+    pitch=pitch||0; perch=perch||0;   /* pitch：体の傾き（マイナスで頭が上＝枝に止まる姿勢）、perch：枝をつかむ足 */
+    cx.save(); cx.translate(x,y); cx.scale(face,1);
+    const ps=.3, pf=.3, cps=Math.cos(ps), sps=Math.sin(ps), cpf=Math.cos(pf), spf=Math.sin(pf);   /* 横から約35度こちら寄り、少し下から */
+    const P=(v)=>{ const X=v[0]*cps+v[2]*sps, d=-v[0]*sps+v[2]*cps; return [X*pu,(-v[1]*cpf+d*spf)*pu]; };
+    const cam=[sps*cpf,-spf,cps*cpf];
+    const th=(wf*60+14)*Math.PI/180;
+    const wing=(near)=>{
+      const sd=near?1:-1, L=11.5*(1-.65*fold), sw=-.16-.35*fold;
+      const sp=[sw,Math.sin(th),sd*Math.cos(th)], root=[.25,.25,sd*.55];
+      const Lw=L*.42, bk=.55+.25*fold, hl=-wf*.18;   /* 手首で折れて、先の方は後ろへ流れる（ゆるい「く」の字） */
+      const sh=[sp[0]-bk, sp[1]+hl, sp[2]]; const nn=Math.hypot(...sh); sh[0]/=nn; sh[1]/=nn; sh[2]/=nn;
+      const at=(s,c)=>{ const k=s*L, a=Math.min(k,Lw), h=Math.max(0,k-Lw); return P([root[0]+sp[0]*a+sh[0]*h+c, root[1]+sp[1]*a+sh[1]*h, root[2]+sp[2]*a+sh[2]*h]); };
+      const lead=s=>1.25-.2*s-.75*Math.pow(s,4), trail=s=>-2.45+.5*s+.35*Math.sin(Math.PI*s*.9)+1.7*Math.pow(s,4);
+      const nl=[0,-Math.cos(th),sd*Math.sin(th)], under=nl[0]*cam[0]+nl[1]*cam[1]+nl[2]*cam[2]>0;
+      const base=under?"#e9dfca":"#b8915f", dark=under?"rgba(50,36,26,.9)":"rgba(52,37,24,.9)";
+      const N=18, top=[], bot=[]; for(let i=0;i<=N;i++){ const s=i/N*.92; top.push(at(s,lead(s))); bot.push(at(s,trail(s))); }
+      cx.save(); if(!near) cx.globalAlpha*=.9;
+      /* 翼の先：指のように開いた風切羽（先は濃い） */
+      cx.lineCap="round";
+      for(let i=0;i<6;i++){ const c=lead(.92)-(lead(.92)-trail(.92))*(i/5)*.95, b=at(.9,c), e=at(1.07-.035*i,c-.12*i);
+        cx.strokeStyle=under?"#d9ccb2":"#a07e55"; cx.lineWidth=Math.max(1,pu*.46*(1-.5*fold)); cx.beginPath(); cx.moveTo(b[0],b[1]); cx.lineTo(e[0],e[1]); cx.stroke();
+        const m=[b[0]+(e[0]-b[0])*.45,b[1]+(e[1]-b[1])*.45]; cx.strokeStyle=dark; cx.beginPath(); cx.moveTo(m[0],m[1]); cx.lineTo(e[0],e[1]); cx.stroke(); }
+      cx.lineCap="butt";
+      const ring=[...top,...bot.slice().reverse()]; cx.beginPath(); cx.moveTo((ring[0][0]+ring[1][0])/2,(ring[0][1]+ring[1][1])/2);
+      for(let i=1;i<ring.length;i++){ const q=ring[i], r=ring[(i+1)%ring.length]; cx.quadraticCurveTo(q[0],q[1],(q[0]+r[0])/2,(q[1]+r[1])/2); } cx.closePath();   /* 角を作らず、なめらかな線で */
+      cx.fillStyle=base; cx.fill(); cx.save(); cx.clip();
+      if(!under){ /* 表：雨覆の模様と、風切の付け根の明るい帯 */
+        cx.fillStyle="rgba(235,205,150,.55)"; for(let i=2;i<14;i++){ const s=i/14*.75, q=at(s,(lead(s)+trail(s))/2-.1); cx.beginPath(); cx.arc(q[0],q[1],pu*.42,0,6.283); cx.fill(); }
+        cx.fillStyle="rgba(70,48,30,.55)"; for(let i=1;i<16;i++){ const s=i/16*.7, q=at(s,lead(s)-.45-(i%2)*.3); cx.beginPath(); cx.arc(q[0],q[1],pu*.17,0,6.283); cx.fill(); } }
+      /* 手首の黒い斑 */
+      cx.fillStyle=dark; for(let k=0;k<5;k++){ const q=at(.44+k*.03,lead(.46)-.45-k*.06); cx.beginPath(); cx.arc(q[0],q[1],pu*(.42-k*.05),0,6.283); cx.fill(); }
+      /* 翼先の横じま（3本） */
+      cx.strokeStyle=dark; cx.lineWidth=Math.max(.7,pu*.22);
+      for(const s of [.72,.81,.9]){ const a=at(s,lead(s)+.1), b=at(s,trail(s)-.1); cx.beginPath(); cx.moveTo(a[0],a[1]); cx.lineTo(b[0],b[1]); cx.stroke(); }
+      /* 後ろのふちの細い縁取り */
+      cx.strokeStyle=under?"rgba(120,96,70,.35)":"rgba(60,42,28,.45)"; cx.lineWidth=Math.max(.5,pu*.2); cx.beginPath(); for(let i=0;i<=N;i++){ const q=bot[i]; i?cx.lineTo(q[0],q[1]-pu*.05):cx.moveTo(q[0],q[1]); } cx.stroke();
+      cx.restore(); cx.restore(); };
+    cx.save(); cx.rotate(pitch);
+    wing(false);
+    /* 尾 */
+    const t0=P([-1.6,0,0]), t1=P([-3.2,.05,-.45]), t2=P([-3.2,.05,.45]), t3=P([-3.4,0,0]);
+    cx.fillStyle="#a8865c"; cx.beginPath(); cx.moveTo(t0[0],t0[1]-.4*pu); cx.lineTo(t1[0],t1[1]); cx.quadraticCurveTo(t3[0],t3[1],t2[0],t2[1]); cx.lineTo(t0[0],t0[1]+.4*pu); cx.closePath(); cx.fill();
+    cx.strokeStyle="rgba(52,37,24,.85)"; cx.lineWidth=Math.max(.6,pu*.15); for(let b=1;b<4;b++){ const f=b/4, a=[t0[0]+(t1[0]-t0[0])*f,t0[1]-.4*pu+(t1[1]-t0[1]+.4*pu)*f], c=[t0[0]+(t2[0]-t0[0])*f,t0[1]+.4*pu+(t2[1]-t0[1]-.4*pu)*f]; cx.beginPath(); cx.moveTo(a[0],a[1]); cx.lineTo(c[0],c[1]); cx.stroke(); }
+    /* 体 */
+    const bL=2.1*cps+.95*sps*.6;
+    let g=cx.createLinearGradient(0,-1*pu,0,1*pu); g.addColorStop(0,"#8f6e4a"); g.addColorStop(.45,"#cdb48c"); g.addColorStop(1,"#efe4cc");
+    cx.fillStyle=g; cx.beginPath(); cx.ellipse(0,.05*pu,bL*pu,.98*pu,-.08,0,6.283); cx.fill();
+    cx.strokeStyle="rgba(95,68,44,.6)"; cx.lineWidth=Math.max(.5,pu*.11); for(let i=0;i<7;i++){ const xx=(-1.2+i*.38)*pu*bL/2; cx.beginPath(); cx.moveTo(xx,.15*pu); cx.lineTo(xx+.1*pu,.6*pu); cx.stroke(); }
+    if(feet>0){ cx.strokeStyle="#efe4cc"; cx.lineWidth=pu*.5; cx.lineCap="round"; const fx=(.3+1.3*feet)*pu, fy=(.75+.55*feet)*pu;
+      cx.beginPath(); cx.moveTo(.2*pu,.55*pu); cx.lineTo(fx,fy); cx.stroke(); cx.strokeStyle="#1e1610"; cx.lineWidth=Math.max(.6,pu*.11);
+      for(const k of [-1,0,1]){ cx.beginPath(); cx.moveTo(fx,fy); cx.quadraticCurveTo(fx+.45*pu,fy+k*.2*pu,fx+.5*pu,fy+(k*.25+.3)*pu); cx.stroke(); } cx.lineCap="butt"; }
+    cx.restore();
+    if(perch>0){ cx.save(); cx.globalAlpha*=perch; cx.strokeStyle="#1e1610"; cx.lineWidth=Math.max(.6,pu*.12);   /* 枝をつかむ足の指 */
+      for(const dx of [.1,.5]) for(const k of [-1,0,1]){ cx.beginPath(); cx.moveTo(dx*pu,1.55*pu); cx.quadraticCurveTo((dx+k*.2)*pu,1.75*pu,(dx+k*.25+.05)*pu,1.9*pu); cx.stroke(); }
+      cx.fillStyle="#e8dcc2"; cx.beginPath(); cx.ellipse(.3*pu,1.45*pu,.45*pu,.22*pu,0,0,6.283); cx.fill(); cx.restore(); }
+    /* 頭：進む方を見ている横顔（顔盤と、手前の目が1つ）。体が傾いても頭はまっすぐ */
+    const h0=P([1.9,.6,0]), cpi=Math.cos(pitch), spi=Math.sin(pitch), hx=h0[0]*cpi-h0[1]*spi, hy=h0[0]*spi+h0[1]*cpi, hr=1.12*pu;
+    g=cx.createRadialGradient(hx-.25*pu,hy-.45*pu,.1*pu,hx,hy,hr); g.addColorStop(0,"#a88660"); g.addColorStop(1,"#6e5238");
+    cx.fillStyle=g; cx.beginPath(); cx.arc(hx,hy,hr,0,6.283); cx.fill();
+    cx.fillStyle="rgba(235,215,180,.55)"; for(const [a,b] of [[-.5,-.6],[-.15,-.85],[-.7,-.2],[-.35,-.35],[.05,-.6]]){ cx.beginPath(); cx.arc(hx+a*pu,hy+b*pu,pu*.07,0,6.283); cx.fill(); }
+    cx.fillStyle="#4a3726"; cx.beginPath(); cx.ellipse(hx+.52*pu,hy+.05*pu,.62*pu,.95*pu,.05,0,6.283); cx.fill();
+    g=cx.createRadialGradient(hx+.6*pu,hy,.1*pu,hx+.6*pu,hy,.8*pu); g.addColorStop(0,"#efe3c8"); g.addColorStop(1,"#cdb48c");
+    cx.fillStyle=g; cx.beginPath(); cx.ellipse(hx+.6*pu,hy+.05*pu,.52*pu,.85*pu,.05,0,6.283); cx.fill();
+    const ex=hx+.72*pu, ey=hy-.2*pu;
+    eyeS(cx,ex,ey,pu); EYES.push({k:"s",T:cx.getTransform(),a:cx.globalAlpha,ex,ey,u:pu});
+    cx.fillStyle="#3a2a1e"; cx.beginPath(); cx.moveTo(hx+1.0*pu,hy+.0*pu); cx.quadraticCurveTo(hx+1.28*pu,hy+.12*pu,hx+1.1*pu,hy+.4*pu); cx.lineTo(hx+.98*pu,hy+.2*pu); cx.closePath(); cx.fill();
+    cx.save(); cx.rotate(pitch); wing(true); cx.restore();
+    cx.restore();
+  }
+  /* 横から飛ぶ時の羽ばたき：ゆっくり2回打って、翼を少し上げたまま すーっと滑る */
+  function sideFlap(t){ const P=2.4,B=1.3, tt=((t%P)+P)%P; if(tt<B) return Math.sin(tt/B*2*Math.PI*2); return .25*Math.min(1,(tt-B)/.25); }
+
+  /* 1回の訪問。来かた（手前から・横から）と去りかた（こちらへ・横へ・桜の向こうの空へ）は毎回ばらばら */
+  function planVisit(p,arrive,leave,sideIn,sideOut){
+    const V={ p, arrive, leave, sideIn, sideOut, ex:W*(.3+Math.random()*.4), dx:W*(.25+Math.random()*.5) };
+    let t=0; V.a0=0; V.a1=t+=(arrive==="front"?5.5:4.2);   /* 着く */
+    V.land=t+=.45;
+    if(arrive==="front"){ V.turnA=t+1.2; V.turnB=t+1.9; V.look=t+=7.5; V.faceA=t; V.faceB=t+=.5; }   /* 後ろ姿で止まり、首だけ振り向く → 体ごとこちらを向く */
+    else { V.look=t+=6.5; V.faceA=V.faceB=0; }                                                   /* 横から来た時は、止まってこちらを向く */
+    if(leave==="away"){ V.backA=t+.4; V.backB=t+=.9; }                                            /* 空へ去る時は、また背中を向ける */
+    V.go=t+=1.0; V.end=t+=(leave==="toward"?4.2:leave==="side"?3.4:5.5);
+    return V;
+  }
+  /* 桜の絵はふんわりしているので、フクロウも輪郭を少しぼかし、色を夜の空気になじませる（くっきりし過ぎると浮いて見える） */
+  /* 目：体はふんわりぼかしても、目だけはくっきり描き直す（月明かりで光る目） */
+  let EYES=[];
+  function eyeF(c,ex,ey,u){
+    c.fillStyle="#2a1f17"; c.beginPath(); c.arc(ex,ey,.31*u,0,6.283); c.fill();
+    const ig=c.createRadialGradient(ex,ey,.05*u,ex,ey,.27*u); ig.addColorStop(0,"#fff0a0"); ig.addColorStop(1,"#f0a820");
+    c.fillStyle=ig; c.beginPath(); c.arc(ex,ey,.26*u,0,6.283); c.fill();
+    c.fillStyle="#0c0805"; c.beginPath(); c.arc(ex,ey,.16*u,0,6.283); c.fill();
+    c.fillStyle="rgba(255,255,255,.95)"; c.beginPath(); c.arc(ex-.07*u,ey-.08*u,.055*u,0,6.283); c.fill(); }
+  function eyeS(c,ex,ey,pu){
+    c.fillStyle="#1a120c"; c.beginPath(); c.ellipse(ex,ey,.24*pu,.32*pu,0,0,6.283); c.fill();
+    c.fillStyle="#f8c830"; c.beginPath(); c.ellipse(ex+.03*pu,ey,.16*pu,.24*pu,0,0,6.283); c.fill();
+    c.fillStyle="#0c0805"; c.beginPath(); c.ellipse(ex+.07*pu,ey,.09*pu,.15*pu,0,0,6.283); c.fill();
+    c.fillStyle="rgba(255,255,255,.9)"; c.beginPath(); c.arc(ex+.02*pu,ey-.1*pu,.045*pu,0,6.283); c.fill(); }
+  function eyesCrisp(){
+    for(const e of EYES){ cx.save(); cx.setTransform(e.T); cx.globalAlpha=e.a;
+      if(e.k==="lid"){ for(const s of [-1,1]){ cx.fillStyle="#7d6249"; cx.beginPath(); cx.ellipse(s*.52*e.u,-.234*e.u,.42*e.u,.42*e.u*e.b,0,0,6.283); cx.fill(); } }
+      else { cx.shadowColor="rgba(255,210,90,.55)"; cx.shadowBlur=3*dpr; (e.k==="f"?eyeF:eyeS)(cx,e.ex,e.ey,e.u); }
+      cx.restore(); }
+    EYES=[]; }
+  let SOFT=1; function owlSoft(sz){ SOFT=Math.max(SOFT,sz); }
+  const OFF=document.createElement("canvas"); const ocx=OFF.getContext("2d");
   function owlVisit(t,V){
-    const p=V.p, pb=[p[0],p[1]-2.7*PU];   /* 飛んでいる時の中心（肩の高さ） */
-    const t1=T_ARR, t2=t1+T_LAND, t3=t2+T_TURN, t4=t3+T_LOOK, t5=t4+T_BACK, t6=t5+T_WAIT, t7=t6+T_DEP;
-    if(t<0||t>t7) return;
-    const ph=t*2*Math.PI*2.3;
-    if(t<t1+.3){   /* 手前（画面の下）から背中を見せて枝へ。近いほど速く、遠いほどゆっくり */
-      const k=Math.min(1,t/t1), scE=W*1.5, sc=scE*Math.pow(SB/scE,1-Math.pow(1-k,1.6));
-      const [x,y,f]=opath(sc,SB,scE,pb,[V.ex,H+W*.25]);
-      const sq=.4+.55*Math.sqrt(f), fk=Math.sqrt(1-sq*sq);
-      /* 止まる前の約2秒は羽ばたかずに すーっと滑って来て、そのまま翼をたたんで止まる */
-      const fl=owlFlap(t), last=oseg(t,t1-2.4,t1-2.1), glide=Math.max(fl.g,last), fold=oseg(t,t1-.3,t1+.25);
-      const u=sc/13*(1-.55*fold);
-      cx.save(); cx.globalAlpha=Math.min(1,t/.3)*(1-oseg(t,t1,t1+.3));
-      owlDraw(x,y,u,last>=1?0:fl.ph,glide,sq,fk,true); cx.restore();
+    if(t<0||t>V.end) return;
+    /* いったん別の紙に描いてから、まとめて1回だけぼかして重ねる（軽くするため） */
+    if(OFF.width!==cv.width||OFF.height!==cv.height){ OFF.width=cv.width; OFF.height=cv.height; }
+    const main=cx; ocx.setTransform(1,0,0,1,0,0); ocx.clearRect(0,0,OFF.width,OFF.height); ocx.setTransform(dpr,0,0,dpr,0,0);
+    cx=ocx; SOFT=1; EYES=[]; try{ owlVisitIn(t,V); } finally { cx=main; }
+    cx.save(); cx.setTransform(1,0,0,1,0,0);
+    cx.filter=`blur(${(Math.min(2.2,.55+SOFT*.004)*dpr).toFixed(2)}px) saturate(.78) brightness(.88)`; cx.shadowColor="rgba(255,225,215,.22)"; cx.shadowBlur=Math.min(14,3+SOFT*.03)*dpr;
+    cx.drawImage(OFF,0,0); cx.restore(); eyesCrisp(); }
+  function owlVisitIn(t,V){
+    const p=V.p, pb=[p[0],p[1]-2.7*PU];
+    /* ---- 着く ---- */
+    if(t<V.a1+.3){
+      if(V.arrive==="front"){   /* 手前（画面の下）から背中を見せて枝へ。止まる前の2秒は羽ばたかずに滑る */
+        const t1=V.a1, k=Math.min(1,t/t1), scE=W*1.5, sc=scE*Math.pow(OSB/scE,1-Math.pow(1-k,1.6));
+        const [x,y,f]=opath(sc,OSB,scE,pb,[V.ex,H+W*.25]);
+        const sq=.4+.55*Math.sqrt(f), fk=Math.sqrt(1-sq*sq);
+        const fl=owlFlap(t), last=oseg(t,t1-2.4,t1-2.1), fold=oseg(t,t1-.3,t1+.25);
+        cx.save(); owlSoft(sc); cx.globalAlpha=Math.min(1,t/.3)*(1-oseg(t,t1,t1+.3)); owlDraw(x,y,sc/13*(1-.55*fold),last>=1?0:fl.ph,Math.max(fl.g,last),sq,fk,true); cx.restore();
+      }
     }
-    if(t>=t1){   /* 枝の上 */
-      const a=oseg(t,t1,t1+.3)*(1-oseg(t,t6,t6+.3));
-      const turn=oseg(t,t2+1.2,t2+1.9)*(1-oseg(t,t4-.7,t4));
-      const front=oseg(t,t4,t5);
-      let blink=0; for(const b of [t3+.8,t3+3.1,t5+.7]){ const d=Math.abs(t-b); if(d<.12) blink=1-d/.12; }
-      const land=oseg(t,t1,t1+.35), bob=Math.sin(land*Math.PI)*PU*.25;   /* 止まった時に少し沈む */
-      const crouch=oseg(t,t6-.4,t6)*PU*.35;   /* 飛び立つ前にかがむ */
-      cx.save(); cx.globalAlpha=a; owlPerch(p[0],p[1]+bob+crouch,PU,front>.5?1:0,front>.5?1:turn,blink); cx.restore();
+    if(V.arrive==="side"&&t<V.a1+.8){   /* 横から：少し低く入って、最後は羽ばたかずに すーっと浮き上がり、翼を上げて体を起こし、足から枝に止まる */
+      const t1=V.a1, k=Math.min(1,t/t1), e=1-Math.pow(1-k,2), s=V.sideIn, fc=s<0?1:-1;
+      const c0=[p[0]-fc*.3*PU,p[1]-1.85*PU], a=[s<0?-PU*5:W+PU*5, p[1]-PU*3+H*.06], c=[(a[0]+p[0])/2, p[1]+H*.12];
+      const [x,y]=obez(a,c,c0,e);
+      const fl=oseg(t,t1-.55,t1), up=fl*fl*(3-2*fl), fold=oseg(t,t1,t1+.35);
+      let wf=t<t1-2.1?sideFlap(t):.25; wf=wf+(1.15-wf)*oseg(t,t1-.55,t1-.1); wf-=1.45*fold;   /* 止まる直前に翼を高く上げてブレーキ → たたむ */
+      const pitch=-1.15*up, feet=oseg(t,t1-.7,t1-.2)*(1-oseg(t,t1-.1,t1+.1)), perch=oseg(t,t1-.05,t1+.1);
+      const settle=Math.sin(oseg(t,t1,t1+.35)*Math.PI)*PU*.25;
+      cx.save(); owlSoft(OSB); cx.globalAlpha=Math.min(1,t/.2)*(1-oseg(t,t1+.55,t1+.75)); owlSide(x,y+settle,PU,fc,wf,feet,fold,pitch,perch); cx.restore();
     }
-    if(t>=t6){   /* こちらへ飛んで、頭の上を抜ける：お腹がだんだん見えてくる */
-      const k=oseg(t,t6,t7), scE=W*1.6, sc=SB*Math.pow(scE/SB,Math.pow(k,1.5));
-      const [x,y,f]=opath(sc,SB,scE,pb,[V.dx,-W*.25]);
-      const sq=.3+.64*Math.sqrt(f), fk=Math.sqrt(1-sq*sq);
-      const spread=oseg(t,t6,t6+.35), u=sc/13*(.45+.55*spread);
-      cx.save(); cx.globalAlpha=oseg(t,t6,t6+.3)*(1-oseg(t,t7-.25,t7)); (()=>{ const fl=owlFlap(t-t6); owlDraw(x,y,u,fl.ph,fl.g,sq,fk,false); })(); cx.restore();
+    /* ---- 枝の上 ---- */
+    if(t>=V.a1&&t<V.go+.3){
+      const a=(V.arrive==="side"?oseg(t,V.a1+.55,V.a1+.75):oseg(t,V.a1,V.a1+.3))*(1-(V.leave!=="away"?oseg(t,V.go,V.go+.12):oseg(t,V.go,V.go+.3)));
+      const look=V.leave==="side"?V.sideOut*oseg(t,V.go-1.4,V.go-.9):0;   /* 飛び立つ前に、行く方へ首を向ける */
+      const land=oseg(t,V.a1,V.a1+.35), bob=Math.sin(land*Math.PI)*PU*.25, crouch=oseg(t,V.go-.4,V.go)*PU*.35;
+      let blink=0; for(const b of [V.land+2.6,V.land+4.9,V.go-1.6]){ const d=Math.abs(t-b); if(d<.12) blink=1-d/.12; }
+      /* 正面と背中の見え方（向きを変える時は少し重ねて切り替える） */
+      let fr=V.arrive==="front"?oseg(t,V.faceA,V.faceB):1;
+      if(V.leave==="away") fr*=1-oseg(t,V.backA,V.backB);
+      const turn=V.arrive==="front"?oseg(t,V.turnA,V.turnB):0;
+      cx.save(); owlSoft(OSB);
+      if(fr<1){ cx.globalAlpha=a*(1-fr); owlPerch(p[0],p[1]+bob+crouch,PU,0,turn*(t<V.faceB?1:0),blink); }
+      if(fr>0){ cx.globalAlpha=a*fr; owlPerch(p[0],p[1]+bob+crouch,PU,1,1,blink,look); }
+      cx.restore();
+    }
+    /* ---- 去る ---- */
+    if(t>=V.go){
+      const k=oseg(t,V.go,V.end), T=V.end-V.go;
+      if(V.leave==="toward"){   /* かがんで跳び出し、たたんでいた翼を上へ大きく開いて力強く3回打つ。少し沈んでから持ち直し、こちらへ向かって頭の上を抜ける */
+        const tt=t-V.go, scE=W*1.6, sc=OSB*Math.pow(scE/OSB,Math.pow(k,1.6));
+        const [x,y0,f]=opath(sc,OSB,scE,pb,[V.dx,-W*.25]);
+        const sq=.3+.64*Math.sqrt(f), fk=Math.sqrt(1-sq*sq), open=oseg(tt,0,.3);
+        let ph,g=0; if(tt<1.5) ph=Math.PI/2+2*Math.PI*2*tt; else { const fl=owlFlap(tt-1.5+.1625); ph=fl.ph; g=fl.g; }
+        const r=sc/OSB, y=y0-.6*PU*r*Math.sin(Math.PI*oseg(tt,0,.3))+2.2*PU*r*Math.sin(Math.PI*oseg(tt,.1,1.1));
+        cx.save(); owlSoft(sc); cx.globalAlpha=oseg(tt,0,.12)*(1-oseg(t,V.end-.25,V.end)); owlDraw(x,y,sc/13,ph,g,sq,fk,false,open); cx.restore();
+      } else if(V.leave==="side"){   /* 横向きに体を倒しながら跳び出し、翼を大きく開いて力強く3回打つ。少し沈んでから持ち直し、だんだん速くなって去る */
+        const tt=t-V.go, s=V.sideOut, c0=[p[0]-s*.3*PU,p[1]-1.85*PU];
+        const lv=oseg(tt,.08,.6), pitch=-1.15*(1-lv*lv*(3-2*lv))+.12*Math.sin(Math.PI*oseg(tt,.4,1.3));
+        const fold=1-oseg(tt,0,.3), perch=1-oseg(tt,0,.12);
+        const wf=tt<1.5?1.15*Math.cos(2*Math.PI*2*tt):sideFlap(tt-1.5+.1625);
+        const x=c0[0]+s*(.5*PU*oseg(tt,0,.25)+W*.95*Math.pow(tt/T,1.7));
+        const y=c0[1]-.8*PU*Math.sin(Math.PI*oseg(tt,0,.3))+2.4*PU*Math.sin(Math.PI*oseg(tt,.15,1.4))-H*.1*Math.pow(oseg(tt,1.0,T),1.4)+.35*PU*wf*(1-fold)*(tt<1.5?1:.6);
+        cx.save(); owlSoft(OSB); cx.globalAlpha=oseg(tt,0,.12); owlSide(x,y,PU,s,wf,0,fold,pitch,perch); cx.restore();
+      } else {   /* 背中を見せて桜の上を越え、向こうの夜空へ。遠ざかるほど小さく、最後は横線 */
+        const scE=OSB*.06, sc=OSB*Math.pow(scE/OSB,1-Math.pow(1-k,1.3));
+        const tgt=[W*(.18+V.ex/W*.3),H*.1];
+        const f=(OSB-sc)/(OSB-scE), x=pb[0]+(tgt[0]-pb[0])*Math.pow(f,.7), y=pb[1]+(tgt[1]-pb[1])*Math.pow(f,.7);
+        const sq=Math.max(.05,.42*(1-f)), fk=Math.sqrt(1-sq*sq), fl=owlFlap(t-V.go), u=sc/13*(.45+.55*oseg(t,V.go,V.go+.35));
+        cx.save(); owlSoft(sc); cx.globalAlpha=oseg(t,V.go,V.go+.3)*(1-oseg(t,V.end-.6,V.end))*(.55+.45*(1-f)); owlDraw(x,y,u,fl.ph,fl.g,sq,fk,true); cx.restore();
+      }
     }
   }
   /* 止まる枝：①フクロウの体ぜんぶが見える所 → ②足もとと頭が見える所 → ③画面の中の枝ならどこでも */
@@ -7384,15 +7535,15 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
       if(openAt(p[0],p[1]+3)&&openAt(p[0],p[1]-PU*4.5)){ lv[1].push(p); if(openAt(p[0]-PU*1.2,p[1]-PU*1.6)&&openAt(p[0]+PU*1.2,p[1]-PU*1.6)&&openAt(p[0],p[1]-PU*2.5)) lv[0].push(p); } }
     for(const c of lv) if(c.length) return c[R()*c.length|0];
     return null; }
-  /* ver.2.60：フクロウは手前から桜へ飛んで行って枝に止まり、振り向いて、しばらくしてこちらへ飛んで来る（1回約20秒）。
-     夜桜を見ている時間で、最初は25〜40秒後、その後は2分30秒〜3分30秒ごと */
-  const OWL_T=T_ARR+T_LAND+T_TURN+T_LOOK+T_BACK+T_WAIT+T_DEP;
+  function newVisit(){ const p=owlSpot(); if(!p) return null; const lv=R();
+    return planVisit(p, R()<.5?"front":"side", lv<.34?"toward":lv<.67?"side":"away", R()<.5?-1:1, R()<.5?-1:1); }
+  /* 夜桜を見ている時間で、最初は25〜40秒後、その後は2分30秒〜3分30秒ごと */
   let owl=null, nextOwl=25+Math.random()*15;
   function stepOwl(dt){
-    if(!owl){ if(night&&clk>nextOwl){ const p=owlSpot(); if(!p){ nextOwl=clk+10; return; } owl={ t:0, p, ex:W*(.3+R()*.4), dx:W*(.25+R()*.5) }; } return; }
-    owl.t+=dt; if(owl.t>OWL_T||!night){ owl=null; nextOwl=clk+150+R()*60; return; }
+    if(!owl){ if(night&&clk>nextOwl){ owl=newVisit(); if(!owl){ nextOwl=clk+10; return; } owl.t=0; } return; }
+    owl.t+=dt; if(owl.t>owl.end||!night){ owl=null; nextOwl=clk+150+R()*60; return; }
     owlVisit(owl.t,owl); }
-  window._gbOwl=()=>{ const p=owlSpot(); if(p) owl={ t:0, p, ex:W*(.3+R()*.4), dx:W*(.25+R()*.5) }; };   // 見本の確認用
+  window._gbOwl=(arrive,leave)=>{ const v=newVisit(); if(!v) return; if(arrive||leave){ const w=planVisit(v.p,arrive||v.arrive,leave||v.leave,v.sideIn,v.sideOut); w.t=0; owl=w; } else { v.t=0; owl=v; } };   // 見本の確認用
   function step(t){ const dt=Math.min(.05,(t-last)/1000); last=t; clk+=dt; if(clk>chk){ chk=clk+20; applyNight(); } cx.clearRect(0,0,W,H);
     if(night){ stars(dt); meteor(dt); moon(); }
     for(const m of mi){ m.x+=m.vx*dt; if(m.x-m.rx>W) m.x=-m.rx; if(m.x+m.rx<0) m.x=W+m.rx; mist(m); }

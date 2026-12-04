@@ -607,7 +607,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.57（2026-12-04）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.58（2026-12-04）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -7032,15 +7032,21 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     return true; }
   /* ver.2.57：止まる枝は、①体ぜんぶが見える所 → ②足もとと頭が見える所 → ③画面の中の枝ならどこでも、の順に探して、必ず来るようにする */
   function findPair(){ const n=PERCH.length/2, lv=[[],[],[]];
-    for(let i=0;i<n;i++){ const p=treePt(PERCH[i*2],PERCH[i*2+1]); if(p[0]<u0*2||p[0]>W-u0*2||p[1]<u0*3||p[1]>H-u0) continue; lv[2].push(p);
+    for(let i=0;i<n;i++){ const p=treePt(PERCH[i*2],PERCH[i*2+1]); if(p[0]<u0*2||p[0]>W-u0*2||p[1]<u0*3||p[1]>H-u0) continue; if(tits.some(b=>Math.hypot(b.p[0]-p[0],b.p[1]+u0-p[1])<u0*3.2)||birds.some(b=>Math.hypot(b.p[0]-p[0],b.p[1]+u0-p[1])<u0*3.2)) continue;   /* ほかの鳥のいる枝はよける */ lv[2].push(p);
       if(openAt(p[0],p[1]+4)&&openAt(p[0],p[1]-u0*2)){ lv[1].push(p); if(openAt(p[0],p[1]-u0)&&openAt(p[0]-u0,p[1]-u0)&&openAt(p[0]+u0,p[1]-u0)) lv[0].push(p); } }
     for(const ok of lv){ const pairs=[]; for(let i=0;i<ok.length;i++) for(let j=i+1;j<ok.length;j++){ const d=Math.hypot(ok[i][0]-ok[j][0],ok[i][1]-ok[j][1]); if(d>u0*2.6&&d<u0*9&&Math.abs(ok[i][1]-ok[j][1])<u0*4) pairs.push([ok[i],ok[j]]); }
       if(pairs.length) return pairs[R()*pairs.length|0]; }
     return null; }
+  /* ver.2.58：3分に1回くらい、来た鳥が飛び去らずに別の枝へ移り、そこでもう一度蜜を吸ったり枝をつついたりしてから飛び去る */
+  let nextHop=150+Math.random()*60;
+  function hopG(){ if(clk<nextHop) return false; nextHop=clk+150+R()*60; return true; }
+  function hopTo(b,np,stay){ b.a=b.p.slice(); b.p=np; b.c=[(b.a[0]+np[0])/2,Math.min(b.a[1],np[1])-H*.07]; b.t=0; b.tin=1.1+R()*.4; b.tstay=stay; b.face=np[0]>b.a[0]?1:-1;
+    b.ec=[(np[0]+b.e[0])/2,Math.min(np[1],b.e[1])-H*.1]; b.hopped=true; }
   function startBirds(){ const pr=findPair(); if(!pr){ nextBird=clk+5; return; } nextBird=clk+35+R()*10;   /* ver.2.56：40秒に1回くらい。来る方向・去る方向・止まる枝はそれぞれランダム */
     const fromR=R()<.5, toR=R()<.5, inY=H*(.03+R()*.5), outY=H*(.02+R()*.45), stay=5+R()*3;
+    const g={ hop:hopG(), next:null };
     for(let i=0;i<2;i++){ const p=[pr[i][0],pr[i][1]-u0]; const sx=fromR?W+30:-30, sy=inY+(R()-.5)*H*.06, ex=toR?W+30:-30, ey=outY+(R()-.5)*H*.06;
-      birds.push({ t:-i*.55, p, a:[sx,sy], c:[(sx+p[0])/2,Math.min(sy,p[1])-H*.12], e:[ex,ey], ec:[(p[0]+ex)/2,Math.min(p[1],ey)-H*.1], tin:2.2, tstay:stay+i*.6, tout:1.9, face:fromR?-1:1, pk:R()*6 }); } }
+      birds.push({ t:-i*.55, p, a:[sx,sy], c:[(sx+p[0])/2,Math.min(sy,p[1])-H*.12], e:[ex,ey], ec:[(p[0]+ex)/2,Math.min(p[1],ey)-H*.1], tin:2.2, tstay:stay+i*.6, tout:1.9, face:fromR?-1:1, pk:R()*6, g, i }); } }
   function drawBird(x,y,face,fly,flap,peck){ const u=10.5; cx.save(); cx.translate(x,y); cx.scale(face,1);
     /* ver.2.56：写真に近いメジロ。丸い体、うぐいす色の背中に黄色ののど、灰白色のおなか、白い目のふち、細くとがったくちばし */
     if(!fly){ /* 蜜を吸う花（くちばしの先） */ const fx=u*2.35, fy=u*.3; cx.save(); for(const [dx,dy,r,c] of [[0,0,.55,"#f7c9d6"],[u*.55,u*.3,.45,"#f3b5c8"],[-u*.1,u*.55,.4,"#f9d6e0"]]){ cx.fillStyle=c; for(let k=0;k<5;k++){ const a=k*1.2566+.3; cx.beginPath(); cx.ellipse(fx+dx+Math.cos(a)*u*r*.6,fy+dy+Math.sin(a)*u*r*.6,u*r*.55,u*r*.38,a,0,6.283); cx.fill(); } cx.fillStyle="#e8a33a"; cx.beginPath(); cx.arc(fx+dx,fy+dy,u*r*.18,0,6.283); cx.fill(); } cx.restore();
@@ -7086,6 +7092,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
   function stepBirds(dt){
     if(!birds.length&&!night&&clk>nextBird){ startBirds(); }
     birds=birds.filter(b=>{ b.t+=dt; if(b.t<0) return true; let x,y,fly=true,face=b.face,peck=0;
+      if(b.g&&b.g.hop&&!b.hopped&&b.t>=b.tin+b.tstay){ if(!b.g.next) b.g.next=findPair()||"none"; if(b.g.next!=="none"){ const q=b.g.next[b.i]; hopTo(b,[q[0],q[1]-u0],4+R()*3+b.i*.5); } }   /* つがいで別の枝へ移る */
       if(b.t<b.tin){ const k=b.t/b.tin, e=k*k*(3-2*k); [x,y]=bez(b.a,b.c,b.p,e); y+=Math.sin(b.t*9)*2.5; }
       else if(b.t<b.tin+b.tstay){ const s=b.t-b.tin; [x,y]=b.p; fly=false; b.pk+=dt;   /* 跳ねずに、首を伸ばして前にかがみ、花に頭を入れて蜜を吸う。少し戻って、また吸う */
         const c=(b.pk%2.4); peck=c<.45?(c/.45):c<1.45?1:c<1.8?1-(c-1.45)/.35:0; peck=peck*peck*(3-2*peck); if(peck>.95) peck+=Math.sin(b.pk*28)*.03;
@@ -7093,6 +7100,65 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
       else { const k=(b.t-b.tin-b.tstay)/b.tout; if(k>=1) return false; const e=k*k; [x,y]=bez(b.p,b.ec,b.e,e); face=b.e[0]>b.p[0]?1:-1; y+=Math.sin(b.t*9)*2.5; }
       drawBird(x,y,face,fly,b.t*22,peck); return true; });
   }
+  /* ver.2.58：シジュウカラ。1〜4羽で、来る方向・止まる枝・去る方向はばらばら。メジロと同時に来ることもある */
+  let tits=[], nextTit=12+Math.random()*8;
+  function findSpots(n,self){ const lv=[[],[],[]], m=PERCH.length/2;
+    for(let i=0;i<m;i++){ const p=treePt(PERCH[i*2],PERCH[i*2+1]); if(p[0]<u0*2||p[0]>W-u0*2||p[1]<u0*3||p[1]>H-u0) continue; lv[2].push(p);
+      if(openAt(p[0],p[1]+4)&&openAt(p[0],p[1]-u0*2)){ lv[1].push(p); if(openAt(p[0],p[1]-u0)&&openAt(p[0]-u0,p[1]-u0)&&openAt(p[0]+u0,p[1]-u0)) lv[0].push(p); } }
+    const taken=[...birds,...tits].filter(b=>b!==self).map(b=>[b.p[0],b.p[1]+u0]), out=[];
+    for(let L=0;L<3;L++){ if(L===2&&out.length) break; const c=lv[L].slice().sort(()=>R()-.5); for(const p of c){ if(out.length>=n) break; if([...out,...taken].every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>u0*3)) out.push(p); } if(out.length>=n) break; }   /* 見える枝が足りない時は羽数を減らす（どこにも無い時だけ隠れぎみの枝へ） */
+    return out; }
+  function startTits(){ const k=R(), n=k<.4?1:k<.7?2:k<.9?3:4, sp=findSpots(n); nextTit=clk+30+R()*30; if(!sp.length){ nextTit=clk+5; return; } const g={ hop:hopG() };
+    sp.forEach((pp,i)=>{ const p=[pp[0],pp[1]-u0], fromR=R()<.5, toR=R()<.5, sx=fromR?W+30:-30, sy=H*(.03+R()*.5), ex=toR?W+30:-30, ey=H*(.02+R()*.45);
+      tits.push({ t:-i*(.3+R()*.6), p, a:[sx,sy], c:[(sx+p[0])/2,Math.min(sy,p[1])-H*.1], e:[ex,ey], ec:[(p[0]+ex)/2,Math.min(p[1],ey)-H*.08], tin:1.8+R()*.5, tstay:4+R()*5, tout:1.6, face:fromR?-1:1, pk:-1, ph:R()*6, g }); }); }
+  function drawTit(x,y,face,fly,flap,peck,tail){ const u=10; cx.save(); cx.translate(x,y); cx.scale(face,1);
+    if(!fly){ cx.translate(u*.2,u*.95); cx.rotate(peck*.55); cx.translate(-u*.2,-u*.95); }
+    const s=fly?Math.sin(flap):0;
+    const wing=(near)=>{ const c=Math.PI+1.14*s, ox=u*.15, oy=-u*.5;
+      for(let k=0;k<8;k++){ const t=k/7, a=c-.5+t*1.0, L=u*(1.8-.75*t)*(near?1:.9); cx.save(); cx.translate(ox,oy); cx.rotate(a);
+        cx.fillStyle=near?(k%2?"#5d6a77":"#56626e"):"#434c55"; cx.beginPath(); cx.ellipse(L*.5,0,L*.52,u*.17,0,0,6.283); cx.fill();
+        if(near){ cx.strokeStyle="rgba(235,240,245,.55)"; cx.lineWidth=.6; cx.beginPath(); cx.moveTo(L*.35,u*.12); cx.lineTo(L*.95,u*.06); cx.stroke(); } cx.restore(); }
+      cx.fillStyle=near?"#6c7884":"#4c5560"; cx.beginPath(); cx.ellipse(ox+Math.cos(c)*u*.35,oy+Math.sin(c)*u*.35,u*.5,u*.3,c,0,6.283); cx.fill();
+      if(near){ cx.strokeStyle="rgba(250,250,250,.85)"; cx.lineWidth=1.1; cx.beginPath(); cx.moveTo(ox+Math.cos(c-.4)*u*.2,oy+Math.sin(c-.4)*u*.2); cx.lineTo(ox+Math.cos(c+.2)*u*.75,oy+Math.sin(c+.2)*u*.75); cx.stroke(); } };   /* 白い帯 */
+    if(fly) wing(false);
+    /* 長い尾（外側が白い） */
+    cx.save(); cx.translate(-u*.95,0); cx.rotate(tail); cx.fillStyle="#5c6873"; cx.beginPath(); cx.moveTo(0,-u*.14); cx.quadraticCurveTo(-u*.7,-u*.05,-u*1.45,u*.12); cx.lineTo(-u*1.4,u*.34); cx.quadraticCurveTo(-u*.7,u*.3,0,u*.2); cx.closePath(); cx.fill();
+    cx.strokeStyle="rgba(245,245,245,.8)"; cx.lineWidth=.8; cx.beginPath(); cx.moveTo(-u*.2,u*.24); cx.quadraticCurveTo(-u*.8,u*.32,-u*1.4,u*.33); cx.stroke(); cx.restore();
+    /* 体：背中はうすい黄緑から青灰色、おなかは白 */
+    cx.beginPath(); cx.moveTo(u*1.3,-u*.72); cx.quadraticCurveTo(u*1.18,-u*1.2,u*.55,-u*1.14); cx.quadraticCurveTo(-u*.15,-u*1.05,-u*.95,-u*.32); cx.lineTo(-u*1.12,-u*.12);
+    cx.lineTo(-u*1.02,u*.26); cx.quadraticCurveTo(-u*.45,u*.92,u*.55,u*.62); cx.quadraticCurveTo(u*1.28,u*.38,u*1.24,-u*.3); cx.quadraticCurveTo(u*1.3,-u*.5,u*1.34,-u*.56); cx.closePath();
+    const g=cx.createLinearGradient(0,-u*1.15,0,u*.75); g.addColorStop(0,"#26282b"); g.addColorStop(.25,"#7f8f55"); g.addColorStop(.4,"#7a8794"); g.addColorStop(.55,"#dfe1df"); g.addColorStop(1,"#f2f2ee");
+    cx.fillStyle=g; cx.fill(); cx.save(); cx.clip();
+    cx.fillStyle="#1d1e20"; cx.beginPath(); cx.ellipse(u*.78,-u*.8,u*.72,u*.5,.12,0,6.283); cx.fill();   /* 黒い頭 */
+    cx.beginPath(); cx.moveTo(u*1.3,-u*.45); cx.quadraticCurveTo(u*.95,-u*.15,u*.8,u*.1); cx.quadraticCurveTo(u*.55,u*.45,u*.42,u*.75); cx.lineTo(u*.22,u*.75); cx.quadraticCurveTo(u*.38,u*.35,u*.55,u*.0); cx.quadraticCurveTo(u*.62,-u*.32,u*.8,-u*.45); cx.closePath(); cx.fill();   /* のどから胸のネクタイ */
+    cx.fillStyle="#f8f8f6"; cx.beginPath(); cx.ellipse(u*.78,-u*.47,u*.4,u*.23,-.12,0,6.283); cx.fill();   /* 白いほお */
+    const ng=cx.createRadialGradient(u*.05,-u*.85,0,u*.05,-u*.85,u*.4); ng.addColorStop(0,"rgba(150,170,75,.6)"); ng.addColorStop(1,"rgba(150,170,75,0)"); cx.fillStyle=ng; cx.fillRect(-u*.4,-u*1.3,u*.9,u*.9);   /* 背中の黄緑 */
+    cx.strokeStyle="rgba(255,255,255,.12)"; cx.lineWidth=.5; for(let k=0;k<5;k++){ const bx=u*(.2-k*.22), by=-u*(.9-k*.1); cx.beginPath(); cx.moveTo(bx,by); cx.quadraticCurveTo(bx-u*.12,by+u*.05,bx-u*.2,by+u*.16); cx.stroke(); }
+    cx.restore();
+    if(!fly){ cx.beginPath(); cx.moveTo(u*.38,-u*.55); cx.quadraticCurveTo(-u*.35,-u*.78,-u*1.3,u*.02); cx.quadraticCurveTo(-u*.55,u*.28,u*.12,u*.12); cx.quadraticCurveTo(u*.4,-u*.1,u*.38,-u*.55); cx.closePath();
+      const wg=cx.createLinearGradient(0,-u*.7,0,u*.2); wg.addColorStop(0,"#6f7c88"); wg.addColorStop(1,"#4c5661"); cx.fillStyle=wg; cx.fill();
+      cx.strokeStyle="rgba(250,250,250,.85)"; cx.lineWidth=.8; cx.lineCap="round"; cx.beginPath(); cx.moveTo(u*.18,-u*.5); cx.quadraticCurveTo(-u*.1,-u*.38,-u*.38,-u*.18); cx.stroke(); cx.lineCap="butt";   /* 白い帯 */
+      cx.strokeStyle="rgba(230,235,240,.55)"; cx.lineWidth=.55; for(let k=0;k<3;k++){ cx.beginPath(); cx.moveTo(-u*(.3+k*.18),-u*(.12-k*.06)); cx.quadraticCurveTo(-u*(.7+k*.1),-u*(.05-k*.08),-u*(1.15-k*.05),u*.02); cx.stroke(); } }
+    /* 目：黒い頭の中で光る瞳 */
+    cx.fillStyle="#0b0b0c"; cx.beginPath(); cx.arc(u*.98,-u*.78,u*.13,0,6.283); cx.fill();
+    cx.fillStyle="rgba(255,255,255,.9)"; cx.beginPath(); cx.arc(u*1.02,-u*.82,u*.04,0,6.283); cx.fill();
+    /* くちばし：短く太め */
+    cx.fillStyle="#1a1a1a"; cx.beginPath(); cx.moveTo(u*1.28,-u*.78); cx.lineTo(u*1.62,-u*.66); cx.lineTo(u*1.3,-u*.57); cx.closePath(); cx.fill();
+    if(fly) wing(true);
+    else { cx.strokeStyle="#6d7782"; cx.lineWidth=1.1; cx.lineCap="round"; cx.beginPath(); cx.moveTo(u*.08,u*.72); cx.lineTo(u*.04,u*.95); cx.moveTo(u*.3,u*.66); cx.lineTo(u*.33,u*.95);
+      cx.moveTo(-u*.08,u*.96); cx.lineTo(u*.16,u*.96); cx.moveTo(u*.22,u*.96); cx.lineTo(u*.46,u*.96); cx.stroke(); cx.lineCap="butt"; }
+    cx.restore(); }
+  function stepTits(dt){
+    if(!night&&clk>nextTit) startTits();
+    tits=tits.filter(b=>{ b.t+=dt; if(b.t<0) return true; let x,y,fly=true,face=b.face,peck=0,tail=0;
+      if(b.g&&b.g.hop&&!b.hopped&&b.t>=b.tin+b.tstay){ const sp=findSpots(1,b); if(sp.length) hopTo(b,[sp[0][0],sp[0][1]-u0],3+R()*4); }   /* 別の枝へ移る */
+      if(b.t<b.tin){ const k=b.t/b.tin, e=k*k*(3-2*k); [x,y]=bez(b.a,b.c,b.p,e); y+=Math.sin(b.t*10)*2.5; }
+      else if(b.t<b.tin+b.tstay){ const s=b.t-b.tin; [x,y]=b.p; fly=false;
+        if(b.pk<0&&R()<dt*.7) b.pk=0; if(b.pk>=0){ b.pk+=dt; peck=Math.sin(Math.min(1,b.pk/.35)*Math.PI); if(b.pk>.35) b.pk=-1; }   /* 枝をつつく */
+        b.ph+=dt; tail=Math.max(0,Math.sin(b.ph*2.3))**6*-.35;   /* 尾をぴくっと上げる */
+        }
+      else { const k=(b.t-b.tin-b.tstay)/b.tout; if(k>=1) return false; [x,y]=bez(b.p,b.ec,b.e,k*k); face=b.e[0]>b.p[0]?1:-1; y+=Math.sin(b.t*10)*2.5; }
+      drawTit(x,y,face,fly,b.t*24,peck,tail); return true; }); }
   function stars(dt){ for(const t of st){ t.ph+=t.tw*dt; const a=.25+.6*Math.max(0,Math.sin(t.ph)); cx.fillStyle=`rgba(255,250,235,${a})`; cx.beginPath(); cx.arc(t.x,t.y,t.r,0,6.283); cx.fill(); } }
   function mist(m){ const g=cx.createRadialGradient(0,0,0,0,0,1); if(night){ g.addColorStop(0,`rgba(200,190,235,${m.a*.45})`); g.addColorStop(.5,`rgba(170,160,220,${m.a*.25})`); g.addColorStop(1,"rgba(170,160,220,0)"); }
     else { g.addColorStop(0,`rgba(255,255,255,${m.a*1.6})`); g.addColorStop(.5,`rgba(236,218,236,${m.a*.9})`); g.addColorStop(1,"rgba(236,218,236,0)"); }
@@ -7112,7 +7178,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     if(night) cx.globalCompositeOperation="lighter";
     for(const l of lt){ l.y-=l.vy*dt; l.x+=l.vx*dt+Math.sin(l.ph*.5)*.15; l.ph+=l.tw*dt; if(l.y<-10) Object.assign(l,mkL(false)); light(l); }
     cx.globalCompositeOperation="source-over";
-    stepBirds(dt);
+    stepBirds(dt); stepTits(dt);
     for(const p of ps){ p.ph+=p.sp*dt; p.y+=p.vy*dt; p.x=p.x0+Math.sin(p.ph)*p.sw; p.rot+=p.vr*dt; p.fl+=p.vf*dt;
       if(p.g>0) p.g=Math.max(0,p.g-dt*.8); else if(R()<dt*.06) p.g=1;
       if(p.y>H+20) Object.assign(p,mkP(true)); petal(p); }

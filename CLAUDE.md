@@ -62,3 +62,11 @@
 
 - 英和：EJDict-hand（CC0）／医学用語・部品：JMdict・KRADFILE（EDRDG、CC BY-SA 4.0）／書き順：KanjiVG（CC BY-SA 3.0）
 - フォント：`GJ_OFL.txt`、`IPA_Font_License_Agreement_v1.0.txt`
+
+## 応用して作ったアプリ
+
+- **名刺**（`meishi/` フォルダ、https://kitarou56123-boop.github.io/kokugo-app/meishi/ ）：名刺を撮って社名・名前・役職・住所・電話・携帯・FAX・メールを読み取り、スマホの中（IndexedDB）に保存。写真は残さず、控え画像（長い辺480px・約15KB）だけ。電話・メール・地図・連絡先登録、検索、予備の保存（JSON）・一覧表（CSV）。
+  - 版の上げ方は同じ：`meishi/index.html` の `ver.X.Y` と `meishi/sw.js` の `meishi-vN` を毎回上げる。
+  - 読み取りの部品はガリ勉と同じ物なので、`sw.js` の外部の箱は `gariben-ext` を共有している。
+  - 同じ github.io の場所なので、どちらの `sw.js` も自分の古い版の箱（`gariben-v…`／`meishi-v…`）だけを消す。
+  - 振り分けの試験：`parseCard(rows)` に行の文字と大きさを渡すと項目に分ける。

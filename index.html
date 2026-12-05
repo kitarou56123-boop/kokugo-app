@@ -607,7 +607,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.2（2026-12-05）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.3（2026-12-06）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6049,18 +6049,126 @@ function sprite2(k,wag,S){
   function drawUzu(){ for(const f of U.f) drawFish(f); }   /* ver.3.0：1匹ずつ奥行きの順に描く（DL3 で） */
   window._gbUzu=()=>{ startUzu(true); };   // 見本の確認用
   /* ver.2.12：たまにシュモクザメ（ハンマーヘッド）が、奥をゆっくり横切る。近くの小魚は逃げる */
-  let SH=null, nextShark=37000;   // 37秒に1回くらい（ver.2.30で2割減）（魚偏を見ている時間だけ数える）
+  let SH=null, nextShark=75000, HS=null, nextSchool=200000;   // ver.3.3：1匹は前の半分くらい、大群は亀と同じくらい
+  /* ver.3.3：シュモクザメの大群（亀と同じくらいまれ）。90〜120匹が同じ向きに、奥行きいっぱいに広がってゆっくり横切る。
+     来ている間は海が深い青になる（写真の色）。上の方のサメは下から見上げた影、下の方は背中、近いものは横向きで白い腹。
+     遠いほど青にかすむ。1匹ずつ体をくねらせ、尾を振る。遠くて小さいサメは簡単な形で描く（軽く） */
+  /* 群れの来かた（3通り）：side＝横切る（少し斜め）、diag＝奥から斜め前へ抜けてくる、up＝頭の上を通るのを下から見上げる */
+  function startSchool(mode){
+    mode=mode||["side","diag","up"][Math.random()*3|0];
+    const dir=Math.random()<.5?1:-1, n=90+(Math.random()*31|0), L=Math.min(W*.55,230), list=[];
+    let vx=dir*1.15, vy=(Math.random()-.5)*.5, vz=0;
+    if(mode==="diag"){ vx=dir*.75; vy=-.03-Math.random()*.04; vz=-1.3; }   // 奥から、ほぼまっすぐ斜め前へ（画面の上半分だけを通る）
+    if(mode==="up"){ vy=dir*(Math.random()<.5?1:-1)*(.25+Math.random()*.35); }
+    for(let i=0;i<n;i++){ const k={ph:Math.random()*6.28, L:L*(.8+Math.random()*.35), wob:Math.random()*6.28, v:.92+Math.random()*.2, de:(Math.random()-.5)*.25};
+      if(mode==="diag"){ k.z=1300+Math.pow(Math.random(),.8)*1600; const s3=S3(k.z), sx=W*(.5-dir*.12)+(Math.random()-.5)*W*.6, sy=H*(.2+.24*Math.random());
+        k.x=W/2+(sx-W/2)/s3; k.y=Math.min(H*.44,H/2+(sy-H/2)/s3); }   // 海の中で目の高さより上にいれば、近づいても画面の下半分には来ない
+      else { k.z=-80+Math.pow(Math.random(),.75)*2600; const back=Math.random()*W*1.8/S3(k.z)*.6;
+        k.x=dir>0?XL(k.z,k.L)-back:XR(k.z,k.L)+back;
+        k.y=mode==="up"? H*(-.1+.85*Math.random())-vy/Math.abs(vx)*(k.x-W/2) : H*(.04+.62*Math.pow(Math.random(),1.15)); }   // 底（砂・サンゴ）の所には来ない
+      list.push(k); }
+    HS={mode,dir,vx,vy,vz,list,t:0,k:0};
+  }
+  function stepSchool(dt){ const S=HS; S.t+=dt; let alive=0;
+    for(const k of S.list){ if(k.gone) continue; const v=k.v*dt;
+      k.x+=S.vx*v; k.y+=S.vy*v+Math.sin(S.t*.012+k.wob)*.12*dt; k.z+=S.vz*v; k.ph+=.07*dt;
+      const s3=S3(k.z), X=PX(k.x,k.z), Y=PY(k.y,k.z), m=k.L*s3, on=X>-m&&X<W+m&&Y>-m&&Y<H+m;
+      if(on) k.in=1; if(k.z<-330||(k.in&&!on)) k.gone=1; else if(on||S.t<3000) alive++; }
+    // 海の色：横切る群れは変えない。見上げる群れは底の方を暗く。手前へ来る群れは近づくほど少しずつ濃く、抜けると戻る
+    let goal=0; if(alive>8&&S.t<4800){ if(S.mode==="up") goal=1; else if(S.mode==="diag"){ let zs=0,n=0; for(const k of S.list) if(!k.gone){ zs+=k.z; n++; } goal=n?Math.min(1,Math.max(0,(2600-zs/n)/2200)):0; } }
+    if(S.mode==="diag"&&alive<=8) goal=0; S.k+=(goal-S.k)*Math.min(1,(S.mode==="diag"?.02:.006)*dt);
+    if(!alive&&S.k<.02||S.t>6000) HS=null; }
+  const seaAt=y=>{ const k=Math.min(1,Math.max(0,y/H)); return k<.55?[212+(201-212)*k/.55,237+(220-237)*k/.55,246+(242-246)*k/.55]:[201+(208-201)*(k-.55)/.45,220+(203-220)*(k-.55)/.45,242+(237-242)*(k-.55)/.45]; };
+  const deepAt=y=>{ const k=Math.min(1,Math.max(0,y/H)); return [70-50*k,150-80*k,200-60*k]; };   // 群れの時の深い青（上は明るい）
+  function drawDeep(){ const a=HS.k; if(a<.01) return; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1;
+    const gr=ctx.createLinearGradient(0,0,0,H); if(HS.mode==="up"){ gr.addColorStop(0,"rgba(60,140,200,0)"); gr.addColorStop(.35,`rgba(50,125,190,${.15*a})`); gr.addColorStop(1,`rgba(20,70,140,${.8*a})`); ctx.fillStyle=gr; ctx.fillRect(0,0,W,H); return; }   // 見上げる時は、上は明るいまま、底の方だけ暗く
+    gr.addColorStop(0,`rgba(70,150,200,${.35*a})`); gr.addColorStop(.6,`rgba(35,100,160,${.6*a})`); gr.addColorStop(1,`rgba(20,70,140,${.8*a})`);   // 底の方をやや濃く
+    ctx.fillStyle=gr; ctx.fillRect(0,0,W,H); }
+  function drawHammer(k){ if(k.gone) return; const S=HS, s3=S3(k.z), X=PX(k.x,k.z), Y=PY(k.y,k.z), sz=k.L*s3; if(X<-sz||X>W+sz||Y<-sz||Y>H+sz) return;
+    // 画面の上での進む向き（斜めにも向く）と、こちらへ向かう分だけ体が短く見える
+    const h=Math.hypot(S.vx,S.vy), q=Math.max(.4,h/Math.hypot(h,S.vz*1.1)), z2=k.z+S.vz*30, dx=PX(k.x+S.vx*30,z2)-X, dy=PY(k.y+S.vy*30,z2)-Y, an=Math.atan2(dy,dx), fl=Math.cos(an)<0?-1:1;
+    const e=S.mode==="up"? -1.35+k.de : S.mode==="diag"? .12+k.de*.3 : Math.max(-1.1,Math.min(1.1,Math.atan2(Y-H*.5,(FOC+k.z)*.55)*2.2));   // 手前へ来る群れはほぼ真横の高さで見る（くねりが上下に見えないように、目も見えるように）   // 見上げる時はお腹側の影、他は高さで決まる
+    const f=Math.min(.9,.18+Math.max(0,k.z)/2600*.8), sa=seaAt(Y), da=deepAt(Y), bg=[sa[0]+(da[0]-sa[0])*S.k*.75,sa[1]+(da[1]-sa[1])*S.k*.75,sa[2]+(da[2]-sa[2])*S.k*.75],
+      mx=(a)=>`rgb(${a[0]+(bg[0]-a[0])*f|0},${a[1]+(bg[1]-a[1])*f|0},${a[2]+(bg[2]-a[2])*f|0})`;
+    const lo=sz<70, col=mx(e<0?[30,52,70]:[66,84,88]), belly=!lo&&k.z<900?mx([214,222,224]):null;
+    if(S.mode==="up"){ const ca=Math.cos(an), sn=Math.sin(an), A=dpr*s3*q, B=dpr*s3*fl; ctx.setTransform(ca*A,sn*A,-sn*B,ca*B,X*dpr,Y*dpr); ctx.globalAlpha=1; sharkShape3(ctx,k.L,k.ph,e,col,belly,lo); return; }
+    // 横から見る群れ・手前へ来る群れは、背びれはいつも上のまま（体を傾けない）。こちらへ向かう分、体の左右のくねりは画面の左右に見える（魚の尾は左右に振る）
+    const ab=Math.min(.2,Math.abs(Math.atan(dy/(Math.abs(dx)||1e-6))))*Math.sign(dy), hx=fl*Math.cos(ab), hy=Math.sin(ab), A=dpr*s3*q, lx=.6*Math.sqrt(Math.max(0,1-q*q))/(hx*q), ly=-hy*lx*q;   // 左右の分は、体の向き（斜め）ではなく画面の真横に出す
+    ctx.setTransform(hx*A,hy*A,0,dpr*s3,X*dpr,Y*dpr); ctx.globalAlpha=1;
+    sharkShape3(ctx,k.L,k.ph,e,col,belly,lo,lx,ly); }   // 37秒に1回くらい（ver.2.30で2割減）（魚偏を見ている時間だけ数える）
   function startShark(){
-    const L=Math.min(W*.8,H*.45,320), phi=Math.random()*6.2832, ex=Math.cos(phi), ey=Math.sin(phi);
+    /* ver.3.3：見る角度。半分は今まで通り真上から。残りは、途中で体を傾けて斜めに見えたり、はじめから横向き（真横に近い）で泳ぐ */
+    const vr=Math.random(), mode=vr<.5?"top":vr<.8?"tilt":"side";
+    const L=Math.min(W*.8,H*.45,320), phi=mode==="top"?Math.random()*6.2832:(Math.random()<.5?0:Math.PI)+(Math.random()-.5)*.6, ex=Math.cos(phi), ey=Math.sin(phi);
     const cx=W*(.1+.8*Math.random()), cy=H*(.15+.75*Math.random()),   /* 通る場所は毎回ランダム */ d=Math.hypot(W,H)*.5+L;
     /* ver.3.0：奥の深い所を通る時は小さくかすみ、手前へ上がってくる時は大きくなる */
     const r=Math.random(), z0=r<.5?700+Math.random()*600:150+Math.random()*400, z1=r<.5?150+Math.random()*350:700+Math.random()*700, k0=1/S3(z0);
     SH={L:L,x:W/2+(cx-W/2)-ex*d*k0,y:H/2+(cy-H/2)-ey*d*k0,a:phi,turn:(Math.random()-.5)*.0012,v:1.2*k0*.8,t:0,end:2*d*k0,z:z0,vz:(z1-z0)/(2*d*k0/(1.2*k0*.8))};
+    SH.e0=mode==="side"?.25+Math.random()*.25:Math.PI/2; SH.e1=mode==="top"?Math.PI/2:mode==="tilt"?.45+Math.random()*.4:SH.e0+(Math.random()-.3)*.4;
+    if(mode!=="top") SH.turn*=.4;
   }
+  function sharkE(sh){ const k=Math.min(1,Math.max(0,(sh.t*sh.v/sh.end-.25)/.5)), e=k*k*(3-2*k); return sh.e0+(sh.e1-sh.e0)*e; }   // 通る途中で見る角度が変わる
   function stepShark(dt){
     const sh=SH; sh.t+=dt; sh.a+=sh.turn*dt; sh.x+=Math.cos(sh.a)*sh.v*dt; sh.y+=Math.sin(sh.a)*sh.v*dt; sh.z+=sh.vz*dt;
     if(sh.t*sh.v>sh.end+sh.L/S3(sh.z)) SH=null;
   }
+/* ver.3.3：シュモクザメを3次元の形で持ち、見る角度 e（90°＝真上、0°＝真横、マイナス＝下から見上げる）で写す。
+   体は頭から尾へ、横へS字にくねる波が後ろへ伝わる（尾に近いほど大きく振れる）。
+   背びれ・尾びれは体のその場所の向きに合わせて回るので、尾びれは左右に大きく振れる。
+   尾びれは上の葉が長い鎌形（先に切れ込み）、下の葉は小さい。背びれは高い鎌形、胸びれも鎌形。
+   右向き（+x が頭）で描く。col＝背の色、belly＝腹の色（null なら影絵） */
+function sharkShape3(g,L,ph,e,col,belly,lo,lx,ly){   // lx・ly＝こちらへ向かって来る時、体の左右（くねり・ハンマー）を画面の左右に出すための足し分   // lo＝遠くて小さい時は簡単に（細かいひれを省く）
+  const s=Math.sin(e), c=Math.cos(e), N=lo?12:30;
+  // 体のくねり：横へのずれ（尾ほど大きい）と、その場所の体の向き
+  const amp=u=>L*(.012+.085*u*u), Y=u=>amp(u)*Math.sin(ph-u*5.2)-L*.006*Math.sin(ph+.6)*(1-u);
+  const X=u=>L*(.40-u*.84);
+  const TH=u=>{ const d=.01; return Math.atan2(Y(u+d)-Y(u-d),X(u+d)-X(u-d)); };   // 頭から尾へ向かう向き（だいたい π）
+  const wid=u=>u<.05? L*(.04+.3*u) : u<.3? L*(.055+.07*(u-.05)) : u<.82? L*(.072-.1*(u-.3)) : L*(.02-.05*(u-.82));
+  const hgt=u=>u<.08? L*(.03+.3*u) : u<.32? L*(.054+.07*(u-.08)) : u<.82? L*(.071-.105*(u-.32)) : L*(.018-.04*(u-.82));
+  lx=lx||0; ly=ly||0; const P=(x,y,z)=>[x+y*lx, y*s - z*c + y*ly];
+  // u の所から、体の向きに沿って back（後ろへ＋）、横 lat、上 up の点
+  const F=(u,back,lat,up)=>{ const t=TH(u), ct=Math.cos(t), st=Math.sin(t); return P(X(u)+back*ct-lat*st, Y(u)+back*st+lat*ct, up); };
+  const poly=(pts,fill)=>{ g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); g.fillStyle=fill; g.fill(); };
+  const curve=(pts,fill)=>{ g.beginPath(); g.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length-1;i++){ const m=[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2]; g.quadraticCurveTo(pts[i][0],pts[i][1],m[0],m[1]); } g.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]); g.closePath(); g.fillStyle=fill; g.fill(); };
+  const C=col;
+  // 胸びれ（鎌形、少し下へ）
+  const pect=side=>[F(.25,0,side*wid(.25)*.8,-hgt(.25)*.4), F(.25,L*.03,side*L*.12,-L*.04), F(.25,L*.075,side*L*.175,-L*.07), F(.25,L*.085,side*L*.15,-L*.06), F(.25,L*.06,side*L*.09,-L*.04), F(.25,L*.06,side*wid(.31)*.8,-hgt(.31)*.4)];
+  const pelv=side=>[F(.62,0,side*wid(.62)*.7,-hgt(.62)*.5), F(.62,L*.04,side*L*.05,-hgt(.62)*.9), F(.62,L*.05,side*wid(.66)*.6,-hgt(.66)*.5)];
+  // 背びれ（高い鎌形）
+  const dors=()=>[F(.3,0,0,hgt(.3)*.9), F(.3,L*.02,0,hgt(.3)+L*.09), F(.3,L*.05,0,hgt(.3)+L*.15), F(.3,L*.09,0,hgt(.3)+L*.12), F(.3,L*.075,0,hgt(.38)+L*.03), F(.3,L*.1,0,hgt(.42)*.9)];
+  const dors2=()=>[F(.72,0,0,hgt(.72)*.8), F(.72,L*.03,0,hgt(.72)+L*.035), F(.72,L*.05,0,hgt(.76)*.8)];
+  const anal=()=>[F(.71,0,0,-hgt(.71)*.8), F(.71,L*.03,0,-hgt(.71)-L*.035), F(.71,L*.05,0,-hgt(.75)*.8)];
+  // 尾びれ（上の葉は長い鎌形・先に切れ込み、下の葉は小さい）。尾のつけ根の向きに合わせて左右に振れる
+  const tl=L*.007;
+  const tail=()=>[F(.88,0,-tl,hgt(.88)*.7), F(.88,L*.07,-tl,L*.06), F(.88,L*.16,-tl,L*.13), F(.88,L*.22,0,L*.165), F(.88,L*.205,tl,L*.135), F(.88,L*.225,tl,L*.11), F(.88,L*.175,tl,L*.065), F(.88,L*.11,tl,L*.02),
+    F(.88,L*.1,tl,-L*.03), F(.88,L*.135,tl,-L*.085), F(.88,L*.095,0,-L*.07), F(.88,L*.04,-tl,-L*.03), F(.88,0,-tl,-hgt(.88)*.7)];
+  // 体の輪郭
+  const top=[], bot=[], mid=[];
+  for(let i=0;i<=N;i++){ const u=i/N*.9, x=X(u), cy=Y(u)*s, ext=Math.hypot(wid(u)*s,hgt(u)*c), xx=x+Y(u)*lx, yy=Y(u)*ly; top.push([xx,cy-ext+yy]); bot.push([xx,cy+ext+yy]); mid.push([xx,cy+ext*(.1+.45*Math.abs(s))+yy]); }
+  // ハンマー（横に平たい頭。頭の向きに合わせて回る）
+  const hs=L*.165, th=L*.02, h0=TH(0)+Math.PI, ch=Math.cos(h0), sh=Math.sin(h0);
+  const sH=Math.abs(s)<.22?(e<0?-.22:.22):s;   // 頭が傾いて見えすぎないように、少しだけ
+  const H=(dx,lat,dy)=>{ const x=X(0)+dx*ch-lat*sh, y=Y(0)+dx*sh+lat*ch; return [x+y*lx*.85, y*sH+dy+y*ly*.85]; };   // ver.3.3：平たい頭は、真横・正面からでも少し上（下）から見た形にして、左右へ張り出す頭と両はしの目が見えるように
+  const hammer=(dy,fill)=>{ const M=(dx,k)=>H(L*dx,k,dy); g.beginPath();   // 横に長く、前後にうすい（両はしに目）
+    let p=M(.005,-hs); g.moveTo(p[0],p[1]);
+    const bz=(a,b,c2)=>{ const A=M(a[0],a[1]),B2=M(b[0],b[1]),C2=M(c2[0],c2[1]); g.bezierCurveTo(A[0],A[1],B2[0],B2[1],C2[0],C2[1]); }, qd=(a,b)=>{ const A=M(a[0],a[1]),B2=M(b[0],b[1]); g.quadraticCurveTo(A[0],A[1],B2[0],B2[1]); };
+    bz([.035,-hs*.6],[.035,hs*.6],[.005,hs]); qd([-.01,hs+L*.016],[-.03,hs*.97]); qd([-.025,L*.05],[-.06,L*.045]); p=M(-.06,-L*.045); g.lineTo(p[0],p[1]); qd([-.025,-L*.05],[-.03,-hs*.97]); qd([-.01,-hs-L*.016],[.005,-hs]);
+    g.closePath(); g.fillStyle=fill; g.fill(); };
+  const below=s<0;   // 下から見上げる時は、背びれが体の向こう側
+  // 描く順：遠い側 → 体 → 近い側
+  poly(pect(-1),C); if(!lo) poly(pelv(-1),C);
+  if(below){ if(c>.05) curve(dors(),C); if(!lo) poly(dors2(),C); } else if(c>.15&&!lo) poly(anal(),C);
+  curve(tail(),C);
+  poly(top.concat(bot.slice().reverse()),C);
+  if(belly&&c>.2&&!below){ g.save(); g.globalAlpha=Math.min(1,(c-.2)*1.6); poly(mid.concat(bot.slice().reverse()),belly); g.restore(); }   // 横から見ると白い腹
+  if(!below){ if(c>.05) curve(dors(),C); if(!lo) poly(dors2(),C); } else if(c>.15&&!lo) poly(anal(),C);
+  if(belly&&c>.2&&!below){ g.save(); g.globalAlpha=Math.min(1,(c-.2)*1.5)*.85; hammer(th*c,belly); g.restore(); }
+  hammer(0,C);
+  if(c>.25){ const a=H(-L*.012,-hs*.9,0), b=H(-L*.012,hs*.9,0); g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.lineWidth=L*(.028*c+.006); g.lineCap="round"; g.strokeStyle=C; g.stroke(); }   // ver.3.3：横から・正面から見ても、平たい頭が横へ張り出して見えるように厚みをつける
+  poly(pect(1),C); if(!lo) poly(pelv(1),C);
+  if(c>.2&&!lo){ for(const sd of [-1,1]){ const p=H(L*.002,sd*hs*.97,0); g.fillStyle=belly?"#0a0e12":"rgba(10,14,18,.5)"; g.beginPath(); g.arc(p[0],p[1],L*.013,0,6.283); g.fill();
+    if(belly){ g.fillStyle="rgba(255,255,255,.55)"; g.beginPath(); g.arc(p[0]-L*.004,p[1]-L*.004,L*.004,0,6.283); g.fill(); } } }   // 目は頭の両はし（横に張り出した先）
+}
 function sharkShape(g,L,ph){
   const N=30;
   const yoff=u=>L*(.05*u*u)*Math.sin(ph-u*4)-L*.008*Math.sin(ph+.6)*(1-u);
@@ -6094,11 +6202,14 @@ function sharkShape(g,L,ph){
     const sh=SH, L=sh.L, size=Math.ceil(L*1.5*dpr);
     if(SHC.width!==size){ SHC.width=size; SHC.height=size; }
     SHG.setTransform(1,0,0,1,0,0); SHG.clearRect(0,0,size,size);
-    SHG.setTransform(dpr,0,0,dpr,size/2,size/2); SHG.fillStyle="#2c4352"; sharkShape(SHG,L,sh.t*.075);
-    const s3=S3(sh.z); ctx.setTransform(Math.cos(sh.a)*s3,Math.sin(sh.a)*s3,-Math.sin(sh.a)*s3,Math.cos(sh.a)*s3,PX(sh.x,sh.z)*dpr,PY(sh.y,sh.z)*dpr);   /* ver.3.0：奥行き */
-    ctx.globalAlpha=.26*(.55+.45*FOG(sh.z))/.9; ctx.drawImage(SHC,-size/2,-size/2); ctx.globalAlpha=1;
+    const e=sharkE(sh), top=e>1.53;
+    SHG.setTransform(dpr,0,0,dpr,size/2,size/2); sharkShape3(SHG,L,sh.t*.075,e,"#2c4352","#d3dbde");   /* 体をくねらせ、尾びれを左右に振って泳ぐ */
+    const s3=S3(sh.z), fl=!top&&Math.cos(sh.a)<0?-1:1;   /* 左向きで横から見る時は、背中が上になるよう裏返す */
+    ctx.setTransform(Math.cos(sh.a)*s3,Math.sin(sh.a)*s3,-Math.sin(sh.a)*s3*fl,Math.cos(sh.a)*s3*fl,PX(sh.x,sh.z)*dpr,PY(sh.y,sh.z)*dpr);   /* ver.3.0：奥行き */
+    ctx.globalAlpha=(.26+.2*(1-Math.sin(e)))*(.55+.45*FOG(sh.z))/.9; ctx.drawImage(SHC,-size/2,-size/2); ctx.globalAlpha=1;   /* 横に近いほど少し濃く（体の形がはっきり） */
   }
-  window._gbShark=()=>{ startShark(); };   // 見本の確認用
+  window._gbSchool=m=>{ startSchool(m); };   // 見本の確認用
+  window._gbShark=m=>{ startShark(); if(m&&SH){ SH.e0=m==="side"?.35:Math.PI/2; SH.e1=m==="top"?Math.PI/2:m==="tilt"?.6:.35; } };   // 見本の確認用
 function hariShape(g,S,pf,ph){   // S=大きさ（体長）、pf=膨らみ 0〜1、ph=ひれの動き。右向き
   const rx=S*(.36+.14*pf), ry=S*(.22+.28*pf);
   // 尾びれ
@@ -6390,7 +6501,7 @@ function jinDraw(g,J,ph,dir){   // 尾を左右に振る（横から見ると、
   }
 }
   /* ver.2.18：レアな巨大ジンベイザメ。頭が画面から消えても尾はまだ入ってこないほど大きい。ほかの魚はすべてジンベイの後ろを泳ぐ */
-  let JN=null, JS=null, nextJin=20000;   // 最初は20秒後、その後は3分ごと（魚偏を見ている時間だけ数える）
+  let JN=null, JS=null, nextJin=45000;   // 最初は20秒後、その後は3分ごと（魚偏を見ている時間だけ数える）
   let frameN=0;
   function jinPrep(){ const L=Math.max(W*3.5,1000), jd=1; if(!JS||JS.L!==L||JS.dpr!==jd) JS=jinMake(L,jd); }   // ver.2.38：解像度を下げて軽く（大きく映るので見た目は変わらない）
   function startJin(){
@@ -7037,15 +7148,16 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     nextManbo-=dt*16.7; if(nextManbo<=0){ startGuest("manbo"); nextManbo=240000; }
     stepGuests(dt);
     if(U&&U.peng&&!U.pdone&&U.t>7.5&&!PG&&!JN&&!MA&&!document.body.classList.contains("fishnight")){ U.pdone=1; startPeng(1); }
-    if(!PG){ nextPeng-=dt*16.7; if(nextPeng<=0){ if(U||JN||MA||document.body.classList.contains("fishnight")) nextPeng=8000;   /* ver.2.52：夜の海ではペンギンは出さない */   /* ペンギンは、マンタ・ジンベイと同時に出さない */ else { startPeng(); nextPeng=120000; } } } else stepPeng(dt);
+    if(!PG){ nextPeng-=dt*16.7; if(nextPeng<=0){ if(U||JN||MA||HS||document.body.classList.contains("fishnight")) nextPeng=8000;   /* ver.2.52：夜の海ではペンギンは出さない */   /* ペンギンは、マンタ・ジンベイと同時に出さない */ else { startPeng(); nextPeng=120000; } } } else stepPeng(dt);
     if(!MA){ nextManta-=dt*16.7; if(nextManta<=0){ if(U||JN||PG) nextManta=8000; else { startManta(); nextManta=150000; } } } else stepManta(dt);
     if(!JN&&nextJin<6000) jinPrep();   // ver.2.38：出る少し前に絵を用意しておく
     if(JS&&!JN&&(frameN=(frameN+1)%20)===0){ ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=.01; ctx.drawImage(JS.cv,0,0,2,2,-4,-4,2,2); ctx.drawImage(JS.cvD,0,0,2,2,-4,-4,2,2); ctx.globalAlpha=1; }   // 大きな絵を時々ほんの少し使い、しまいこまれないようにする
-    if(!JN){ nextJin-=dt*16.7; if(nextJin<=0){ if(MA||PG) nextJin=8000; else { startJin(); nextJin=225000;   /* ver.2.30：2割減 */ } } } else stepJin(dt);   /* ジンベイは、マンタ・ペンギンと同時に出さない */
-    if(!DL){ nextDol-=dt*16.7; if(nextDol<=0){ if(JN||MA||PG||document.body.classList.contains("fishnight")) nextDol=8000;   /* ver.2.52：夜の海ではイルカは出さない */ else { startDol(); nextDol=120000; } } } else stepDol(dt);
+    if(!JN){ nextJin-=dt*16.7; if(nextJin<=0){ if(MA||PG||HS) nextJin=8000; else { startJin(); nextJin=300000;   /* ver.3.3：少し減らし、シュモクザメの群れとは同時に出さない */   /* ver.2.30：2割減 */ } } } else stepJin(dt);   /* ジンベイは、マンタ・ペンギンと同時に出さない */
+    if(!DL){ nextDol-=dt*16.7; if(nextDol<=0){ if(JN||MA||PG||HS||document.body.classList.contains("fishnight")) nextDol=8000;   /* ver.2.52：夜の海ではイルカは出さない */ else { startDol(); nextDol=120000; } } } else stepDol(dt);
     if(!SQ){ nextSq-=dt*16.7; if(nextSq<=0){ if(JN||MA||PG||DL) nextSq=8000; else { startSq(); nextSq=150000; } } } else stepSq(dt);
     if(!HF){ nextHari-=dt*16.7; if(nextHari<=0){ startHari(); nextHari=56000;   /* ver.2.26：約2割減 */ } } else stepHari(dt);
-    if(!SH){ nextShark-=dt*16.7; if(nextShark<=0){ if(U) nextShark=8000; else { startShark(); nextShark=37000; } } } else stepShark(dt);
+    if(SH) stepShark(dt);   /* ver.3.3：シュモクザメは群れだけにして、1匹では出さない（_gbShark で見本だけ出せる） */
+    if(!HS){ nextSchool-=dt*16.7; if(nextSchool<=0){ if(U||SH||JN||MA||PG||DL) nextSchool=8000;   /* イルカ・ペンギンとも同時に出さない */ else { startSchool(); nextSchool=200000; } } } else stepSchool(dt);   /* ver.3.3：シュモクザメの大群 */
     nextCrab-=dt*16.7; if(nextCrab<=0){ const r=Math.random(), n=r<.55?1:r<.85?2:12+((Math.random()*10)|0); crabGroup(n); nextCrab=35000+Math.random()*20000; }   /* 1匹・2匹・ときどき大群 */
     nextEbi-=dt*16.7; if(nextEbi<=0){ startCrab("ebi"); nextEbi=22000+Math.random()*13000;   /* エビは多めに */ }
     stepCrabs(dt);
@@ -7093,6 +7205,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     for(const f of F) dp(f.z,drawFish,f);
     for(const b of B) dp(b.z,drawBubble,b);
     if(SH) dp(SH.z??500,drawShark);
+    if(HS){ dp(1e6,drawDeep); for(const k of HS.list) dp(k.z,drawHammer,k); }
     if(U&&U.pred) for(const p of U.pred) dp(p.z,drawBuri,p);
     if(U) for(const f of U.f){ const X=PX(f.x,f.z), Y=PY(f.y,f.z); if(X>-40&&X<W+40&&Y>-40&&Y<H+40) dp(f.z,drawFish,f); }
     for(const g of GU) dp(g.z||0,drawGuests,g);

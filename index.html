@@ -607,7 +607,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.67（2026-12-05）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.68（2026-12-05）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2137,28 +2137,60 @@ async function placeHome(w){
   const h=v.find(x=>x[1].some(i=>(CITIES[i]||"").startsWith(HOME_PREF)));
   return h?{r:h[0]}:null;
 }
-/* ver.2.67：「長崎市」「西彼杵郡長与町」のような市区町村の後ろに続く町名を、その市区町村の地名データの読みにする。
-   市区町村が前にない時は直さない（ふつうの言葉と同じ字の地名を、まちがって地名の読みにしないため） */
-async function placeInAddr(tt){
-  const P=await loadPlaces(); if(!P) return null; await buildPlaceMap(P);
-  const out=[]; let changed=false, i=0;
-  while(i<tt.length){
-    const pre=out.map(x=>x.surface_form).join(""), cm=pre.match(/([^\s都道府県]{1,6}?[市区町村])$/);
-    let hit=null;
-    if(cm && hasKanji(tt[i].surface_form)){
-      for(let j=Math.min(tt.length,i+4);j>i&&!hit;j--){
-        const w=tt.slice(i,j).map(x=>x.surface_form).join(""); if([...w].length<2||!hasKanji(w)) continue;
-        const v=placeMap.get(w); if(!v) continue;
-        const e=v.find(x=>x[1].some(k=>(CITIES[k]||"").endsWith(cm[1])));
-        if(e) hit={j,w,r:e[0]};
-      }
-    }
-    if(hit){ const kr=tt.slice(i,hit.j).map(x=>x.reading||"").join(""), nr=toKata(hit.r);
-      if(kr!==nr) changed=true;
-      out.push({surface_form:hit.w,reading:nr,pos:"名詞",pos_detail_1:"固有名詞",basic_form:hit.w,word_type:"KNOWN"}); i=hit.j; }
-    else { out.push(tt[i]); i++; }
+/* ver.2.68：住所の読み（全国）。行の中から「都道府県＋市区町村」（都道府県や郡は書いてなくてもよい）を探し、
+   そのすぐ後ろの町名を、その市区町村の地名データの読みにする（長崎市滑石→なめし、長与町高田郷→こうだごう）。
+   市区町村名も地名データに読みがあればそれにする（豊見城市→とみぐすくし）。市区町村が前にない時は、
+   行の頭の町名に番地が続く時だけ、地元の県の読み（なければ全国で読みが1つの時）にする */
+let CITYIX=null;
+const PREF_RE=/^(北海道|東京都|京都府|大阪府|.{2,3}?県)/;
+function cityIndex(){
+  if(CITYIX) return CITYIX;
+  const m=new Map(), add=(f,i)=>{ if([...f].length<2) return; const a=m.get(f); if(a){ if(!a.includes(i)) a.push(i); } else m.set(f,[i]); };
+  CITIES.forEach((c,i)=>{ const pm=c.match(PREF_RE); if(!pm) return; const pf=pm[1], rest=c.slice(pf.length); if(!rest) return;
+    add(c,i); add(rest,i);
+    const g=rest.match(/^.+?郡(.+[町村])$/); if(g){ add(pf+g[1],i); add(g[1],i); }            // 郡を書かない住所（長与町高田郷）
+    const w=rest.match(/^(.+?市)(.+区)$/); if(w){ add(pf+w[1],i); add(w[1],i); } });       // 区を書かない住所（札幌市…）
+  CITYIX=m; return m;
+}
+const mkTok=(w,r)=>({surface_form:w,reading:toKata(r),pos:"名詞",pos_detail_1:"固有名詞",basic_form:w,word_type:"KNOWN"});
+async function plainToks(t,tk){ return t?await fixReadings(await tk.tok(t)):[]; }
+/* 市区町村の部分の読み：都道府県・郡・市（町村）・区に分け、地名データに読みがあればそれを使う */
+async function cityToks(f,ix,tk){
+  const pm=f.match(PREF_RE), pf=pm?pm[1]:"", rest=f.slice(pf.length), parts=rest.match(/.+?郡|.+?市(?=.+区$)|.+?区$|.+$/g)||[rest];
+  const out=[]; if(pf) out.push(...await plainToks(pf,tk));
+  for(const part of parts){ const v=placeMap.get(part), e=v&&v.find(x=>x[1].some(k=>ix.includes(k)||(CITIES[k]||"").includes(part)));
+    if(e) out.push(mkTok(part,e[0])); else out.push(...await plainToks(part,tk)); }
+  return out;
+}
+const BANCHI_RE=/^[\s　]*(?:[0-9０-９〇一二三四五六七八九十]|丁目|番地|番|字|大字|[-－ー―‐])/;
+async function addrTokens(line,tk,depth){
+  const P=await loadPlaces(); if(!P) return null; await buildPlaceMap(P); const CI=cityIndex();
+  const cs=[...line];
+  for(let a=0;a<cs.length;a++){
+    let cm=null; for(let L=Math.min(16,cs.length-a);L>=2;L--){ const f=cs.slice(a,a+L).join(""), ix=CI.get(f); if(ix){ cm={L,f,ix}; break; } }
+    if(!cm) continue;
+    let e=a+cm.L, tw=null; const aza=cs[e]==="大"&&cs[e+1]==="字"?["大字","おおあざ"]:cs[e]==="字"?["字","あざ"]:null;   // 住所の「字」は あざ
+    if(aza) e+=aza[0].length;
+    for(let L=Math.min(10,cs.length-e);L>=1&&!tw;L--){ const w=cs.slice(e,e+L).join(""); if(!hasKanji(w)) continue;
+      if(L===1 && !BANCHI_RE.test(cs.slice(e+1).join(""))) continue;   // 1字の町名は、番地が続く時だけ
+      const v=placeMap.get(w); if(!v) continue; const hit=v.find(x=>x[1].some(k=>cm.ix.includes(k))); if(hit) tw={L,w,r:hit[0]}; }
+    if(!tw) continue;
+    const after=cs.slice(e+tw.L).join("");
+    const T=[...await plainToks(cs.slice(0,a).join(""),tk), ...await cityToks(cm.f,cm.ix,tk), ...(aza?[mkTok(aza[0],aza[1])]:[]), mkTok(tw.w,tw.r)];
+    if(after){ const r2=(depth||0)<3?await addrTokens(after,tk,(depth||0)+1):null; T.push(...(r2||await plainToks(after,tk))); }
+    for(let k=1;k<T.length;k++) if(T[k].surface_form==="通" && hasKanji(T[k-1].surface_form)) T[k]=mkTok("通","どおり");   // 京都の「烏丸通」の 通 は どおり
+    return T;
   }
-  return changed?out:null;
+  if(depth) return null;
+  /* 市区町村がない時：行の頭（〒番号のあとも可）の町名に番地が続く時だけ */
+  const lead=line.match(/^((?:〒?\s*\d{3}-?\d{4}\s*)?)(.*)$/), body=lead[2], bcs=[...body];
+  for(let L=Math.min(10,bcs.length);L>=2;L--){ const w=bcs.slice(0,L).join(""), rest=bcs.slice(L).join(""); if(!hasKanji(w)||!BANCHI_RE.test(rest)) continue;
+    const v=placeMap.get(w); if(!v) continue;
+    const h=v.find(x=>x[1].some(i=>(CITIES[i]||"").startsWith(HOME_PREF))), rs=[...new Set(v.map(x=>x[0]))], r=h?h[0]:(rs.length===1?rs[0]:null);
+    if(!r) return null;
+    return [...await plainToks(lead[1],tk), mkTok(w,r), ...await plainToks(rest,tk)];
+  }
+  return null;
 }
 function charBtns(w){ const c=document.createElement("div"); c.className="w-chars"; [...new Set([...w])].filter(ch=>DB.has(ch)).forEach(ch=>{ const x=document.createElement("button"); x.textContent=ch; x.setAttribute("aria-label",ch+"を詳しく"); x.onclick=()=>openSheet(ch); c.appendChild(x); }); return c; }
 
@@ -2899,8 +2931,9 @@ async function showWordResult(text,info){
   }
   /* ver.2.5：地元（長崎県）にその字の地名がある時は、その読みをふりがなにする（滑石→なめし、相川町→あいがわまち） */
   if(tk) for(let li=0;li<lines.length;li++){ const hp=await placeHome(lines[li]); if(myGen!==camGen) return; if(hp) lineToks[li]=[{surface_form:lines[li],reading:toKata(hp.r),pos:"名詞",pos_detail_1:"固有名詞",basic_form:lines[li],word_type:"KNOWN"}]; }
-  /* ver.2.67：住所の途中の町名も、その市・町の地名データの読みにする（長崎県長崎市滑石 → なめし。かっせき ではない） */
-  if(tk) for(let li=0;li<lines.length;li++){ if(lineToks[li].length<2) continue; const r=await placeInAddr(lineToks[li]); if(myGen!==camGen) return; if(r) lineToks[li]=r; }
+  /* ver.2.67：住所の途中の町名も、その市・町の地名データの読みにする（長崎県長崎市滑石 → なめし。かっせき ではない）。
+     ver.2.68：全国の住所で。市区町村名も地名データの読みにし、市区町村がない「滑石2-6-20」も地元（なければ読みが1つの時）の読みに */
+  if(tk) for(let li=0;li<lines.length;li++){ if(lineToks[li].length<2) continue; const r=await addrTokens(lines[li],tk); if(myGen!==camGen) return; if(r) lineToks[li]=r; }
   const furiPs=[];
   lines.forEach((line,li)=>{
     const p=document.createElement("p"); p.className="furi"; furiPs[li]=p;

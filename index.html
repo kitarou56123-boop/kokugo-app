@@ -607,7 +607,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.66（2026-12-05）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.2.67（2026-12-05）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2137,6 +2137,29 @@ async function placeHome(w){
   const h=v.find(x=>x[1].some(i=>(CITIES[i]||"").startsWith(HOME_PREF)));
   return h?{r:h[0]}:null;
 }
+/* ver.2.67：「長崎市」「西彼杵郡長与町」のような市区町村の後ろに続く町名を、その市区町村の地名データの読みにする。
+   市区町村が前にない時は直さない（ふつうの言葉と同じ字の地名を、まちがって地名の読みにしないため） */
+async function placeInAddr(tt){
+  const P=await loadPlaces(); if(!P) return null; await buildPlaceMap(P);
+  const out=[]; let changed=false, i=0;
+  while(i<tt.length){
+    const pre=out.map(x=>x.surface_form).join(""), cm=pre.match(/([^\s都道府県]{1,6}?[市区町村])$/);
+    let hit=null;
+    if(cm && hasKanji(tt[i].surface_form)){
+      for(let j=Math.min(tt.length,i+4);j>i&&!hit;j--){
+        const w=tt.slice(i,j).map(x=>x.surface_form).join(""); if([...w].length<2||!hasKanji(w)) continue;
+        const v=placeMap.get(w); if(!v) continue;
+        const e=v.find(x=>x[1].some(k=>(CITIES[k]||"").endsWith(cm[1])));
+        if(e) hit={j,w,r:e[0]};
+      }
+    }
+    if(hit){ const kr=tt.slice(i,hit.j).map(x=>x.reading||"").join(""), nr=toKata(hit.r);
+      if(kr!==nr) changed=true;
+      out.push({surface_form:hit.w,reading:nr,pos:"名詞",pos_detail_1:"固有名詞",basic_form:hit.w,word_type:"KNOWN"}); i=hit.j; }
+    else { out.push(tt[i]); i++; }
+  }
+  return changed?out:null;
+}
 function charBtns(w){ const c=document.createElement("div"); c.className="w-chars"; [...new Set([...w])].filter(ch=>DB.has(ch)).forEach(ch=>{ const x=document.createElement("button"); x.textContent=ch; x.setAttribute("aria-label",ch+"を詳しく"); x.onclick=()=>openSheet(ch); c.appendChild(x); }); return c; }
 
 function moreLink(w){ const a=document.createElement("a"); a.className="wmore"; a.href="https://www.google.com/search?q="+encodeURIComponent(w+" とは"); a.target="_blank"; a.rel="noopener"; a.textContent="詳しく見る ›"; return a; }
@@ -2876,6 +2899,8 @@ async function showWordResult(text,info){
   }
   /* ver.2.5：地元（長崎県）にその字の地名がある時は、その読みをふりがなにする（滑石→なめし、相川町→あいがわまち） */
   if(tk) for(let li=0;li<lines.length;li++){ const hp=await placeHome(lines[li]); if(myGen!==camGen) return; if(hp) lineToks[li]=[{surface_form:lines[li],reading:toKata(hp.r),pos:"名詞",pos_detail_1:"固有名詞",basic_form:lines[li],word_type:"KNOWN"}]; }
+  /* ver.2.67：住所の途中の町名も、その市・町の地名データの読みにする（長崎県長崎市滑石 → なめし。かっせき ではない） */
+  if(tk) for(let li=0;li<lines.length;li++){ if(lineToks[li].length<2) continue; const r=await placeInAddr(lineToks[li]); if(myGen!==camGen) return; if(r) lineToks[li]=r; }
   const furiPs=[];
   lines.forEach((line,li)=>{
     const p=document.createElement("p"); p.className="furi"; furiPs[li]=p;

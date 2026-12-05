@@ -1,6 +1,6 @@
 // ガリ勉：インストールアプリ用。
 // アプリ自身のファイルは毎回新しい版を確かめる。辞書データ（*.bin）と、手書き・カメラの読み取り部品（外部）は一度取ったら保存して使う
-const CACHE = "gariben-v260";
+const CACHE = "gariben-v261";
 const DATA = "gariben-data";   // 辞書データ（*.bin）は名前ごとに中身が変わらないので、別の箱に取っておく
 const EXT = "gariben-ext";     // ver.1.24：手書き・カメラの読み取り部品（電波のない所でも使えるように保存）
 const EXT_HOSTS = ["huggingface.co", "cdn.jsdelivr.net", "tessdata.projectnaptha.com", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -17,10 +17,19 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) {
     if (!isExt(url) || e.request.headers.has("range")) return;   // それ以外の外部（Wikipedia・フォームなど）はブラウザに任せる
-    e.respondWith(caches.open(EXT).then(c => c.match(e.request.url).then(hit => hit || fetch(e.request).then(res => {
-      if (res.ok || res.type === "opaque") c.put(e.request.url, res.clone()).catch(() => {});
-      return res;
-    }))));
+    // ver.2.65：外部の部品は「中身の見える形（CORS）」で取って保存する。前に保存した中身の見えない形（opaque）は、
+    // 「よそと混ざらない」印の付いたページでは使えないので、取り直して入れ替える（電波がない時だけ前の物を使う）
+    const getCors = () => fetch(new Request(e.request.url, { mode: "cors", credentials: "omit" }));
+    e.respondWith(caches.open(EXT).then(c => c.match(e.request.url).then(hit => {
+      if (hit && hit.type !== "opaque") return hit;
+      return getCors().then(res => {
+        if (res.ok) { c.put(e.request.url, res.clone()).catch(() => {}); return res; }
+        return hit || res;
+      }).catch(() => hit || fetch(e.request).then(res => {
+        if (res.ok || res.type === "opaque") c.put(e.request.url, res.clone()).catch(() => {});
+        return res;
+      }));
+    })));
     return;
   }
   if (url.pathname.endsWith(".bin")) {               // 辞書データ：保存してあればそれを使う（通信しない）
@@ -40,10 +49,19 @@ self.addEventListener("fetch", e => {
   const saved = () => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("./index.html"));
   e.respondWith(new Promise(resolve => {
     let done = false;
-    const give = r => { if (!done && r) { done = true; resolve(r); } };
+    const give = r => { if (!done && r) { done = true; resolve(e.request.mode === "navigate" ? isolate(r) : r); } };
     const t = setTimeout(() => saved().then(r => give(r)), 3000);
     net.then(r => { clearTimeout(t); give(r); })
        .catch(() => { clearTimeout(t); saved().then(r => { if (r) give(r); else if (!done) { done = true; resolve(Response.error()); } }); });
   }));
   e.waitUntil(net.then(() => store).catch(() => {}));
 });
+// ver.2.65：アプリ本体に「よそと混ざらない」印を付ける。これで読み取りの部品がスマホの頭脳（CPU）をいくつも同時に使える（手書き・カメラが速くなる）。
+// credentialless は、外部の部品をログイン情報なしで取るだけなので、今まで通り読み込める。分からない機種（iPhone の Safari など）は印を無視して今まで通り
+function isolate(r) {
+  if (!r || r.type === "opaque" || r.type === "error" || r.status === 0) return r;
+  const h = new Headers(r.headers);
+  h.set("Cross-Origin-Opener-Policy", "same-origin");
+  h.set("Cross-Origin-Embedder-Policy", "credentialless");
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+}

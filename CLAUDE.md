@@ -26,6 +26,7 @@
   - `CACHE`：アプリ本体。毎回 GitHub に新しい版を確かめる。3秒で返事がなければ保存版ですぐ開く。
   - `DATA`：`*.bin`。一度取ったら通信しない。
   - `EXT`：外部の読み取りエンジン（huggingface・jsdelivr など）。一度取ったら電波がなくても使える。
+  - ver.2.65（速く）：アプリ本体（ページを開く時）に COOP same-origin・COEP **credentialless** を付ける（`isolate`）。`crossOriginIsolated` の時は onnxruntime を CPU 最大4つで動かす（`ort.env.wasm.numThreads`。手書き・カメラとも速くなる）。印を知らない機種（iPhone の Safari など）は今まで通り1つ。`EXT` は CORS で取って保存し、前の opaque（中身の見えない形）は取り直して入れ替える（opaque のままだと印の付いたページで読み込めない。電波がない時だけ前の物）。名刺も同じ作り（名刺 ver.1.28）。
 - **`manifest.json` と `icon-192.png`・`icon-512.png`**：インストールアプリにするための設定とアイコン。
 - `spec.html`：性能表「おっさんの頭脳」。
 - `tools/regress/`：カメラ読み取りの試験問題（1,260問など）。読み取りを直したら点数が下がっていないか確かめる。アプリ本体では使わない。

@@ -97,6 +97,18 @@ table.info a{color:var(--mail)}
 .help p{margin:6px 0}
 .dup{background:var(--warnBg);border:1px solid var(--warnLine);color:var(--warn);border-radius:10px;padding:10px;font-size:.88rem;margin-bottom:10px}
 .dup button{margin-top:6px;margin-right:6px;border:1px solid var(--warnLine);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:.85rem;color:var(--ink)}
+/* ver.1.1：名刺を撮る画面（枠に合わせて撮る） */
+#cam{position:fixed;inset:0;background:#000;z-index:45;display:none;overflow:hidden;touch-action:none}
+#cam.on{display:block}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#camFrame{position:absolute;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 200vmax rgba(0,0,0,.55);pointer-events:none;transition:all .25s}
+#camHint{position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top));text-align:center;color:#fff;font-size:.95rem;line-height:1.5;padding:0 16px;text-shadow:0 1px 3px #000}
+#camHint small{display:block;font-size:.8rem;opacity:.85}
+#camBar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:14px 22px calc(18px + env(safe-area-inset-bottom))}
+#camBar button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;font-size:.85rem;padding:10px 14px;min-width:92px}
+#camShot{width:76px;height:76px;min-width:0!important;padding:0!important;border-radius:50%!important;background:#fff!important;box-shadow:0 0 0 5px rgba(255,255,255,.35)}
+#camShot:active{transform:scale(.94)}
+#camFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .2s}
 </style>
 </head>
 <body>
@@ -108,7 +120,7 @@ table.info a{color:var(--mail)}
   <div class="search"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="社名・名前・よみ・電話で探す" autocomplete="off"><button class="x" id="qx" aria-label="消す" hidden>✕</button></div>
   <div class="sorts"><button data-s="new" class="on">新しい順</button><button data-s="name">名前順</button><button data-s="co">会社順</button></div>
   <div id="list"></div>
-  <div class="ver" id="ver">ver.1.0（2026-12-05）</div>
+  <div class="ver" id="ver">ver.1.1（2026-12-05）</div>
 </section>
 
 <!-- 1枚の詳しい画面 -->
@@ -151,7 +163,7 @@ table.info a{color:var(--mail)}
 <section id="vHelp" class="view">
   <button class="back" data-back>‹ 一覧へ</button>
   <div class="card help">
-    <p><b>名刺を入れる</b><br>下の「名刺を撮る」で名刺を写すか、「写真から」でスマホの中の写真を選びます。名刺が画面いっぱいになるように、まっすぐ上から撮るとよく読めます。</p>
+    <p><b>名刺を入れる</b><br>下の「名刺を撮る」を押すと、名刺の形の白い枠が出ます。名刺を枠に合わせて、まっすぐ上から撮ってください。横書きの名刺は横に倒して縦長の枠に合わせると、大きく写ってよく読めます（向きは自動で直します）。枠は「横長の枠」に切り替えることもできます。スマホの中の写真から入れる時は「写真から」を押します。</p>
     <p><b>保存されるもの</b><br>読み取った文字と、小さく縮めた控え画像（1枚 約15KB）だけです。撮った写真そのものは残りません。名刺の情報はこのスマホの中だけに保存され、どこにも送られません。</p>
     <p><b>予備の保存（大切）</b><br>アプリを消したりスマホを替えたりすると、名刺も消えます。ときどき右上の「⋯」→「予備を保存する」で書き出して、Googleドライブなどに置いてください。新しいスマホでは「予備から戻す」で元に戻せます。</p>
     <p><b>はじめて読み取る時</b><br>読み取りの部品（約25MB）を取り込むので、1分ほどかかります。2回目からは電波がなくても読めます。Wi-Fiのある所で最初の1枚を読むのがおすすめです。</p>
@@ -174,6 +186,8 @@ table.info a{color:var(--mail)}
   <button data-m="help">❔ 使い方</button>
   <button data-m="close">閉じる</button>
 </div></div>
+<div id="cam"><video id="camV" playsinline muted autoplay></video><div id="camFrame"></div><div id="camHint"></div><div id="camFlash"></div>
+  <div id="camBar"><button id="camX">✕ やめる</button><button id="camShot" aria-label="撮る"></button><button id="camTurn"></button></div></div>
 <div id="busy"><div class="box"><div class="spin"></div><div id="busyMsg">読み取り中…</div><div id="busySub"></div></div></div>
 <div id="toast"></div>
 
@@ -350,7 +364,50 @@ $("eSave").onclick=async()=>{
 };
 
 /* ---------- 名刺を撮る・選ぶ ---------- */
-$("shotBtn").onclick=()=>{ $("fCam").value=""; $("fCam").click(); };
+/* ver.1.1：名刺を撮る画面。名刺の形の枠を出し、そこに合わせて撮る。
+   枠は縦長がふつう：縦書きの名刺はそのまま、横書きの名刺は横に倒して合わせると、画面いっぱいに大きく写り よく読める。
+   撮ったら枠の中だけを切り出して読む（向きは自動で直す） */
+let camStream=null, camTall=true;
+try{ camTall=localStorage.getItem("meishi-frame")!=="wide"; }catch(e){}
+function layoutFrame(){
+  const W=innerWidth, H=innerHeight, top=90, bot=140, aw=W*0.88, ah=(H-top-bot)*0.96, r=camTall?91/55:55/91;   // 名刺は 91mm×55mm
+  let w=aw, h=w*r; if(h>ah){ h=ah; w=h/r; }
+  const f=$("camFrame"); Object.assign(f.style,{width:w+"px",height:h+"px",left:(W-w)/2+"px",top:(top+(H-top-bot-h)/2)+"px"});
+  $("camHint").innerHTML=camTall?"名刺を白い枠に合わせて、まっすぐ上から撮ってください<small>横書きの名刺は、横に倒して合わせると大きく写ってよく読めます</small>":"名刺を白い枠に合わせて、まっすぐ上から撮ってください";
+  $("camTurn").textContent=camTall?"▭ 横長の枠":"▯ 縦長の枠";
+}
+async function openCam(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ $("fCam").value=""; $("fCam").click(); return; }
+  $("cam").classList.add("on"); layoutFrame(); history.pushState({v:"cam"},"");
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:3840},height:{ideal:2160}}});
+    const v=$("camV"); v.srcObject=camStream; await v.play().catch(()=>{});
+  }catch(e){
+    closeCam(true);
+    alert("カメラを使えませんでした。\nカメラの使用を「許可」にしてから、もう一度お試しください。\n\nこのあとスマホのカメラが開くので、そちらで撮ることもできます。");
+    $("fCam").value=""; $("fCam").click();
+  }
+}
+function closeCam(fromCode){ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; } $("camV").srcObject=null; $("cam").classList.remove("on"); if(!fromCode&&history.state&&history.state.v==="cam") history.back(); }
+$("shotBtn").onclick=openCam;
+$("camX").onclick=()=>closeCam();
+$("camTurn").onclick=()=>{ camTall=!camTall; try{ localStorage.setItem("meishi-frame",camTall?"tall":"wide"); }catch(e){} layoutFrame(); };
+addEventListener("resize",()=>{ if($("cam").classList.contains("on")) layoutFrame(); });
+addEventListener("popstate",e=>{ if($("cam").classList.contains("on")&&!(e.state&&e.state.v==="cam")) closeCam(true); });
+$("camShot").onclick=async()=>{
+  const v=$("camV"), vw=v.videoWidth, vh=v.videoHeight; if(!vw||!vh){ toast("カメラの準備中です"); return; }
+  // 画面の枠の場所を、カメラの絵の場所に直す（画面いっぱいに切り取って映しているので、その分を戻す）
+  const R=v.getBoundingClientRect(), F=$("camFrame").getBoundingClientRect(), k=Math.max(R.width/vw,R.height/vh), ox=(R.width-vw*k)/2, oy=(R.height-vh*k)/2;
+  const m=0.04*Math.max(F.width,F.height);   // 枠より少しだけ広く（名刺の端が切れないように）
+  let sx=(F.left-m-R.left-ox)/k, sy=(F.top-m-R.top-oy)/k, sw=(F.width+2*m)/k, sh=(F.height+2*m)/k;
+  sx=Math.max(0,sx); sy=Math.max(0,sy); sw=Math.min(vw-sx,sw); sh=Math.min(vh-sy,sh);
+  const q=Math.min(1,2400/Math.max(sw,sh)), c=document.createElement("canvas"); c.width=Math.round(sw*q); c.height=Math.round(sh*q);
+  c.getContext("2d").drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height); c.framed=true;
+  $("camFlash").style.opacity=1; setTimeout(()=>$("camFlash").style.opacity=0,120);
+  closeCam();
+  PHOTO=c; ROT=0;
+  try{ await readPhoto(); }catch(e){ console.error(e); busy(false); alert("読み取れませんでした。\n"+(e&&e.message||e)+"\n\n電波のある所で、もう一度お試しください。"); }
+};
 $("pickBtn").onclick=()=>{ $("fPick").value=""; $("fPick").click(); };
 $("fCam").onchange=$("fPick").onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(f) readFile(f); };
 async function loadImage(file){
@@ -375,7 +432,7 @@ async function readPhoto(manualRot){
   busy(true,"読み取り中…",first?"はじめての時は読み取りの部品（約25MB）を取り込むので、1分ほどかかります":"");
   await loadV5Det();
   busy(true,"読み取り中…","");
-  const src=ROT?toCanvas(PHOTO,2400,ROT):PHOTO;
+  const src=ROT?toCanvas(PHOTO,2400,ROT):PHOTO; src.framed=PHOTO.framed;
   const r=await readCard(src,!manualRot);
   if(r.rot) ROT=(ROT+r.rot)%360;
   const parsed=parseCard(r.rows);
@@ -518,44 +575,142 @@ function crop(img,b){ const cw=Math.max(1,Math.round(b.x1-b.x0)), ch=Math.max(1,
 /* ===== 名刺1枚を読む =====
    字のある場所を見つけ → 1か所ずつ読み → 同じ高さのものを1行にまとめる。
    字の場所がほとんど縦長なら、名刺が横向きに写っている（または縦書き）ので、回して読み比べる */
-async function readOnce(img){
-  const boxes=(await v5Boxes(img)).filter(b=>(b.x1-b.x0)>4&&(b.y1-b.y0)>4);
+/* ver.1.1：縦書きの名刺（ガリ勉 ver.1.87〜2.0 の、縦1列を1字ずつ並べ直して読む部品） */
+function v5Stack(col){
+  const k=Math.min(1,500/col.height), w=Math.max(1,Math.round(col.width*k)), h=Math.max(1,Math.round(col.height*k));
+  const c=document.createElement("canvas"); c.width=w; c.height=h; const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(col,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data, gray=new Float32Array(w*h); let mean=0;
+  for(let i=0;i<w*h;i++){ gray[i]=d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114; mean+=gray[i]; } mean/=w*h;
+  const sorted=Float32Array.from(gray).sort(), lo=sorted[Math.floor(w*h*0.02)], hi=sorted[Math.floor(w*h*0.98)], th=(lo+hi)/2, dark=mean>th;
+  const ink=(x,y)=>dark?gray[y*w+x]<th:gray[y*w+x]>th;
+  const row=new Array(h).fill(0); let x0=w,x1=0;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(ink(x,y)){ row[y]++; if(x<x0)x0=x; if(x>x1)x1=x; }
+  if(x1<x0) return col;
+  const cw=x1-x0+1, runs=[]; let s=-1;
+  for(let y=0;y<=h;y++){ const on=y<h&&row[y]>0; if(on&&s<0) s=y; else if(!on&&s>=0){ runs.push([s,y]); s=-1; } }
+  if(!runs.length) return col;
+  // 字の中のすき間（三・言など）はつなぐ。1字ぶんの高さを超えそうな時だけ、次の字とする
+  const chs=[runs[0].slice()];
+  for(const r of runs.slice(1)){ const cur=chs[chs.length-1], gap=r[0]-cur[1];
+    if(gap<cw*0.12 || (r[1]-cur[0])<=cw*1.1) cur[1]=r[1]; else chs.push(r.slice()); }
+  /* ver.1.87：字と字のすき間が狭い印刷（辛口 など）で2字が1つにつながった時は、一番広いすき間で分け直す */
+  for(let guard=0;guard<20;guard++){
+    const i=chs.findIndex(a=>a[1]-a[0]>cw*1.35); if(i<0) break;
+    const [a,b]=chs[i], inner=runs.filter(r=>r[0]>a && r[1]<=b);
+    let best=-1,bv=1e9; for(let j=0;j<inner.length;j++){ const cut=inner[j][0], h1=cut-a, h2=b-cut; const v=Math.abs(h1-cw)+Math.abs(h2-cw)*0.5; if(h1>=cw*0.4 && h2>=cw*0.3 && v<bv){ bv=v; best=cut; } }
+    if(best<0){
+      /* ver.1.90：字と字がくっついて すき間がない時（帯の白い字など）は、1字ぶん下あたりの、字の線が一番少ない所で切る */
+      let vy=-1,vv=1e9; for(let y=Math.round(a+cw*0.75);y<=Math.min(b-Math.round(cw*0.3),Math.round(a+cw*1.25));y++){ if(row[y]<vv){ vv=row[y]; vy=y; } }
+      if(vy<0 || vv>cw*0.35) break;
+      chs.splice(i,1,[a,vy],[vy,b]); continue;
+    }
+    const gapEnd=best, prevEnd=Math.max(...runs.filter(r=>r[1]<=best).map(r=>r[1]));
+    chs.splice(i,1,[a,prevEnd],[gapEnd,b]);
+  }
+  if(chs.length<=1) return col;
+  const pad=Math.round(cw*0.12), H=Math.max(...chs.map(a=>a[1]-a[0]))+pad*2, cellW=cw+pad*2;
+  const o=document.createElement("canvas"); o.width=Math.round(chs.length*cellW/k); o.height=Math.round(H/k);
+  /* ver.2.0：すき間を、紙の色（字のない所の平均の色）でうめる。真っ白でうめると、色のついた紙では字の箱のふちが線に見え、一 を 二 と読んでいた */
+  let br=0,bgc=0,bb=0,bn=0; for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(!ink(x,y)){ const i=(y*w+x)*4; br+=d[i]; bgc+=d[i+1]; bb+=d[i+2]; bn++; }
+  const avg=bn?[br/bn,bgc/bn,bb/bn].map(Math.round):null, plain=!avg||(dark?Math.min(...avg)>=235:Math.max(...avg)<=20);   // 白い紙（黒い地）は今まで通り
+  const og=o.getContext("2d"); og.fillStyle=dark?"#fff":"#000"; og.fillRect(0,0,o.width,o.height);
+  chs.forEach(([a,b],i)=>{ const sx=(x0-pad)/k, sy=(a-pad)/k, sw=cellW/k, sh=(b-a+pad*2)/k;
+    og.drawImage(col,sx,sy,sw,sh,i*cellW/k,(o.height-sh)/2,sw,sh); });
+  /* ver.2.0：色のついた紙は、紙の色が白になるように明るさをそろえる（字の箱のふちが線に見えて、一 を 二 と読まないように） */
+  if(!plain && dark){ try{ const im=og.getImageData(0,0,o.width,o.height), q=im.data, f=avg.map(v=>255/Math.max(40,v));
+    for(let i=0;i<q.length;i+=4){ q[i]=Math.min(255,q[i]*f[0]); q[i+1]=Math.min(255,q[i+1]*f[1]); q[i+2]=Math.min(255,q[i+2]*f[2]); } og.putImageData(im,0,0); }catch(e){} }
+  /* 小さいかな（っ・ょ など）の場所を覚えておく：ほかの字より縦も横も小さい字 */
+  const dims=chs.map(([a,b])=>{ let xa=w,xb=-1,ya=b,yb=a-1; for(let y=a;y<b;y++) for(let x=0;x<w;x++) if(ink(x,y)){ if(x<xa)xa=x; if(x>xb)xb=x; if(y<ya)ya=y; if(y>yb)yb=y; } return [Math.max(0,xb-xa+1),Math.max(0,yb-ya+1)]; });
+  const med=a=>{ const t=a.slice().sort((x,y)=>x-y); return t[Math.floor(t.length/2)]||1; }, mw=med(dims.map(d=>d[0])), mh=med(dims.map(d=>d[1]));
+  o.dims=dims; o.cw=cw;
+  o.nch=chs.length; o.geo={x0,x1,top:chs[0][0],bot:chs[chs.length-1][1],k,dark};
+  return o;
+}
+/* ver.1.89：縦1列を、同じ高さで n 字に等分して横に並べ直す（すき間で切るのが うまくいかない時の、もう一つの案） */
+function v5StackN(col,g,n){
+  const {x0,x1,top,bot,k,dark}=g, cw=x1-x0+1, H=(bot-top)/n, pad=Math.round(cw*0.08), cellW=cw+pad*2;
+  const o=document.createElement("canvas"); o.width=Math.round(n*cellW/k); o.height=Math.round((H+pad*2)/k);
+  const og=o.getContext("2d"); og.fillStyle=dark?"#fff":"#000"; og.fillRect(0,0,o.width,o.height);
+  for(let i=0;i<n;i++){ const sx=(x0-pad)/k, sy=(top+i*H-pad)/k, sw=cellW/k, sh=(H+pad*2)/k; og.drawImage(col,sx,sy,sw,sh,i*cellW/k,0,sw,sh); }
+  return o;
+}
+const V5_FULLH={"つ":0.63,"よ":0.83,"ゆ":0.85,"や":0.86,"ツ":0.76,"ヨ":0.7,"ヤ":0.8,"ユ":0.65};   // よく使う小さいかな（っ・ょ・ゅ・ゃ）だけ
+const V5_SMALL={"つ":"っ","よ":"ょ","や":"ゃ","ゆ":"ゅ","あ":"ぁ","い":"ぃ","う":"ぅ","え":"ぇ","お":"ぉ","ツ":"ッ","ヨ":"ョ","ヤ":"ャ","ユ":"ュ","ア":"ァ","イ":"ィ","ウ":"ゥ","エ":"ェ","オ":"ォ"};
+/* 縦1列を読む：すき間で切った案と、等分した案（字の数 ±1）を読み比べ、一番自信の高いものを選ぶ */
+async function v5ReadColumn(part){
+  const st=v5Stack(part); let best=await v5Line(st);
+  /* 小さいかな：読んだかなの、ふつうの大きさの時の高さ（字の大きさに対する割合）より はっきり低ければ、小さいかなにする（つ→っ、よ→ょ） */
+  if(st.dims && [...best.t].length===st.nch){ const a=[...best.t], em=Math.max(st.cw/0.95, Math.max(...st.dims.map(d=>d[1]))/0.94);
+    a.forEach((c,i)=>{ const full=V5_FULLH[c]; if(full && st.dims[i][1]/em<full*0.9) a[i]=V5_SMALL[c]; }); best.t=a.join(""); }
+  if(st.geo && best.pa<0.97){
+    const n0=st.nch;
+    const L=x=>[...x.t].length;
+    for(const n of [n0-1,n0,n0+1]){ if(n<1||n>20) continue; const x=await v5Line(v5StackN(part,st.geo,n));
+      if(!x.t) continue;
+      const okLen=L(x)>=L(best) || (L(x)>=2 && L(x)>=L(best)-1);   // 字を減らすのは1字まで（2字の言葉が1字になるのは防ぐ）
+      if((x.pa>best.pa+0.05 && x.p>=best.p && okLen) || (L(best)<n0 && L(x)>L(best) && L(x)<=n0 && x.pa>=0.85)) best=x; }   // 字が抜けた時は、等分して字の数がそろった案を採る
+  }
+  return best;
+}
+
+const isTall=b=>(b.y1-b.y0)>(b.x1-b.x0)*1.3;
+function rot90(cv,deg){ return toCanvas(cv,99999,deg); }
+/* 1か所を読む。vert：縦書きの列として読む */
+async function readBox(img,b,vert){
+  if(vert){ const r=await v5ReadColumn(crop(img,b)); return r; }
+  let r=await v5Line(crop(img,b));
+  // 自信がない時・数字のある行（住所・電話）は、まわりを少し広げて読み直し、良いほうを使う（端の字が欠けるのを防ぐ）
+  if(r.p<0.97||/\d/.test(r.t)){ const h=b.y1-b.y0, b2={x0:Math.max(0,b.x0-h*0.3),y0:Math.max(0,b.y0-h*0.25),x1:Math.min(img.width,b.x1+h*0.3),y1:Math.min(img.height,b.y1+h*0.25)}; const r2=await v5Line(crop(img,b2));
+    const l1=r.t.replace(/\s/g,"").length, l2=r2.t.replace(/\s/g,"").length;
+    if((l2>l1&&r2.pa>=r.pa-0.03)||(l2>=l1&&r2.pa>r.pa+0.01)) r=r2; }
+  return r;
+}
+const junk=t=>!t||!t.replace(/[\s|丨l1I.,:;'"`ー一_\-]/g,"").length;
+async function readOnce(img,vertMode,boxes){
+  boxes=boxes||(await v5Boxes(img)).filter(b=>(b.x1-b.x0)>4&&(b.y1-b.y0)>4);
   const items=[];
-  for(const b of boxes){ let r=await v5Line(crop(img,b));
-    // 自信がない時は、まわりを少し広げて読み直し、自信の高いほうを使う（端の字が欠けるのを防ぐ）
-    // 数字のある行（住所・電話）も、字が抜けやすいので読み直して比べる
-    if(r.p<0.97||/\d/.test(r.t)){ const h=b.y1-b.y0, b2={x0:Math.max(0,b.x0-h*0.3),y0:Math.max(0,b.y0-h*0.25),x1:Math.min(img.width,b.x1+h*0.3),y1:Math.min(img.height,b.y1+h*0.25)}; const r2=await v5Line(crop(img,b2));
-      const l1=r.t.replace(/\s/g,"").length, l2=r2.t.replace(/\s/g,"").length;
-      if((l2>l1&&r2.pa>=r.pa-0.03)||(l2>=l1&&r2.pa>r.pa+0.01)) r=r2; }
-    if(r.t&&r.t.replace(/[\s|丨l1I.,:;'"`ー一_\-]/g,"").length) items.push(Object.assign({},b,r,{sz:b.y1-b.y0})); }
-  return {items,boxes};
+  for(const b of boxes){ const v=vertMode&&isTall(b), r=await readBox(img,b,v);
+    if(!junk(r.t)) items.push(Object.assign({},b,r,{vert:v,sz:v?b.x1-b.x0:b.y1-b.y0})); }
+  return {items,boxes,vert:!!vertMode};
 }
 const avgP=items=>{ let s=0,n=0; for(const x of items){ const L=[...x.t].length; s+=x.pa*L; n+=L; } return n?s/n:0; };
-function rotCanvas(src,deg){ return toCanvas(src,99999,deg); }
+/* 名刺の向きを決める。字の場所が縦長ばかりの時は「縦書きの名刺」か「横書きの名刺を横に倒して撮った」かのどちらか。
+   大きい字の所をいくつか、縦書きとして・右に回して・左に回して読み比べ、一番自信の高い読み方にする（全部を3回読むより速い） */
+async function pickTallMode(img,boxes){
+  const big=boxes.filter(isTall).sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0)).slice(0,4);
+  const sc={v:0,r90:0,r270:0};
+  for(const b of big){ const c=crop(img,b);
+    sc.v+=(await v5ReadColumn(c)).pa; sc.r90+=(await v5Line(rot90(c,90))).pa; sc.r270+=(await v5Line(rot90(c,270))).pa; }
+  return Object.entries(sc).sort((a,b)=>b[1]-a[1])[0][0];
+}
 async function readCard(img,auto){
-  let best={canvas:img,rot:0,...(await readOnce(img))};
-  if(auto){
-    const tall=best.boxes.filter(b=>(b.y1-b.y0)>(b.x1-b.x0)*1.3).length;
-    const tries=[];
-    if(best.boxes.length && tall>best.boxes.length*0.5) tries.push(90,270);     // 横向きに写っている
-    else if(avgP(best.items)<0.75) tries.push(180);                                // さかさま？
-    for(const d of tries){ const cv=rotCanvas(img,d), r=await readOnce(cv);
-      if(avgP(r.items)>avgP(best.items)+0.03 && r.items.length>=best.items.length*0.6) best={canvas:cv,rot:d,...r}; }
+  const boxes=(await v5Boxes(img)).filter(b=>(b.x1-b.x0)>4&&(b.y1-b.y0)>4);
+  const tall=boxes.filter(isTall).length;
+  let best;
+  if(auto && boxes.length && tall>boxes.length*0.5){
+    const m=await pickTallMode(img,boxes);
+    if(m==="v") best={canvas:img,rot:0,...(await readOnce(img,true,boxes))};
+    else { const d=m==="r90"?90:270, cv=rot90(img,d); best={canvas:cv,rot:d,...(await readOnce(cv,false))}; }
+  } else {
+    best={canvas:img,rot:0,...(await readOnce(img,false,boxes))};
+    if(auto && avgP(best.items)<0.75){ const cv=rot90(img,180), r=await readOnce(cv,false);   // さかさま？
+      if(avgP(r.items)>avgP(best.items)+0.03 && r.items.length>=best.items.length*0.6) best={canvas:cv,rot:180,...r}; }
   }
-  const items=best.items;
-  /* 同じ高さの字をまとめて1行にする */
-  items.sort((a,b)=>(a.y0+a.y1)/2-(b.y0+b.y1)/2);
+  const items=best.items, V=best.vert;
+  /* 同じ行（縦書きは同じ列）の字をまとめる。縦書きは右の列から */
+  const mid=it=>V?(it.x0+it.x1)/2:(it.y0+it.y1)/2;
+  items.sort((a,b)=>V?mid(b)-mid(a):mid(a)-mid(b));
   const rows=[];
-  for(const it of items){ const m=(it.y0+it.y1)/2;
+  for(const it of items){ const m=mid(it);
     const r=rows.find(r=>Math.abs(r.m-m)<Math.min(r.h,it.sz)*0.5);
     if(r){ r.items.push(it); r.h=Math.max(r.h,it.sz); } else rows.push({m,h:it.sz,items:[it]}); }
-  for(const r of rows){ r.items.sort((a,b)=>a.x0-b.x0); r.t=r.items.map(x=>x.t).join(" "); r.p=Math.min(...r.items.map(x=>x.p)); r.sz=Math.max(...r.items.map(x=>x.sz)); }
-  rows.sort((a,b)=>a.m-b.m);
-  /* 控え画像は字のある所のまわりを少し広げて切り出す（机などの背景を減らす） */
-  let crop=null;
-  if(items.length){ let x0=1e9,y0=1e9,x1=0,y1=0; for(const b of items){ x0=Math.min(x0,b.x0); y0=Math.min(y0,b.y0); x1=Math.max(x1,b.x1); y1=Math.max(y1,b.y1); }
-    const m=Math.max(x1-x0,y1-y0)*0.06; crop={x0:Math.max(0,x0-m),y0:Math.max(0,y0-m),x1:Math.min(best.canvas.width,x1+m),y1:Math.min(best.canvas.height,y1+m)}; }
-  return {rows,canvas:best.canvas,rot:best.rot,crop};
+  for(const r of rows){ r.items.sort((a,b)=>V?a.y0-b.y0:a.x0-b.x0); r.t=r.items.map(x=>x.t).join(" "); r.p=Math.min(...r.items.map(x=>x.p)); r.sz=Math.max(...r.items.map(x=>x.sz)); }
+  rows.sort((a,b)=>V?b.m-a.m:a.m-b.m);
+  /* 控え画像：枠で撮った時は名刺そのものなので全体。写真から選んだ時は字のある所のまわりを切り出す */
+  let cut=null;
+  if(!img.framed && items.length){ let x0=1e9,y0=1e9,x1=0,y1=0; for(const b of items){ x0=Math.min(x0,b.x0); y0=Math.min(y0,b.y0); x1=Math.max(x1,b.x1); y1=Math.max(y1,b.y1); }
+    const m=Math.max(x1-x0,y1-y0)*0.06; cut={x0:Math.max(0,x0-m),y0:Math.max(0,y0-m),x1:Math.min(best.canvas.width,x1+m),y1:Math.min(best.canvas.height,y1+m)}; }
+  return {rows,canvas:best.canvas,rot:best.rot,crop:cut};
 }
 </script>
 
@@ -578,8 +733,23 @@ function findEmail(t){
   const m=s.match(/[A-Za-z0-9][A-Za-z0-9._%+\-]*@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}/);
   return m?m[0].replace(/\.$/,""):"";
 }
+/* 縦書きの「ー」は「一」や「|」に読まれやすい。「一」が 1 か ー かを、電話番号（3つに分かれて合計10〜11桁）・郵便番号（3桁-4桁）の形に合うように決める */
+function kanjiNum(m){
+  if(!/[〇零]/.test(m)) return m;
+  const cs=[...m], amb=[]; cs.forEach((c,i)=>{ if(c==="一") amb.push(i); });
+  if(amb.length>8) return m;
+  const fix=(mask)=>cs.map((c,i)=>{ const k=amb.indexOf(i); if(k>=0) return (mask>>k&1)?"-":"1"; return KNUM[c]!==undefined?KNUM[c]:"-"; }).join("").replace(/-+/g,"-").replace(/^-|-$/g,"");
+  let best=null;
+  for(let mask=0;mask<(1<<amb.length);mask++){ const t=fix(mask), g=t.split("-"), dg=t.replace(/-/g,"");
+    const phone=g.length===3&&/^0/.test(g[0])&&g[0].length<=5&&g[1].length>=1&&g[1].length<=4&&g[2].length===4&&(dg.length===10||(dg.length===11&&/^0[789]0/.test(dg)));
+    const zip=g.length===2&&g[0].length===3&&g[1].length===4;
+    if(phone||zip){ best=t; break; } }
+  return best||m;
+}
+const KNUM={"〇":"0","零":"0","一":"1","二":"2","三":"3","四":"4","五":"5","六":"6","七":"7","八":"8","九":"9"};
 function normLine(t){
   return String(t).normalize("NFKC").replace(/攜/g,"携")
+    .replace(/[〇零一二三四五六七八九][〇零一二三四五六七八九ー\-−‐|丨lI]{6,}/g,kanjiNum)   // 縦書きの漢数字の電話番号・郵便番号（〇九五ー…）
     .replace(/(^|\s)[亍于干丁T〒]\s?(?=\d{3}\s?-?\s?\d{4}(?!\d))/g,"$1〒")   // 〒 を 亍・于 と読み違えた時
     .replace(/([0-9])[ー一−‐―–—~〜](?=[0-9])/g,"$1-")      // 数字の間の長音・ダッシュはハイフン
     .replace(/([0-9])\s*[ー一−‐―–—]\s*(?=[0-9])/g,"$1-")

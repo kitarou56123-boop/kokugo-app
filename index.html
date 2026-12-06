@@ -614,7 +614,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.12（2026-12-06）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.13（2026-12-06）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -7079,9 +7079,11 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     const hunting=T.st==="reach"||T.st==="grab";
     let v=0, hT=.55, colT=0;
     if(T.st==="crawl"){ v=.26;
-      if(!T.sp&&(d>0?T.x>W*.12:T.x<W*.88)){ T.sp=1; startCrab("kani"); const c=CR[CR.length-1]; c.dir=-d; c.x=d>0?W+30:-30; c.prey=1; c.v=.45; T.prey=c; }   // タコが画面に入ってから、向こうからカニが来る
+      if(!T.sp&&(d>0?T.x>W*.12:T.x<W*.88)){ T.sp=1; startCrab("kani"); const c=CR[CR.length-1]; c.dir=-d; c.x=d>0?W+30:-30; c.prey=1; c.v=.45; T.prey=c;
+        if(T.rare||Math.random()<.5){ c.x=T.x+d*W*(.4+.12*Math.random()); c.stop=60+Math.random()*120; } }   /* ver.3.13：半分は、カニがもう画面の手前のほうにいて、早めに狩る */   // タコが画面に入ってから、向こうからカニが来る
       if(P&&dist<S*5.6&&dist>0) T.st="stalk"; else if(T.sp&&!T.prey) T.st="leave"; else if(P&&dist<0) T.st="leave"; }
     else if(T.st==="stalk"){ v=.1; hT=.42; colT=.6;
+      if(P&&P.kind==="ebi"&&!P.fl0&&dist<S*4.8){ P.fl0=1; P.flick=18; }   // エビは気づくとピンと後ろへ跳ねて逃げようとする
       if(!P) T.st="leave"; else if(dist<S*4.2){ T.st="reach"; T.st0=T.t; for(const a of HU) a.l0=a.len; P.stop=900; } }
     else if(T.st==="reach"){ colT=1; hT=.42; const p=Math.min(1,(T.t-T.st0)/18), e=1-Math.pow(1-p,3), want=((P.x-T.x)*d-S*.2)/.95;   // すっと伸ばす
       for(const a of HU){ a.len=a.l0+(want*(a.near&&a.k===1?.92:1)-a.l0)*e; a.curl=.4; } if(p>=1){ T.st="grab"; T.st0=T.t; T.x0=T.x; } }
@@ -7091,6 +7093,9 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     else if(T.st==="wrap"){ hT=.3; colT=1; const sq=1+.07*Math.sin(T.t*.16); for(const a of T.arms){ a.lenT=a.L0*.5*sq; a.curlT=2.2; a.wr+=(1-a.wr)*.05*dt; } if(T.t-T.st0>180){ for(const a of T.arms){ a.lenT=a.L0; a.curlT=.6+Math.random()*.5; }
         /* ver.3.12：近くにまだカニがいれば、続けて狩る（前にいるカニだけ） */
         let nx=null, bd=1e9; for(const c of CR){ if(c.kind!=="kani"||c.x<0||c.x>W) continue; const dd=(c.x-T.x)*d; if(dd>S*1.2&&dd<bd){ bd=dd; nx=c; } }
+        if(!nx&&(T.rare||Math.random()<.12)){   /* ver.3.13：激レア：カニの後に、続けてエビも襲う（前にエビがいなければ向こうから来る） */
+          for(const c of CR){ if(c.kind!=="ebi"||c.x<0||c.x>W) continue; const dd=(c.x-T.x)*d; if(dd>S*1.2&&dd<bd){ bd=dd; nx=c; } }
+          const room=d>0?W-T.x:T.x; if(!nx&&room>S*3.2){ startCrab("ebi"); nx=CR[CR.length-1]; nx.dir=-d; nx.x=T.x+d*Math.min(room-25,S*4.6); nx.v=.35; } }   // エビは画面の中、少し先に
         if(nx){ T.prey=nx; nx.prey=1; T.st="crawl"; } else T.st="leave"; } }   // 足をすぼめて締め付ける
     else if(T.st==="leave"){ v=.24; hT=.52; colT=.2; for(const a of T.arms) a.wr+=(0-a.wr)*.03*dt; }
     if(T.st!=="wrap") for(const a of T.arms) a.wr+=(0-a.wr)*.03*dt;   // 締め付けをゆっくりほどく
@@ -7198,19 +7203,52 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     const T=TK, S=T.S; T.t+=dt; T.br+=dt*.05; let v=.26, hT=.55, colT=0;
     if(T.ph2==="app"){ T.k=Math.min(1,T.k+dt/760); if(T.k>=1){ T.ph2="crouch"; T.t0=T.t; } }
     else if(T.ph2==="crouch"){ v=.04; hT=.3; colT=1; if(T.t-T.t0>45){ T.ph2="lunge"; T.t0=T.t; } }
-    else if(T.ph2==="lunge"){ v=0; colT=1; if(T.t-T.t0>13){ T.ph2="hold"; T.t0=T.t; } }
+    else if(T.ph2==="lunge"){ v=0; colT=1; if(T.t-T.t0>13){ T.ph2="hold"; T.t0=T.t; if(T.crk||Math.random()<.33) T.crack=mkCrack(W*.5,H*.52); } }   /* ver.3.13：3回に1回くらい、ぶつかった勢いで画面がビシッと割れる */
     else if(T.ph2==="hold"){ v=0; colT=1; if(T.t-T.t0>48){ T.ph2="back"; T.t0=T.t; } }
-    else if(T.ph2==="back"){ if(T.t-T.t0>26){ TK=null; return; } }
+    else if(T.ph2==="back"){ if(T.t-T.t0>(T.crack?95:26)){ TK=null; return; } }
     T.h+=(hT-T.h)*.06*dt; T.col+=(colT-T.col)*.04*dt; T.x=T.vx;
     if(v>0) T.tm=(T.tm||0)+dt*v*.042; const fr=(T.tm||0)%1; T.sg=Math.pow(Math.sin(Math.PI*fr),2)*Math.exp(-fr*1.5);
     T.gp=Math.PI*(Math.floor(T.tm||0)+.5-.5*Math.cos(Math.PI*fr));
     for(const a of T.arms){ a.ph+=a.sp*dt; a.len+=(a.lenT-a.len)*.04*dt; a.curl+=(a.curlT-a.curl)*.03*dt; a.qs=0; }
   }
+  /* ver.3.13：ガラスのひび。当たった所から0.2秒ほどで外へ走り広がる（クリップする円を広げる）。
+     黒いひびの線に白い光の筋（ガラスの断面のきらめき）、ひびの間の三角のかけらは少しずつ違う明るさ（面の反射）、
+     当たった所は細かく砕けて白く光り、まわりには弧を描く輪のひび */
+  function mkCrack(cx,cy){
+    const L=[], n=12+(Math.random()*5|0), R=Math.hypot(W,H), angs=[];
+    const ray=(x,y,a,len,depth)=>{ const pts=[[x,y]]; let px=x, py=y, aa=a; const segs=7+(Math.random()*5|0), g=[];
+      for(let i=0;i<segs;i++){ aa+=(Math.random()-.5)*.35; const st=len/segs*(.6+Math.random()*.8); px+=Math.cos(aa)*st; py+=Math.sin(aa)*st; pts.push([px,py]); if(Math.random()<.35) g.push(i);
+        if(depth<2&&Math.random()<.22) ray(px,py,aa+(Math.random()<.5?1:-1)*(.35+Math.random()*.6),len*(.2+Math.random()*.3),depth+1); }
+      L.push({pts,w:depth?1:1.8,g}); };
+    for(let i=0;i<n;i++){ const a=i/n*6.283+(Math.random()-.5)*.35; angs.push(a); ray(cx+Math.cos(a)*5,cy+Math.sin(a)*5,a,R*(.3+Math.random()*.5),0); }
+    angs.sort((p,q)=>p-q);
+    const rings=[]; for(const rr of [R*.045,R*.085,R*.14,R*.22]) for(let i=0;i<n;i++){ if(Math.random()<.3) continue; const a1=angs[i], a2=i===n-1?angs[0]+6.283:angs[i+1]; rings.push({r:rr*(.9+Math.random()*.2),a1,a2,gl:Math.random()<.4}); }
+    const fac=[]; for(let i=0;i<n;i++){ const a1=angs[i], a2=i===n-1?angs[0]+6.283:angs[i+1], r=R*(.08+Math.random()*.25); fac.push({a1,a2,r,c:Math.random()<.5?`rgba(255,255,255,${.05+Math.random()*.09})`:`rgba(0,20,40,${.04+Math.random()*.07})`}); }
+    const sh=[]; for(let i=0;i<26;i++){ const a=Math.random()*6.283, r=Math.random()*R*.035, s2=2+Math.random()*5, b=Math.random()*6.283; sh.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,s:s2,b,c:Math.random()<.6?"rgba(255,255,255,.75)":"rgba(40,60,80,.45)"}); }
+    return {L,rings,fac,sh,cx,cy,R};
+  }
+  function drawCrack(T){ const C=T.crack; if(!C) return; const bk=T.ph2==="back"?Math.max(0,(T.t-T.t0-40)/55):0, a=1-Math.min(1,bk), ht=T.ph2==="hold"?T.t-T.t0:99;
+    const prog=C.R*Math.min(1,Math.pow(Math.min(1,ht/16),.6))+6;   // ひびが中心から外へ走る（約0.2秒）
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(ht<6){ ctx.globalAlpha=(1-ht/6)*.5; ctx.fillStyle="#fff"; ctx.fillRect(0,0,W,H); }   // 当たった瞬間の白い光
+    ctx.save(); ctx.beginPath(); ctx.arc(C.cx,C.cy,prog,0,6.283); ctx.clip(); ctx.globalAlpha=a;
+    for(const f of C.fac){ ctx.fillStyle=f.c; ctx.beginPath(); ctx.moveTo(C.cx,C.cy); ctx.arc(C.cx,C.cy,f.r,f.a1,f.a2); ctx.closePath(); ctx.fill(); }   // かけらごとに違う照り返し
+    const line=(l,dx,dy)=>{ ctx.beginPath(); l.pts.forEach((p,i)=>i?ctx.lineTo(p[0]+dx,p[1]+dy):ctx.moveTo(p[0]+dx,p[1]+dy)); ctx.stroke(); };
+    ctx.lineJoin="miter"; ctx.lineCap="round";
+    ctx.strokeStyle="rgba(15,25,35,.6)"; for(const l of C.L){ ctx.lineWidth=l.w*1.5; line(l,.7,.7); }        // ひびの影（黒い線）
+    ctx.strokeStyle="rgba(255,255,255,.75)"; for(const l of C.L){ ctx.lineWidth=l.w*.6; line(l,-.4,-.4); }   // ガラスの断面の白い線
+    ctx.strokeStyle="rgba(255,255,255,.95)"; for(const l of C.L){ ctx.lineWidth=l.w*1.4; for(const i of l.g){ const p=l.pts[i], q=l.pts[i+1]; if(!q) continue; ctx.beginPath(); ctx.moveTo(p[0]-.6,p[1]-.6); ctx.lineTo(q[0]-.6,q[1]-.6); ctx.stroke(); } }   // きらっと光る所
+    for(const r of C.rings){ ctx.lineWidth=1.3; ctx.strokeStyle="rgba(15,25,35,.5)"; ctx.beginPath(); ctx.arc(C.cx+.6,C.cy+.6,r.r,r.a1,r.a2); ctx.stroke();
+      ctx.lineWidth=r.gl?1.4:.6; ctx.strokeStyle=r.gl?"rgba(255,255,255,.95)":"rgba(255,255,255,.7)"; ctx.beginPath(); ctx.arc(C.cx-.3,C.cy-.3,r.r,r.a1,r.a2); ctx.stroke(); }   // 輪のひび（弧）
+    const g2=ctx.createRadialGradient(C.cx,C.cy,0,C.cx,C.cy,C.R*.04); g2.addColorStop(0,"rgba(255,255,255,.95)"); g2.addColorStop(.5,"rgba(230,240,250,.45)"); g2.addColorStop(1,"rgba(255,255,255,0)"); ctx.fillStyle=g2; ctx.beginPath(); ctx.arc(C.cx,C.cy,C.R*.04,0,6.283); ctx.fill();   // 当たった所は細かく砕けて白い
+    for(const p of C.sh){ ctx.fillStyle=p.c; ctx.beginPath(); ctx.moveTo(p.x+Math.cos(p.b)*p.s,p.y+Math.sin(p.b)*p.s); ctx.lineTo(p.x+Math.cos(p.b+2.2)*p.s*.6,p.y+Math.sin(p.b+2.2)*p.s*.6); ctx.lineTo(p.x+Math.cos(p.b+4)*p.s*.7,p.y+Math.sin(p.b+4)*p.s*.7); ctx.closePath(); ctx.fill(); }   // 細かい破片
+    ctx.restore(); ctx.globalAlpha=1; }
   function scarePos(T){ const k=T.k, e=Math.pow(k,1.35), sc=.22+.95*e, ax=W*(.08+.36*e), ay=SB.sandY(ax)+SB.hb*(.03+.3*e); return {sc,ax,ay}; }
   function drawScare(){   // 画面いっぱいに広がる足（こちら側から見た、足の裏）
     const T=TK; if(!T||!(T.ph2==="lunge"||T.ph2==="hold"||T.ph2==="back")) return;
     const S=T.S, q=scarePos(T), p=T.ph2==="lunge"?Math.min(1,(T.t-T.t0)/13):1, e=p*p*p, bk=T.ph2==="back"?Math.min(1,(T.t-T.t0)/26):0;
-    const R0=S*q.sc*1.6, R1=Math.max(W,H)*.9, R=(R0+(R1-R0)*e)*(1-.85*bk*bk), cx=q.ax+(W*.5-q.ax)*e, cy=(q.ay-S*q.sc*.4)+(H*.52-(q.ay-S*q.sc*.4))*e+bk*H*.25;
+    const sk=T.crack&&T.ph2==="hold"?Math.max(0,1-(T.t-T.t0)/14)*8:0, shx=(Math.random()-.5)*sk, shy=(Math.random()-.5)*sk;   // ぶつかった衝撃で画面がゆれる
+    const R0=S*q.sc*1.6, R1=Math.max(W,H)*.9, R=(R0+(R1-R0)*e)*(1-.85*bk*bk), cx=q.ax+(W*.5-q.ax)*e+shx, cy=(q.ay-S*q.sc*.4)+(H*.52-(q.ay-S*q.sc*.4))*e+bk*H*.25+shy;
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1-bk;
     if(T.ph2!=="back"){ ctx.fillStyle=`rgba(10,4,2,${.28*e})`; ctx.fillRect(0,0,W,H); }   // 一瞬暗くなる
     // ver.3.4：足の裏側。8本はまっすぐ放射状に出て（ねじれない）、付け根は膜でつながる。吸盤は白いお椀（真ん中に穴）、口のまわりは小さく、足の中ほどで大きく、先へ小さく。口は白く、真ん中が黒い
@@ -7235,10 +7273,10 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
         ctx.fillStyle="rgba(70,50,48,.9)"; ctx.beginPath(); ctx.arc(x,y,r*.12,0,6.283); ctx.fill(); } }
     const mr=R*.055; ctx.fillStyle="#f3ece8"; ctx.beginPath(); ctx.arc(cx,cy,mr,0,6.283); ctx.fill();   // 口は白く
     ctx.fillStyle="#0a0605"; ctx.beginPath(); ctx.arc(cx,cy,mr*.32,0,6.283); ctx.fill();   // 真ん中が黒い（クチバシ）
-    ctx.globalAlpha=1;
+    ctx.globalAlpha=1; drawCrack(T);
   }
-  window._gbTakoScare=()=>{ startTakoScare(); };
-  window._gbTako=()=>{ startTako(); }; window._gbTK=()=>TK&&[TK.st,Math.round(TK.x),TK.prey?Math.round(TK.prey.x):null];   // 見本の確認用
+  window._gbTakoScare=c=>{ startTakoScare(); if(TK&&c) TK.crk=1; };
+  window._gbTako=r=>{ startTako(); if(TK&&r) TK.rare=1; }; window._gbTK=()=>TK&&[TK.st,Math.round(TK.x),TK.prey?Math.round(TK.prey.x):null];   // 見本の確認用
   window._gbCrab=()=>{ startCrab("kani"); }; window._gbCrabAt=(x,dir)=>{ startCrab("kani"); const c=CR[CR.length-1]; c.x=x; c.dir=dir; };   // 見本の確認用 window._gbCrabs=(n)=>{ crabGroup(n||15); }; window._gbEbi=()=>{ startCrab("ebi"); };   // 見本の確認用
   /* ver.2.29：砂からチンアナゴ（白に黒い点）やニシキアナゴ（オレンジと白のしま）が、ひょろひょろ顔を出す */
   let AN=null, nextAna=20000;

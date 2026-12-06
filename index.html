@@ -614,7 +614,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.9（2026-12-06）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.10（2026-12-06）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -7059,7 +7059,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
        同時に体も一気にカニの所へ → 足をすぼめて締め付け → カニを抱えて去る
      ・ドキッ：左の奥から小さく現れてこちらを向いて近づき、身構えた次の瞬間、足の裏（白い吸盤・白い口と黒いクチバシ）を広げて画面いっぱいに張り付く
      ひとみは猫の目のような縦の切れ目（身構えると少し釣り目に傾き、少し太く開く） */
-  let TK=null, TKn=Math.random()<.5?1:0, nextTako=8000+Math.random()*20000;   // 最初は30秒以内
+  let TK=null, TKh=[], nextTako=8000+Math.random()*20000;   // 最初は30秒以内
   const tkG=x=>SB.sandY(x)+SB.hb*.2;
   const tkMix=(a,b,k)=>`rgb(${a[0]+(b[0]-a[0])*k|0},${a[1]+(b[1]-a[1])*k|0},${a[2]+(b[2]-a[2])*k|0})`;
   function startTako(){
@@ -7350,7 +7350,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     nextCrab-=dt*16.7; if(nextCrab<=0){ const r=Math.random(), n=r<.55?1:r<.85?2:12+((Math.random()*10)|0); crabGroup(n); nextCrab=35000+Math.random()*20000; }   /* 1匹・2匹・ときどき大群 */
     nextEbi-=dt*16.7; if(nextEbi<=0){ startCrab("ebi"); nextEbi=22000+Math.random()*13000;   /* エビは多めに */ }
     stepCrabs(dt);
-    if(!TK){ nextTako-=dt*16.7; if(nextTako<=0){ if(HS) nextTako=8000; else if(SB){ TKn=(TKn||0)+1; if(TKn%2===0) startTakoScare(); else startTako(); nextTako=150000; } }   /* ver.3.9：カニの狩りと「ドキッ」を交互に。シュモクザメの群れ（海が暗くなる）とは同時に出さない */   /* 約2分30秒ごと */ } else stepTako(dt);   /* ver.3.4：タコの狩り */
+    if(!TK){ nextTako-=dt*16.7; if(nextTako<=0){ if(HS) nextTako=8000; else if(SB){ let sc=Math.random()<.5; if(TKh.length>=2&&TKh[0]===TKh[1]) sc=!TKh[0]; TKh.unshift(sc); TKh.length=Math.min(2,TKh.length); if(sc) startTakoScare(); else startTako(); nextTako=150000; } }   /* ver.3.10：カニの狩りと「ドキッ」はくじで決め、同じのが2回続いたら3回目はもう一方に。シュモクザメの群れ（海が暗くなる）とは同時に出さない */   /* 約2分30秒ごと */ } else stepTako(dt);   /* ver.3.4：タコの狩り */
     if(!AN){ nextAna-=dt*16.7; if(nextAna<=0&&SB){ startAna(); nextAna=45000+Math.random()*25000; } } else stepAna(dt);
     if(!U){ nextUzu-=dt*16.7; if(nextUzu<=0){ if(PG||DL) nextUzu=8000; else { startUzu(); nextUzu=60000; } } } else stepUzu(dt);   /* ver.3.9：ペンギン・イルカがいる間は渦（ブリ）を出さない */
     const gx=W*.5+Math.cos(t*.6)*W*.4, gy=H*.6+Math.sin(t*.8)*H*.28;

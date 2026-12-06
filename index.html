@@ -607,7 +607,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.3（2026-12-06）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.4（2026-12-06）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6245,7 +6245,7 @@ function hariShape(g,S,pf,ph){   // S=大きさ（体長）、pf=膨らみ 0〜1
   g.strokeStyle="#6a4a28"; g.lineWidth=S*.02; g.beginPath(); g.arc(rx*.98,ry*.12,S*.035,1.8,4.3); g.stroke();
 }
   /* ver.2.14：ハリセンボンがときどきのんびり横切る。サメが近づくか、途中で一度ぷくっと膨らむ */
-  let HF=null, nextHari=56000;
+  let HF=null, nextHari=70000;
   function startHari(){
     const dir=Math.random()<.5?1:-1, S=Math.min(64,W*.17);
     HF={S:S,dir:dir,x:dir>0?-S:W+S,y:H*(.25+.6*Math.random()),y0:0,t:0,pf:0,want:0,hold:0,mid:W*(.3+.4*Math.random()),done:0};
@@ -6528,7 +6528,7 @@ function jinDraw(g,J,ph,dir){   // 尾を左右に振る（横から見ると、
   }
   window._gbJin=()=>{ startJin(); };   // 見本の確認用
   /* ver.2.20：ペンギンの群れが、小魚の群れに飛び込んで襲う。小魚は逃げまどい、ときどき食べられる */
-  let PG=null, nextPeng=45000, PSP=null;   // 最初は45秒後、その後は2分ごと（魚偏を見ている時間だけ数える）
+  let PG=null, nextPeng=60000, PSP=null;   // 最初は45秒後、その後は2分ごと（魚偏を見ている時間だけ数える）
   function pengSprites(){   // ペンギン（横向き・右向き）を、羽ばたき8コマで先に描いておく
     const out=[], S=3, Lp=72, w=Math.ceil(Lp*1.3), h=Math.ceil(Lp*.9);
     for(let f=0;f<8;f++){
@@ -6994,6 +6994,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     if(nb) ctx.filter="none";
     if(AN) drawAna();
     for(const c of CR) (c.kind==="kani"?drawCrab:drawEbi)(c);
+    if(TK) drawTako();
   }
   function startCrab(kind){
     const dir=Math.random()<.5?1:-1, x=dir>0?-30:W+30;
@@ -7046,6 +7047,187 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     ctx.fillStyle="#111"; ctx.beginPath(); ctx.arc(16,-9,1.6,0,6.28); ctx.fill();
     ctx.globalAlpha=1;
   }
+  /* ver.3.4：タコ（魚偏を開いて30秒以内に1回、その後は約2分30秒ごと。夜行性なので夜の海にも出る）。出かたは2つ：
+     ・カニの狩り：8本の足を放射状に広げて「トン、すー」と這い、カニに気づくと低く身構え（色が濃くなる）、前の足を数本すっと伸ばして巻きつけ、
+       同時に体も一気にカニの所へ → 足をすぼめて締め付け → カニを抱えて去る
+     ・ドキッ：左の奥から小さく現れてこちらを向いて近づき、身構えた次の瞬間、足の裏（白い吸盤・白い口と黒いクチバシ）を広げて画面いっぱいに張り付く
+     ひとみは猫の目のような縦の切れ目（身構えると少し釣り目に傾き、少し太く開く） */
+  let TK=null, nextTako=8000+Math.random()*20000;   // 最初は30秒以内
+  const tkG=x=>SB.sandY(x)+SB.hb*.2;
+  const tkMix=(a,b,k)=>`rgb(${a[0]+(b[0]-a[0])*k|0},${a[1]+(b[1]-a[1])*k|0},${a[2]+(b[2]-a[2])*k|0})`;
+  function startTako(){
+    if(!SB) return; const dir=Math.random()<.5?1:-1, S=Math.min(W*.1,42), x=dir>0?-S*2.4:W+S*2.4;
+    const arms=[]; for(let i=0;i<8;i++){ const near=i<4, k=i%4, L0=[3.0,2.6,2.6,3.1][k]*S; arms.push({near,k,L0,len:L0,lenT:L0,nf:[0,1,2,3,4,5].map(()=>.01+Math.random()*.02),np:[0,1,2,3,4,5].map(()=>Math.random()*6.28),curl:.8,curlT:.6+Math.random()*.5,ph:Math.random()*6.28,sp:.03+Math.random()*.012,wr:0}); }
+    const spots=[]; for(let i=0;i<34;i++) spots.push([Math.random()*2-1,Math.random()*2-1,.06+Math.random()*.14,Math.random()]);
+    TK={dir,S,x,h:.55,t:0,st:"crawl",st0:0,prey:null,arms,col:0,spots,br:0};
+  }
+  /* ver.3.4：タコは立体で作る。8本の足は体のまわりに放射状に出て（こちら側・向こう側・前・後ろ）、1本ずつ付け根から先へ竿のようにしなり、
+     横へもS字にうねり、砂に着いた所は砂に沿って這い、先は上へ巻く。少し上から見た形で画面に写す（こちらへ来る足は下に、向こうの足は上に見える）。
+     吸盤は、足の腹がこちらを向いた所だけに見える。歩きは2組が交互に「トン、すー」。
+     狩り：前の足を数本すっと伸ばしてカニに巻きつけ、その瞬間に足を寄せながら頭（体）も一気にカニの所へ → 足をすぼめて締め付ける */
+  function stepTako(dt){
+    if(TK.scare){ stepScare(dt); return; }
+    const T=TK, S=T.S, d=T.dir; T.t+=dt; T.br+=dt*.05;
+    const P=T.prey&&CR.includes(T.prey)?T.prey:null, dist=P?(P.x-T.x)*d:1e9, HU=T.arms.filter(a=>a.k===0||(a.k===1&&a.near));
+    const hunting=T.st==="reach"||T.st==="grab";
+    let v=0, hT=.55, colT=0;
+    if(T.st==="crawl"){ v=.26;
+      if(!T.sp&&(d>0?T.x>W*.12:T.x<W*.88)){ T.sp=1; startCrab("kani"); const c=CR[CR.length-1]; c.dir=-d; c.x=d>0?W+30:-30; c.prey=1; c.v=.45; T.prey=c; }   // タコが画面に入ってから、向こうからカニが来る
+      if(P&&dist<S*5.6&&dist>0) T.st="stalk"; else if(T.sp&&!T.prey) T.st="leave"; else if(P&&dist<0) T.st="leave"; }
+    else if(T.st==="stalk"){ v=.1; hT=.42; colT=.6;
+      if(!P) T.st="leave"; else if(dist<S*4.2){ T.st="reach"; T.st0=T.t; for(const a of HU) a.l0=a.len; P.stop=900; } }
+    else if(T.st==="reach"){ colT=1; hT=.42; const p=Math.min(1,(T.t-T.st0)/18), e=1-Math.pow(1-p,3), want=((P.x-T.x)*d-S*.2)/.95;   // すっと伸ばす
+      for(const a of HU){ a.len=a.l0+(want*(a.near&&a.k===1?.92:1)-a.l0)*e; a.curl=.4; } if(p>=1){ T.st="grab"; T.st0=T.t; T.x0=T.x; } }
+    else if(T.st==="grab"){ colT=1; hT=.34; const p=Math.min(1,(T.t-T.st0)/14), e=1-Math.pow(1-p,2.5);   // 巻きつけた瞬間、足を寄せながら体も一気にカニの所へ
+      T.x=T.x0+((P?P.x:T.x0)-d*S*.45-T.x0)*e; for(const a of HU){ a.len=Math.max(S*.9,(((P?P.x:T.x)-T.x)*d-S*.2)/.95+S*.3); a.curl+=(5-a.curl)*.3*dt; }
+      if(p>=1){ if(P){ CR.splice(CR.indexOf(P),1); T.prey=null; } T.st="wrap"; T.st0=T.t; } }
+    else if(T.st==="wrap"){ hT=.3; colT=1; const sq=1+.07*Math.sin(T.t*.16); for(const a of T.arms){ a.lenT=a.L0*.5*sq; a.curlT=2.2; a.wr+=(1-a.wr)*.05*dt; } if(T.t-T.st0>180){ T.st="leave"; for(const a of T.arms){ a.lenT=a.L0; a.curlT=.6+Math.random()*.5; } } }   // 足をすぼめて締め付ける
+    else if(T.st==="leave"){ v=.24; hT=.52; colT=.2; for(const a of T.arms) a.wr+=(0-a.wr)*.03*dt; }
+    for(const a of T.arms){ a.q=hunting&&HU.includes(a)?1:0; a.qs=(a.qs||0)+(a.q-(a.qs||0))*Math.min(1,.15*dt); }
+    T.h+=(hT-T.h)*.06*dt; T.col+=(colT-T.col)*(T.st==="reach"?.2:.025)*dt;
+    if(v>0) T.tm=(T.tm||0)+dt*v*.042;   // 「トン、すー」：押した後に体がすっと出て、泳ぐように滑りながら遅くなる（どこもなめらかに）
+    const fr=(T.tm||0)%1, sg=Math.pow(Math.sin(Math.PI*fr),2)*Math.exp(-fr*1.5); T.sg=v>0?sg:(T.sg||0)*.95; T.x+=d*v*(.3+2.1*sg)*dt;
+    T.gp=Math.PI*(Math.floor(T.tm||0)+.5-.5*Math.cos(Math.PI*fr));
+    for(const a of T.arms){ a.ph+=a.sp*dt; if(!(hunting&&HU.includes(a))){ a.len+=(a.lenT-a.len)*.04*dt; a.curl+=(a.curlT-a.curl)*.03*dt; } }
+    if((T.st==="leave"&&(d>0?T.x>W+S*5:T.x<-S*5))||T.t>5000) TK=null;
+  }
+  const tkN=(T,a,j)=>Math.sin(a.nf[j]*T.t+a.np[j])*.6+Math.sin(a.nf[j]*1.73*T.t+a.np[j]*2.3)*.4;   // 足ごとにばらばらの、ゆっくりした揺らぎ
+  const TK_CE=.85, TK_ZK=.48, TK_V=[0,.49,.87];   // 少し上から見る（奥行き z は画面の下へ）
+  function takoArm(T,a){
+    const S=T.S, d=T.dir, hq=a.qs||0, m=(1-hq)*(1-.5*a.wr), N=j=>tkN(T,a,j)*m;
+    const grp=(a.k+(a.near?0:1))%2, g=(T.gp||0)+grp*Math.PI+a.k*.3, sw=(1-a.wr)*(1-hq), cg=Math.cos(g)*sw, side=a.near?1:-1;
+    let ph=[.42,1.05,2.1,2.75][a.k]*side*(1-.12*Math.sin(g)*sw)+.05*N(1)*side;
+    let p=[.45,.22,.2,.32][a.k]+.28*Math.max(0,cg)+.06*N(2)-.3*a.wr, Bv=[2.3,2.1,2.1,2.2][a.k]+.3*cg+.2*N(3)+1.2*a.wr, Wv=.9*m, Bs=.12*N(4)*side, C=1.2+a.curl*.8;
+    ph+=(.14*side-ph)*hq; p+=(.04-p)*hq; Bv+=(.25-Bv)*hq; C+=(a.curl*.9-C)*hq;   // 狩りの足：前へまっすぐ
+    ph+=T.yaw||0;   // 体の向き（ドキッの時はこちらを向く）
+    const L=a.len*(1+.1*Math.sin(g)*sw+.07*N(0)), n=20, ds=1/n;
+    let t=[Math.cos(ph)*Math.cos(p),Math.sin(p),Math.sin(ph)*Math.cos(p)], dv=[Math.cos(ph)*Math.sin(p),-Math.cos(p),Math.sin(ph)*Math.sin(p)];   // 進む向きと、腹（吸盤）の向き
+    let X=Math.cos(ph)*S*.22, Y=T.h*S, Z=Math.sin(ph)*S*.22;
+    const pr=(X,Y,Z)=>{ const sx=T.x+d*X; return [sx, tkG(sx)-Y*TK_CE+Z*TK_ZK]; };
+    const pts=[pr(X,Y,Z)], vis=[0], dn=[[0,1]]; let zs=Z, onG=false; const az=[Math.cos(ph),0,Math.sin(ph)];
+    for(let i=1;i<=n;i++){ const u=i/n;
+      const av=(onG?0:Bv*(.4+1.2*u)*ds) - C*Math.max(0,u-.66)/.34*ds*3.6;   // 竿のようにしなり（砂に着いたら止める）、先は上へ巻く
+      const bs=(Wv*Math.cos(a.ph*1.5-u*7+a.np[5])*(.3+u)*1.7+Bs+side*(a.k<2?1:-1)*(1.1+.4*N(5))*Math.max(0,u-.62)/.38*3.2*m)*ds;   // 先は横へもくるっと巻く（向きはそろえる）  // 横へのS字のうねり（付け根から先へ流れる）
+      let ca=Math.cos(av), sa=Math.sin(av), t2=[t[0]*ca+dv[0]*sa,t[1]*ca+dv[1]*sa,t[2]*ca+dv[2]*sa]; dv=[dv[0]*ca-t[0]*sa,dv[1]*ca-t[1]*sa,dv[2]*ca-t[2]*sa]; t=t2;
+      const l=[t[1]*dv[2]-t[2]*dv[1],t[2]*dv[0]-t[0]*dv[2],t[0]*dv[1]-t[1]*dv[0]]; ca=Math.cos(bs); sa=Math.sin(bs); t=[t[0]*ca+l[0]*sa,t[1]*ca+l[1]*sa,t[2]*ca+l[2]*sa];
+      X+=t[0]*L*ds; Y+=t[1]*L*ds; Z+=t[2]*L*ds;
+      if(Y<0){ Y=0; onG=true; if(t[1]<0){ let h=[t[0],0,t[2]]; if(h[0]*az[0]+h[2]*az[2]<.3) h=[h[0]+az[0],0,h[2]+az[2]]; const k=Math.hypot(h[0],h[2])||1; t=[h[0]/k,0,h[2]/k]; dv=[0,-1,0]; } }   // 砂に着いたら、外へ向かって砂に沿って這う
+      const q=pr(X,Y,Z); pts.push(q); zs+=Z;
+      vis.push(dv[0]*TK_V[0]+dv[1]*TK_V[1]+dv[2]*TK_V[2]);
+      const ex=d*dv[0], ey=-dv[1]*TK_CE+dv[2]*TK_ZK, el=Math.hypot(ex,ey)||1; dn.push([ex/el,ey/el]); }
+    return {pts,vis,dn,z:zs/(n+1)};
+  }
+  function takoFill(pts,w0,w1,fill){ const n=pts.length, L=[], R=[], W2=[];
+    for(let i=0;i<n;i++){ const a=pts[Math.max(0,i-1)], b=pts[Math.min(n-1,i+1)], dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1, u=i/(n-1), w=w0*Math.pow(1-u,1.1)+w1; W2.push(w);
+      L.push([pts[i][0]-dy/l*w, pts[i][1]+dx/l*w]); R.push([pts[i][0]+dy/l*w, pts[i][1]-dx/l*w]); }
+    ctx.beginPath(); ctx.moveTo(L[0][0],L[0][1]); for(let i=1;i<n;i++) ctx.lineTo(L[i][0],L[i][1]); for(let i=n-1;i>=0;i--) ctx.lineTo(R[i][0],R[i][1]); ctx.closePath(); ctx.fillStyle=fill; ctx.fill();
+    return W2; }
+  function takoSuckers(A,W2,col,rim){ const n=A.pts.length, g0=ctx.globalAlpha;   // 足の腹がこちらを向いている所だけ、吸盤を見せる
+    for(let i=3;i<n;i++){ const v=A.vis[i]; if(v<-.75) continue; const c=A.pts[i], dn=A.dn[i], w=W2[i], f=v>.12?.55:.85, x=c[0]+dn[0]*w*f, y=c[1]+dn[1]*w*f, rr=Math.max(.7,w*.36)*(v>.12?Math.min(1,.4+v):.6);   // 腹が見えない所も、足のふちに吸盤が少しのぞく
+      ctx.globalAlpha=g0*(v>.12?Math.min(1,v*2):.75); ctx.fillStyle=rim; ctx.beginPath(); ctx.arc(x,y,rr*1.2,0,6.283); ctx.fill(); ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,rr*.82,0,6.283); ctx.fill(); }
+    ctx.globalAlpha=g0; }
+  function tkPupil(x,y,S,k,rot){   // ver.3.4：ひとみは猫の目のような縦の切れ目（上下がとがる）。rot は縦からの傾き（＋で上が右へ）。狩りで興奮すると少し太く開く
+    const h=S*.17, w=S*(.035+.035*k); ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0); ctx.fillStyle="#0b0806";
+    ctx.beginPath(); ctx.moveTo(0,-h/2); ctx.quadraticCurveTo(w,0,0,h/2); ctx.quadraticCurveTo(-w,0,0,-h/2); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.7)"; ctx.beginPath(); ctx.arc(-w*.15,-h*.18,S*.012,0,6.283); ctx.fill(); ctx.restore(); }
+  function drawTako(){
+    const T=TK; if(T.scare&&T.ph2!=="app"&&T.ph2!=="crouch") return;
+    const S=T.S, d=T.dir, by=tkG(T.x)-S*(T.h+.06*(T.sg||0))*TK_CE, k=T.col;
+    const skin=tkMix([150,72,50],[96,36,26],k), skinHi=tkMix([196,112,84],[140,58,40],k), farS=tkMix([122,64,52],[82,38,30],k);
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1;
+    if(T.scare){ const q=scarePos(T), vy=tkG(T.x); ctx.setTransform(dpr*q.sc,0,0,dpr*q.sc,dpr*(q.ax-q.sc*T.x),dpr*(q.ay-q.sc*vy)); ctx.globalAlpha=Math.min(1,.45+.7*T.k); }   // 奥から近づく（小さく・うすく → 大きく）
+    const AS=T.arms.map(a=>({a,A:takoArm(T,a)})).sort((p,q)=>p.A.z-q.A.z);
+    const arm=o=>{ const nz=o.A.z>0, W2=takoFill(o.A.pts,S*(nz?.27:.22),S*.016,nz?skin:farS); takoSuckers(o.A,W2,nz?"#f1d6c6":"rgba(214,170,150,.85)",nz?"rgba(150,70,55,.9)":"rgba(120,60,50,.8)"); };
+    for(const o of AS) if(o.A.z<=0) arm(o);   // 向こう側の足（少し暗い）
+    if(T.yaw){   // こちらを向いた顔：胴は頭の後ろに盛り上がり、目は2つ
+      const cx=T.x, mt=by-S*.95, br=1+.05*Math.sin(T.br);
+      const gr=ctx.createLinearGradient(0,mt-S*.6,0,by+S*.1); gr.addColorStop(0,skinHi); gr.addColorStop(1,skin);
+      const body=()=>{ ctx.beginPath(); ctx.ellipse(cx,mt,S*.62*br,S*.6*br,0,0,6.283); ctx.moveTo(cx+S*.62,by-S*.38); ctx.ellipse(cx,by-S*.38,S*.62,S*.4,0,0,6.283); };
+      body(); ctx.fillStyle=gr; ctx.fill();
+      ctx.save(); body(); ctx.clip();
+      for(const s2 of T.spots){ const x=cx+s2[0]*S*.7, y=by-S*.7+s2[1]*S*.6, r=s2[2]*S; ctx.fillStyle=s2[3]<.55?`rgba(70,22,14,${.25+.2*k})`:`rgba(235,170,140,${.28-.15*k})`; ctx.beginPath(); ctx.ellipse(x,y,r*1.2,r,s2[3]*3,0,6.283); ctx.fill(); }
+      ctx.fillStyle="rgba(255,220,200,.16)"; ctx.beginPath(); ctx.ellipse(cx-S*.15,mt-S*.28,S*.28,S*.14,-.3,0,6.283); ctx.fill();
+      ctx.restore();
+      for(const sd of [-1,1]){ const ex=cx+sd*S*.36, ey=by-S*.5;
+        ctx.fillStyle=skinHi; ctx.beginPath(); ctx.arc(ex,ey,S*.16,0,6.283); ctx.fill();
+        ctx.fillStyle="#d9b25a"; ctx.beginPath(); ctx.ellipse(ex,ey,S*.105,S*.09,0,0,6.283); ctx.fill();
+        tkPupil(ex,ey+S*.005,S,k,sd*(T.ph2==="crouch"?.22:.1));
+        ctx.fillStyle=skin; ctx.beginPath(); ctx.ellipse(ex,ey-S*.075,S*.14,S*.05,0,Math.PI,6.283); ctx.fill();   // まぶた
+        ctx.beginPath(); ctx.moveTo(ex-S*.04,ey-S*.13); ctx.lineTo(ex+sd*S*.02,ey-S*.26); ctx.lineTo(ex+S*.04,ey-S*.13); ctx.closePath(); ctx.fill(); }   // 目の上の角
+      ctx.fillStyle=skin; ctx.beginPath(); ctx.ellipse(cx,by+S*.02,S*.42,S*.2,0,0,6.283); ctx.fill();
+      for(const o of AS) if(o.A.z>0) arm(o);
+      return; }
+    // 胴（後ろへ傾いた大きな袋）と頭
+    const mx=T.x-d*S*.45, my=by-S*.8, br=1+.05*Math.sin(T.br), hx=T.x+d*S*.1, hy=by-S*.3;
+    const body=()=>{ ctx.beginPath(); ctx.ellipse(mx,my,S*.78*br,S*.52*br,d*(.5+.18*(T.sg||0)),0,6.283); ctx.moveTo(hx+S*.46,hy); ctx.ellipse(hx,hy,S*.46,S*.36,0,0,6.283); ctx.moveTo(T.x+S*.5,by-S*.45); ctx.ellipse(T.x-d*S*.15,by-S*.45,S*.5,S*.42,d*.3,0,6.283); };
+    const gr=ctx.createLinearGradient(0,my-S*.6,0,by+S*.1); gr.addColorStop(0,skinHi); gr.addColorStop(1,skin);
+    body(); ctx.fillStyle=gr; ctx.fill();
+    ctx.save(); body(); ctx.clip();   // まだら・こぶ
+    for(const s of T.spots){ const x=T.x-d*S*.2+s[0]*S*1.1, y=by-S*.6+s[1]*S*.6, r=s[2]*S;
+      ctx.fillStyle=s[3]<.55?`rgba(70,22,14,${.25+.2*k})`:`rgba(235,170,140,${.28-.15*k})`; ctx.beginPath(); ctx.ellipse(x,y,r*1.3,r,s[3]*3,0,6.283); ctx.fill(); }
+    ctx.fillStyle="rgba(255,220,200,.18)"; ctx.beginPath(); ctx.ellipse(mx+d*S*.1,my-S*.25,S*.4,S*.14,d*.5,0,6.283); ctx.fill();   // 胴のつや
+    ctx.restore();
+    ctx.fillStyle=skin; ctx.beginPath(); ctx.ellipse(T.x-d*S*.1,by-S*.18,S*.1,S*.07,d*.4,0,6.283); ctx.fill();   // 吸管（じょうご）
+    // 目（盛り上がった所に、金色の目と横長のひとみ。上に小さな角）
+    const ex=T.x+d*S*.2, ey=by-S*.56;
+    ctx.fillStyle=skinHi; ctx.beginPath(); ctx.arc(ex,ey,S*.15,0,6.283); ctx.fill();
+    ctx.fillStyle="#d9b25a"; ctx.beginPath(); ctx.ellipse(ex+d*S*.02,ey,S*.1,S*.085,0,0,6.283); ctx.fill();
+    tkPupil(ex+d*S*.02,ey+S*.005,S,k,d*(T.st==="stalk"||T.st==="reach"||T.st==="grab"?.18:.06));
+    ctx.fillStyle=skin; ctx.beginPath(); ctx.ellipse(ex,ey-S*.07,S*.13,S*.045,0,Math.PI,6.283); ctx.fill();   // まぶた
+    ctx.beginPath(); ctx.moveTo(ex-S*.04,ey-S*.12); ctx.lineTo(ex,ey-S*.24); ctx.lineTo(ex+S*.04,ey-S*.12); ctx.closePath(); ctx.fill();   // 目の上の小さな角
+    ctx.fillStyle=skin; ctx.beginPath(); ctx.ellipse(T.x,by+S*.02,S*.4,S*.2,0,0,6.283); ctx.fill();   // 足の付け根
+    for(const o of AS) if(o.A.z>0) arm(o);   // こちら側の足
+  }
+  /* ver.3.4：もう1つの出かた「ドキッ」：左の奥から小さく現れて這いながらゆっくり近づき、少し身を低くして色が濃くなった次の瞬間、
+     足を広げて画面いっぱいにこちらへ襲いかかる（足の裏の吸盤・膜・口が見える）→ すぐに引いて消える */
+  function startTakoScare(){
+    if(!SB) return; startTako(); if(!TK) return; const T=TK; T.dir=1; T.scare=1; T.yaw=Math.PI/2*.85; T.sp=1; T.ph2="app"; T.k=0; T.vx=W*.5; T.st="crawl";
+  }
+  function stepScare(dt){
+    const T=TK, S=T.S; T.t+=dt; T.br+=dt*.05; let v=.26, hT=.55, colT=0;
+    if(T.ph2==="app"){ T.k=Math.min(1,T.k+dt/760); if(T.k>=1){ T.ph2="crouch"; T.t0=T.t; } }
+    else if(T.ph2==="crouch"){ v=.04; hT=.3; colT=1; if(T.t-T.t0>45){ T.ph2="lunge"; T.t0=T.t; } }
+    else if(T.ph2==="lunge"){ v=0; colT=1; if(T.t-T.t0>13){ T.ph2="hold"; T.t0=T.t; } }
+    else if(T.ph2==="hold"){ v=0; colT=1; if(T.t-T.t0>48){ T.ph2="back"; T.t0=T.t; } }
+    else if(T.ph2==="back"){ if(T.t-T.t0>26){ TK=null; return; } }
+    T.h+=(hT-T.h)*.06*dt; T.col+=(colT-T.col)*.04*dt; T.x=T.vx;
+    if(v>0) T.tm=(T.tm||0)+dt*v*.042; const fr=(T.tm||0)%1; T.sg=Math.pow(Math.sin(Math.PI*fr),2)*Math.exp(-fr*1.5);
+    T.gp=Math.PI*(Math.floor(T.tm||0)+.5-.5*Math.cos(Math.PI*fr));
+    for(const a of T.arms){ a.ph+=a.sp*dt; a.len+=(a.lenT-a.len)*.04*dt; a.curl+=(a.curlT-a.curl)*.03*dt; a.qs=0; }
+  }
+  function scarePos(T){ const k=T.k, e=Math.pow(k,1.35), sc=.22+.95*e, ax=W*(.08+.36*e), ay=SB.sandY(ax)+SB.hb*(.03+.3*e); return {sc,ax,ay}; }
+  function drawScare(){   // 画面いっぱいに広がる足（こちら側から見た、足の裏）
+    const T=TK; if(!T||!(T.ph2==="lunge"||T.ph2==="hold"||T.ph2==="back")) return;
+    const S=T.S, q=scarePos(T), p=T.ph2==="lunge"?Math.min(1,(T.t-T.t0)/13):1, e=p*p*p, bk=T.ph2==="back"?Math.min(1,(T.t-T.t0)/26):0;
+    const R0=S*q.sc*1.6, R1=Math.max(W,H)*.62, R=(R0+(R1-R0)*e)*(1-.85*bk*bk), cx=q.ax+(W*.5-q.ax)*e, cy=(q.ay-S*q.sc*.4)+(H*.52-(q.ay-S*q.sc*.4))*e+bk*H*.25;
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1-bk;
+    if(T.ph2!=="back"){ ctx.fillStyle=`rgba(10,4,2,${.28*e})`; ctx.fillRect(0,0,W,H); }   // 一瞬暗くなる
+    // ver.3.4：足の裏側。8本はまっすぐ放射状に出て（ねじれない）、付け根は膜でつながる。吸盤は白いお椀（真ん中に穴）、口のまわりは小さく、足の中ほどで大きく、先へ小さく。口は白く、真ん中が黒い
+    const tt=T.t*.06, arms=[], n=22;
+    for(let i=0;i<8;i++){ const th=i*Math.PI/4+.39+.05*Math.sin(tt+i*1.7), pts=[]; let ang=th;
+      for(let j=0;j<=n;j++){ const u=j/n; if(j) ang+=Math.sin(tt*2-u*5+i*2.3)*.05*u+(u>.7?(u-.7)/.3*.18*(i%2?1:-1):0); const r=R*u;
+        pts.push([cx+Math.cos(th)*r*.15+(j?0:0)+Math.cos(ang)*r*.85, cy+Math.sin(th)*r*.15+Math.sin(ang)*r*.85]); }
+      arms.push({th,pts}); }
+    const gr=ctx.createRadialGradient(cx,cy,R*.05,cx,cy,R); gr.addColorStop(0,"rgb(196,146,130)"); gr.addColorStop(.5,"rgb(166,112,96)"); gr.addColorStop(1,"rgb(128,78,64)");
+    ctx.fillStyle=gr; ctx.beginPath();   // 足の付け根をつなぐ膜
+    for(let i=0;i<8;i++){ const a=arms[i].pts[9], b=arms[(i+1)%8].pts[9], m=[(a[0]+b[0])/2,(a[1]+b[1])/2], mc=[cx+(m[0]-cx)*.8,cy+(m[1]-cy)*.8]; i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]); ctx.quadraticCurveTo(mc[0],mc[1],b[0],b[1]); }
+    ctx.closePath(); ctx.fill();
+    const Ws=[]; for(const A of arms){ Ws.push(takoFill(A.pts,R*.2,R*.014,gr)); }
+    ctx.strokeStyle="rgba(90,50,40,.25)"; ctx.lineWidth=Math.max(1,R*.004);
+    for(let i=0;i<8;i++){ const A=arms[i], W2=Ws[i];   // 吸盤（白いお椀、真ん中に穴）
+      for(let j=1;j<n;j++){ const u=j/n, a=A.pts[j-1], b=A.pts[j+1], dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1, w=W2[j], zz=(j%2?1:-1)*w*.3*(u>.15?1:0);
+        const x=A.pts[j][0]-dy/l*zz, y=A.pts[j][1]+dx/l*zz, r=w*(.2+.14*Math.sin(Math.min(1,u*1.6)*Math.PI*.5))*(u<.12?.7:1);
+        ctx.fillStyle="rgb(156,100,88)"; ctx.beginPath(); ctx.arc(x,y,r*1.14,0,6.283); ctx.fill();
+        const g3=ctx.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r); g3.addColorStop(0,"#ffffff"); g3.addColorStop(1,"#e6dcd6"); ctx.fillStyle=g3; ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill();
+        ctx.fillStyle="rgba(120,100,98,.75)"; ctx.beginPath(); ctx.arc(x+r*.06,y+r*.06,r*.28,0,6.283); ctx.fill();
+        ctx.fillStyle="#f4efec"; ctx.beginPath(); ctx.arc(x,y,r*.2,0,6.283); ctx.fill();
+        ctx.fillStyle="rgba(70,50,48,.9)"; ctx.beginPath(); ctx.arc(x,y,r*.12,0,6.283); ctx.fill(); } }
+    const mr=R*.055; ctx.fillStyle="#f3ece8"; ctx.beginPath(); ctx.arc(cx,cy,mr,0,6.283); ctx.fill();   // 口は白く
+    ctx.fillStyle="#0a0605"; ctx.beginPath(); ctx.arc(cx,cy,mr*.32,0,6.283); ctx.fill();   // 真ん中が黒い（クチバシ）
+    ctx.globalAlpha=1;
+  }
+  window._gbTakoScare=()=>{ startTakoScare(); };
+  window._gbTako=()=>{ startTako(); }; window._gbTK=()=>TK&&[TK.st,Math.round(TK.x),TK.prey?Math.round(TK.prey.x):null];   // 見本の確認用
   window._gbCrab=()=>{ startCrab("kani"); }; window._gbCrabs=(n)=>{ crabGroup(n||15); }; window._gbEbi=()=>{ startCrab("ebi"); };   // 見本の確認用
   /* ver.2.29：砂からチンアナゴ（白に黒い点）やニシキアナゴ（オレンジと白のしま）が、ひょろひょろ顔を出す */
   let AN=null, nextAna=20000;
@@ -7148,19 +7330,20 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     nextManbo-=dt*16.7; if(nextManbo<=0){ startGuest("manbo"); nextManbo=240000; }
     stepGuests(dt);
     if(U&&U.peng&&!U.pdone&&U.t>7.5&&!PG&&!JN&&!MA&&!document.body.classList.contains("fishnight")){ U.pdone=1; startPeng(1); }
-    if(!PG){ nextPeng-=dt*16.7; if(nextPeng<=0){ if(U||JN||MA||HS||document.body.classList.contains("fishnight")) nextPeng=8000;   /* ver.2.52：夜の海ではペンギンは出さない */   /* ペンギンは、マンタ・ジンベイと同時に出さない */ else { startPeng(); nextPeng=120000; } } } else stepPeng(dt);
+    if(!PG){ nextPeng-=dt*16.7; if(nextPeng<=0){ if(U||JN||MA||HS||document.body.classList.contains("fishnight")) nextPeng=8000;   /* ver.2.52：夜の海ではペンギンは出さない */   /* ペンギンは、マンタ・ジンベイと同時に出さない */ else { startPeng(); nextPeng=170000;   /* ver.3.4：少し減らす */ } } } else stepPeng(dt);
     if(!MA){ nextManta-=dt*16.7; if(nextManta<=0){ if(U||JN||PG) nextManta=8000; else { startManta(); nextManta=150000; } } } else stepManta(dt);
     if(!JN&&nextJin<6000) jinPrep();   // ver.2.38：出る少し前に絵を用意しておく
     if(JS&&!JN&&(frameN=(frameN+1)%20)===0){ ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=.01; ctx.drawImage(JS.cv,0,0,2,2,-4,-4,2,2); ctx.drawImage(JS.cvD,0,0,2,2,-4,-4,2,2); ctx.globalAlpha=1; }   // 大きな絵を時々ほんの少し使い、しまいこまれないようにする
     if(!JN){ nextJin-=dt*16.7; if(nextJin<=0){ if(MA||PG||HS) nextJin=8000; else { startJin(); nextJin=300000;   /* ver.3.3：少し減らし、シュモクザメの群れとは同時に出さない */   /* ver.2.30：2割減 */ } } } else stepJin(dt);   /* ジンベイは、マンタ・ペンギンと同時に出さない */
     if(!DL){ nextDol-=dt*16.7; if(nextDol<=0){ if(JN||MA||PG||HS||document.body.classList.contains("fishnight")) nextDol=8000;   /* ver.2.52：夜の海ではイルカは出さない */ else { startDol(); nextDol=120000; } } } else stepDol(dt);
     if(!SQ){ nextSq-=dt*16.7; if(nextSq<=0){ if(JN||MA||PG||DL) nextSq=8000; else { startSq(); nextSq=150000; } } } else stepSq(dt);
-    if(!HF){ nextHari-=dt*16.7; if(nextHari<=0){ startHari(); nextHari=56000;   /* ver.2.26：約2割減 */ } } else stepHari(dt);
+    if(!HF){ nextHari-=dt*16.7; if(nextHari<=0){ startHari(); nextHari=80000;   /* ver.2.26：約2割減、ver.3.4：さらに減らす */ } } else stepHari(dt);
     if(SH) stepShark(dt);   /* ver.3.3：シュモクザメは群れだけにして、1匹では出さない（_gbShark で見本だけ出せる） */
     if(!HS){ nextSchool-=dt*16.7; if(nextSchool<=0){ if(U||SH||JN||MA||PG||DL) nextSchool=8000;   /* イルカ・ペンギンとも同時に出さない */ else { startSchool(); nextSchool=200000; } } } else stepSchool(dt);   /* ver.3.3：シュモクザメの大群 */
     nextCrab-=dt*16.7; if(nextCrab<=0){ const r=Math.random(), n=r<.55?1:r<.85?2:12+((Math.random()*10)|0); crabGroup(n); nextCrab=35000+Math.random()*20000; }   /* 1匹・2匹・ときどき大群 */
     nextEbi-=dt*16.7; if(nextEbi<=0){ startCrab("ebi"); nextEbi=22000+Math.random()*13000;   /* エビは多めに */ }
     stepCrabs(dt);
+    if(!TK){ nextTako-=dt*16.7; if(nextTako<=0){ if(SB){ if(Math.random()<.4) startTakoScare(); else startTako(); } nextTako=150000; }   /* 約2分30秒ごと */ } else stepTako(dt);   /* ver.3.4：タコの狩り */
     if(!AN){ nextAna-=dt*16.7; if(nextAna<=0&&SB){ startAna(); nextAna=45000+Math.random()*25000; } } else stepAna(dt);
     if(!U){ nextUzu-=dt*16.7; if(nextUzu<=0){ startUzu(); nextUzu=60000; } } else stepUzu(dt);
     const gx=W*.5+Math.cos(t*.6)*W*.4, gy=H*.6+Math.sin(t*.8)*H*.28;
@@ -7215,6 +7398,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     if(DL) dp(DL.z,drawDol);
     if(MA) dp(-10,drawManta);
     if(JN) dp(-1e9,drawJin);   // ジンベイザメはいちばん手前（ほかの魚はすべて後ろ）
+    if(TK&&TK.scare) dp(-1e10,drawScare);   // ドキッ：いちばん手前
     DLP.length=Math.max(DLP.length,dn); const L3=DLV.length===dn?DLV:(DLV=DLP.slice(0,dn)); for(let i=0;i<dn;i++) L3[i]=DLP[i];
     L3.sort(byZ);
     for(let i=0;i<dn;i++){ const e=L3[i]; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1; e.fn(e.o); }   /* ver.3.2：ぼかし（filter）は1つも使わない（スマホで重く、画面が落ちる原因だった） */

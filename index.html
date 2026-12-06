@@ -220,7 +220,7 @@ dd{margin:0}
 .fbtn.dan{border:2px solid #d93025}
 .row[hidden]{display:none}
 #sea{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-body.fishbg{background:linear-gradient(170deg,#d4edf6 0%,#c9dcf2 55%,#d0cbed 100%) fixed}   /* ver.2.36：ブルーを少し濃く */   /* ver.2.9：魚偏は、ぼーじょと同じ薄い青の背景に、動く魚群 */
+body.fishbg{background:linear-gradient(170deg,#d4edf6 0%,#c3dbf1 50%,#a8c8e8 100%) fixed}   /* ver.3.11：底のあたりを紫がかった色から、深くなるほど濃い青に */   /* ver.2.36：ブルーを少し濃く */   /* ver.2.9：魚偏は、ぼーじょと同じ薄い青の背景に、動く魚群 */
 body.fishbg h1{text-shadow:none}
 body.fishbg #sea,body.fishbg #seaL,body.fishbg #sea2{display:none!important}
 #fishSea{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
@@ -614,7 +614,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.10（2026-12-06）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.11（2026-12-06）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6085,7 +6085,7 @@ function sprite2(k,wag,S){
     let goal=0; if(alive>8&&S.t<4800){ if(S.mode==="up") goal=1; else if(S.mode==="diag"){ let zs=0,n=0; for(const k of S.list) if(!k.gone){ zs+=k.z; n++; } goal=n?Math.min(1,Math.max(0,(2600-zs/n)/2200)):0; } }
     if(S.mode==="diag"&&alive<=8) goal=0; S.k+=(goal-S.k)*Math.min(1,(S.mode==="diag"?.02:.006)*dt);
     if(!alive&&S.k<.02||S.t>6000) HS=null; }
-  const seaAt=y=>{ const k=Math.min(1,Math.max(0,y/H)); return k<.55?[212+(201-212)*k/.55,237+(220-237)*k/.55,246+(242-246)*k/.55]:[201+(208-201)*(k-.55)/.45,220+(203-220)*(k-.55)/.45,242+(237-242)*(k-.55)/.45]; };
+  const seaAt=y=>{ const k=Math.min(1,Math.max(0,y/H)); return k<.55?[212+(201-212)*k/.55,237+(220-237)*k/.55,246+(242-246)*k/.55]:[201+(168-201)*(k-.55)/.45,220+(200-220)*(k-.55)/.45,242+(232-242)*(k-.55)/.45]; };
   const deepAt=y=>{ const k=Math.min(1,Math.max(0,y/H)); return [70-50*k,150-80*k,200-60*k]; };   // 群れの時の深い青（上は明るい）
   function drawDeep(){ const a=HS.k; if(a<.01) return; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1;
     const gr=ctx.createLinearGradient(0,0,0,H); if(HS.mode==="up"){ gr.addColorStop(0,"rgba(60,140,200,0)"); gr.addColorStop(.35,`rgba(50,125,190,${.15*a})`); gr.addColorStop(1,`rgba(20,70,140,${.8*a})`); ctx.fillStyle=gr; ctx.fillRect(0,0,W,H); return; }   // 見上げる時は、上は明るいまま、底の方だけ暗く

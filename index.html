@@ -614,7 +614,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.8（2026-12-06）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.9（2026-12-06）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6020,9 +6020,9 @@ function sprite2(k,wag,S){
       fish.push({kind:9,x:sx,y:sy,px:sx,py:sy,a:phi,ph:Math.random()*6.28,s:.46+Math.random()*.1,
         r:r,th:th,tz:(Math.random()-.5)*R*.3,uu,sh,k:.025+Math.random()*.05,om:(1.9-1.1*r/R)*(.9+Math.random()*.2)});
     }
-    U={t:0,rot:rot,ex:ex,ey:ey,off:off,cx:cx,cy:cy,R:R,peng:!noPeng&&Math.random()<.5,brk:0,f:fish};
+    U={t:0,rot:rot,ex:ex,ey:ey,off:off,cx:cx,cy:cy,R:R,peng:!noPeng&&Math.random()<.3,brk:0,f:fish};   /* ver.3.9：ペンギンが来るのは3割に */
     /* ver.3.0：群れを狙う大きなブリが3匹、玉のまわりを奥と手前を通って大きく回る（ペンギンが来る時は出さない） */
-    U.pred=U.peng||document.body.classList.contains("fishnight")?[]:[0,1,2].map(i=>({th:i*2.1+Math.random(),rad:R*(1.75+i*.2),yo:(i-1)*R*.35,len:R*.62+i*6,ph:Math.random()*6.28,x:0,y:0,z:0,d:{x:1,y:0,z:0}}));
+    U.pred=U.peng||document.body.classList.contains("fishnight")||Math.random()<.55?[]:   /* ver.3.9：ブリも減らす（渦の約3割） */[0,1,2].map(i=>({th:i*2.1+Math.random(),rad:R*(1.75+i*.2),yo:(i-1)*R*.35,len:R*.62+i*6,ph:Math.random()*6.28,x:0,y:0,z:0,d:{x:1,y:0,z:0}}));
   }
   function ease(x){ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); }
   function stepUzu(dt){
@@ -7059,7 +7059,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
        同時に体も一気にカニの所へ → 足をすぼめて締め付け → カニを抱えて去る
      ・ドキッ：左の奥から小さく現れてこちらを向いて近づき、身構えた次の瞬間、足の裏（白い吸盤・白い口と黒いクチバシ）を広げて画面いっぱいに張り付く
      ひとみは猫の目のような縦の切れ目（身構えると少し釣り目に傾き、少し太く開く） */
-  let TK=null, nextTako=8000+Math.random()*20000;   // 最初は30秒以内
+  let TK=null, TKn=Math.random()<.5?1:0, nextTako=8000+Math.random()*20000;   // 最初は30秒以内
   const tkG=x=>SB.sandY(x)+SB.hb*.2;
   const tkMix=(a,b,k)=>`rgb(${a[0]+(b[0]-a[0])*k|0},${a[1]+(b[1]-a[1])*k|0},${a[2]+(b[2]-a[2])*k|0})`;
   function startTako(){
@@ -7337,22 +7337,22 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     nextManbo-=dt*16.7; if(nextManbo<=0){ startGuest("manbo"); nextManbo=240000; }
     stepGuests(dt);
     if(U&&U.peng&&!U.pdone&&U.t>7.5&&!PG&&!JN&&!MA&&!document.body.classList.contains("fishnight")){ U.pdone=1; startPeng(1); }
-    if(!PG){ nextPeng-=dt*16.7; if(nextPeng<=0){ if(U||JN||MA||HS||document.body.classList.contains("fishnight")) nextPeng=8000;   /* ver.2.52：夜の海ではペンギンは出さない */   /* ペンギンは、マンタ・ジンベイと同時に出さない */ else { startPeng(); nextPeng=170000;   /* ver.3.4：少し減らす */ } } } else stepPeng(dt);
+    if(!PG){ nextPeng-=dt*16.7; if(nextPeng<=0){ if(U||JN||MA||HS||document.body.classList.contains("fishnight")) nextPeng=8000;   /* ver.2.52：夜の海ではペンギンは出さない */   /* ペンギンは、マンタ・ジンベイと同時に出さない */ else { startPeng(); nextPeng=240000;   /* ver.3.4：少し減らす */ } } } else stepPeng(dt);
     if(!MA){ nextManta-=dt*16.7; if(nextManta<=0){ if(U||JN||PG) nextManta=8000; else { startManta(); nextManta=150000; } } } else stepManta(dt);
     if(!JN&&nextJin<6000) jinPrep();   // ver.2.38：出る少し前に絵を用意しておく
     if(JS&&!JN&&(frameN=(frameN+1)%20)===0){ ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=.01; ctx.drawImage(JS.cv,0,0,2,2,-4,-4,2,2); ctx.drawImage(JS.cvD,0,0,2,2,-4,-4,2,2); ctx.globalAlpha=1; }   // 大きな絵を時々ほんの少し使い、しまいこまれないようにする
     if(!JN){ nextJin-=dt*16.7; if(nextJin<=0){ if(MA||PG||HS) nextJin=8000; else { startJin(); nextJin=300000;   /* ver.3.3：少し減らし、シュモクザメの群れとは同時に出さない */   /* ver.2.30：2割減 */ } } } else stepJin(dt);   /* ジンベイは、マンタ・ペンギンと同時に出さない */
-    if(!DL){ nextDol-=dt*16.7; if(nextDol<=0){ if(JN||MA||PG||HS||document.body.classList.contains("fishnight")) nextDol=8000;   /* ver.2.52：夜の海ではイルカは出さない */ else { startDol(); nextDol=120000; } } } else stepDol(dt);
+    if(!DL){ nextDol-=dt*16.7; if(nextDol<=0){ if(U||JN||MA||PG||HS||document.body.classList.contains("fishnight")) nextDol=8000;   /* ver.2.52：夜の海ではイルカは出さない */ else { startDol(); nextDol=120000; } } } else stepDol(dt);
     if(!SQ){ nextSq-=dt*16.7; if(nextSq<=0){ if(JN||MA||PG||DL) nextSq=8000; else { startSq(); nextSq=150000; } } } else stepSq(dt);
     if(!HF){ nextHari-=dt*16.7; if(nextHari<=0){ startHari(); nextHari=80000;   /* ver.2.26：約2割減、ver.3.4：さらに減らす */ } } else stepHari(dt);
     if(SH) stepShark(dt);   /* ver.3.3：シュモクザメは群れだけにして、1匹では出さない（_gbShark で見本だけ出せる） */
-    if(!HS){ nextSchool-=dt*16.7; if(nextSchool<=0){ if(U||SH||JN||MA||PG||DL) nextSchool=8000;   /* イルカ・ペンギンとも同時に出さない */ else { startSchool(); nextSchool=200000; } } } else stepSchool(dt);   /* ver.3.3：シュモクザメの大群 */
+    if(!HS){ nextSchool-=dt*16.7; if(nextSchool<=0){ if(U||SH||JN||MA||PG||DL||TK) nextSchool=8000;   /* イルカ・ペンギンとも同時に出さない */ else { startSchool(); nextSchool=200000; } } } else stepSchool(dt);   /* ver.3.3：シュモクザメの大群 */
     nextCrab-=dt*16.7; if(nextCrab<=0){ const r=Math.random(), n=r<.55?1:r<.85?2:12+((Math.random()*10)|0); crabGroup(n); nextCrab=35000+Math.random()*20000; }   /* 1匹・2匹・ときどき大群 */
     nextEbi-=dt*16.7; if(nextEbi<=0){ startCrab("ebi"); nextEbi=22000+Math.random()*13000;   /* エビは多めに */ }
     stepCrabs(dt);
-    if(!TK){ nextTako-=dt*16.7; if(nextTako<=0){ if(SB){ if(Math.random()<.4) startTakoScare(); else startTako(); } nextTako=150000; }   /* 約2分30秒ごと */ } else stepTako(dt);   /* ver.3.4：タコの狩り */
+    if(!TK){ nextTako-=dt*16.7; if(nextTako<=0){ if(HS) nextTako=8000; else if(SB){ TKn=(TKn||0)+1; if(TKn%2===0) startTakoScare(); else startTako(); nextTako=150000; } }   /* ver.3.9：カニの狩りと「ドキッ」を交互に。シュモクザメの群れ（海が暗くなる）とは同時に出さない */   /* 約2分30秒ごと */ } else stepTako(dt);   /* ver.3.4：タコの狩り */
     if(!AN){ nextAna-=dt*16.7; if(nextAna<=0&&SB){ startAna(); nextAna=45000+Math.random()*25000; } } else stepAna(dt);
-    if(!U){ nextUzu-=dt*16.7; if(nextUzu<=0){ startUzu(); nextUzu=60000; } } else stepUzu(dt);
+    if(!U){ nextUzu-=dt*16.7; if(nextUzu<=0){ if(PG||DL) nextUzu=8000; else { startUzu(); nextUzu=60000; } } } else stepUzu(dt);   /* ver.3.9：ペンギン・イルカがいる間は渦（ブリ）を出さない */
     const gx=W*.5+Math.cos(t*.6)*W*.4, gy=H*.6+Math.sin(t*.8)*H*.28;
     for(const f of F){
       let cx=0,cy=0,ax=0,ay=0,sx=0,sy=0,n=0;

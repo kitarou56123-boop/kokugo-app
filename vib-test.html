@@ -15,6 +15,6 @@ button:active{background:#2f5d62;color:#fff}
 <button onclick="v([70,40,140])">画面が割れる時<br><small>ブルッ、ブルルッと2回</small></button>
 <div id="msg"></div>
 <script>
-function v(p){ const m=document.getElementById('msg'); if(!navigator.vibrate){ m.textContent='このスマホ（ブラウザ）は震わせられません（iPhone など）'; return; } navigator.vibrate(p); m.textContent=''; }
+function v(p){ const m=document.getElementById('msg'); if(!navigator.vibrate){ m.textContent='このブラウザは震わせる仕組みがありません'; return; } const ok=navigator.vibrate(p); const inapp=/; wv\)|Version\/[\d.]+ Chrome/.test(navigator.userAgent); m.textContent=(ok?'震わせる命令は受け付けられました':'震わせる命令が断られました')+(inapp?'（アプリの中の簡易ブラウザで開いています。Chrome で開いてください）':'（Chrome で開いています）'); }
 </script>
 </body></html>

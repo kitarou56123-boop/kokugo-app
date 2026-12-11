@@ -616,7 +616,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.17（2026-12-11）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.18（2026-12-11）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2810,6 +2810,32 @@ function nameScore(w,r){
     best.clear(); for(const [k,v] of nb) best.set(k,v); if(!best.size) return -1; }
   return best.has(r.length)?best.get(r.length)/cs.length:-1;
 }
+/* ver.3.18：名前の読みのカード用。辞書にある読みのうち、常識の範囲の物だけを出す（和優＝かゆ・あゆ は出さない）。
+   名前の辞書（約12万人分）で、それぞれの字がその読みで使われている数から決める */
+const GNL=[];
+const NPF=new Map();
+function namePartCountF(c){   // 字ごとの読み（名乗り・訓・音）で分けた時、その読みで使われている名前の数
+  let m=NPF.get(c); if(m) return m; m=new Map();
+  for(const l of GNL){ const i=l.indexOf("|"), w=l.slice(0,i); if(!w.includes(c)) continue;
+    const cs=[...w]; for(const r of l.slice(i+1,l.indexOf("|",i+1)).split(",")){ const ps=nsSeg(w,r); if(!ps) continue; cs.forEach((x,k)=>{ if(x===c) m.set(ps[k],(m.get(ps[k])||0)+1); }); } }
+  NPF.set(c,m); return m;
+}
+function nsSeg(w,r){   // 読みを字ごとに分ける（いちばん素直な分け方）
+  const cs=[...w]; let best=new Map([[0,{sc:0,parts:[]}]]);
+  for(let i=0;i<cs.length;i++){ const nb=new Map(), c=cs[i];
+    const opts=/\p{Script=Han}/u.test(c)?(c==="々"&&i>0?nsCands(cs[i-1]):nsCands(c)):new Map([[toHira(c),1]]);
+    for(const [p,v] of best) for(const [rr,wt] of opts) if(r.startsWith(rr,p)){ const q=p+rr.length, o=nb.get(q); if(!o||o.sc<v.sc+wt) nb.set(q,{sc:v.sc+wt,parts:[...v.parts,rr]}); }
+    best=nb; if(!best.size) return null; }
+  const e=best.get(r.length); return e?e.parts:null;
+}
+function namePlausible(w,r){   // 常識の範囲の読みか：字ごとに分けられ、どの字もその読みが名前でそれなりに使われている（和＝か・あ は少ないので×）
+  const ps=nsSeg(w,r); if(!ps) return false; const cs=[...w];
+  return cs.every((c,k)=>{ if(!/\p{Script=Han}/u.test(c)||c==="々") return true; const m=namePartCountF(c); let tot=0; for(const v of m.values()) tot+=v; if(!tot) return true;
+    const sh=(m.get(ps[k])||0)/tot; return sh>=.05||(sh>=.02&&[...ps[k]].length>=2); });
+}
+function nameReadings(w,dictRs){   // [{r}]  辞書にある読みのうち、常識の範囲の物だけ（字の読みを組み合わせた、辞書にない読みは出さない）
+  return [...new Set(dictRs)].filter(r=>namePlausible(w,r)).map(r=>({r,comp:false}));
+}
 function nameSort(w,rs){ const sc=new Map(rs.map(r=>[r,nameScore(w,r)])); rs.sort((a,b)=>sc.get(b)-sc.get(a)); return rs; }
 function loadYomi(){
   if(!YOMIP) YOMIP=(async()=>{
@@ -2822,7 +2848,7 @@ function loadYomi(){
       await eachLine(t2,l=>{ const [w,r,tg]=l.split("|"); if(!w||!r||m.has(w)) return; const rs=r.split(","); m.set(w,rs[0]); if(rs.length>1) alt.set(w,rs.slice(1)); if(tg) YOMITAG.set(w,tg); }); }catch(e){}
     /* ver.1.70：名字・名前の読み（JMnedict、約20万語）。地名と同じ字の名字（勘解由小路など）は、地名の読みに名字の読みを足す */
     try{ const b3=await getData("names-1.bin"); const t3=await new Response(new Blob([b3]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-      await eachLine(t3,l=>{ const [w,r,tg]=l.split("|"); if(!w||!r) return; const rs=r.split(",");
+      await eachLine(t3,l=>{ const [w,r,tg]=l.split("|"); if(!w||!r) return; const rs=r.split(","); if(tg==="g") GNL.push(l);
         if(tg==="N"){ if(!m.has(w)) return; const a=alt.get(w)||[]; for(const x of rs) if(x!==m.get(w)&&!a.includes(x)) a.push(x); alt.set(w,a); const o=YOMITAG.get(w); YOMITAG.set(w,o==="s"?"sn":"pn"); return; }
         if(m.has(w)) return; if(tg==="g"&&rs.length>1) nameSort(w,rs); m.set(w,rs[0]); if(rs.length>1) alt.set(w,rs.slice(1)); YOMITAG.set(w,tg); }); }catch(e){}
     YOMI=m; YOMIALT=alt; return m;
@@ -3033,6 +3059,34 @@ async function showWordResult(text,info){
     box.appendChild(await wordCard(c.w,c.r||"",m||"（意味は見つかりませんでした。「詳しく見る」で調べられます）"));
     shown++;
   }
+  /* ver.3.18：人の名前（下の名前）は読み方が人によって違うので、考えられる読みを全部並べる。押すとふりがなが変わる */
+  if(tk&&YOMI){ const seenN=new Set();
+    for(const line of lines){ const cs=[...line];
+      for(let a=0;a<cs.length;a++) for(let L=Math.min(4,cs.length-a);L>=2;L--){ const w=cs.slice(a,a+L).join("");
+        if(seenN.has(w)||YOMITAG.get(w)!=="g"||!YOMI.has(w)) continue; seenN.add(w);
+        const list=nameReadings(w,[YOMI.get(w),...(YOMIALT.get(w)||[])]); if(list.length<2) break;
+        const d=document.createElement("div"); d.className="word"; d.style.display="block";
+        const b=document.createElement("b"); b.textContent=w; b.style.display="block";
+        const sp=document.createElement("div"); sp.style.margin="4px 0 2px"; sp.textContent="【名前】読み方は人によって違います。押すと、上のふりがなが変わります。";
+        const row=document.createElement("div"); row.style.cssText="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center";
+        let cur=null; for(const tt of lineToks) for(const x of tt) if(x.surface_form===w&&x.reading) cur=kata2hira(x.reading);
+        const btns=[]; const mark=r=>btns.forEach(([bb,rr])=>{ bb.style.fontWeight=rr===r?"800":"400"; bb.style.background=rr===r?"var(--accent)":""; bb.style.color=rr===r?"var(--accentInk)":""; });
+        const row2=row.cloneNode(false), lb=document.createElement("div"); lb.className="meta"; lb.style.marginTop="8px"; lb.textContent="辞書にはないが、字の名前の読み（名乗り）を組み合わせると：";
+        for(const x of list){
+          const bb=document.createElement("button"); bb.type="button"; bb.className="btn"; bb.style.cssText="flex:0 0 auto;padding:5px 12px;font-size:1rem"; bb.textContent=x.r;
+          bb.onclick=()=>{ setWordReading(w,x.r); mark(x.r); }; btns.push([bb,x.r]); (x.comp?row2:row).appendChild(bb); }
+        if(!cur||!list.some(x=>x.r===cur)){ setWordReading(w,list[0].r); cur=list[0].r; }
+        mark(cur);
+        for(const o of [...box.children]){ const ob=o.querySelector('b'); if(ob&&ob.textContent===w){ o.remove(); shown--; } }   // 同じ名前の普通のカード（意味は見つかりませんでした）は消す
+        d.append(b,sp,row); if(row2.children.length){ row2.style.marginTop="4px"; d.append(lb,row2); } box.prepend(d); shown++; break; }
+    } }
+  function setWordReading(w,rr){
+    lineToks.forEach((tt,li)=>{
+      for(let a=0;a<tt.length;a++){ let acc=""; for(let b=a;b<tt.length;b++){ acc+=tt[b].surface_form; if(acc===w){
+        tt.splice(a,b-a+1,{surface_form:w,reading:toKata(rr),pos:"名詞",pos_detail_1:"固有名詞",basic_form:w,word_type:"KNOWN"});
+        const p=furiPs[li]; if(p){ p.textContent=""; for(const x of tt) p.appendChild(x.reading?rubyFor(x.surface_form,x.reading):document.createTextNode(x.surface_form)); }
+        return; } if(acc.length>=w.length) break; } }
+    }); }
   if(!shown){ t2.remove(); box.remove(); }
   cstat.textContent="";   // ver.2.4：「意味は見つかりませんでした」の案内は消した
 }

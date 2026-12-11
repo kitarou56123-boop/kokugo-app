@@ -616,7 +616,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.16（2026-12-11）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.17（2026-12-11）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2785,6 +2785,32 @@ async function buildYomiRev(){
   let n=0; for(const [w,r] of YOMI){ if(!PREDW.read.has(w)){ ad(r,w); for(const r2 of (YOMIALT.get(w)||[])) ad(r2,w); } if(++n%40000===0) await new Promise(r=>setTimeout(r,0)); }
   if(!YOMIREV) YOMIREV=R; return YOMIREV;
 }
+/* ver.3.17：名前（下の名前）の読みは辞書では「あいうえお順」に並んでいて、先頭の読みを使うと
+   和優＝あゆ のように珍しい読みになっていた。字ごとの読み（名乗り・訓・音）に分けられる読みを先にする。
+   名乗りや訓で読める物ほど上（和優 → かずまさ が先、あゆ・わゆう は後ろ） */
+const NS_DAK={か:"が",き:"ぎ",く:"ぐ",け:"げ",こ:"ご",さ:"ざ",し:"じ",す:"ず",せ:"ぜ",そ:"ぞ",た:"だ",ち:"ぢ",つ:"づ",て:"で",と:"ど",は:"ば",ひ:"び",ふ:"ぶ",へ:"べ",ほ:"ぼ"};
+const NS_C=new Map();
+function nsCands(c){
+  let a=NS_C.get(c); if(a) return a; a=new Map();
+  const put=(r,w)=>{ r=toHira(String(r||"")).replace(/[-\s]/g,""); if(!r) return; if((a.get(r)||0)<w) a.set(r,w);
+    if(NS_DAK[r[0]]){ const d=NS_DAK[r[0]]+r.slice(1); if((a.get(d)||0)<w-.5) a.set(d,w-.5); }
+    if(r.length>1&&/[つくちき]$/.test(r)){ const q=r.slice(0,-1)+"っ"; if((a.get(q)||0)<w-.5) a.set(q,w-.5); } };
+  const one=r=>[...toHira(String(r||"")).replace(/[-\s]/g,"")].length<2;   // 1音だけの読み（和＝あ など）は、名前ではあまり使わないので低く
+  for(const r of (NANORI.get(c)||"").split(",")) put(r,one(r)?2.2:3);
+  const e=DB.get(c); if(e){ for(const k of (e.kun||[])){ const st=k.split(".")[0]; put(st,one(st)?.8:2); put(k.replace(".",""),2); } for(const o of (e.on||[])) put(o.replace(/[.\-]/g,""),1); }
+  NS_C.set(c,a); return a;
+}
+function nameScore(w,r){
+  const cs=[...w], best=new Map([[0,0]]);
+  for(let i=0;i<cs.length;i++){ const nb=new Map();
+    for(const [p,sc] of best){ const c=cs[i];
+      if(!/\p{Script=Han}/u.test(c)){ const h=toHira(c); if(r.startsWith(h,p)){ const q=p+h.length; if((nb.get(q)??-1)<sc) nb.set(q,sc); } continue; }
+      if(c==="々"&&i>0){ for(const [rr,wt] of nsCands(cs[i-1])) if(r.startsWith(rr,p)){ const q=p+rr.length; if((nb.get(q)??-1)<sc+wt) nb.set(q,sc+wt); } continue; }
+      for(const [rr,wt] of nsCands(c)) if(r.startsWith(rr,p)){ const q=p+rr.length; if((nb.get(q)??-1)<sc+wt) nb.set(q,sc+wt); } }
+    best.clear(); for(const [k,v] of nb) best.set(k,v); if(!best.size) return -1; }
+  return best.has(r.length)?best.get(r.length)/cs.length:-1;
+}
+function nameSort(w,rs){ const sc=new Map(rs.map(r=>[r,nameScore(w,r)])); rs.sort((a,b)=>sc.get(b)-sc.get(a)); return rs; }
 function loadYomi(){
   if(!YOMIP) YOMIP=(async()=>{
     const bin=await getData("yomi-2.bin");
@@ -2798,7 +2824,7 @@ function loadYomi(){
     try{ const b3=await getData("names-1.bin"); const t3=await new Response(new Blob([b3]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
       await eachLine(t3,l=>{ const [w,r,tg]=l.split("|"); if(!w||!r) return; const rs=r.split(",");
         if(tg==="N"){ if(!m.has(w)) return; const a=alt.get(w)||[]; for(const x of rs) if(x!==m.get(w)&&!a.includes(x)) a.push(x); alt.set(w,a); const o=YOMITAG.get(w); YOMITAG.set(w,o==="s"?"sn":"pn"); return; }
-        if(m.has(w)) return; m.set(w,rs[0]); if(rs.length>1) alt.set(w,rs.slice(1)); YOMITAG.set(w,tg); }); }catch(e){}
+        if(m.has(w)) return; if(tg==="g"&&rs.length>1) nameSort(w,rs); m.set(w,rs[0]); if(rs.length>1) alt.set(w,rs.slice(1)); YOMITAG.set(w,tg); }); }catch(e){}
     YOMI=m; YOMIALT=alt; return m;
   })().catch(e=>{ YOMIP=null; throw e; });
   return YOMIP;

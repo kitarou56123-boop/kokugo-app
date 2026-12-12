@@ -1,6 +1,6 @@
 // ガリ勉：インストールアプリ用。
 // アプリ自身のファイルは毎回新しい版を確かめる。辞書データ（*.bin）と、手書き・カメラの読み取り部品（外部）は一度取ったら保存して使う
-const CACHE = "gariben-v290";
+const CACHE = "gariben-v291";
 const DATA = "gariben-data";   // 辞書データ（*.bin）は名前ごとに中身が変わらないので、別の箱に取っておく
 const EXT = "gariben-ext";     // ver.1.24：手書き・カメラの読み取り部品（電波のない所でも使えるように保存）
 const EXT_HOSTS = ["huggingface.co", "cdn.jsdelivr.net", "tessdata.projectnaptha.com", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -10,6 +10,7 @@ const OLD_DATA = ["kvg-1.bin","nari-1.bin","nari-2.bin","nari-3.bin","nari-4.bin
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("gariben-v") && k !== CACHE).map(k => caches.delete(k))))   // ver.2.63：同じ場所の他のアプリ（名刺など）の箱は消さない
     .then(() => caches.open(DATA)).then(c => c.keys().then(rs => Promise.all(rs.filter(r => OLD_DATA.some(n => r.url.endsWith("/" + n))).map(r => c.delete(r)))))
+    .then(() => caches.open(EXT)).then(c => c.keys().then(rs => Promise.all(rs.filter(r => r.url.endsWith("/model.fp16.onnx")).map(r => c.delete(r)))))   // ver.3.26：手書きエンジンを軽い版にしたので、前の重い版（15MB）を消す（名刺は使っていない）
     .catch(() => {}).then(() => self.clients.claim())
 ));
 self.addEventListener("fetch", e => {

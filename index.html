@@ -280,7 +280,7 @@ async function getData(name){
 let ortLoading=null;
 function loadOrt(){
   if(window.ort) return Promise.resolve();
-  if(!ortLoading) ortLoading=new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"; sc.onload=()=>{ ort.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/"; ort.env.wasm.numThreads=self.crossOriginIsolated?Math.max(1,Math.min(4,navigator.hardwareConcurrency||1)):1;   /* ver.2.65：スマホの頭脳（CPU）を最大4つ同時に使って速く（sw.js の印が付いた時だけ。iPhone の Safari などは今まで通り1つ） */ res(); }; sc.onerror=()=>{ ortLoading=null; rej(new Error("手書き認識エンジンを読み込めません")); }; document.head.appendChild(sc); });
+  if(!ortLoading) ortLoading=new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"; sc.onload=()=>{ ort.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/"; try{ ort.env.wasm.proxy=localStorage.getItem("gariben-noproxy")!=="1"; }catch(e){ ort.env.wasm.proxy=true; }   /* ver.3.26：読み取りエンジンを画面とは別の所（裏方）で動かす。読んでいる間も書く線や画面が止まらない */ ort.env.wasm.numThreads=self.crossOriginIsolated?Math.max(1,Math.min(4,navigator.hardwareConcurrency||1)):1;   /* ver.2.65：スマホの頭脳（CPU）を最大4つ同時に使って速く（sw.js の印が付いた時だけ。iPhone の Safari などは今まで通り1つ） */ res(); }; sc.onerror=()=>{ ortLoading=null; rej(new Error("手書き認識エンジンを読み込めません")); }; document.head.appendChild(sc); });
   return ortLoading;
 }
 /* 手書き認識エンジンは、アプリを開いたら裏で先に読み込んでおく（最初に書いた時の待ち時間を短くするため） */
@@ -621,7 +621,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.25（2026-12-12）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.26（2026-12-12）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -1141,7 +1141,7 @@ setTimeout(()=>{
 function schedule(){
   clearTimeout(recTimer);
   if(!strokes.length){ recId++; wres.innerHTML=""; wmeta.textContent=""; return; }
-  recTimer=setTimeout(recognize,400);
+  recTimer=setTimeout(recognize,200);   // ver.3.26：0.4秒→0.2秒（エンジンが裏方で動くので、次の画を書き始めても線が止まらない）
 }
 const HAND_BASE="https://huggingface.co/LT8/japanese-handwriting-onnx/resolve/main/";
 let handSession=null, handLabels=null, handLoading=null;
@@ -1157,12 +1157,12 @@ async function loadHandModel(){
     if(!labelsResponse.ok) throw new Error("文字一覧を読み込めません");
     handLabels=await labelsResponse.json();
     handSession=await ort.InferenceSession.create(
-      HAND_BASE+"model.fp16.onnx",
+      HAND_BASE+"model.int8.onnx",   /* ver.3.26：軽い版（約3割速く、15MB→11MB。印刷の字2,136個で正解数は同じ） */
       {executionProviders:["wasm"],graphOptimizationLevel:"all"}
     );
   })();
   try{ await handLoading; }
-  catch(e){ handLoading=null; handSession=null; handLabels=null; throw e; }
+  catch(e){ handLoading=null; handSession=null; handLabels=null; try{ if(window.ort&&ort.env.wasm.proxy) localStorage.setItem("gariben-noproxy","1"); }catch(_){}   /* ver.3.26：裏方で動かせない機種は、次に開いた時から今まで通りに */ throw e; }
 }
 
 async function makeHandTensor(){
@@ -1171,8 +1171,8 @@ async function makeHandTensor(){
   const S=128, raw=document.createElement("canvas"); raw.width=256; raw.height=256;
   const rc=raw.getContext("2d",{willReadFrequently:true});
   rc.fillStyle="#fff"; rc.fillRect(0,0,256,256);
-  const img=await exportImg(), bitmap=await createImageBitmap(img);
-  rc.drawImage(bitmap,0,0,256,256); bitmap.close();
+  /* ver.3.26：書いた線を画像ファイル（PNG）にして開き直すのをやめ、そのまま写す（同じ絵で、約1秒かかっていた所がほぼ0に） */
+  { const o=document.createElement("canvas"); o.width=256; o.height=256; const c=o.getContext("2d"); c.fillStyle="#fff"; c.fillRect(0,0,256,256); const [pw,ph]=padWH(256); drawOn(c,pw,ph,"#000",256*0.03); rc.drawImage(o,0,0,256,256); }
   return tensorFromCanvas(raw);
 }
 function tensorFromCanvas(raw){
@@ -1872,6 +1872,7 @@ async function loadPhoto(f){
   photo.getContext("2d").drawImage(src,0,0,photo.width,photo.height);
   // 文字を読む時用に、元の写真ファイルを覚えておく（細かい写真は読む瞬間だけ作ってすぐ捨てる。保存はしない）
   photoHi=(k<0.87)?{file:f,W:W0,H:H0}:null;
+  photoBoxes(true);
   if(src.close) src.close();
   pc.width=photo.width; pc.height=photo.height; pc.getContext("2d").drawImage(photo,0,0);
   camPrewarm();
@@ -2013,6 +2014,21 @@ async function cropHi(x,y,w,h,maxSide){
   g.drawImage(src,x*f,y*f,w*f,h*f,0,0,c.width,c.height); if(tmp&&tmp.close) tmp.close();
   return {c,k};   // k：写真の1ドットが切り出しの何ドットか
 }
+/* ver.3.26：写真を撮ったら、なぞる前に写真全体の「字の場所」を裏で先に探しておく。
+   なぞった時は、その場所を使って読むだけなので速い（約3.8秒→約0.6秒）。
+   字が小さい写真（行の太さが探した絵で22ドットより細い）は行がくっつきやすいので、今まで通り なぞった所を細かく探し直す */
+let photoBoxP=null, photoBoxOf=null;
+function photoBoxes(start){
+  if(start){ const ph=photo; photoBoxOf=ph;
+    photoBoxP=(async()=>{ try{ await loadV5Det(); if(photo!==ph) return null; const k=Math.min(1,960/Math.max(ph.width,ph.height)); const bx=await v5Boxes(ph); return photo===ph?{bx,k}:null; }catch(e){ return null; } })(); }
+  return (photoBoxOf===photo)?photoBoxP:null;
+}
+async function preBoxes(rx0,ry0,rx1,ry1){
+  const p=photoBoxes(false); if(!p) return null; const P=await p; if(!P) return null;
+  const inr=P.bx.filter(b=>b.x1>rx0&&b.x0<rx1&&b.y1>ry0&&b.y0<ry1); if(!inr.length) return null;
+  const th=inr.map(b=>Math.min(b.x1-b.x0,b.y1-b.y0)*P.k).sort((a,b)=>a-b)[inr.length>>1];
+  return th>=22?inr:null;
+}
 async function traceBox(path){
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const p of path){ if(p[0]<x0)x0=p[0]; if(p[0]>x1)x1=p[0]; if(p[1]<y0)y0=p[1]; if(p[1]>y1)y1=p[1]; }
   const vert=(y1-y0)>=(x1-x0), A=vert?1:0, P=vert?0:1;                 // A：なぞった向き、P：それと直角の向き
@@ -2024,7 +2040,7 @@ async function traceBox(path){
   if(rx1-rx0<4||ry1-ry0<4) return null;
   const {c:img,k}=await cropHi(rx0,ry0,rx1-rx0,ry1-ry0,1400);
   // 1) 字の場所を見つける部品で、字の並びの四角を探す
-  let boxes=[]; try{ await loadV5Det(); boxes=(await v5Boxes(img)).map(b=>({x0:rx0+b.x0/k,y0:ry0+b.y0/k,x1:rx0+b.x1/k,y1:ry0+b.y1/k})); }catch(e){ boxes=[]; }
+  let boxes=[]; try{ await loadV5Det(); boxes=(await preBoxes(rx0,ry0,rx1,ry1))||(await v5Boxes(img)).map(b=>({x0:rx0+b.x0/k,y0:ry0+b.y0/k,x1:rx0+b.x1/k,y1:ry0+b.y1/k})); }catch(e){ boxes=[]; }
   const lo=b=>vert?b.x0:b.y0, hi=b=>vert?b.x1:b.y1, alo=b=>vert?b.y0:b.x0, ahi=b=>vert?b.y1:b.x1;
   const hits=b=>path.filter(p=>p[P]>=lo(b)&&p[P]<=hi(b)&&p[A]>=alo(b)-(hi(b)-lo(b))*0.3&&p[A]<=ahi(b)+(hi(b)-lo(b))*0.3).length;
   let best=null, bh=0; for(const b of boxes){ const h=hits(b); if(h>bh){ bh=h; best=b; } }
@@ -3572,7 +3588,7 @@ async function v5Photo(img){
 let camSelR=0;
 /* ver.1.81：初めて開いた時に、辞書・手書き・カメラの部品を裏で全部取り込んでおく（約80MB。2回目からは通信しない）。
    途中で閉じても、次に開いた時に続きから取り込む。電波がない所でも全部の機能が使えるように */
-const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="3";   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す
+const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="4";   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
 async function prefetchAll(){
   try{ if(localStorage.getItem(PREFETCH_KEY)===PREFETCH_VER) return; }catch(e){ return; }
   if(!navigator.onLine) return;

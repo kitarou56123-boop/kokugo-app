@@ -28,6 +28,7 @@
   - `EXT`：外部の読み取りエンジン（huggingface・jsdelivr など）。一度取ったら電波がなくても使える。
   - ver.2.65（速く）：アプリ本体（ページを開く時）に COOP same-origin・COEP **credentialless** を付ける（`isolate`）。`crossOriginIsolated` の時は onnxruntime を CPU 最大4つで動かす（`ort.env.wasm.numThreads`。手書き・カメラとも速くなる）。印を知らない機種（iPhone の Safari など）は今まで通り1つ。`EXT` は CORS で取って保存し、前の opaque（中身の見えない形）は取り直して入れ替える（opaque のままだと印の付いたページで読み込めない。電波がない時だけ前の物）。名刺も同じ作り（名刺 ver.1.28）。
 - ver.3.16：電波のない所でもカメラが最後まで使えるように、`prefetchAll` で読みがなの辞書（kuromoji の本体と dict 12ファイル）と Tesseract の jpn・jpn_vert も先に取る（`PREFETCH_VER` を3に）。オフラインの確かめ方：jsdelivr の代わりに npm で入れた部品を返す HTTPS のにせ CDN（`--host-resolver-rules`）を立て、オンラインで開いて約2分待つ → `set_offline(True)` で開き直してカメラの読み取りを試す。
+- ver.3.20：字の成り立ち（`NARI`、【象形・指事・会意・形声・国字】＋理由を短く。一般に言われている説で書き、はっきりしない物は「由来ははっきりしない」）。まず魚偏の110字。字を押した画面（`openSheet`）の意味のすぐ下と、魚偏のカード（`finfo`）に出す。学年は「小学〇年で習う字／中学で習う字（常用漢字）／人の名前に使える字（人名用漢字）／学校では習わない字（常用外）」。次は小学校で習う字（1,026字）を入れる予定。
 - **`manifest.json` と `icon-192.png`・`icon-512.png`**：インストールアプリにするための設定とアイコン。
 - `spec.html`：性能表「おっさんの頭脳」。
 - `tools/regress/`：カメラ読み取りの試験問題（1,260問など）。読み取りを直したら点数が下がっていないか確かめる。アプリ本体では使わない。

@@ -2,7 +2,12 @@
 <html lang="ja">
 <head>
 <script>/* ver.2.40：写真・レシピから戻った時は、オープニングを一瞬も描かない */try{var _r=JSON.parse(localStorage.getItem("gbResume")||"null");if(_r&&Date.now()-_r.t<15*60*1000)document.documentElement.classList.add("resume");}catch(e){}</script>
-<style>html.resume #splash{display:none!important}</style>
+<style>html.resume #splash{display:none!important}/* ver.3.24：成り立ちのふりがなと言葉の説明 */
+dd.nari{line-height:2.1}
+dd.nari rt{font-size:.55em;letter-spacing:0;opacity:.85}
+dd.nari .nwd{font:inherit;color:#1a6f8a;background:none;border:0;border-bottom:1.5px dotted #1a6f8a;padding:0;margin:0 1px;cursor:pointer}
+dd.nari .nbox{margin-top:.5em;padding:.5em .7em;border-radius:10px;background:rgba(26,111,138,.09);line-height:2.0;font-size:.95em}
+</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ガリ勉</title>
@@ -616,7 +621,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.23（2026-12-12）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.24（2026-12-12）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -4326,8 +4331,24 @@ let curK=null;
    ver.3.21：魚偏110字＋小学校で習う字（象形・指事・会意などは1字ずつ書き、形声は KanjiVG の「音の部分」の印から作る）＋常用漢字の形声 */
 const NARI=new Map();   // ver.3.21：字の成り立ちは nari-1.bin（字<TAB>説明）に入れ、開いてすぐ裏で読み込む
 let nariP=null;
-function loadNari(){ if(!nariP) nariP=getData("nari-3.bin").then(b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text()).then(t=>{ for(const l of t.split("\n")){ const i=l.indexOf("\t"); if(i>0) NARI.set(l.slice(0,i),l.slice(i+1)); } }).catch(()=>{ nariP=null; }); return nariP; }
+function loadNari(){ if(!nariP) nariP=getData("nari-4.bin").then(b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text()).then(t=>{ for(const l of t.split("\n")){ const i=l.indexOf("\t"); if(i>0) NARI.set(l.slice(0,i),l.slice(i+1)); } }).catch(()=>{ nariP=null; }); return nariP; }
 setTimeout(loadNari,1500);
+/* ver.3.24：成り立ちにふりがな（3年生以上向け：1・2年生で習う字以外に付ける。データの「|漢字《よみ》」を <ruby> にする）と、
+   【形声】などの言葉を押すと短い説明が出る（NARI_GL） */
+const NARI_GL={"象形": ["しょうけい", "|物《もの》の形を絵のようにかいて作った字。|例《れい》：山・川・木・魚"], "指事": ["しじ", "形にしにくいことを、点や線の|印《しるし》で|表《あらわ》した字。|例《れい》：上・下・本"], "会意": ["かいい", "|意味《いみ》のある字を2つ|以上《いじょう》組み合わせて、新しい|意味《いみ》を|表《あらわ》した字。|例《れい》：休（人が木のそばで休む）"], "形声": ["けいせい", "|意味《いみ》を|表《あらわ》す|部分《ぶぶん》と、読み（音）を|表《あらわ》す|部分《ぶぶん》を組み合わせた字。|漢字《かんじ》の8|割《わり》|以上《いじょう》がこの作り方。|例《れい》：海（「氵」が水、「毎」が読み）"], "国字": ["こくじ", "日本で作られた|漢字《かんじ》。|例《れい》：|峠《とうげ》・|畑《はたけ》・|凪《なぎ》"], "旧字体": ["きゅうじたい", "|昔《むかし》|使《つか》われていた字の形。今の字は、これを書きやすくした|物《もの》。|例《れい》：|國《くに》→国"], "説文解字": ["せつもんかいじ", "今から|約《やく》1900年前に中国で作られた、字の成り立ちを|説明《せつめい》した、いちばん古い|辞典《じてん》。"], "成り立ち": ["なりたち", "字がどうやってできたか。"]};
+function nariEsc(s){ return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]); }
+function nariRuby(s){ return nariEsc(s).replace(/\|([^《|]+)《([^》]+)》/g,"<ruby>$1<rt>$2</rt></ruby>"); }
+function nariHTML(s){
+  return nariRuby(s).replace(/【([^】]+)】/g,(m,w)=>"【"+w.split("・").map(x=>NARI_GL[x]?`<button type="button" class="nwd" data-w="${x}"><ruby>${x}<rt>${NARI_GL[x][0]}</rt></ruby></button>`:x).join("・")+"】")
+    .replace(/<ruby>(旧字体|説文解字)<rt>[^<]*<\/rt><\/ruby>/g,(m,w)=>`<button type="button" class="nwd" data-w="${w}">${m}</button>`);
+}
+function nariFill(d,s){
+  d.innerHTML=nariHTML(s);
+  d.onclick=ev=>{ const b=ev.target.closest(".nwd"); if(!b) return; const w=b.dataset.w;
+    let box=d.querySelector(".nbox"); if(box&&box.dataset.w===w){ box.remove(); return; }
+    if(!box){ box=document.createElement("div"); box.className="nbox"; d.appendChild(box); }
+    box.dataset.w=w; box.innerHTML=`<b><ruby>${w}<rt>${NARI_GL[w][0]}</rt></ruby></b>：`+nariRuby(NARI_GL[w][1]); };
+}
 function openSheet(k){
   curK=k; document.getElementById("sk").textContent=k;
   const e=DB.get(k), dl=document.getElementById("sinfo"); dl.innerHTML="";
@@ -4340,7 +4361,7 @@ function openSheet(k){
     if(e.st) add("画数", e.st+"画");
     { const g=e.gr, gl=g>=1&&g<=6?`小学${g}年で習う字`:g===8?"中学で習う字（常用漢字）":(g===9||g===10)?"人の名前に使える字（人名用漢字）":"学校では習わない字（常用外）"; add("学年", gl); }   // ver.3.20：「中学以降」をくわしく
   } else add("", "この字の読みデータは入っていません。");
-  { const n=NARI.get(k); if(n){ const t=document.createElement("dt"); t.textContent="成り立ち"; const d=document.createElement("dd"); d.textContent=n; d.style.lineHeight="1.7"; const at=dl.children[2]||null; dl.insertBefore(t,at); dl.insertBefore(d,at); } }   // ver.3.20：字の成り立ち（意味のすぐ下）
+  { const n=NARI.get(k); if(n){ const t=document.createElement("dt"); t.textContent="成り立ち"; const d=document.createElement("dd"); nariFill(d,n); d.className="nari"; const at=dl.children[2]||null; dl.insertBefore(t,at); dl.insertBefore(d,at); } }   // ver.3.20：字の成り立ち（意味のすぐ下）
   { const addV=(label,list)=>{ if(!list||!list.length) return; const t=document.createElement("dt"); t.textContent=label; const d=document.createElement("dd"); const w=document.createElement("div"); w.className="vrow";
       for(const c of list){ const b=document.createElement("button"); b.type="button"; b.textContent=c; b.title=c+" を調べる"; b.onclick=()=>openSheet(c); w.appendChild(b); }
       d.appendChild(w); dl.append(t,d); };
@@ -5248,7 +5269,7 @@ function openF(i){
   document.getElementById("frecipeRow").hidden=noRecipe;
   document.getElementById("frecipe").href="https://www.google.com/search?q="+encodeURIComponent(f.r+" レシピ");
   const dl=document.getElementById("finfo"); dl.innerHTML="";
-  { const ns=[...f.k].filter(c=>NARI.has(c)).map(c=>([...f.k].length>1?c+"："  :"")+NARI.get(c)); if(ns.length){ const t=document.createElement("dt"); t.textContent="成り立ち"; const d=document.createElement("dd"); d.style.cssText="line-height:1.7;white-space:pre-line"; d.textContent=ns.join("\n"); dl.append(t,d); } }   // ver.3.20：魚偏のカードにも字の成り立ち
+  { const ns=[...f.k].filter(c=>NARI.has(c)).map(c=>([...f.k].length>1?c+"："  :"")+NARI.get(c)); if(ns.length){ const t=document.createElement("dt"); t.textContent="成り立ち"; const d=document.createElement("dd"); d.style.cssText="white-space:pre-line"; d.className="nari"; nariFill(d,ns.join("\n")); dl.append(t,d); } }   // ver.3.20：魚偏のカードにも字の成り立ち
   fishRows(dl,f);
   const ex=document.getElementById("fextra"); ex.innerHTML="";
   if(f.w){ const w=document.createElement("div"); w.className="fwarn"; w.textContent="⚠ "+f.w; ex.appendChild(w); }

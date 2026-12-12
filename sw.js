@@ -1,12 +1,12 @@
 // ガリ勉：インストールアプリ用。
 // アプリ自身のファイルは毎回新しい版を確かめる。辞書データ（*.bin）と、手書き・カメラの読み取り部品（外部）は一度取ったら保存して使う
-const CACHE = "gariben-v288";
+const CACHE = "gariben-v289";
 const DATA = "gariben-data";   // 辞書データ（*.bin）は名前ごとに中身が変わらないので、別の箱に取っておく
 const EXT = "gariben-ext";     // ver.1.24：手書き・カメラの読み取り部品（電波のない所でも使えるように保存）
 const EXT_HOSTS = ["huggingface.co", "cdn.jsdelivr.net", "tessdata.projectnaptha.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 const isExt = u => EXT_HOSTS.includes(u.hostname) || u.hostname.endsWith(".hf.co") || u.hostname.endsWith(".huggingface.co");
 self.addEventListener("install", e => self.skipWaiting());
-const OLD_DATA = ["kvg-1.bin","nari-1.bin","nari-2.bin"];   // 新しくした辞書データの古い方（スマホの容量を空けるため消す）
+const OLD_DATA = ["kvg-1.bin","nari-1.bin","nari-2.bin","nari-3.bin"];   // 新しくした辞書データの古い方（スマホの容量を空けるため消す）
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("gariben-v") && k !== CACHE).map(k => caches.delete(k))))   // ver.2.63：同じ場所の他のアプリ（名刺など）の箱は消さない
     .then(() => caches.open(DATA)).then(c => c.keys().then(rs => Promise.all(rs.filter(r => OLD_DATA.some(n => r.url.endsWith("/" + n))).map(r => c.delete(r)))))

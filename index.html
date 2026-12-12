@@ -621,7 +621,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.26（2026-12-12）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.27（2026-12-12）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -5976,6 +5976,34 @@ function radicalOf(k){
 #sinfo .gjusel{display:flex;flex-direction:column;gap:6px;align-items:stretch;margin:.6em 0;padding:10px;border:1px solid var(--line,#ccd);border-radius:10px;background:#fff}
 #sinfo .gjubig{display:flex;justify-content:center}#sinfo .gjubig .oldsvg{width:5em;height:5em}#sinfo .gjuinfo{min-width:0}#sinfo .gjuno{word-break:keep-all;white-space:nowrap}#sinfo .gjureq{display:block;margin:.6em 0 0;width:auto;max-width:none;border-radius:10px;text-align:center;padding:.6em .8em;aspect-ratio:auto;height:auto}#sinfo .gjusel,#sinfo .gjurow{max-width:100%;box-sizing:border-box}#sinfo dd{min-width:0}
 #sinfo .radc{font-family:var(--serif);font-size:1.35em;font-weight:700;color:#2f5d62}</style>
+<style>/* ver.3.27：魚偏・ことわざで しばらく触らないと字が消えて背景だけ見える */
+#zenCover{display:none;position:fixed;inset:0;z-index:60;background:transparent;touch-action:none}
+body.zen #zenCover,#zenCover.hold{display:block}
+body.fishbg .wrap,body.fishbg .pwr,body.kotbg .wrap,body.kotbg .pwr{transition:opacity .35s ease}
+body.zen .wrap,body.zen .pwr{opacity:0;transition:opacity 2s ease}
+</style>
+<script>
+/* ver.3.27：魚偏・ことわざの画面で30秒どこにも触らないと、字やボタンがゆっくり消えて背景（海・桜）だけが見える（ボタンは増やさない）。
+   画面のどこかに触ると戻る。1回目のタッチは「戻すだけ」（見えないカードを押して字の画面が開かないように）。
+   「戻る」ボタンも、まず字を戻すだけ。字の画面などを開いている時（読んでいる時）は消さない */
+(function(){
+  const IDLE=30000; let t=null, zen=false;
+  const cover=document.createElement("div"); cover.id="zenCover"; cover.setAttribute("aria-hidden","true"); document.body.appendChild(cover);
+  const fish=()=>document.body.classList.contains("fishbg")||document.body.classList.contains("kotbg");
+  const busy=()=>document.hidden || !!document.querySelector(".sheet.open,.zoom.open,#so.open,#hs.open");
+  const arm=()=>{ clearTimeout(t); t=null; if(fish()&&!zen) t=setTimeout(go,IDLE); };
+  function go(){ if(!fish()||busy()){ arm(); return; } zen=true; document.body.classList.add("zen"); try{ document.activeElement&&document.activeElement.blur(); }catch(e){} }
+  let ht=null; const release=()=>{ clearTimeout(ht); ht=setTimeout(()=>cover.classList.remove("hold"),350); };   // 指を離して少しの間は覆いを残す（離した所のカードが押されないように）
+  function wake(e){ if(!zen) return; zen=false; if(e){ cover.classList.add("hold"); clearTimeout(ht); ht=setTimeout(()=>cover.classList.remove("hold"),1500); } document.body.classList.remove("zen"); if(e&&e.cancelable) e.preventDefault(); if(e) e.stopPropagation(); arm(); }
+  cover.addEventListener("pointerdown",wake);
+  for(const ev of ["pointerup","pointercancel","click","mouseup","touchend"]) cover.addEventListener(ev,e=>{ if(e.cancelable) e.preventDefault(); e.stopPropagation(); if(ev!=="mouseup") release(); },{passive:false});
+  for(const ev of ["pointerdown","keydown","wheel","touchstart","scroll","input"]) document.addEventListener(ev,()=>{ if(!zen) arm(); },{capture:true,passive:true});
+  window.addEventListener("popstate",e=>{ if(zen){ wake(); e.stopImmediatePropagation(); try{ history.pushState({g:1},""); }catch(_){} } });
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden&&zen) wake(); arm(); });
+  let lastFish=false; new MutationObserver(()=>{ const f=fish(); if(f!==lastFish){ lastFish=f; if(!f&&zen) wake(); arm(); } }).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  window._gbZen=go;   // 見本の確認用
+})();
+</script>
 <script>
 /* ver.1.41：スマホの「戻る」で閉じないように。手書き以外の画面や、開いた画面がある時は、戻るで手書きのトップへ戻る */
 (function(){

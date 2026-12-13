@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.40（2026-12-13）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.41（2026-12-13）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -8167,6 +8167,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
   function drawScare(){   // 画面いっぱいに広がる足（こちら側から見た、足の裏）
     const T=TK; if(!T||!(T.ph2==="lunge"||T.ph2==="hold"||T.ph2==="back")) return;
     const S=T.S, q=scarePos(T), p=T.ph2==="lunge"?Math.min(1,(T.t-T.t0)/13):1, e=p*p*p, bk=T.ph2==="back"?Math.min(1,(T.t-T.t0)/26):0;
+    window.__gbScareK=e*(1-bk); window.__gbScareT=performance.now();   /* ver.3.41：画面に張り付いたタコより手前に、夜の海の生き物（チョウチンアンコウ・イカ・クラゲなど）が見えないように */
     const sk=T.crack&&T.ph2==="hold"?Math.max(0,1-(T.t-T.t0)/14)*8:0, shx=(Math.random()-.5)*sk, shy=(Math.random()-.5)*sk;   // ぶつかった衝撃で画面がゆれる
     const R0=S*q.sc*1.6, R1=Math.max(W,H)*.9, R=(R0+(R1-R0)*e)*(1-.85*bk*bk), cx=q.ax+(W*.5-q.ax)*e+shx, cy=(q.ay-S*q.sc*.4)+(H*.52-(q.ay-S*q.sc*.4))*e+bk*H*.25+shy;
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1-bk;
@@ -8653,6 +8654,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
       else if(k===1){ if(pa<=.01) continue; const [x,y,pz]=tcPreyPos(e); cx.save(); wz(pz); const d=o.dir; tcKibi(x,y,e.s,e.ang,e.ph,e.flee,pa*(1-Math.min(.5,Math.max(0,(pz-100)/1600))),e.sh); cx.restore(); }
       else { cx.save(); wz(e.z); cx.globalAlpha*=Math.min(1,e.life)*(.5+.5*Math.abs(Math.sin(e.ph))); cx.fillStyle="rgba(225,238,255,1)"; cx.beginPath(); cx.ellipse(e.x,e.y,e.r,e.r*.6*Math.abs(Math.sin(e.ph))+.2,e.ph,0,6.283); cx.fill(); cx.restore(); } } }
   function step(t){ const dt=Math.min(.05,(t-last)/1000); last=t; clk+=dt; if(clk>chk){ chk=clk+20; applyNight(); }
+    { const sk=performance.now()-(window.__gbScareT||0)<300?(window.__gbScareK||0):0; const op=String(+Math.max(0,1-sk*1.15).toFixed(3)); if(cv.style.opacity!==op) cv.style.opacity=op; }   /* ver.3.41：張り付くタコが近づくほど、夜の海の生き物はタコの後ろに隠れる */
     cx.clearRect(0,0,W,H);
     if(night){ rays(); cx.save(); cx.globalCompositeOperation="lighter"; noct(dt); cx.restore();
       for(const j of jf){ cx.save(); cx.globalCompositeOperation="lighter"; jelly(j,dt); cx.restore(); }
@@ -9985,7 +9987,7 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
     if(u>=0){ if(wakeAt-t0<3500+0) rise=Math.max(0,rise-sm(u/.6)); else if(u>2.2) rise=1-sm((u-2.2)/.8); }
     if(u>=0&&u>2.2&&!document.body.classList.contains("napback")){ document.body.classList.add("napback"); document.body.classList.remove("nap"); cv.style.display="block"; }
     if(u>3.1||(u>=0&&rise<=0&&u>.3)){ stop(); return; }
-    if(rise>0){ const oy=(1-rise)*520, deskY=680+oy;
+    if(rise>0){ const oy=(1-rise)*520, deskY=610+oy;   /* ver.3.41：机を高くして、ガリ勉くんごと上へ */
       let fierce=0, tight=1, eye=0, sweep=-1, rot=0, n=0, lid=0, sleep=0, bubble=0, wide=0, jump=0, angry=0;
       const tt=u>=0?(wakeAt-t0)/1000:t;   // 起こされた時の姿から起きる
       if(tt>3.5&&tt<9){ const v=tt-3.5; const nod=(a,b,c)=>v>a&&v<c?(v<b?sm((v-a)/(b-a))*.55:1-sm((v-b)/(c-b)*4)):0;

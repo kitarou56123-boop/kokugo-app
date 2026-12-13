@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.41（2026-12-13）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.42（2026-12-14）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2810,7 +2810,7 @@ async function buildYomiRev(){
   const R=new Map(); const ad=(r,w)=>{ const k=yomiRevKey(r); let a=R.get(k); if(!a) R.set(k,a=[]); a.push(w); };
   for(const [w,r] of PREDW.read) ad(r,w); for(const [w,rs] of PREDW.alt) for(const r of rs) ad(r,w);
   let n=0; for(const [w,r] of YOMI){ if(!PREDW.read.has(w)){ ad(r,w); for(const r2 of (YOMIALT.get(w)||[])) ad(r2,w); } if(++n%40000===0) await new Promise(r=>setTimeout(r,0)); }
-  for(const [w,r] of NAME_EXTRA) ad(r,w);   // ver.3.19：足した名前の読みでも探せるように
+  for(const [w,r] of NAME_EXTRA.concat(NAME_FIRST)) ad(r,w);   // ver.3.19：足した名前の読みでも探せるように
   if(!YOMIREV) YOMIREV=R; return YOMIREV;
 }
 /* ver.3.17：名前（下の名前）の読みは辞書では「あいうえお順」に並んでいて、先頭の読みを使うと
@@ -2866,6 +2866,7 @@ function nameReadings(w,dictRs){   // [{r}]  辞書にある読みのうち、�
 }
 function nameSort(w,rs){ const sc=new Map(rs.map(r=>[r,nameScore(w,r)])); rs.sort((a,b)=>sc.get(b)-sc.get(a)); return rs; }
 const NAME_EXTRA=[["来生","くるふ"]];   // ver.3.19：辞書にない名前の読み（使う人から教わった物）
+const NAME_FIRST=[["重橋","じゅうばし"]];   // ver.3.42：読みが何通りかある名前で、地元（使う人のまわり）の読みを先に出す（重橋＝じゅうばし。しげはし とも）
 function loadYomi(){
   if(!YOMIP) YOMIP=(async()=>{
     const bin=await getData("yomi-2.bin");
@@ -2882,6 +2883,7 @@ function loadYomi(){
         if(m.has(w)) return; if(tg==="g"&&rs.length>1) nameSort(w,rs); m.set(w,rs[0]); if(rs.length>1) alt.set(w,rs.slice(1)); YOMITAG.set(w,tg); }); }catch(e){}
     /* ver.3.19：辞書にない名前の読みを足す（使う人から教わった物）。来生＝くるふ（来る＋芝生の「ふ」） */
     for(const [w,r] of NAME_EXTRA){ if(!m.has(w)){ m.set(w,r); YOMITAG.set(w,"g"); continue; } const a=alt.get(w)||[]; if(m.get(w)!==r&&!a.includes(r)){ a.push(r); alt.set(w,a); } }
+    for(const [w,r] of NAME_FIRST){ const o=m.get(w), a=(alt.get(w)||[]).filter(x=>x!==r); if(o&&o!==r) a.unshift(o); m.set(w,r); if(a.length) alt.set(w,a); if(!YOMITAG.has(w)) YOMITAG.set(w,"s"); }   // ver.3.42
     YOMI=m; YOMIALT=alt; return m;
   })().catch(e=>{ YOMIP=null; throw e; });
   return YOMIP;
@@ -2912,6 +2914,10 @@ async function fixReadings(toks){
     const e=DB.get(c), on=(e.on||[])[0]; if(!on) continue;
     out[i]=Object.assign({},x,{reading:toKata(on.replace(/[.\-].*$/,""))}); }
   for(let i=0;i<out.length;i++){ const jf=JUKU_FIX.get(out[i].surface_form); if(jf) out[i]=Object.assign({},out[i],{reading:toKata(jf),fixed:1}); }   // ver.2.37：1語の熟字訓も
+  { const nf=new Map(NAME_FIRST);   // ver.3.42：読みが何通りかある名前は地元の読みを先に（重橋＝じゅうばし）。2つに分かれた時もつなぐ
+    for(let i=0;i<out.length;i++){ const s1=out[i].surface_form;
+      if(nf.has(s1)){ out[i]=Object.assign({},out[i],{reading:toKata(nf.get(s1)),fixed:1}); continue; }
+      if(i+1<out.length){ const s2=s1+out[i+1].surface_form; if(nf.has(s2)){ out.splice(i,2,Object.assign({},out[i],{surface_form:s2,basic_form:s2,reading:toKata(nf.get(s2)),pos:"名詞",pos_detail_1:"固有名詞",fixed:1})); } } } }
   return sinoRun(out);
 }
 /* ver.2.32：漢字ばかりが続く専門用語（総掌側指神経・下唇下制筋・浅掌動脈弓など）は、音読みでそろえる

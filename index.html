@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.37（2026-12-13）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.38（2026-12-13）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -9295,6 +9295,60 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     if(!owl){ if(night&&clk>nextOwl&&!window.__deerOn){   /* ver.3.37：鹿が出ている間はフクロウは出さない */ owl=newVisit(); if(!owl){ nextOwl=clk+10; return; } owl.t=0; } return; }
     owl.t+=dt; if(owl.t>owl.end||!night){ owl=null; nextOwl=clk+150+R()*60; return; }
     owlVisit(owl.t,owl); }
+
+  /* ver.3.38：夜桜にアブラコウモリ。月明かりの空を小さな黒いシルエットでジグザグに飛び、ときどきクイッと向きを変えて虫を捕る。
+     1匹が枝に止まる時は、下から すっと上がって宙返りし、足で枝をつかんで逆さにぶら下がる（翼をたたみ、ゆらゆら）→ 手を離して落ちながら翼を広げて飛び去る。
+     鹿・フクロウとは同時に出さない。見本用 _gbBat() */
+  const bLerp=(a,b,t)=>a+(b-a)*t;
+  let bats=[], nextBat=12+R()*10, batEnd=0;
+  function batDraw(x,y,s,ph,lean){ // 下から見上げた（正面の）飛ぶ姿。s＝翼の広さの半分
+    const fy=-Math.sin(ph)*s*.42, sp=.62+.38*Math.abs(Math.cos(ph*.5+.4));
+    cx.save(); cx.translate(x,y); cx.rotate(lean||0); cx.fillStyle="rgba(22,16,30,.92)";
+    for(const sd of [-1,1]){ const X=v=>sd*v*sp;
+      cx.beginPath(); cx.moveTo(X(s*.08),-s*.1); cx.lineTo(X(s*.42),-s*.2+fy*.7); cx.lineTo(X(s*.98),-s*.04+fy*1.25);
+      cx.quadraticCurveTo(X(s*.8),s*.06+fy,X(s*.86),s*.24+fy*1.05); cx.quadraticCurveTo(X(s*.66),s*.22+fy*.8,X(s*.58),s*.38+fy*.6);
+      cx.quadraticCurveTo(X(s*.36),s*.28+fy*.3,X(s*.1),s*.24); cx.closePath(); cx.fill(); }
+    cx.beginPath(); cx.ellipse(0,s*.05,s*.11,s*.2,0,0,6.283); cx.fill();
+    cx.beginPath(); cx.arc(0,-s*.17,s*.09,0,6.283); cx.fill();
+    cx.beginPath(); cx.moveTo(-s*.08,-s*.2); cx.lineTo(-s*.11,-s*.36); cx.lineTo(-s*.02,-s*.24); cx.moveTo(s*.08,-s*.2); cx.lineTo(s*.11,-s*.36); cx.lineTo(s*.02,-s*.24); cx.fill();   // 耳
+    cx.restore(); }
+  function batHang(x,y,s,sw,flip){ // 枝の (x,y) に足でつかまって逆さにぶら下がる。flip＝0〜1 で宙返りの途中から
+    cx.save(); cx.translate(x,y); cx.rotate(sw); cx.fillStyle="rgba(22,16,30,.94)";
+    cx.lineWidth=Math.max(1,s*.05); cx.strokeStyle="rgba(22,16,30,.94)"; cx.beginPath(); cx.moveTo(-s*.05,0); cx.lineTo(-s*.04,s*.12); cx.moveTo(s*.05,0); cx.lineTo(s*.04,s*.12); cx.stroke();   // 足（枝をつかむ）
+    // たたんだ翼で体を包んだ姿（下が頭）
+    cx.beginPath(); cx.moveTo(0,s*.08); cx.bezierCurveTo(s*.2,s*.12,s*.22,s*.48,s*.1,s*.62); cx.quadraticCurveTo(0,s*.7,-s*.1,s*.62); cx.bezierCurveTo(-s*.22,s*.48,-s*.2,s*.12,0,s*.08); cx.fill();
+    cx.strokeStyle="rgba(70,58,84,.5)"; cx.lineWidth=Math.max(.6,s*.025); cx.beginPath(); cx.moveTo(s*.04,s*.16); cx.quadraticCurveTo(s*.13,s*.38,s*.05,s*.6); cx.stroke();   // 翼の骨（月明かりにうっすら）
+    cx.fillStyle="rgba(22,16,30,.94)"; cx.beginPath(); cx.arc(0,s*.68,s*.085,0,6.283); cx.fill();
+    cx.beginPath(); cx.moveTo(-s*.06,s*.72); cx.lineTo(-s*.1,s*.86); cx.lineTo(-s*.01,s*.75); cx.moveTo(s*.06,s*.72); cx.lineTo(s*.1,s*.86); cx.lineTo(s*.01,s*.75); cx.fill();   // 耳は下向き
+    cx.restore(); }
+  function batTarget(){ return [W*(.08+R()*.84), H*(.08+R()*.45)]; }
+  function startBats(perch){ const n=1+(R()*3|0); bats=[]; for(let i=0;i<n;i++){ const fromL=R()<.5; bats.push({ x:fromL?-30:W+30, y:H*(.1+R()*.35), vx:0, vy:0, tg:batTarget(), turn:.3+R()*.5, ph:R()*6, s:12+R()*4, st:"fly", t:0, out:false }); }
+    if(perch||R()<.6){ const b=bats[0]; const p=owlSpot(); if(p){ b.perch=p; b.pt=4+R()*5; } }
+    batEnd=clk+30+R()*10; }
+  function stepBats(dt){
+    if(!bats.length){ if(night&&clk>nextBat&&!window.__deerOn&&!window.__owlOn) startBats(); return; }
+    const leaving=clk>batEnd||!night||window.__deerOn||window.__owlOn;
+    for(const b of bats){ b.t+=dt; b.life=(b.life||0)+dt; b.ph+=dt*2*Math.PI*(b.st==="fly"?9.5:12);
+      if(b.st==="hang"){ b.ht+=dt; const sw=Math.sin(b.ht*1.3)*.08+Math.sin(b.ht*3.1)*.02;
+        if(b.ht>b.hold||leaving){ b.st="drop"; b.dt=0; b.x=b.perch[0]; b.y=b.perch[1]+b.s*1.1; b.vx=(R()-.5)*30; b.vy=40; b.tg=batTarget(); b.out=leaving; }
+        else { batHang(b.perch[0],b.perch[1],b.s*2.2,sw); continue; } }
+      if(b.st==="drop"){ b.dt+=dt; b.vy+=200*dt; b.y+=b.vy*dt; b.x+=b.vx*dt; const u=Math.min(1,b.dt/.35);
+        if(u<1){ batHang(b.x,b.y-b.s*1.1,b.s*2.2*(1-.3*u),Math.PI*u); continue; } b.st="fly"; b.vy=-60; }
+      if(b.st==="flip"){ b.ft+=dt; const u=Math.min(1,b.ft/.35); const P=b.perch;
+        if(u<1){ batDraw(bLerp(b.fx,P[0],u),bLerp(b.fy,P[1]+b.s*.6,u),b.s*(1-.5*u),b.ph,Math.PI*u); continue; }
+        b.st="hang"; b.ht=0; b.didPerch=1; b.hold=7+R()*5; batHang(P[0],P[1],b.s*2.2,0); continue; }
+      // 飛ぶ：目標へ向かいながら、ときどき急に向きを変える（虫を捕る）
+      const P=b.perch&&b.life>b.pt&&!b.didPerch&&!leaving?b.perch:null;
+      let tx=b.tg[0], ty=b.tg[1]; if(P){ tx=P[0]; ty=P[1]+b.s*3; } if(leaving||b.out){ tx=b.x<W/2?-80:W+80; ty=H*.1; }
+      if(!P&&!(leaving||b.out)&&(b.t>b.turn||Math.hypot(tx-b.x,ty-b.y)<20)){ b.t=0; b.turn=.25+R()*.6; b.tg=batTarget(); if(R()<.4){ b.vx+=(R()-.5)*260; b.vy+=(R()-.5)*200; } }
+      const dx=tx-b.x, dy=ty-b.y, d=Math.hypot(dx,dy)||1, spd=P?Math.min(140,40+d*2):150;
+      b.vx+=(dx/d*spd-b.vx)*Math.min(1,dt*4); b.vy+=(dy/d*spd-b.vy)*Math.min(1,dt*4);
+      b.x+=b.vx*dt+Math.sin(b.ph*.21)*.6; b.y+=b.vy*dt+Math.cos(b.ph*.17)*.5;
+      if(P&&d<10){ b.st="flip"; b.ft=0; b.fx=b.x; b.fy=b.y; b.perch=P; continue; }   // 下から上がって宙返り
+      batDraw(b.x,b.y,b.s,b.ph,Math.atan2(b.vy,Math.abs(b.vx)+60)*.25*Math.sign(b.vx||1)); }
+    bats=bats.filter(b=>!(b.st==="fly"&&(leaving||b.out)&&(b.x<-60||b.x>W+60)));
+    if(!bats.length) nextBat=clk+60+R()*40; }
+  window._gbBat=()=>{ startBats(true); bats[0].pt=1.5; };   // 見本の確認用
   window._gbBirds=()=>{ nextBird=clk; nextTit=clk+1.5; };   // 見本の確認用
   window._gbOwl=(arrive,leave)=>{ const v=newVisit(); if(!v) return; if(arrive||leave){ const w=planVisit(v.p,arrive||v.arrive,leave||v.leave,v.sideIn,v.sideOut); w.t=0; owl=w; } else { v.t=0; owl=v; } };   // 見本の確認用
   function step(t){ const dt=Math.min(.05,(t-last)/1000); last=t; clk+=dt; if(clk>chk){ chk=clk+20; applyNight(); } cx.clearRect(0,0,W,H);
@@ -9306,6 +9360,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     for(const l of lt){ l.y-=l.vy*dt; l.x+=l.vx*dt+Math.sin(l.ph*.5)*.15; l.ph+=l.tw*dt; if(l.y<-10) Object.assign(l,mkL(false)); light(l); }
     cx.globalCompositeOperation="source-over";
     stepBirds(dt); stepTits(dt); if(night||owl){ cx.save(); cx.translate(-kcam*KS(ZT),-kcamY*KS(ZT)); stepOwl(dt); cx.restore(); }   /* フクロウは木と一緒にずれる */
+    if(night||bats.length){ cx.save(); cx.translate(-kcam*KS(ZT),-kcamY*KS(ZT)); stepBats(dt); cx.restore(); }   /* ver.3.38：コウモリ */
     for(const p of ps){ p.ph+=p.sp*dt; p.y+=p.vy*dt; p.x=p.x0+Math.sin(p.ph)*p.sw; p.rot+=p.vr*dt; p.fl+=p.vf*dt;
       if(p.g>0) p.g=Math.max(0,p.g-dt*.8); else if(R()<dt*.06) p.g=1;
       if(p.y>H/2+(H/2+20)/(KS(p.z)/KS(ZT))) Object.assign(p,mkP(true)); }

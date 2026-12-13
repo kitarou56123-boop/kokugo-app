@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.38（2026-12-13）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.39（2026-12-13）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -7917,9 +7917,9 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
      岩の穴からウツボが顔を出し、口を開け閉めして息をしながら待つ（口を開けているのは威嚇ではなく呼吸）。そこへタコが這ってくると、
      ゆっくり首をのばして近づき、一気に飛び出してかみつく。タコは墨を吐き、足をウツボの頭に巻きつけて暴れる。
      ウツボは頭を振り、体をねじって回転し（引きちぎるため）、タコごと穴の中へ引きずりこむ。墨はゆっくり広がって消える。 */
-  let MR=null; const MRC=document.createElement("canvas"); let MRK="";
+  let MR=null; const MRC=document.createElement("canvas"); let MRK="", MRP=null;
   const mrE=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); };
-  function mrRockMake(M){ const S=M.S, d=M.d, key=[W,H,dpr,d,S|0].join(); if(MRK===key) return; MRK=key;
+  function mrRockMake(M){ const S=M.S, d=M.d, key=[W,H,dpr,d,S|0].join(); if(MRK===key&&MRP){ M.rock=MRP.rock; M.rockPath=MRP.rockPath; M.holePath=MRP.holePath; return; } MRK=key;   /* ver.3.39：2回目の岩にも絵を渡す（渡さずに画面が止まっていた） */
     const R2=(i)=>{ const x=Math.sin(i*127.1+d*31.7)*43758.5453; return x-Math.floor(x); };
     const nz=(u,o)=>{ let v=0,a=1,f=1; for(let k=0;k<4;k++){ v+=a*Math.sin(u*f*3.1+o+k*1.7+R2(k+o)*6); a*=.5; f*=2.1; } return v; };
     MRC.width=W*dpr; MRC.height=H*dpr; const g=MRC.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
@@ -7951,7 +7951,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     g.strokeStyle="rgba(205,215,225,.35)"; g.lineWidth=S*.05; g.beginPath(); for(let i=Math.round(N*.3);i<pts.length;i++) g[i>Math.round(N*.3)?"lineTo":"moveTo"](pts[i][0],pts[i][1]+S*.03); g.stroke();
     /* 穴：ふちが不規則な暗いすき間。奥ほど真っ暗 */
     const hp=[]; for(let i=0;i<14;i++){ const a=i/14*6.283, r=1+nz(i*.45,9)*.12; hp.push([M.hx+Math.cos(a)*S*.5*r*(Math.cos(a)*d>0?.7:1), M.hy+Math.sin(a)*S*.44*r]); }
-    const hole=new Path2D(); hole.moveTo(hp[0][0],hp[0][1]); for(let i=1;i<=hp.length;i++){ const p=hp[i%hp.length], q=hp[(i+1)%hp.length]; hole.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2); } hole.closePath(); M.holePath=hole;
+    const hole=new Path2D(); hole.moveTo(hp[0][0],hp[0][1]); for(let i=1;i<=hp.length;i++){ const p=hp[i%hp.length], q=hp[(i+1)%hp.length]; hole.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2); } hole.closePath(); M.holePath=hole; MRP={rock:M.rock,rockPath:M.rockPath,holePath:M.holePath};
     const hg=g.createRadialGradient(M.hx+d*S*.15,M.hy+S*.05,S*.05,M.hx,M.hy,S*.6); hg.addColorStop(0,"#000"); hg.addColorStop(.6,"#07060a"); hg.addColorStop(1,"#1b1813"); g.fillStyle=hg; g.fill(hole);
     g.save(); g.clip(hole); g.strokeStyle="rgba(0,0,0,.7)"; g.lineWidth=S*.18; g.stroke(hole); g.restore();
     g.strokeStyle="rgba(180,172,150,.28)"; g.lineWidth=S*.04; g.beginPath(); g.ellipse(M.hx,M.hy-S*.03,S*.47,S*.44,0,Math.PI*1.1,Math.PI*1.9); g.stroke();
@@ -8202,15 +8202,24 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
   let AN=null, nextAna=20000;
   function startAna(){
     const cx=W*(.15+.7*Math.random()), n=3+((Math.random()*3)|0), eels=[];
-    for(let i=0;i<n;i++) eels.push({dx:(i-(n-1)/2)*(18+Math.random()*8)+(Math.random()-.5)*6,len:SB.hb*(.42+Math.random()*.25),cur:0,ph:Math.random()*6.28,kind:Math.random()<.6?"chin":"nishiki",delay:Math.random()*1.5,dive:0});
-    AN={t:0,cx:cx,eels:eels,dur:13+Math.random()*5};
+    for(let i=0;i<n;i++) eels.push({dx:(i-(n-1)/2)*(18+Math.random()*8)+(Math.random()-.5)*6,len:SB.hb*(.42+Math.random()*.25),cur:0,ph:Math.random()*6.28,kind:Math.random()<.6?"chin":"nishiki",delay:Math.random()*2.5,dive:0,sn:1+Math.random()*3,snap:0,lean:0});
+    AN={t:0,cx:cx,eels:eels,dur:20+Math.random()*8,flow:0};
   }
+  /* ver.3.39：チンアナゴ・ニシキアナゴを生きた動きに（「動かない」と言われた）。
+     ・流れ：みんなで同じ向きに体をなびかせ（流れは強くなったり弱くなったり、向きも変わる）、頭は流れの来る方へ向けて「？」の形
+     ・食べる：流れてくるプランクトンに、頭をピッと突き出してパクッ（1匹ずつばらばらに）
+     ・ときどきスッと穴へ引っこみ、少しするとそろそろと顔を出す。1匹が引っこむと近くの何匹かもつられる */
   function stepAna(dt){
-    const A=AN; A.t+=dt*16.7/1000;
+    const A=AN; const s=dt*16.7/1000; A.t+=s;
+    A.flow=Math.sin(A.t*.35+A.cx*.01)*.75+Math.sin(A.t*.9)*.25;   // 流れ（＋右へ）
     for(const e of A.eels){
-      if(A.t>e.delay&&A.t<A.dur){ if(e.dive>0){ e.dive-=dt; e.cur+=(0-e.cur)*.25*dt; } else { e.cur+=(e.len-e.cur)*.03*dt; if(Math.random()<.0015*dt) e.dive=90+Math.random()*60; } }   // ときどきサッと引っこむ
-      else if(A.t>=A.dur) e.cur+=(0-e.cur)*.2*dt;
-      e.ph+=.03*dt;
+      if(A.t>e.delay&&A.t<A.dur){
+        if(e.dive>0){ e.dive-=s; e.cur+=(0-e.cur)*Math.min(1,s*14); }   // スッと引っこむ
+        else { e.cur+=(e.len-e.cur)*Math.min(1,s*(e.cur<e.len*.3?.6:1.2)); if(Math.random()<s*.06){ e.dive=1.5+Math.random()*2.5; if(Math.random()<.5) for(const o of A.eels) if(o!==e&&Math.abs(o.dx-e.dx)<40&&Math.random()<.6) o.dive=Math.max(o.dive,1+Math.random()*2); } }
+        e.sn-=s; if(e.sn<=0&&e.dive<=0&&e.cur>e.len*.7){ e.snap=1; e.sn=1.5+Math.random()*4; }   // パクッ
+      }
+      else if(A.t>=A.dur) e.cur+=(0-e.cur)*Math.min(1,s*6);
+      e.snap=Math.max(0,(e.snap||0)-s*4); e.ph+=s*(1.6+e.dx*.002); e.lean+=(A.flow-e.lean)*Math.min(1,s*1.5);
     }
     if(A.t>A.dur+1.5) AN=null;
   }
@@ -8220,20 +8229,26 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
       const x0=A.cx+e.dx, y0=SB.sandY(x0)+SB.hb*.12;
       ctx.fillStyle="rgba(90,70,40,.55)"; ctx.beginPath(); ctx.ellipse(x0,y0,6,2.2,0,0,6.28); ctx.fill();   // 穴
       if(e.cur<2) continue;
-      const n=16, pts=[];
-      for(let i=0;i<=n;i++){ const u=i/n, l=u*e.cur; pts.push([x0+Math.sin(e.ph+u*2.2)*u*e.cur*.18+Math.sin(e.ph*1.7+u*5)*1.5*u, y0-l]); }
+      const n=18, pts=[], L=e.cur, lean=e.lean, sp=e.snap>0?Math.sin(Math.min(1,e.snap)*Math.PI):0;
+      for(let i=0;i<=n;i++){ const u=i/n, l=u*L*(1-.06*Math.abs(lean)*u);
+        const bow=lean*u*u*L*.34;                                         // 流れになびく
+        const hook=u>.72?-lean*Math.pow((u-.72)/.28,2)*L*.2:0;              // 首は流れの来る方へ「？」の形
+        const wig=Math.sin(e.ph*2.1+u*4)*1.6*u+Math.sin(e.ph+u*2.2)*u*L*.05;
+        const snapX=-Math.sign(lean||1)*sp*Math.pow(u,6)*9, snapY=-sp*Math.pow(u,6)*5;
+        pts.push([x0+bow+hook+wig+snapX, y0-l+snapY]); }
       ctx.lineCap="round";
       for(let i=0;i<n;i++){ const u=i/n; ctx.lineWidth=5.2-u*1.2;
         ctx.strokeStyle=e.kind==="chin"?"#efeadf":((i>>1)%2?"#f7f2ea":"#f08a3c"); ctx.beginPath(); ctx.moveTo(pts[i][0],pts[i][1]); ctx.lineTo(pts[i+1][0],pts[i+1][1]); ctx.stroke(); }
       if(e.kind==="chin"){ ctx.fillStyle="rgba(30,30,30,.75)"; for(let i=2;i<n;i+=2){ ctx.beginPath(); ctx.arc(pts[i][0]+((i>>1)%2?1.2:-1.2),pts[i][1],.9,0,6.28); ctx.fill(); } }
-      const h=pts[n], hp=pts[n-1], ang=Math.atan2(h[1]-hp[1],h[0]-hp[0])+1.3;   // 頭は前（こちら）を向いて少しうつむく
-      ctx.save(); ctx.translate(h[0],h[1]); ctx.rotate(ang);
+      const hd=pts[n], hp=pts[n-1], ang=Math.atan2(hd[1]-hp[1],hd[0]-hp[0])+1.3*(lean>0?-1:1)*.9;   // 頭は流れの来る方を向いて少しうつむく
+      ctx.save(); ctx.translate(hd[0],hd[1]); ctx.rotate(ang); if(lean>0) ctx.scale(1,-1);
       ctx.fillStyle=e.kind==="chin"?"#f3efe6":"#f08a3c"; ctx.beginPath(); ctx.ellipse(2,0,5,3.2,0,0,6.28); ctx.fill();
+      if(sp>.3){ ctx.fillStyle="#3a2418"; ctx.beginPath(); ctx.ellipse(6.4,.6,1.6,1.2*sp,0,0,6.28); ctx.fill(); }   // パクッと口を開ける
       ctx.fillStyle="#111"; ctx.beginPath(); ctx.arc(3.5,-1,1.3,0,6.28); ctx.fill(); ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(3.8,-1.3,.45,0,6.28); ctx.fill();
       ctx.restore();
     }
   }
-  window._gbAna=()=>{ startAna(); };   // 見本の確認用
+  window._gbAna=x=>{ startAna(); if(x!=null) AN.cx=x; };   // 見本の確認用
   function drawFish(f){
     /* ver.3.0：奥行き z の所から写す。q＝体の見える長さ（こちら向き・向こう向きほど短い） */
     const z=f.z||0, s3=S3(z), X=PX(f.x,z), Y=PY(f.y,z), q=f.q||1;
@@ -8645,7 +8660,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
       if(!ang&&clk>nextAng) ang=mkAng(); if(ang){ cx.save(); const keep=angler(ang,dt); cx.restore(); if(!keep){ ang=null; nextAng=clk+30+R()*30; } } 
     /* ver.3.29：字が消えた夜の海だけ、タチウオの群れの狩り。消えたらすぐ1回、その後は3分以上あけて */
     { const zen=night&&document.body.classList.contains("zen");
-      if(zen&&!tcZen) nextTC=clk+Math.max(0,240-(clk-tcLast)); tcZen=zen;
+      if(zen&&!tcZen) nextTC=clk; tcZen=zen;   /* ver.3.39：字が消えるたびに、まずタチウオ（その後は4分おき） */
       if(TC){ if(!zen){ TC=null; window.__gbNS=false; } else { stepTachi(dt); if(TC){ cx.save(); drawTachi(); cx.restore(); } } }
       else if(window.__gbMR){ window.__gbNS=true; nzMr=true; }   /* ウツボは昼の海の canvas で動く。出ている間はほかの見せ場を止めておく */
       else { if(nzMr){ nzMr=false; tcLast=clk; nextTC=clk+240; window.__gbNS=false; }
@@ -9639,7 +9654,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
   let zenT=-1, nextDeer=0, clkD=0;
   window.__deerDraw=function(cx,o){ const {W,H,dt,kcam,night,dpr}=o; clkD+=dt;
     const zen=document.body.classList.contains("zen")&&document.body.classList.contains("kotbg");
-    if(!zen){ zenT=-1; if(S&&!S.demo) S=null; }   // 字が戻ったらすぐ消す
+    if(!zen){ zenT=-1; nextDeer=0; if(S&&!S.demo) S=null; }   // 字が戻ったらすぐ消す。ver.3.39：次に字が消えた時もすぐ出る
     else { if(zenT<0) zenT=clkD; if(!S&&clkD-zenT>2.5&&clkD>=nextDeer&&!window.__owlOn){ start(); nextDeer=clkD+240; } }   // 消えて2.5秒後に1回、その後は4分以上あける（ver.3.32）
     window.__deerOn=!!S; drawGround(cx,W,H,dpr,night,kcam,dt); if(!S) return;
     V={ W, H, f:Math.min(W,H)*1.55, cx:0, ch:.62, hz:H*.79, kc:kcam/ (Math.min(W,H)*1.55) , a:.95, x0:-1.6, z0:3.4 };

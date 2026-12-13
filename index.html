@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.34（2026-12-13）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.35（2026-12-13）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -5995,7 +5995,7 @@ body.zen .wrap,body.zen .pwr{opacity:0;transition:opacity 2s ease}
 (function(){
   const IDLE=20000; let t=null, zen=false;   // ver.3.34：30秒→20秒（作り手の希望）
   const cover=document.createElement("div"); cover.id="zenCover"; cover.setAttribute("aria-hidden","true"); document.body.appendChild(cover);
-  const fish=()=>document.body.classList.contains("fishbg")||document.body.classList.contains("kotbg");
+  const fish=()=>document.body.classList.contains("fishbg")||document.body.classList.contains("kotbg")||document.body.classList.contains("engbg");   /* ver.3.35：英語の書斎も */
   const busy=()=>document.hidden || !!document.querySelector(".sheet.open,.zoom.open,#so.open,#hs.open");
   const arm=()=>{ clearTimeout(t); t=null; if(fish()&&!zen) t=setTimeout(go,IDLE); };
   function go(){ if(!fish()||busy()){ arm(); return; } zen=true; document.body.classList.add("zen"); try{ document.activeElement&&document.activeElement.blur(); }catch(e){} }
@@ -9642,7 +9642,27 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
    ["A friend in need is a friend indeed.","まさかの時の友こそ真の友"],
    ["Don't count your chickens before they hatch.","ひなが孵る前に数えるな（捕らぬ狸の皮算用）","イソップ寓話"],
    ["It is no use crying over spilt milk.","こぼれたミルクを嘆いても無駄（覆水盆に返らず）"],
-   ["Many hands make light work.","人手が多ければ仕事は楽になる"]];   /* 英語の格言30個（英語, 日本語訳, 言った人・出どころ）。ver.2.49：意味の近い日本のことわざを当てたものは「直訳（日本のことわざ）」 */
+   ["Many hands make light work.","人手が多ければ仕事は楽になる"],
+   ["Fortune favors the bold.","幸運は勇気ある者に味方する","ラテン語のことわざ"],
+   ["Haste makes waste.","急ぐとむだが出る（急いては事を仕損じる）"],
+   ["Out of sight, out of mind.","目に見えなくなれば心からも離れる（去る者は日々に疎し）"],
+   ["Necessity is the mother of invention.","必要は発明の母"],
+   ["Don't judge a book by its cover.","本を表紙で判断するな（人は見かけによらぬもの）"],
+   ["Every cloud has a silver lining.","どの雲も裏は銀色に光る（悪いことにも良い面がある）"],
+   ["An apple a day keeps the doctor away.","1日1個のリンゴで医者いらず","イギリスのことわざ"],
+   ["Laughter is the best medicine.","笑いは最良の薬"],
+   ["Experience is the best teacher.","経験は最良の教師"],
+   ["It is never too late to learn.","学ぶのに遅すぎることはない"],
+   ["I think, therefore I am.","我思う、ゆえに我あり","デカルト（フランスの哲学者）"],
+   ["Stay hungry, stay foolish.","ハングリーであれ、愚かであれ","スティーブ・ジョブズ（アメリカの実業家）のスピーチ"],
+   ["Genius is one percent inspiration and ninety-nine percent perspiration.","天才とは1%のひらめきと99%の努力である","エジソン（アメリカの発明家）"],
+   ["The only thing we have to fear is fear itself.","恐れるべきものは恐れそのものだけだ","フランクリン・ルーズベルト（アメリカの大統領）"],
+   ["Brevity is the soul of wit.","簡潔こそが知恵の命","シェイクスピア『ハムレット』"],
+   ["Imagination is more important than knowledge.","想像力は知識よりも大切だ","アインシュタイン（物理学者）"],
+   ["Where there's smoke, there's fire.","煙のある所には火がある（火のない所に煙は立たぬ）"],
+   ["Better safe than sorry.","後悔するより用心するほうがよい（転ばぬ先の杖）"],
+   ["The grass is always greener on the other side of the fence.","垣根の向こうの芝生はいつも青い（隣の芝生は青い）"],
+   ["Kill two birds with one stone.","一つの石で二羽の鳥を落とす（一石二鳥）"]];   /* ver.3.35：格言を50個に（作り手の希望） */   /* 英語の格言30個（英語, 日本語訳, 言った人・出どころ）。ver.2.49：意味の近い日本のことわざを当てたものは「直訳（日本のことわざ）」 */
   /* ver.2.44：格言は「情報提供先一覧」より下だけに書く（画面の字と重ねない） */
   const topY=()=>{ const e=document.querySelector(".credx"); return e?Math.max(0,e.getBoundingClientRect().bottom+22):H*.6; };
   let pi=R()*PH.length|0;
@@ -9683,9 +9703,44 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     if(p>=1){ const ja=Math.min(1,(o.age-o.wr)/1.2)*a; cx.font=RF(o.fs*.66); cx.textAlign="left"; cx.fillStyle=dark()?`rgba(238,220,186,${.34*ja})`:`rgba(90,62,32,${.32*ja})`; let by=(o.lines.length-1)*o.lh+o.fs*1.25; o.jl.forEach((t,i)=>{ if(i) by+=o.fs*.85; cx.fillText(t,0,by); });
       const sa=Math.min(1,Math.max(0,(o.age-o.wr-.8)/1.2))*a; cx.font=RF(o.fs*.5); cx.fillStyle=dark()?`rgba(238,220,186,${.3*sa})`:`rgba(90,62,32,${.28*sa})`; cx.fillText("― "+o.src,o.fs*.3,by+o.fs*.95); }   /* 日本語訳の少しあとに、言った人を添える */
     cx.restore(); }
+  /* ver.3.35：字が消えている間（body.zen）は、画面の真ん中に羽ペンが大きく格言を1つ書き、日本語訳と言った人が浮かび、インクが乾くようにすっと消える */
+  let Z=null, nextZ=0, zenWas=false;
+  function mkZ(){ const [en,ja,src]=PH[pi++%PH.length]; const fs=Math.min(36,W*.088), sp=fs*.3, maxw=W*.84; cx.font=EF(fs);
+    const lines=[[]]; let cw=0; for(const w of en.split(" ")){ const a=cx.measureText(w).width, add=a+(lines[lines.length-1].length?sp:0); if(cw+add>maxw&&lines[lines.length-1].length){ lines.push([]); cw=0; } lines[lines.length-1].push({w,a}); cw+=a+(lines[lines.length-1].length>1?sp:0); }
+    const lw=lines.map(L=>L.reduce((s,it,i)=>s+it.a+(i?sp:0),0)), lh=fs*1.45, y0=H*.38-(lh*(lines.length-1))/2;
+    cx.font=RF(fs*.6); let jl=[ja]; if(cx.measureText(ja).width>maxw&&ja.includes("（")){ const k=ja.indexOf("（"); jl=[ja.slice(0,k),ja.slice(k)]; }
+    return { lines, lw, total:lw.reduce((a,b)=>a+b,0), jl, src:src||"英語のことわざ", fs, sp, lh, y0, age:0, wr:2+en.length*.1, hold:8, fade:2.6, out:0 }; }
+  function quill(x,y,lift,a){ // 羽ペン：先（ペン先）が x,y。軸は右上へ、羽は白〜灰色、根元は細い軸
+    cx.save(); cx.translate(x,y-lift); cx.rotate(-.95); cx.globalAlpha=a; const L=W*.42;
+    cx.fillStyle="rgba(0,0,0,.12)"; cx.beginPath(); cx.ellipse(L*.5+6,9,L*.5,6,0,0,6.283); cx.fill();   // 影
+    const dk=dark(); cx.fillStyle=dk?"#d8cdb8":"#f4efe4"; cx.strokeStyle=dk?"rgba(80,66,48,.6)":"rgba(120,104,84,.55)"; cx.lineWidth=1;
+    cx.beginPath(); cx.moveTo(L*.22,0); cx.bezierCurveTo(L*.45,-L*.16,L*.85,-L*.12,L*1.02,-L*.02); cx.bezierCurveTo(L*.85,L*.05,L*.5,L*.08,L*.22,0); cx.fill(); cx.stroke();
+    cx.strokeStyle=dk?"rgba(90,76,58,.35)":"rgba(150,134,112,.4)"; cx.lineWidth=.8;
+    for(let i=1;i<26;i++){ const u=.24+i*.03; const bx=L*u; cx.beginPath(); cx.moveTo(bx,0); cx.lineTo(bx+L*.05,-L*.11*Math.sin(Math.PI*(u-.2)/.82)); cx.stroke(); cx.beginPath(); cx.moveTo(bx,0); cx.lineTo(bx+L*.04,L*.05*Math.sin(Math.PI*(u-.2)/.82)); cx.stroke(); }
+    cx.strokeStyle=dk?"#a8987e":"#b9a88c"; cx.lineWidth=2.2; cx.lineCap="round"; cx.beginPath(); cx.moveTo(L*.06,0); cx.lineTo(L*1.0,-L*.02); cx.stroke();   // 軸
+    cx.fillStyle="#2b2018"; cx.beginPath(); cx.moveTo(0,0); cx.lineTo(L*.08,-3); cx.lineTo(L*.08,3); cx.closePath(); cx.fill();   // ペン先（インクで黒い）
+    cx.restore(); }
+  function drawZ(o,dt){ o.age+=dt; const p=Math.min(1,o.age/o.wr); const end=o.wr+o.hold; let a=1; if(o.age>end) a=Math.max(0,1-(o.age-end)/o.fade); if(o.out) a*=Math.max(0,1-o.out/.5);
+    const dk=dark(), ink=dk?"238,224,196":"38,26,14"; let left=o.total*p, pen=null;
+    o.lines.forEach((L,li)=>{ const by=o.y0+li*o.lh, x0=(W-o.lw[li])/2, show=Math.max(0,Math.min(o.lw[li],left)); left-=o.lw[li]; if(show<=0) return;
+      cx.save(); cx.beginPath(); cx.rect(x0-6,by-o.fs*1.6,show+4,o.fs*2.4); cx.clip(); cx.font=EF(o.fs); cx.textAlign="left"; cx.fillStyle=`rgba(${ink},${.78*a})`;
+      let x=x0; L.forEach((it,i)=>{ if(i) x+=o.sp; cx.fillText(it.w,x,by); x+=it.a; }); cx.restore();
+      if(show<o.lw[li]) pen=[x0+show,by-o.fs*.28]; });
+    if(p>=1){ const ja=Math.min(1,(o.age-o.wr)/1.4)*a; let by=o.y0+(o.lines.length-1)*o.lh+o.fs*1.5; cx.textAlign="center"; cx.font=RF(o.fs*.6); cx.fillStyle=`rgba(${dk?"238,220,186":"80,56,30"},${.7*ja})`;
+      o.jl.forEach((t,i)=>{ if(i) by+=o.fs*.85; cx.fillText(t,W/2,by); });
+      const sa=Math.min(1,Math.max(0,(o.age-o.wr-1)/1.4))*a; cx.font=RF(o.fs*.42); cx.fillStyle=`rgba(${dk?"238,220,186":"80,56,30"},${.55*sa})`; cx.fillText("― "+o.src,W/2,by+o.fs*.95); }
+    // 羽ペン：書いている間は字に沿って動き、書き終えたら右上へ離れて消える
+    if(pen){ o.pen=pen; quill(pen[0],pen[1],Math.abs(Math.sin(o.age*11))*2.5,Math.min(1,o.age/.4)*a); }
+    else if(o.pen){ const u=Math.min(1,(o.age-o.wr)/1.2); if(u<1) quill(o.pen[0]+u*W*.18,o.pen[1]-u*H*.06,0,(1-u)*a); }
+    return a>0&&!(o.out>.5); }
   function step(t){ const dt=Math.min(.05,(t-last)/1000); last=t; clock+=dt; beamT+=dt; cx.clearRect(0,0,W,H);
     beam();
-    if(clock>nextW && ws.length<3){ const o=mkW(); if(o) ws.push(o); nextW=clock+4+R()*3; }
+    const zen=document.body.classList.contains("zen");
+    if(zen&&!zenWas) nextZ=Math.max(nextZ,clock+2.2); zenWas=zen;   // 字が消えきってから書き始める
+    if(zen){ for(const o of ws) o.k=Math.max(0,o.k-dt*.8); if(!Z&&clock>nextZ){ Z=mkZ(); } }
+    else if(Z) Z.out=Z.out||.001;
+    if(Z){ if(Z.out) Z.out+=dt; if(!drawZ(Z,dt)){ Z=null; nextZ=clock+(zen?3:1.5); } }
+    if(!zen&&clock>nextW && ws.length<3){ const o=mkW(); if(o) ws.push(o); nextW=clock+4+R()*3; }
     const T=topY(); ws=ws.filter(o=>{ o.age+=dt; if(o.y-o.lift<T) o.k=Math.max(0,o.k-dt*3); drawW(o); return o.k>0&&o.age<o.wr+o.hold+o.fade; });   /* 検索結果などで画面の字が下に伸びてきたら、重なる格言はすぐ消す */
     for(const d of dust){ d.ph+=d.tw*dt; d.x+=(d.vx+Math.sin(d.ph)*3)*dt; d.y+=(d.vy+Math.cos(d.ph*.7)*2)*dt;
       if(d.x<-5) d.x=W+5; if(d.x>W+5) d.x=-5; if(d.y<-5) d.y=H+5; if(d.y>H+5) d.y=-5;

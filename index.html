@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.42（2026-12-14）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.43（2026-12-14）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2527,7 +2527,7 @@ onmessage=(ev)=>{ const d=ev.data; let out;
     res.sort((a,b)=>a.cost-b.cost);
     postMessage({type:"res",id:d.id,out:res.filter(x=>x.pos==="名詞"||x.pos==="動詞"||x.pos==="形容詞").slice(0,120)}); return;
   }
-  try{ out=d.texts.map(s=>tk.tokenize(s).map(x=>({surface_form:x.surface_form,reading:x.reading,pos:x.pos,pos_detail_1:x.pos_detail_1,basic_form:x.basic_form,word_type:x.word_type}))); }
+  try{ out=d.texts.map(s=>tk.tokenize(s).map(x=>({surface_form:x.surface_form,reading:x.reading,pos:x.pos,pos_detail_1:x.pos_detail_1,pos_detail_2:x.pos_detail_2,pos_detail_3:x.pos_detail_3,basic_form:x.basic_form,word_type:x.word_type}))); }
   catch(e){ out=d.texts.map(()=>[]); }
   postMessage({type:"res",id:d.id,out}); };
 `;
@@ -2987,6 +2987,30 @@ function sinoRun(out){
   return out;
 }
 let camSure=false;
+/* ver.3.43：名刺などのフルネーム（名字と名前の間が空いていても）を、名字＋名前として読む。
+   名前だけを読んだ時と同じ読みにする（谷口寛和 → たにぐち ひろかず。和＝やまと のように1字ずつ読まない） */
+async function nameSplit(t,tk){
+  const s=String(t||"").replace(/[\s　]+/g," ").trim(), HAN=/^[㐀-鿿豈-﫿々\u{20000}-\u{3134F}]+$/u, L=w=>[...w].length;
+  if(!tk||!s) return null;
+  try{ await loadYomi(); }catch(e){} try{ await predWords(); }catch(e){}
+  const nf=new Map(NAME_FIRST), H=r=>kata2hira(String(r||"")), P=w=>(PREDW&&PREDW.read&&PREDW.read.get(w))||"";
+  const rd=async w=>H((await tk.tok(w)).map(x=>x.reading||"").join(""));
+  const sur=async a=>nf.get(a)||P(a)||(await rd(a))||(YOMI&&YOMI.get(a))||"";
+  const giv=async (b,a)=>{ if(nf.has(b)) return nf.get(b);
+    if(a){ const ft=await tk.tok(a+b); let acc="", rr="", ok=true; for(let i=ft.length-1;i>=0&&L(acc)<L(b);i--){ acc=ft[i].surface_form+acc; rr=(ft[i].reading||"")+rr; if(ft[i].pos_detail_2!=="人名") ok=false; } if(ok&&acc===b&&rr) return H(rr); }   // 名字と並べた時の読み（周＝あまね）
+    const tt=await tk.tok(b); if(tt.length===1&&tt[0].pos_detail_2==="人名"&&tt[0].reading) return H(tt[0].reading);
+    if(YOMI&&/g/.test(String(YOMITAG.get(b)||""))) return P(b)||YOMI.get(b); return (await rd(b))||(YOMI&&YOMI.get(b))||""; };
+  // 1) 名字と名前の間が空いている
+  const sp=s.split(" ");
+  if(sp.length===2&&HAN.test(sp[0])&&HAN.test(sp[1])&&L(sp[0])<=4&&L(sp[1])<=4){ const t0=await tk.tok(sp[0]), t1=await tk.tok(sp[1]);
+    const isSur=nf.has(sp[0])||t0.some(x=>x.pos_detail_3==="姓")||/[sn]/.test(String(YOMITAG.get(sp[0])||"")), isGiv=t1.some(x=>x.pos_detail_2==="人名")||/g/.test(String(YOMITAG.get(sp[1])||""));
+    if(isSur||isGiv) return {a:sp[0],b:sp[1],ra:await sur(sp[0]),rb:await giv(sp[1],sp[0])}; }
+  // 2) くっついている時は、読みがなの辞書が「姓」＋「名」と分けた時だけ
+  const w=s.replace(/ /g,""); if(L(w)<3||L(w)>7||!HAN.test(w)) return null;
+  for(const [k] of NAME_FIRST) if(w.startsWith(k)&&L(w)-L(k)>=1&&L(w)-L(k)<=4) return {a:k,b:w.slice(k.length),ra:nf.get(k),rb:await giv(w.slice(k.length),k)};
+  const tt=await tk.tok(w); if(tt.length<2||tt[0].pos_detail_3!=="姓") return null;
+  const rest=tt.slice(1), b=rest.map(x=>x.surface_form).join(""); if(!rest.some(x=>x.pos_detail_2==="人名")||!HAN.test(b)||L(b)>4||rest.some(x=>x.pos!=="名詞")) return null;
+  const a=tt[0].surface_form; return {a,b,ra:await sur(a),rb:await giv(b,a)}; }
 async function showWordResult(text,info){
   camRes.innerHTML=""; wordInfo.innerHTML="";
   let items=(info&&info.length?info:String(text||"").split(/\r?\n/).map(t=>({t,c:null})))
@@ -3003,11 +3027,12 @@ async function showWordResult(text,info){
   if(myGen!==camGen) return;
   // 読み違いの直しと、切れ端の行の取り除き（全部消えてしまう時は元のまま）
   const fixOK=tk && !camSure;   // ver.1.25：1字ずつ確かめが取れた時は、辞書の言葉に寄せて書き換えない
-  if(fixOK) for(const x of items){ x.t=await fixLookalike(x.t,tk); if(myGen!==camGen) return; }
-  if(fixOK) for(const x of items) x.t=await atejiFix(x.t,tk);
-  if(fixOK) for(const x of items) x.t=await fuzzyFix(x.t,tk);
+  for(const x of items) x.name=tk?await nameSplit(x.t,tk):null;   // ver.3.43：フルネームは書き換えない
+  if(fixOK) for(const x of items){ if(x.name) continue; x.t=await fixLookalike(x.t,tk); if(myGen!==camGen) return; }
+  if(fixOK) for(const x of items) if(!x.name) x.t=await atejiFix(x.t,tk);
+  if(fixOK) for(const x of items) if(!x.name) x.t=await fuzzyFix(x.t,tk);
   let nearAlts=[], nearKeep=[], nearUI=[];
-  if(fixOK) for(const x of items){ if([...x.t].length>12) continue; const r=await fixNear(x.t,tk,x.sc&&x.sc.length===[...x.t].length?x.sc:null); x.t=r.t; nearAlts.push(...r.alts); nearKeep.push(...r.keep); if(myGen!==camGen) return; }
+  if(fixOK) for(const x of items){ if([...x.t].length>12||x.name) continue; const r=await fixNear(x.t,tk,x.sc&&x.sc.length===[...x.t].length?x.sc:null); x.t=r.t; nearAlts.push(...r.alts); nearKeep.push(...r.keep); if(myGen!==camGen) return; }
   const junkFlags=[]; for(const x of items) junkFlags.push(tk?await isJunkLine(x.t,tk):false);
   const good=items.filter((x,i)=>!(x.c!=null&&x.c<45)&&!junkFlags[i]);
   if(good.length) items=good;
@@ -3027,11 +3052,16 @@ async function showWordResult(text,info){
     // ver.1.30：行がまるごとガリ勉に足した言葉（海狗など）の時は、その読みをふりがなにする
     lineToks=lineToks.map(tt=>{ const w=tt.map(x=>x.surface_form).join(""); const ex=EXTRA_WORDS.find(x=>x[0]===w); return ex?[{surface_form:w,reading:toKata(ex[1][0]),pos:"名詞",pos_detail_1:"一般",basic_form:w,word_type:"KNOWN"}]:tt; });
   }
+  /* ver.3.43：フルネームは「名字」「（空き）」「名前」に分け、それぞれ名前の辞書の読みにする */
+  const nameLine=new Set();
+  if(tk) for(let li=0;li<lines.length;li++){ const nm=items[li]&&items[li].name; if(!nm) continue; nameLine.add(li); const T=(w,r)=>({surface_form:w,reading:r?toKata(r):"",pos:"名詞",pos_detail_1:"固有名詞",basic_form:w,word_type:"KNOWN"});
+    lineToks[li]=[T(nm.a,nm.ra),{surface_form:"　",reading:"",pos:"記号",pos_detail_1:"空白",basic_form:"　",word_type:"KNOWN"},T(nm.b,nm.rb)]; lines[li]=nm.a+"　"+nm.b; }
+  all=lines.join("");
   /* ver.2.5：地元（長崎県）にその字の地名がある時は、その読みをふりがなにする（滑石→なめし、相川町→あいがわまち） */
-  if(tk) for(let li=0;li<lines.length;li++){ const hp=await placeHome(lines[li]); if(myGen!==camGen) return; if(hp) lineToks[li]=[{surface_form:lines[li],reading:toKata(hp.r),pos:"名詞",pos_detail_1:"固有名詞",basic_form:lines[li],word_type:"KNOWN"}]; }
+  if(tk) for(let li=0;li<lines.length;li++){ if(nameLine.has(li)) continue; const hp=await placeHome(lines[li]); if(myGen!==camGen) return; if(hp) lineToks[li]=[{surface_form:lines[li],reading:toKata(hp.r),pos:"名詞",pos_detail_1:"固有名詞",basic_form:lines[li],word_type:"KNOWN"}]; }
   /* ver.2.67：住所の途中の町名も、その市・町の地名データの読みにする（長崎県長崎市滑石 → なめし。かっせき ではない）。
      ver.2.68：全国の住所で。市区町村名も地名データの読みにし、市区町村がない「滑石2-6-20」も地元（なければ読みが1つの時）の読みに */
-  if(tk) for(let li=0;li<lines.length;li++){ if(lineToks[li].length<2) continue; const r=await addrTokens(lines[li],tk); if(myGen!==camGen) return; if(r) lineToks[li]=r; }
+  if(tk) for(let li=0;li<lines.length;li++){ if(lineToks[li].length<2||nameLine.has(li)) continue; const r=await addrTokens(lines[li],tk); if(myGen!==camGen) return; if(r) lineToks[li]=r; }
   const furiPs=[];
   lines.forEach((line,li)=>{
     const p=document.createElement("p"); p.className="furi"; furiPs[li]=p;

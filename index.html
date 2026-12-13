@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.30（2026-12-13）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.31（2026-12-13）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -9308,6 +9308,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     for(const p of ps){ p.ph+=p.sp*dt; p.y+=p.vy*dt; p.x=p.x0+Math.sin(p.ph)*p.sw; p.rot+=p.vr*dt; p.fl+=p.vf*dt;
       if(p.g>0) p.g=Math.max(0,p.g-dt*.8); else if(R()<dt*.06) p.g=1;
       if(p.y>H/2+(H/2+20)/(KS(p.z)/KS(ZT))) Object.assign(p,mkP(true)); }
+    if(window.__deerDraw) window.__deerDraw(cx,{W,H,dt,clk,kcam,kcamY,night,dpr});   /* ver.3.31：鹿と地面（字が消えた時だけ） */
     for(const p of ps.slice().sort((a,b)=>b.z-a.z)) petal(p);   /* ver.3.0：奥の花びらから順に */
     raf=requestAnimationFrame(step); }
   function sync(){ applyNight(); const on=document.body.classList.contains("kotbg")&&!document.hidden;
@@ -9317,6 +9318,291 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
   document.addEventListener("visibilitychange",sync);
   addEventListener("resize",()=>{ if(ps.length){ init(); } });
   sync();
+})();
+</script>
+<script>
+/* ver.3.31：ことわざの画面で字が消えた時（body.zen）、地面が霞の中から現れ、鹿の3頭（先頭は角の大きなオス・母鹿・子鹿）がゆっくり歩く。
+   先頭のオスだけが立ち止まって肩越しにこちらを振り向き、また歩いて奥の霞へ消える。昼は斑点のある夏毛、夜はシルエット。
+   鹿は立体の骨組み（胴・首・頭・脚4本・角）から写して描く。字が戻ったら（触ったら）すぐ消す。見本用 _gbShika() */
+(function(){
+  const R=Math.random;
+  const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], len=a=>Math.hypot(a[0],a[1],a[2]), nrm=a=>{const l=len(a)||1;return [a[0]/l,a[1]/l,a[2]/l];};
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t), cl=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+  // 局所座標 x前 y上 z左 → 首の付け根まわりの回転（左へ振り向く）
+  const rotY=(v,t)=>{ const c=Math.cos(t), s=Math.sin(t); return [v[0]*c-v[2]*s, v[1], v[0]*s+v[2]*c]; };
+
+  let V=null;   // 見ている所（カメラ）
+  function P(w){ const z=Math.max(.5,w[2]), s=V.f/z; return [V.W/2+(w[0]-V.cx)*s-V.kc*s*.35, V.hz+(V.ch-w[1])*s, s]; }
+
+  /* だ円体を写した だ円（中心の遠近で、向きは正しく） */
+  function ell(g,c,ax){ // ax: 3本の半軸ベクトル（世界）
+    const p=P(c), s=p[2]; let a=0,b=0,d=0;
+    for(const v of ax){ a+=v[0]*v[0]; b+=-v[0]*v[1]; d+=v[1]*v[1]; }
+    const tr=(a+d)/2, df=Math.sqrt(Math.max(0,((a-d)/2)**2+b*b)), l1=tr+df, l2=Math.max(1e-6,tr-df), an=Math.atan2(l1-a,b)||0;
+    g.beginPath(); g.ellipse(p[0],p[1],Math.sqrt(l1)*s,Math.sqrt(l2)*s,(Math.abs(b)<1e-9?(a>=d?0:Math.PI/2):an),0,6.283); return p; }
+
+  function newDeer(kind){
+    const fawn=kind==="fawn", stag=kind==="stag", k=fawn?.6:stag?1.12:1, kl=fawn?1.12:1;
+    const spots=[];   // 体の上の白い斑点（背骨の両わきに2列＋散らす）
+    const n=fawn?70:58;
+    for(let i=0;i<n;i++){ const row=i%3, x=-.52+R()*1.0; let ph;
+      if(row===0) ph=.42+R()*.08; else if(row===1) ph=.78+R()*.1; else ph=.9+R()*.55;
+      spots.push({x:x+(row<2?0:0), ph, sd:i%2?1:-1, r:(fawn?.026:.022)*(.75+R()*.5)}); }
+    return { kind, fawn, stag, k, kl, spots, d:0, v:0, ph:R(), look:0, lookT:0, ear:0, blink:-1, nod:0, sniff:0,
+      base: fawn?[203,128,68]:stag?[160,98,54]:[176,110,60] };
+  }
+
+  /* 胴の だ円体（局所） */
+  const TORSO=[ [[0,.80,0],[.44,.2,.18]], [[.05,.76,0],[.32,.2,.18]], [[.33,.82,0],[.22,.22,.16]], [[.28,.92,0],[.2,.13,.13]], [[-.34,.84,0],[.24,.2,.175]], [[-.40,.91,0],[.17,.12,.15]], [[-.14,.93,0],[.3,.1,.14]] ];
+  function torsoAt(x,ph){ // 背骨の高さ x で、真上から角度 ph の所の表面（左右は sd）
+    let best=null;
+    for(const [c,r] of TORSO){ const q=1-((x-c[0])/r[0])**2; if(q<=0) continue; const k=Math.sqrt(q), py=c[1]+r[1]*k*Math.cos(ph), pz=r[2]*k*Math.sin(ph);
+      const m=py*0+Math.hypot((py-.8)/1,pz); if(!best||m>best.m) best={m,p:[x,py,pz],n:nrm([0,Math.cos(ph)/r[1],Math.sin(ph)/r[2]])}; }
+    return best; }
+
+  function frame(D){ // 骨組みと向きを作る
+    const k=D.k, fw=[Math.cos(V.a),0,Math.sin(V.a)], lf=[Math.sin(V.a),0,-Math.cos(V.a)], up=[0,1,0];
+    const pos=[V.x0+fw[0]*D.d+lf[0]*(D.off||0), 0, V.z0+fw[2]*D.d+lf[2]*(D.off||0)];
+    const bob=Math.sin(D.ph*6.283*2)*.012*Math.min(1,D.v/.3);
+    const L=(p)=>add(pos,add(add(mul(fw,p[0]*k),mul(up,p[1]*k*(p.leg?1:1)+bob*k)),mul(lf,p[2]*k)));
+    return {fw,lf,up,pos,L,k}; }
+
+  /* 脚：腰から足先まで（2本の骨を曲げて合わせる） */
+  function ik(a,b,l1,l2,bend){ // a→b、ひざの出る向き bend（世界ベクトル）
+    const d=sub(b,a), dl=Math.min(len(d),l1+l2-1e-4), dn=nrm(d), x=(l1*l1-l2*l2+dl*dl)/(2*dl), h=Math.sqrt(Math.max(0,l1*l1-x*x));
+    const bp=nrm(sub(bend,mul(dn,dot(bend,dn)))); return add(add(a,mul(dn,x)),mul(bp,h)); }
+
+  function legs(D,F){ const out=[], k=D.k, kl=D.kl, cyc=D.ph, stride=D.v/1.1;   // 1秒に1.1歩
+    const DEF=[ {n:"LH",o:0,h:1,s:1},{n:"LF",o:.25,h:0,s:1},{n:"RH",o:.5,h:1,s:-1},{n:"RF",o:.75,h:0,s:-1} ];
+    for(const L of DEF){ let t=(cyc+1-L.o)%1; const duty=.66; let fx, fy=0;
+      const amp=Math.min(1,D.v/.25);
+      if(t<duty){ fx=lerp(.5,-.5,t/duty); } else { const u=(t-duty)/(1-duty); fx=lerp(-.5,.5,sm(u)); fy=Math.sin(Math.PI*u)*(L.h?.07:.09)*amp; }
+      fx*=stride;
+      const hx=L.h?-.40:.32, top=F.L([hx,L.h?.86:.82,L.s*.09]);
+      const foot=add(add(add(F.pos,mul(F.fw,(L.h?-.44:.31)*k+fx)),mul(F.lf,L.s*.085*k)),[0,fy*k,0]);
+      const sw=fx/(stride||1); // 振り
+      let j1,j2;
+      if(L.h){ // 後ろ足：もも→ひざ(前)→かかと(後ろ)→足先
+        j1=add(top,add(mul(F.fw,(.1+.06*(fx/.4))*k),[0,-.27*k*kl,0]));
+        j2=ik(j1,foot,.29*k*kl,.36*k*kl,mul(F.fw,-1)); out.push({side:L.s,h:1,pts:[top,j1,j2,foot],fy}); }
+      else { // 前足：肩→ひじ→ひざ(手首、前に出る)→足先
+        j1=add(top,add(mul(F.fw,(-.05+.04*(fx/.4))*k),[0,-.25*k,0]));
+        j2=ik(j1,foot,.26*k*kl,.31*k*kl,F.fw); out.push({side:L.s,h:0,pts:[top,j1,j2,foot],fy}); }
+    }
+    return out; }
+
+  function rgb(c,m,a){ return `rgba(${c[0]*m|0},${c[1]*m|0},${c[2]*m|0},${a==null?1:a})`; }
+
+  function drawLeg(g,lg,D,far){ const w=(lg.h?[.085,.05,.032,.026]:[.07,.045,.03,.026]).map(v=>v*D.k);
+    const pp=lg.pts.map(P); const col=far?.62:1;
+    // 太い所から細い所へ、つなぎ目は丸く
+    for(let i=0;i<3;i++){ const a=pp[i], b=pp[i+1], wa=w[i]*a[2], wb=w[i+1]*b[2];
+      const dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1, nx=-dy/l, ny=dx/l;
+      const c=i===0?D.base:i===1?[D.base[0]*.96,D.base[1]*.9,D.base[2]*.84]:[164,126,92];
+      g.fillStyle=rgb(c,col); g.beginPath(); g.moveTo(a[0]+nx*wa,a[1]+ny*wa); g.lineTo(b[0]+nx*wb,b[1]+ny*wb); g.lineTo(b[0]-nx*wb,b[1]-ny*wb); g.lineTo(a[0]-nx*wa,a[1]-ny*wa); g.fill();
+      g.beginPath(); g.arc(b[0],b[1],wb,0,6.283); g.fill();
+      if(i===1&&!far){ g.fillStyle="rgba(240,228,210,0)"; g.beginPath(); g.moveTo(a[0]-nx*wa*.2,a[1]-ny*wa*.2); g.lineTo(b[0]-nx*wb*.2,b[1]-ny*wb*.2); g.lineTo(b[0]-nx*wb,b[1]-ny*wb); g.lineTo(a[0]-nx*wa,a[1]-ny*wa); g.fill(); } }
+    const f=pp[3]; g.fillStyle=far?"#1c1612":"#2a211b"; g.beginPath(); g.ellipse(f[0],f[1]+w[3]*f[2]*.3,w[3]*f[2]*1.1,w[3]*f[2]*.9,0,0,6.283); g.fill(); }
+
+  /* 首と頭 */
+  function headFrame(D,F){ const k=D.k, th=D.look, alert=D.lookT;
+    const nb=[.40,.98,0];
+    let nv=[.22-.02*alert,.33-.03*alert-.08*D.sniff,0]; nv=rotY(nv,th*.55);
+    const nt=add(nb,nv); // 首の先（頭の付け根）
+    const pitch=-.55+.12*alert-.5*D.sniff+D.nod;
+    const hd=rotY([Math.cos(pitch),Math.sin(pitch),0],th);   // 頭の向き（局所）
+    const hl=nrm(rotY([0,0,1],th));                             // 頭の左
+    const hu=nrm(cross(hl,hd)); // 頭の上（左×前）
+    const W2=v=>nrm(add(add(mul(F.fw,v[0]),mul(F.up,v[1])),mul(F.lf,v[2])));
+    const hc=add(nt,mul(hd,.07)), dir=W2(hd), lft=W2(hl), upv=W2(hu);
+    return { nb:F.L(nb), nt:F.L(nt), hc:F.L(hc), dir, lft, upv, k }; }
+
+  function headParts(D,F,H){ const k=D.k, s=D.fawn?1.12:1, hc=H.hc;
+    const ax=(a,b,c)=>[mul(H.dir,a*k*s),mul(H.upv,b*k*s),mul(H.lft,c*k*s)];
+    const muz=add(hc,add(mul(H.dir,.14*k*s),mul(H.upv,-.025*k*s)));
+    return { hc, head:ax(.12,.075,.068), muz, muzAx:ax(.085,.048,.046) }; }
+
+  function toCam(p){ return nrm(sub([V.cx,V.ch,0],p)); }
+
+  function limbEll(c0,c1,rw,rl){ // 2点の間に太いだ円体
+    const m=mul(add(c0,c1),.5), d=sub(c1,c0), L=len(d)/2+rl, dn=nrm(d), sd=nrm(cross(dn,[0,0,1])), ld=nrm(cross(dn,sd)); return [m,[mul(dn,L),mul(sd,rw[0]),mul(ld,rw[1])]]; }
+  function drawDeer(g,D,day){
+    const F=frame(D), H=headFrame(D,F), HP=headParts(D,F,H), LG=legs(D,F), k=D.k;
+    const far=LG.filter(l=>l.side<0), near=LG.filter(l=>l.side>0);
+    for(const l of far) drawLeg(g,l,D,true);
+    // 胴（もも・肩も入れて一色で重ねてから陰をつける）
+    const T=TORSO.map(([c,r])=>[F.L(c),[mul(F.fw,r[0]*k),mul(F.up,r[1]*k),mul(F.lf,r[2]*k)]]);
+    for(const l of LG){ const [m,ax]=l.h?limbEll(l.pts[0],l.pts[1],[.12*k,.08*k],.06*k):limbEll(l.pts[0],l.pts[1],[.085*k,.065*k],.04*k); T.push([m,ax,l.side<0]); }
+    let ymin=1e9,ymax=-1e9,xmin=1e9,xmax=-1e9; const nT=TORSO.length;
+    T.forEach(([c,ax],i)=>{ g.fillStyle=rgb(D.base,1); const p=ell(g,c,ax); g.fill(); if(i>=nT) return; const ry=Math.hypot(ax[0][1],ax[1][1],ax[2][1])*p[2]; ymin=Math.min(ymin,p[1]-ry); ymax=Math.max(ymax,p[1]+ry); xmin=Math.min(xmin,p[0]-300); xmax=Math.max(xmax,p[0]+300); });
+    g.save(); g.globalCompositeOperation="source-atop";
+    const hh=ymax-ymin, gr=g.createLinearGradient(0,ymin,0,ymax+hh*.35); gr.addColorStop(0,rgb(D.base,.66,.85)); gr.addColorStop(.18,rgb(D.base,.9,.3)); gr.addColorStop(.35,rgb(D.base,1,0)); gr.addColorStop(.56,rgb(D.base,1,0)); gr.addColorStop(.68,"rgba(236,220,196,.28)"); gr.addColorStop(.8,"rgba(236,220,196,0)");
+    g.fillStyle=gr; g.fillRect(-1e4,-1e4,2e4,2e4);
+    { const c=P(F.L([.05,1.0,.12])), r=.75*k*c[2]; const rg=g.createRadialGradient(c[0],c[1],0,c[0],c[1],r); rg.addColorStop(0,"rgba(255,226,180,.22)"); rg.addColorStop(.6,"rgba(255,226,180,0)"); rg.addColorStop(1,"rgba(60,30,15,.18)"); g.fillStyle=rg; g.fillRect(-1e4,-1e4,2e4,2e4); }
+    // 背骨の黒っぽい筋
+    g.strokeStyle=rgb([70,40,22],1,.5); g.lineWidth=Math.max(1,.02*k*P(F.pos)[2]); g.lineCap="round"; g.beginPath(); let st=0;
+    for(let i=0;i<=12;i++){ const x=.42-i*.08, q=torsoAt(x,0); if(!q) continue; const p=P(F.L(q.p)); st++?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); } g.stroke();
+    if(day){ for(const sp of D.spots){ const q=torsoAt(sp.x,sp.ph*sp.sd); if(!q) continue; const wp=F.L(q.p), wn=nrm(add(add(mul(F.fw,q.n[0]),mul(F.up,q.n[1])),mul(F.lf,q.n[2]))), f=dot(wn,toCam(wp)); if(f<.1) continue;
+        const p=P(wp), r=sp.r*k*p[2]; const along=P(add(wp,mul(F.fw,.05))); const an=Math.atan2(along[1]-p[1],along[0]-p[0]); const fl=Math.hypot(along[0]-p[0],along[1]-p[1])/(.05*p[2]);
+        g.fillStyle=`rgba(250,244,230,${Math.min(.8,(f-.1)*3)})`; g.beginPath(); g.ellipse(p[0],p[1],r*Math.max(.35,fl)*1.15,r*Math.max(.3,f)*.85,an,0,6.283); g.fill(); } }
+    g.restore();
+    rump(g,D,F);
+    // 首（胴より手前。のどは白っぽい）
+    neck(g,D,F,H,day);
+    for(const l of near) drawLeg(g,l,D,false);
+    head(g,D,F,H,HP,day);
+    return {F,H,HP}; }
+
+  function neck(g,D,F,H,day){ const k=D.k, nb=H.nb, nt=H.nt, mid=add(mul(add(nb,nt),.5),mul(F.fw,.04*k));
+    const pts=[]; for(let i=0;i<=8;i++){ const t=i/8; pts.push([add(add(mul(nb,(1-t)*(1-t)),mul(mid,2*t*(1-t))),mul(nt,t*t)), lerp(.135,.075,t)*k*(D.stag?1.25:1)]); }
+    for(const [c,r] of pts){ g.fillStyle=rgb(D.base,1); ell(g,c,[[r*1.1,0,0],[0,r*1.15,0],[0,0,r*.9]]); g.fill(); }
+  }
+
+  function rump(g,D,F){ const k=D.k, back=mul(F.fw,-1), f=dot(back,toCam(F.L([-.6,.86,0]))); if(f<.02) return;
+    const s0=P(F.pos)[2]*k;
+    // お尻の後ろの面にハート形（上が二つにふくらみ、下はすぼまる）。白い毛、上とわきに黒いふち
+    const pt=(u,v,b)=>F.L([-.585-.05*Math.max(0,1-u*u)*Math.max(0,1-v*v)+b,.84+v*.15,u*.14]);
+    const heart=(sc)=>{ const out=[]; for(let i=0;i<=40;i++){ const t=i/40*6.283, x=Math.sin(t)**3, y=(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16; out.push(P(pt(x*sc,y*sc+.05,0))); } return out; };
+    const path=pp=>{ g.beginPath(); pp.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); };
+    g.save(); g.globalAlpha=Math.min(1,f*2.2);
+    g.fillStyle="rgba(34,24,18,.7)"; path(heart(1.1)); g.fill();
+    g.fillStyle="#f8f4ec"; g.save(); g.translate(0,.012*s0); path(heart(.98)); g.fill(); g.restore();
+    // 尾：上から白い尾が垂れ、まん中に黒い筋
+    const a=P(F.L([-.6,.93,0])), b=P(F.L([-.63,.83,0]));
+    g.lineCap="round"; g.strokeStyle="#f4efe6"; g.lineWidth=.06*s0; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+    g.strokeStyle="rgba(40,28,20,.75)"; g.lineWidth=.014*s0; g.beginPath(); g.moveTo(a[0],a[1]); g.moveTo(lerp(a[0],b[0],.15),lerp(a[1],b[1],.15)); g.lineTo(lerp(a[0],b[0],.8),lerp(a[1],b[1],.8)); g.stroke();
+    g.restore(); }
+
+  function head(g,D,F,H,HP,day){ const k=D.k, s=D.fawn?1.12:1, cam=toCam(HP.hc);
+    // 耳（奥の耳→頭→手前の耳の順）
+    const ears=[1,-1].map(sd=>{ const base=add(HP.hc,add(add(mul(H.dir,-.06*k*s),mul(H.upv,.055*k*s)),mul(H.lft,sd*.045*k*s)));
+      const lk=D.lookT; const out=nrm(add(add(mul(H.upv,1),mul(H.lft,sd*(.75-.25*lk))),mul(H.dir,-.2+.45*lk+D.ear*sd*.3)));
+      const L=(D.fawn?.15:.13)*k*s, Wd=(D.fawn?.06:.052)*k*s; const tip=add(base,mul(out,L));
+      const face=nrm(add(mul(H.dir,.7),mul(H.lft,sd*.3))); const sv0=nrm(cross(out,face)), sv1=nrm(cross(out,cam)); const sideV=nrm(add(mul(sv0,.55),mul(sv1,.45*(dot(sv0,sv1)<0?-1:1))));
+      return {sd,base,tip,sideV,face,L,Wd, depth:dot(sub(base,HP.hc),cam)}; }).sort((a,b)=>a.depth-b.depth);
+    const drawEar=e=>{ const pts=[]; for(let i=0;i<=10;i++){ const t=i/10, w=Math.sin(Math.PI*Math.pow(t,.8))*e.Wd*(1-.15*t); pts.push(add(add(e.base,mul(sub(e.tip,e.base),t)),mul(e.sideV,w))); }
+      for(let i=10;i>=0;i--){ const t=i/10, w=Math.sin(Math.PI*Math.pow(t,.8))*e.Wd*(1-.15*t); pts.push(add(add(e.base,mul(sub(e.tip,e.base),t)),mul(e.sideV,-w))); }
+      const pp=pts.map(P); g.fillStyle=rgb(D.base,.92); g.beginPath(); pp.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); g.fill();
+      const fc=dot(e.face,toCam(e.base)); if(fc>0&&day){ g.fillStyle=`rgba(232,214,200,${Math.min(.9,fc*1.4)})`; g.beginPath(); pp.forEach((p,i)=>{ const c=P(add(mul(add(e.base,mul(sub(e.tip,e.base),.45)),.35),mul(pts[i],.65))); i?g.lineTo(c[0],c[1]):g.moveTo(c[0],c[1]); }); g.closePath(); g.fill(); }
+      if(day){ g.strokeStyle="rgba(40,28,22,.55)"; g.lineWidth=Math.max(.6,.008*k*pp[0][2]); g.beginPath(); pp.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); g.stroke(); } };
+    const behind=ears.filter(e=>e.depth<0), front=ears.filter(e=>e.depth>=0);
+    const ANT=D.stag?[1,-1].map(sd=>antler(D,H,HP,sd)).sort((a,b)=>a.depth-b.depth):[];
+    ANT.filter(a=>a.depth<0).forEach(a=>drawAntler(g,a,day));
+    behind.forEach(drawEar);
+    // 頭
+    const hp=P(HP.hc); g.fillStyle=rgb(D.base,1); ell(g,HP.hc,HP.head); g.fill(); ell(g,HP.muz,HP.muzAx); g.fill();
+    if(day){ // 顔の陰と、口のまわりの白
+      g.save(); g.globalAlpha=.5; g.fillStyle="rgba(235,222,204,1)"; const ch=add(HP.muz,add(mul(H.upv,-.03*k*s),mul(H.dir,.01*k*s))); ell(g,ch,[mul(H.dir,.06*k*s),mul(H.upv,.025*k*s),mul(H.lft,.04*k*s)]); g.fill(); g.restore();
+      // 鼻（黒くぬれた先）
+      const nose=add(HP.muz,mul(H.dir,.075*k*s)); const fn=dot(H.dir,toCam(nose));
+      if(fn>-.6){ const p=P(nose), r=.024*k*s*p[2]; g.fillStyle="#1d1714"; g.beginPath(); g.ellipse(p[0],p[1],r*(1.2-.4*Math.max(0,fn)),r*.9,0,0,6.283); g.fill(); }
+      // 目（大きく黒い。ここだけ後でくっきり描き直す）
+      D.eyes=[];
+      for(const sd of [1,-1]){ const ep=add(HP.hc,add(add(mul(H.dir,.03*k*s),mul(H.upv,.03*k*s)),mul(H.lft,sd*.062*k*s))); const en=nrm(add(mul(H.lft,sd),mul(H.dir,.35))); const f=dot(en,toCam(ep));
+        if(f>.05){ const p=P(ep); D.eyes.push({x:p[0],y:p[1],r:.021*k*s*p[2]*(D.fawn?1.15:1),f, sq:Math.max(.3,f), blink:D.blink>0}); } } }
+    front.forEach(drawEar); ANT.filter(a=>a.depth>=0).forEach(a=>drawAntler(g,a,day)); }
+
+  /* オスの角：根元から上・後ろ・外へ伸びる太い幹が先で前へ曲がり、前に出る枝（額の上）、まん中の枝、先は二つに分かれる（片方4本の先） */
+  function antler(D,H,HP,sd){ const k=D.k, A=(f,u,l)=>add(HP.hc,add(add(mul(H.dir,f*k),mul(H.upv,u*k)),mul(H.lft,sd*l*k)));
+    // 化け物級（角の高さ1m以上）：幹は外へ大きく開いて後ろへ反り、先で前へ曲がる
+    const beam=[A(-.05,.07,.04),A(-.1,.22,.12),A(-.18,.42,.24),A(-.22,.64,.33),A(-.19,.86,.38),A(-.12,1.02,.38),A(-.04,1.12,.35)];
+    const tines=[ [A(-.08,.15,.08),A(.03,.27,.07),A(.11,.4,.04),A(.15,.5,.02)],   // 額の上へ前に出る枝
+                  [A(-.2,.55,.29),A(-.12,.66,.25),A(-.05,.8,.21)],                 // まん中の枝
+                  [A(-.16,.92,.38),A(-.24,1.04,.44),A(-.27,1.16,.47)] ];          // 先の分かれ
+    return { beam, tines, k, depth:dot(sub(beam[0],HP.hc),toCam(HP.hc)) }; }
+  function drawAntler(g,a,day){ const col=day?"#6a5644":"#000", tip=day?"#e4d8c4":"#000";
+    const stroke=(pts,w0,w1)=>{ const pp=pts.map(P); for(let i=0;i<pp.length-1;i++){ const t=i/(pp.length-1), t1=(i+1)/(pp.length-1), wa=lerp(w0,w1,t)*a.k*pp[i][2], wb=lerp(w0,w1,t1)*a.k*pp[i+1][2];
+        const A=pp[i], B=pp[i+1], dx=B[0]-A[0], dy=B[1]-A[1], l=Math.hypot(dx,dy)||1, nx=-dy/l, ny=dx/l;
+        const gr=g.createLinearGradient(pp[0][0],pp[0][1],pp[pp.length-1][0],pp[pp.length-1][1]); gr.addColorStop(0,col); gr.addColorStop(.75,col); gr.addColorStop(1,tip); g.fillStyle=gr;
+        g.beginPath(); g.moveTo(A[0]+nx*wa,A[1]+ny*wa); g.lineTo(B[0]+nx*wb,B[1]+ny*wb); g.lineTo(B[0]-nx*wb,B[1]-ny*wb); g.lineTo(A[0]-nx*wa,A[1]-ny*wa); g.fill(); g.beginPath(); g.arc(B[0],B[1],wb,0,6.283); g.fill(); } };
+    // 根元のごつごつ（角座）
+    const b=P(a.beam[0]); g.fillStyle=day?"#5a4636":"#000"; g.beginPath(); g.arc(b[0],b[1],.034*a.k*b[2],0,6.283); g.fill();
+    stroke(a.beam,.03,.01); stroke(a.tines[0],.021,.006); stroke(a.tines[1],.019,.006); stroke(a.tines[2],.017,.006); }
+
+  function drawEyes(g,D){ if(!D.eyes) return; for(const e of D.eyes){ g.save(); g.translate(e.x,e.y); g.scale(1,e.blink?.18:1);
+      g.fillStyle="rgba(240,228,210,.5)"; g.beginPath(); g.ellipse(0,0,e.r*1.35,e.r*1.2,0,0,6.283); g.fill();
+      g.fillStyle="#0f0b09"; g.beginPath(); g.ellipse(0,0,e.r*(.6+.4*e.sq),e.r,0,0,6.283); g.fill();
+      if(!e.blink){ g.fillStyle="rgba(255,255,255,.85)"; g.beginPath(); g.arc(-e.r*.3,-e.r*.35,e.r*.28,0,6.283); g.fill(); } g.restore(); } }
+
+  /* 親子が歩く筋書き */
+  let S=null, OFF=null, OG=null, ONE=null, O1=null;
+  function start(){ const lead=newDeer("stag"), doe=newDeer("doe"), fawn=newDeer("fawn");
+    doe.ph=.55; fawn.ph=.2; doe.off=-.55; fawn.off=.6;
+    S={ t:0, lead, doe, fawn, herd:[lead,doe,fawn], stopAt:3.6, phase:0 };
+    lead.d=0; doe.d=-1.7; fawn.d=-2.9;
+    doe.follow=lead; doe.gap=[1.7,1.45]; fawn.follow=doe; fawn.gap=[1.1,.55]; }
+  window._gbShika=()=>{ start(); S.demo=1; };
+
+  function step(dt){ const L=S.lead; S.t+=dt;
+    // 先頭（角のあるオス）：歩く → 止まる → 振り向く → 前を向く → 歩き去る
+    const VW=.38;
+    if(S.phase===0){ L.v=Math.min(VW,L.v+dt*.5); if(L.d>=S.stopAt-.32) S.phase=1; }
+    if(S.phase===1){ L.v=Math.max(0,L.v-dt*.55); if(L.v<=0){ S.phase=2; S.pt=0; } }
+    if(S.phase===2){ S.pt+=dt; const t=S.pt; // 振り向いて、じっと見る
+      const T=lookAngle(L); L.look=T*sm((t-.25)/1.1); L.lookT=sm((t-.1)/.6);
+      L.ear=t>2.4&&t<2.8?Math.sin((t-2.4)/.4*3.14):0;   // 耳をぴくっ
+      L.blink=(t>3.1&&t<3.25)?1:-1;
+      if(t>4.6){ S.phase=3; S.pt=0; S.lk0=L.look; } }
+    if(S.phase===3){ S.pt+=dt; const u=sm(S.pt/1.0); L.look=S.lk0*(1-u); L.lookT=1-u; if(S.pt>.8){ L.v=Math.min(VW,L.v+dt*.4); } if(S.pt>1.0) S.phase=4; }
+    if(S.phase===4){ L.v=Math.min(.46,L.v+dt*.3); }
+    // 後の2頭：前の鹿との間をあけてついて歩く（止まったら少し寄って止まる。子はにおいをかぐ）
+    for(const D of [S.doe,S.fawn]){ const P0=D.follow, moving=P0.v>.05; const want=P0.d-(moving?D.gap[0]:D.gap[1]), dd=want-D.d;
+      const tv=cl(dd*.9,0,D.fawn?.55:.5); D.v+=(tv-D.v)*Math.min(1,dt*2.2); if(D.v<.01) D.v=0; }
+    S.fawn.sniff+=((S.phase===2&&S.pt>1.2&&S.pt<4?1:0)-S.fawn.sniff)*Math.min(1,dt*1.5);
+    for(const D of S.herd){ D.d+=D.v*dt; D.ph+=dt*(D.v>0?(D.v/(D.fawn?.24:.38)):0); }
+    if(S.t>45) S=null; }
+
+  function lookAngle(D){ const F=frame(D); const tc=sub([V.cx,0,0],F.pos); const a=Math.atan2(dot(tc,F.lf),dot(tc,F.fw)); return cl(a,0,2.55); }
+
+  /* 地面：字が消えている間（鹿が出る時）だけ、霞の中からうっすら現れる。春の草地に散った花びら */
+  let GS=null, GK="", gA=0;
+  function groundSprite(W,H,dpr,night,hz){ const key=W+"x"+H+(night?"n":"d"); if(GS&&GK===key) return GS; GK=key;
+    const top=hz-H*.06, h=H-top, c=document.createElement("canvas"); c.width=Math.ceil((W+80)*dpr); c.height=Math.ceil(h*dpr); const g=c.getContext("2d"); g.scale(dpr,dpr);
+    const W2=W+80, gr=g.createLinearGradient(0,0,0,h);
+    if(night){ gr.addColorStop(0,"rgba(70,56,92,0)"); gr.addColorStop(.25,"rgba(70,56,92,.7)"); gr.addColorStop(1,"rgba(60,48,78,.95)"); }
+    else { gr.addColorStop(0,"rgba(222,222,200,0)"); gr.addColorStop(.22,"rgba(214,216,188,.7)"); gr.addColorStop(.6,"rgba(198,204,168,.95)"); gr.addColorStop(1,"rgba(184,192,152,1)"); }
+    g.fillStyle=gr; g.fillRect(0,0,W2,h);
+    const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(12345);
+    // 土のむら（遠いほど細かく薄い）
+    for(let i=0;i<260;i++){ const u=Math.pow(rnd(),1.6), y=h*.12+u*(h*.88), sc=.2+u*1.1, x=rnd()*W2;
+      g.fillStyle=night?`rgba(10,8,16,${.12*sc})`:`rgba(150,140,104,${.1*sc})`; g.beginPath(); g.ellipse(x,y,22*sc*(1+rnd()),3.5*sc,0,0,6.283); g.fill(); }
+    // 草（手前ほど大きく）
+    for(let i=0;i<1400;i++){ const u=Math.pow(rnd(),1.4), y=h*.14+u*(h*.86), sc=.15+u*1.0, x=rnd()*W2, n=2+(rnd()*3|0);
+      for(let j=0;j<n;j++){ const L=(4+rnd()*7)*sc, an=-1.57+(rnd()-.5)*.9; g.strokeStyle=night?`rgba(14,12,22,${.5*Math.min(1,sc+.3)})`:`rgba(${96+rnd()*40|0},${122+rnd()*34|0},${70+rnd()*30|0},${.45*Math.min(1,sc+.25)})`;
+        g.lineWidth=Math.max(.4,.9*sc); g.beginPath(); g.moveTo(x+j*1.2*sc,y); g.quadraticCurveTo(x+j*1.2*sc+Math.cos(an)*L*.4,y+Math.sin(an)*L*.6,x+j*1.2*sc+Math.cos(an)*L,y+Math.sin(an)*L); g.stroke(); } }
+    // 散った花びら
+    for(let i=0;i<420;i++){ const u=Math.pow(rnd(),1.3), y=h*.12+u*(h*.88), sc=.25+u*1.0, x=rnd()*W2;
+      g.fillStyle=night?`rgba(230,150,190,${.28*sc})`:`rgba(${240+rnd()*12|0},${170+rnd()*30|0},${190+rnd()*20|0},${.55*Math.min(1,sc)})`; g.beginPath(); g.ellipse(x,y,2.6*sc,1.4*sc*(.5+rnd()*.5),rnd()*3,0,6.283); g.fill(); }
+    GS={c,top,W2,h}; return GS; }
+  function drawGround(cx,W,H,dpr,night,kcam,dt){ const zen=document.body.classList.contains("zen"); gA+=((zen||S?1:0)-gA)*Math.min(1,dt/1.2); if(gA<.01) return;
+    const G=groundSprite(W,H,dpr,night,V0hz(H)); cx.save(); cx.globalAlpha=gA; cx.drawImage(G.c,-40-kcam*.35,G.top,G.W2,G.h); cx.restore(); }
+  const V0hz=H=>H*.79;
+
+  let zenT=-1, nextDeer=0, clkD=0;
+  window.__deerDraw=function(cx,o){ const {W,H,dt,kcam,night,dpr}=o; clkD+=dt;
+    const zen=document.body.classList.contains("zen")&&document.body.classList.contains("kotbg");
+    if(!zen){ zenT=-1; if(S&&!S.demo) S=null; }   // 字が戻ったらすぐ消す
+    else { if(zenT<0) zenT=clkD; if(!S&&clkD-zenT>2.5&&clkD>=nextDeer){ start(); nextDeer=clkD+180; } }   // 消えて2.5秒後に1回、その後は3分以上あける
+    drawGround(cx,W,H,dpr,night,kcam,dt); if(!S) return;
+    V={ W, H, f:Math.min(W,H)*1.55, cx:0, ch:.62, hz:H*.79, kc:kcam/ (Math.min(W,H)*1.55) , a:.95, x0:-1.6, z0:3.4 };
+    step(dt); if(!S) return;
+    if(!OFF){ OFF=document.createElement("canvas"); OG=OFF.getContext("2d"); ONE=document.createElement("canvas"); O1=ONE.getContext("2d"); }
+    const day=!night, rez=day?.55:.75;   // 昼は少しやわらかく（ぼんやりした桜になじむ）
+    const pw=Math.ceil(W*dpr*rez), ph=Math.ceil(H*dpr*rez); if(OFF.width!==pw||OFF.height!==ph){ OFF.width=ONE.width=pw; OFF.height=ONE.height=ph; }
+    OG.setTransform(1,0,0,1,0,0); OG.clearRect(0,0,pw,ph); OG.setTransform(dpr*rez,0,0,dpr*rez,0,0);
+    // 奥の鹿から
+    const list=S.herd.map(D=>({D,z:frame(D).pos[2]})).sort((a,b)=>b.z-a.z);
+    // 足もとの影
+    for(const {D} of list){ const F=frame(D), p=P(F.pos), r=.55*D.k*p[2]; const gg=OG.createRadialGradient(p[0],p[1],0,p[0],p[1],r); gg.addColorStop(0,night?"rgba(10,6,20,.35)":"rgba(120,90,90,.22)"); gg.addColorStop(1,"rgba(0,0,0,0)"); OG.save(); OG.translate(p[0],p[1]); OG.scale(1,.22); OG.translate(-p[0],-p[1]); OG.fillStyle=gg; OG.beginPath(); OG.arc(p[0],p[1],r,0,6.283); OG.fill(); OG.restore(); }
+    for(const {D} of list){ D.eyes=null; O1.setTransform(1,0,0,1,0,0); O1.clearRect(0,0,pw,ph); O1.setTransform(dpr*rez,0,0,dpr*rez,0,0); drawDeer(O1,D,day); OG.save(); OG.setTransform(1,0,0,1,0,0); OG.drawImage(ONE,0,0); OG.restore(); }   // 1頭ずつ別の紙に描いて重ねる（陰が他の鹿にかからないように）
+    if(night){ OG.save(); OG.setTransform(1,0,0,1,0,0); OG.globalCompositeOperation="source-atop"; OG.fillStyle="rgb(26,20,38)"; OG.fillRect(0,0,pw,ph); OG.restore(); }
+    else { OG.save(); OG.setTransform(1,0,0,1,0,0); OG.globalCompositeOperation="source-atop"; OG.fillStyle="rgba(248,232,234,.14)"; OG.fillRect(0,0,pw,ph); OG.restore(); }
+    const zz=Math.min(...S.herd.map(D=>frame(D).pos[2])), fog=1-sm((zz-7.5)/2.5); if(fog<=0.01){ S=null; nextDeer=Math.max(nextDeer,clkD+120); return; }
+    cx.save(); cx.globalAlpha=(night?.92:.95)*fog; cx.imageSmoothingEnabled=true; cx.drawImage(OFF,0,0,pw,ph,0,0,W,H); cx.restore();
+    if(day){ cx.save(); cx.globalAlpha=fog; for(const {D} of list) drawEyes(cx,D); cx.restore(); }   // 目だけはくっきり
+  };
 })();
 </script>
 <script>

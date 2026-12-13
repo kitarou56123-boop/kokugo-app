@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.29（2026-12-13）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.30（2026-12-13）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -6923,10 +6923,36 @@ function jinDraw(g,J,ph,dir){   // 尾を左右に振る（横から見ると、
     g.restore();
   }
   // 顔：写真のように描いた絵（ospHeadSprite）を貼る。3/4で見る人の左へ向き、くちばしは左下へ曲がって先が真下を向く
-  let OSP_HEAD=null;
+  let OSP_HEAD=null, OSP_HEADF=null;
+  /* ver.3.30：迫ってくる間は真正面を向き（写真のように、くちばしが真ん中で真下を向く）、ボラをつかんだ瞬間に見る人の左へ顔を向ける */
   function misagoHead(g,P,U,hy,hs){
-    if(!OSP_HEAD) OSP_HEAD=ospHeadSprite(4); const H0=OSP_HEAD, f=.72;
-    g.save(); g.translate(-4*hs,hy+6.7*hs); g.scale(hs*f/H0.K,hs*f/H0.K); g.drawImage(H0.c,H0.X0*H0.K,H0.Y0*H0.K); g.restore();
+    if(!OSP_HEAD) OSP_HEAD=ospHeadSprite(4); if(!OSP_HEADF) OSP_HEADF=ospHeadFront(OSP_HEAD); const f=.72, T=OSP?OSP.t:9, k=msE((T-3.3)/.28), a0=g.globalAlpha;
+    const put=(H0,dx,al)=>{ if(al<=.01) return; g.save(); g.globalAlpha=a0*al; g.translate(dx*hs,hy+6.7*hs); g.scale(hs*f/H0.K,hs*f/H0.K); g.drawImage(H0.c,H0.X0*H0.K,H0.Y0*H0.K); g.restore(); };
+    put(OSP_HEADF,0,k<1?1-k*k:0); put(OSP_HEAD,-4*k,k);
+  }
+  /* 正面の顔：左向きの顔の右半分（目・目から後ろへの黒い帯）を左右に写し、真ん中に正面から見たくちばしを描く */
+  function ospHeadFront(H0){
+    const K=H0.K, X0=-100, X1=100, Y0=H0.Y0, Y1=Y0+H0.c.height/K, c=document.createElement("canvas"); c.width=(X1-X0)*K; c.height=H0.c.height;
+    const g=c.getContext("2d"), sx=(0-H0.X0)*K, w=H0.c.width-sx;
+    g.drawImage(H0.c,sx,0,w,H0.c.height,(0-X0)*K,0,w,H0.c.height);
+    g.save(); g.translate((0-X0)*K,0); g.scale(-1,1); g.drawImage(H0.c,sx,0,w,H0.c.height,0,0,w,H0.c.height); g.restore();
+    g.setTransform(K,0,0,K,-X0*K,-Y0*K);
+    /* 両目の間〜額の黒っぽい羽（真ん中のつなぎ目をなじませる） */
+    { const gr=g.createRadialGradient(0,-6,2,0,-6,20); gr.addColorStop(0,"rgba(28,20,15,.85)"); gr.addColorStop(1,"rgba(28,20,15,0)"); g.fillStyle=gr; g.beginPath(); g.ellipse(0,-8,16,22,0,0,6.283); g.fill();
+      const gt=g.createLinearGradient(-10,0,10,0); gt.addColorStop(0,"rgba(0,0,0,0)"); gt.addColorStop(.5,"rgba(0,0,0,.12)"); gt.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=gt; g.fillRect(-10,-100,20,120); }
+    /* くちばし（正面）：付け根は太く、ろう膜は灰青色、細くなりながら真下へ。先はかぎ状に手前へ曲がる */
+    const body=new Path2D(); body.moveTo(-14,10); body.bezierCurveTo(-15,28,-9,46,-4,60); body.quadraticCurveTo(0,74,4,60); body.bezierCurveTo(9,46,15,28,14,10); body.bezierCurveTo(8,5,-8,5,-14,10); body.closePath();
+    let gr=g.createLinearGradient(-14,0,14,0); gr.addColorStop(0,"#0d0e11"); gr.addColorStop(.42,"#2c3038"); gr.addColorStop(.5,"#3a3f48"); gr.addColorStop(.58,"#2c3038"); gr.addColorStop(1,"#0d0e11"); g.fillStyle=gr; g.fill(body);
+    g.save(); g.clip(body);
+    g.strokeStyle="rgba(170,185,205,.3)"; g.lineWidth=2.6; g.beginPath(); g.moveTo(0,12); g.bezierCurveTo(0,30,0,48,0,64); g.stroke();   // 真ん中の稜線の照り
+    const sh=g.createLinearGradient(0,50,0,72); sh.addColorStop(0,"rgba(0,0,0,0)"); sh.addColorStop(1,"rgba(0,0,0,.55)"); g.fillStyle=sh; g.fillRect(-15,50,30,24);   // 先は手前へ曲がって暗い
+    g.restore();
+    g.strokeStyle="rgba(0,0,0,.6)"; g.lineWidth=1.3; for(const sd of [-1,1]){ g.beginPath(); g.moveTo(sd*13,24); g.quadraticCurveTo(sd*16,32,sd*19,36); g.stroke(); }   // 口の切れ目（両わきへ）
+    const cere=new Path2D(); cere.moveTo(-15,10); cere.bezierCurveTo(-10,1,10,1,15,10); cere.bezierCurveTo(13,17,8,19,0,19); cere.bezierCurveTo(-8,19,-13,17,-15,10); cere.closePath();
+    gr=g.createLinearGradient(0,1,0,19); gr.addColorStop(0,"#4e5660"); gr.addColorStop(1,"#2c3239"); g.fillStyle=gr; g.fill(cere);
+    g.fillStyle="rgba(5,5,6,.85)"; for(const sd of [-1,1]){ g.beginPath(); g.ellipse(sd*7,11,1.4,3,sd*.35,0,6.283); g.fill(); }   // 鼻の穴
+    g.strokeStyle="rgba(200,210,220,.18)"; g.lineWidth=1; g.beginPath(); g.moveTo(-12,8); g.bezierCurveTo(-6,3,6,3,12,8); g.stroke();
+    return {c,X0,Y0,K};
   }
   // ミサゴの顔（3/4、見る人の左へ向く）を一度だけ描いて絵にする。座標：両目の間＝(0,0)、右の目(25,0)、くちばしの先(-29,66)
   function ospHeadSprite(K){
@@ -7693,7 +7719,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     if(nb) ctx.filter="none";
     if(AN) drawAna();
     for(const c of CR) (c.kind==="kani"?drawCrab:drawEbi)(c);
-    if(TK) drawTako();
+    if(MR) drawRockMr(); if(TK) drawTakoMr(); if(MR) drawMoray();   // ver.3.29：ウツボの岩とウツボ
   }
   function startCrab(kind){
     const dir=Math.random()<.5?1:-1, x=dir>0?-30:W+30;
@@ -7751,11 +7777,11 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
        同時に体も一気にカニの所へ → 足をすぼめて締め付け → カニを抱えて去る
      ・ドキッ：左の奥から小さく現れてこちらを向いて近づき、身構えた次の瞬間、足の裏（白い吸盤・白い口と黒いクチバシ）を広げて画面いっぱいに張り付く
      ひとみは猫の目のような縦の切れ目（身構えると少し釣り目に傾き、少し太く開く） */
-  let TK=null, TKh=[], nextTako=8000+Math.random()*20000;   // 最初は30秒以内
+  let TKn=-1, TK=null, TKh=[], nextTako=8000+Math.random()*20000;   // 最初は30秒以内
   const tkG=x=>SB.sandY(x)+SB.hb*.2;
   const tkMix=(a,b,k)=>`rgb(${a[0]+(b[0]-a[0])*k|0},${a[1]+(b[1]-a[1])*k|0},${a[2]+(b[2]-a[2])*k|0})`;
-  function startTako(){
-    if(!SB) return; const dir=Math.random()<.5?1:-1, S=Math.min(W*.1,42), x=dir>0?-S*2.4:W+S*2.4;
+  function startTako(S0){
+    if(!SB) return; const dir=Math.random()<.5?1:-1, S=S0||Math.min(W*.1,42), x=dir>0?-S*2.4:W+S*2.4;
     const arms=[]; for(let i=0;i<8;i++){ const near=i<4, k=i%4, L0=[3.0,2.6,2.6,3.1][k]*S; arms.push({near,k,L0,len:L0,lenT:L0,nf:[0,1,2,3,4,5].map(()=>.01+Math.random()*.02),np:[0,1,2,3,4,5].map(()=>Math.random()*6.28),curl:.8,curlT:.6+Math.random()*.5,ph:Math.random()*6.28,sp:.03+Math.random()*.012,wr:0}); }
     const spots=[]; for(let i=0;i<34;i++) spots.push([Math.random()*2-1,Math.random()*2-1,.06+Math.random()*.14,Math.random()]);
     TK={dir,S,x,h:.55,t:0,st:"crawl",st0:0,prey:null,arms,col:0,spots,br:0};
@@ -7770,7 +7796,8 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     const P=T.prey&&CR.includes(T.prey)?T.prey:null, dist=P?(P.x-T.x)*d:1e9, HU=T.arms.filter(a=>a.k===0||(a.k===1&&a.near));
     const hunting=T.st==="reach"||T.st==="grab";
     let v=0, hT=.55, colT=0;
-    if(T.st==="crawl"){ v=.26;
+    if(T.mr){ v=T.mr.v; hT=T.mr.hT; colT=T.mr.colT; }   // ver.3.29：ウツボの見せ場のタコは、ウツボの側で動かす
+    else if(T.st==="crawl"){ v=.26;
       if(!T.sp&&(d>0?T.x>W*.12:T.x<W*.88)){ T.sp=1; startCrab("kani"); const c=CR[CR.length-1]; c.dir=-d; c.x=d>0?W+30:-30; c.prey=1; c.v=.45; T.prey=c;
         if(T.rare||Math.random()<.5){ c.x=T.x+d*W*(.4+.12*Math.random()); c.stop=60+Math.random()*120; } }   /* ver.3.13：半分は、カニがもう画面の手前のほうにいて、早めに狩る */   // タコが画面に入ってから、向こうからカニが来る
       if(P&&dist<S*5.6&&dist>0) T.st="stalk"; else if(T.sp&&!T.prey) T.st="leave"; else if(P&&dist<0) T.st="leave"; }
@@ -7791,7 +7818,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
         if(nx){ T.prey=nx; nx.prey=1; T.st="crawl"; } else T.st="leave"; } }   // 足をすぼめて締め付ける
     else if(T.st==="leave"){ v=.24; hT=.52; colT=.2; for(const a of T.arms) a.wr+=(0-a.wr)*.03*dt; }
     if(T.st!=="wrap") for(const a of T.arms) a.wr+=(0-a.wr)*.03*dt;   // 締め付けをゆっくりほどく
-    for(const a of T.arms){ a.q=hunting&&HU.includes(a)?1:0; a.qs=(a.qs||0)+(a.q-(a.qs||0))*Math.min(1,.15*dt); }
+    for(const a of T.arms){ a.q=(hunting&&HU.includes(a))||(T.mr&&T.mr.reach&&a.reach)?1:0;   /* ver.3.30：ウツボにかまれたら、巻きついていない足もウツボのほうへのばす */ a.qs=(a.qs||0)+(a.q-(a.qs||0))*Math.min(1,.15*dt); }
     T.h+=(hT-T.h)*.06*dt; T.col+=(colT-T.col)*(T.st==="reach"?.2:.025)*dt;
     if(v>0) T.tm=(T.tm||0)+dt*v*.042;   // 「トン、すー」：押した後に体がすっと出て、泳ぐように滑りながら遅くなる（どこもなめらかに）
     const fr=(T.tm||0)%1, sg=Math.pow(Math.sin(Math.PI*fr),2)*Math.exp(-fr*1.5); T.sg=v>0?sg:(T.sg||0)*.95; T.x+=d*v*(.3+2.1*sg)*dt;
@@ -7806,7 +7833,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     const grp=(a.k+(a.near?0:1))%2, g=(T.gp||0)+grp*Math.PI+a.k*.3, sw=(1-a.wr)*(1-hq), cg=Math.cos(g)*sw, side=a.near?1:-1;
     let ph=[.42,1.05,2.1,2.75][a.k]*side*(1-.12*Math.sin(g)*sw)+.05*N(1)*side;
     let p=[.45,.22,.2,.32][a.k]+.28*Math.max(0,cg)+.06*N(2)-.3*a.wr, Bv=[2.3,2.1,2.1,2.2][a.k]+.3*cg+.2*N(3)+1.2*a.wr, Wv=.9*m, Bs=.12*N(4)*side, C=1.2+a.curl*.8;
-    ph+=(.14*side-ph)*hq; p+=(.04-p)*hq; Bv+=(.25-Bv)*hq; C+=(a.curl*.9-C)*hq;   // 狩りの足：前へまっすぐ
+    ph+=(.14*side-ph)*hq; p+=((T.mr&&T.mr.reach?-.6:.04)-p)*hq;   /* ver.3.30：かまれて体が傾いた時は、足を下向きに出して画面ではウツボのほうへ向くように */ Bv+=(.25-Bv)*hq; C+=(a.curl*.9-C)*hq;   // 狩りの足：前へまっすぐ
     ph+=T.yaw||0;   // 体の向き（ドキッの時はこちらを向く）
     const L=a.len*(1+.1*Math.sin(g)*sw+.07*N(0)), n=20, ds=1/n;
     let t=[Math.cos(ph)*Math.cos(p),Math.sin(p),Math.sin(ph)*Math.cos(p)], dv=[Math.cos(ph)*Math.sin(p),-Math.cos(p),Math.sin(ph)*Math.sin(p)];   // 進む向きと、腹（吸盤）の向き
@@ -7842,7 +7869,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     const T=TK; if(T.scare&&T.ph2!=="app"&&T.ph2!=="crouch") return;
     const S=T.S, d=T.dir, by=tkG(T.x)-S*(T.h+.06*(T.sg||0))*TK_CE, k=T.col;
     const skin=tkMix([150,72,50],[96,36,26],k), skinHi=tkMix([196,112,84],[140,58,40],k), farS=tkMix([122,64,52],[82,38,30],k);
-    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1;
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1; if(T.mxf) ctx.transform(...T.mxf);   // ver.3.29：ウツボにくわえられた時は、体ごと持ち上げて回す
     if(T.scare){ const q=scarePos(T), vy=tkG(T.x); ctx.setTransform(dpr*q.sc,0,0,dpr*q.sc,dpr*(q.ax-q.sc*T.x),dpr*(q.ay-q.sc*vy)); ctx.globalAlpha=Math.min(1,.45+.7*T.k); }   // 奥から近づく（小さく・うすく → 大きく）
     const AS=T.arms.map(a=>({a,A:takoArm(T,a)})).sort((p,q)=>p.A.z-q.A.z);
     const arm=o=>{ const nz=o.A.z>0, W2=takoFill(o.A.pts,S*(nz?.27:.22),S*.016,nz?skin:farS); takoSuckers(o.A,W2,nz?"#f1d6c6":"rgba(214,170,150,.85)",nz?"rgba(150,70,55,.9)":"rgba(120,60,50,.8)"); };
@@ -7886,10 +7913,211 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     ctx.fillStyle=skin; ctx.beginPath(); ctx.ellipse(T.x,by+S*.02,S*.4,S*.2,0,0,6.283); ctx.fill();   // 足の付け根
     for(const o of AS) if(o.A.z>0) arm(o);   // こちら側の足
   }
+  /* ver.3.29：ウツボがタコを襲う（字が消えた夜の海だけ。夜のタチウオと交代で出る）。
+     岩の穴からウツボが顔を出し、口を開け閉めして息をしながら待つ（口を開けているのは威嚇ではなく呼吸）。そこへタコが這ってくると、
+     ゆっくり首をのばして近づき、一気に飛び出してかみつく。タコは墨を吐き、足をウツボの頭に巻きつけて暴れる。
+     ウツボは頭を振り、体をねじって回転し（引きちぎるため）、タコごと穴の中へ引きずりこむ。墨はゆっくり広がって消える。 */
+  let MR=null; const MRC=document.createElement("canvas"); let MRK="";
+  const mrE=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); };
+  function mrRockMake(M){ const S=M.S, d=M.d, key=[W,H,dpr,d,S|0].join(); if(MRK===key) return; MRK=key;
+    const R2=(i)=>{ const x=Math.sin(i*127.1+d*31.7)*43758.5453; return x-Math.floor(x); };
+    const nz=(u,o)=>{ let v=0,a=1,f=1; for(let k=0;k<4;k++){ v+=a*Math.sin(u*f*3.1+o+k*1.7+R2(k+o)*6); a*=.5; f*=2.1; } return v; };
+    MRC.width=W*dpr; MRC.height=H*dpr; const g=MRC.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    const gy=tkG(M.hx)+S*.25, x0=M.hx-d*S*.15, x1=d>0?W+S:-S;
+    /* 岩の輪郭：穴の口が岩の横の面に開くように、手前の面は穴のすぐ横 */
+    const pts=[[x0+d*S*.35,gy+S*.1]]; const N=40;
+    for(let i=0;i<=N;i++){ const u=i/N; let x, y;
+      if(u<.3){ const k=u/.3; x=x0-d*S*.12*Math.sin(k*Math.PI)+d*S*.15*k; y=gy-k*S*2.1; }   // 穴のある横の面（少しふくらむ）
+      else { const k=(u-.3)/.7; x=x0+d*S*.15+(x1-x0-d*S*.15)*k; y=gy-S*2.1-S*.55*Math.sin(k*Math.PI*.9)+S*.25*k; }
+      const n=nz(u*4,3)*S*.14; pts.push([x+(u<.3?d*n*.6:0), y+(u>=.3?n:0)]); }
+    M.rock=pts;
+    const path=new Path2D(); path.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++) path.lineTo(pts[i][0],pts[i][1]); path.lineTo(x1,H+30); path.lineTo(x0+d*S*.35,H+30); path.closePath(); M.rockPath=path;
+    const gr=g.createLinearGradient(0,gy-S*2.8,0,gy+S*.4); gr.addColorStop(0,"#8a8170"); gr.addColorStop(.35,"#6a6252"); gr.addColorStop(1,"#2f2b25"); g.fillStyle=gr; g.fill(path);
+    g.save(); g.clip(path);
+    /* 横の面は陰（月の光は上から） */
+    const sd=g.createLinearGradient(x0,0,x0+d*S*1.4,0); sd.addColorStop(0,"rgba(15,14,12,.55)"); sd.addColorStop(1,"rgba(15,14,12,0)"); g.fillStyle=sd; g.fillRect(Math.min(x0,x0+d*S*1.4),0,S*1.4,H);
+    /* 岩のでこぼこ：明るい面と暗いくぼみ（小さなかたまりを重ねる） */
+    for(let i=0;i<260;i++){ const x=x0+d*R2(i)*S*6, y=gy-R2(i+500)*S*2.9, r=S*(.04+R2(i+900)*.22), lit=R2(i+77);
+      g.fillStyle=lit<.45?`rgba(25,22,18,${.18+R2(i+3)*.25})`:`rgba(170,160,138,${.06+R2(i+5)*.12})`; g.beginPath(); g.ellipse(x,y,r*1.5,r,R2(i+11)*3,0,6.283); g.fill();
+      if(lit>.6){ g.fillStyle=`rgba(200,192,170,${.08})`; g.beginPath(); g.ellipse(x,y-r*.4,r*1.1,r*.35,0,0,6.283); g.fill(); } }
+    /* ひび */
+    g.strokeStyle="rgba(20,18,14,.45)"; g.lineWidth=S*.035; for(let i=0;i<9;i++){ let x=x0+d*(S*.6+R2(i+40)*S*4.5), y=gy-R2(i+60)*S*2.2; g.beginPath(); g.moveTo(x,y); for(let k=0;k<5;k++){ x+=d*(R2(i*7+k)-.3)*S*.35; y+=(R2(i*5+k+3)-.4)*S*.35; g.lineTo(x,y); } g.stroke(); }
+    /* 岩に付いた海綿・藻（ところどころ） */
+    for(let i=0;i<18;i++){ const x=x0+d*(S*.5+R2(i+300)*S*5), y=gy-S*(.4+R2(i+340)*1.9), r=S*(.05+R2(i+360)*.09); g.fillStyle=["rgba(150,70,85,.45)","rgba(85,115,65,.45)","rgba(175,140,70,.4)"][i%3]; g.beginPath(); g.arc(x,y,r,0,6.283); g.fill(); }
+    /* 根元の暗がり */
+    const bt=g.createLinearGradient(0,gy-S*.6,0,gy+S*.3); bt.addColorStop(0,"rgba(0,0,0,0)"); bt.addColorStop(1,"rgba(0,0,0,.5)"); g.fillStyle=bt; g.fillRect(0,gy-S*.6,W,S);
+    g.restore();
+    /* 上のふちに月の光 */
+    g.strokeStyle="rgba(205,215,225,.35)"; g.lineWidth=S*.05; g.beginPath(); for(let i=Math.round(N*.3);i<pts.length;i++) g[i>Math.round(N*.3)?"lineTo":"moveTo"](pts[i][0],pts[i][1]+S*.03); g.stroke();
+    /* 穴：ふちが不規則な暗いすき間。奥ほど真っ暗 */
+    const hp=[]; for(let i=0;i<14;i++){ const a=i/14*6.283, r=1+nz(i*.45,9)*.12; hp.push([M.hx+Math.cos(a)*S*.5*r*(Math.cos(a)*d>0?.7:1), M.hy+Math.sin(a)*S*.44*r]); }
+    const hole=new Path2D(); hole.moveTo(hp[0][0],hp[0][1]); for(let i=1;i<=hp.length;i++){ const p=hp[i%hp.length], q=hp[(i+1)%hp.length]; hole.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2); } hole.closePath(); M.holePath=hole;
+    const hg=g.createRadialGradient(M.hx+d*S*.15,M.hy+S*.05,S*.05,M.hx,M.hy,S*.6); hg.addColorStop(0,"#000"); hg.addColorStop(.6,"#07060a"); hg.addColorStop(1,"#1b1813"); g.fillStyle=hg; g.fill(hole);
+    g.save(); g.clip(hole); g.strokeStyle="rgba(0,0,0,.7)"; g.lineWidth=S*.18; g.stroke(hole); g.restore();
+    g.strokeStyle="rgba(180,172,150,.28)"; g.lineWidth=S*.04; g.beginPath(); g.ellipse(M.hx,M.hy-S*.03,S*.47,S*.44,0,Math.PI*1.1,Math.PI*1.9); g.stroke();
+    /* 砂に落ちる岩の影 */
+    g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(x0+d*S*1.2,gy+S*.15,S*1.6,S*.18,0,0,6.283); g.fill(); }
+  /* ver.3.30：岩は、字が消えた夜の海になったらすぐ置き（ゆっくり現れる）、字が戻るまで消さない。ウツボはふだんは穴から顔をのぞかせて息をしているだけ */
+  function mkMoray(){ if(!SB) return; const S=Math.min(W*.145,62), d=1, hx=W*.76;   /* 岩はいつも右（向かってくるタコは左から来るので） */
+    MR={ T:0, age:0, S, d, hx, hy:tkG(hx)-S*.75, head:[hx+d*S*.6,tkG(hx)-S*.75], ha:d>0?Math.PI:0, roll:0, gape:.15, st:"idle", tm:0, ink:[], a:0, pat:[] };
+    for(let i=0;i<70;i++) MR.pat.push([Math.random(),Math.random()*2-1,.25+Math.random()*.55,Math.random()]); }
+  function startMoray(){ if(!SB||TK) return false; if(!MR) mkMoray(); const M=MR; if(!M||M.leave||M.st!=="idle") return false; const S=M.S, d=M.d;
+    M.st="wait"; M.T=0; M.tm=0; M.inked=0; M.ink2=0; M.coil=0;
+    startTako(S*.7); const T=TK; T.dir=d; T.x=d>0?-S*1.2:W+S*1.2; T.mr={v:.5,hT:.55,colT:0}; T.st="mr";
+    window.__gbMR=true; return true; }
+  window.__gbStartMoray=startMoray; window._gbMoray=()=>{ TK=null; startMoray(); }; window._gbMRo=()=>MR; window._gbScareBite=()=>{ TK=null; startTakoScare(); if(TK) TK.mrBite=1; };   // 見本の確認用
+  /* ウツボの頭の位置（鼻先）と、体の通り道（穴の奥 → 首） */
+  function mrBody(M){ const S=M.S, d=M.d, hl=S*1.05, n=26, P=[];
+    const ax=Math.cos(M.ha), ay=Math.sin(M.ha), nb=[M.head[0]-ax*hl,M.head[1]-ay*hl];
+    const ext=Math.abs(nb[0]-M.hx)/S, sag=S*Math.min(.55,ext*.18), p0=[M.hx+d*S*.9,M.hy+S*.05], c1=[M.hx-d*S*.7,M.hy+sag*1.3], c2=[nb[0]-ax*S*1.1,nb[1]-ay*S*1.1+sag];
+    for(let i=0;i<=n;i++){ const u=i/n, a=1-u; P.push([a*a*a*p0[0]+3*a*a*u*c1[0]+3*a*u*u*c2[0]+u*u*u*nb[0], a*a*a*p0[1]+3*a*a*u*c1[1]+3*a*u*u*c2[1]+u*u*u*nb[1]]); }
+    return P; }
+  function stepMoray(dt){ const M=MR, S=M.S, d=M.d, s=dt*16.7/1000; M.T+=s; M.tm+=s; const T=M.T, K=TK;
+    M.age+=s; if(M.leave){ M.a-=s*4; if(M.a<=0){ MR=null; return; } } else M.a=Math.min(1,M.age/2.5);
+    const rest=[M.hx-d*S*.25,M.hy], breath=.16+.12*Math.max(0,Math.sin(T*2.6));
+    let tgx=rest[0], tgy=rest[1], ta=d>0?Math.PI:0, sp=2;
+    /* ver.3.30：こちらへ向かってきて張り付こうとするタコを、張り付く前に穴からかみつく */
+    if(M.st==="idle"&&!M.leave&&K&&K.scare&&K.mrBite&&K.ph2==="app"&&K.k>.72){ const q=scarePos(K), dist=(M.hx-q.ax)*d;
+      if(dist>S*.8&&dist<S*3.4){ K.scare=0; K.x=q.ax; K.dir=d; K.mr={v:0,hT:.55,colT:1}; K.st="mr"; for(const a of K.arms){ a.lenT=a.L0*.8; a.curlT=3; }
+        M.st="lunge"; M.T=0; M.tm=0; M.inked=0; M.ink2=0; M.coil=0; M.l0=[M.head[0],M.head[1]]; window.__gbMR=true; } }
+    if(M.st==="idle"){ /* 穴から顔をのぞかせて息をする。ときどき少し引っこむ */ const pk=.7+.3*Math.sin(M.age*.23); M.gape+=(breath-M.gape)*Math.min(1,s*6); tgx=rest[0]-d*S*.4*pk+Math.sin(M.age*.7)*S*.05; tgy=rest[1]+Math.sin(M.age*.9)*S*.04; ta+=Math.sin(M.age*.6)*.12; }
+    else if(M.st==="wait"){ M.gape+=(breath-M.gape)*Math.min(1,s*6); const nx=rest[0]+Math.sin(T*.7)*S*.05; tgx=nx-d*S*.4*mrE(1,3,T); tgy=rest[1]+Math.sin(T*.9)*S*.04; ta+=Math.sin(T*.6)*.12;
+      if(K&&K.mr){ const dist=(M.hx-K.x)*d; if(dist<S*4.6){ M.st="stalk"; M.tm=0; K.mr.v=.32; } } }
+    else if(M.st==="stalk"){ M.gape+=(.1-M.gape)*Math.min(1,s*4); const k=mrE(0,2.2,M.tm); tgx=rest[0]-d*S*(.4+1.0*k); tgy=rest[1]-S*.15*k; ta=(d>0?Math.PI:0)-d*.12*k;
+      if(K&&K.mr&&((M.hx-K.x)*d<S*3.1||M.tm>5)){ M.st="lunge"; M.tm=0; M.l0=[M.head[0],M.head[1]]; K.mr.v=0; } }
+    else if((M.st==="lunge"||M.st==="fight"||M.st==="stalk")&&!(K&&K.mr)){ M.st="after"; M.tm=3; }
+    else if(M.st==="lunge"){ const bx=K.x+d*K.S*.15, by=tkG(K.x)-K.S*.5, u=Math.min(1,M.tm/.22), e=1-Math.pow(1-u,2.4);
+      M.head[0]=M.l0[0]+(bx+d*S*.55-M.l0[0])*e; M.head[1]=M.l0[1]+(by-M.l0[1])*e; ta=Math.atan2(by-M.l0[1],bx-M.l0[0]); M.ha=ta; M.gape=u<.75?Math.min(.95,u*2.2):.95*(1-(u-.75)/.25)*.7+.2;
+      if(u>=1){ M.st="fight"; M.tm=0; M.bx=K.x; for(const a of K.arms){ a.lenT=a.L0*(.55+Math.random()*.5); a.curlT=2.5+Math.random()*2.5; } K.mr.hT=.62; K.mr.colT=1; }
+      return mrTako(s); }
+    else if(M.st==="fight"){ /* 頭を左右に振り、体をねじって回る（引きちぎる）。タコは墨を吐き、足を巻きつけて暴れる */
+      const sh=Math.sin(M.tm*13)*.22*(1-mrE(4.5,5.5,M.tm)), k=mrE(0,.6,M.tm);
+      M.gape+=(.22-M.gape)*Math.min(1,s*8); ta=(d>0?Math.PI:0)-d*(.08+sh);
+      M.roll=6.283*2*mrE(2.6,4.0,M.tm); M.coil=mrE(.4,1.6,M.tm);
+      tgx=K.x+d*(K.S*.15+S*.55)+Math.sin(M.tm*9)*S*.05*(1-k); tgy=tkG(K.x)-K.S*.5-Math.abs(Math.sin(M.tm*13))*S*.08; sp=10;
+      if(!M.inked&&M.tm>.35){ M.inked=1; for(let i=0;i<16;i++){ const a=-Math.PI/2+(Math.random()-.5)*2.4-d*.6; M.ink.push({x:K.x-d*S*.3,y:tkG(K.x)-S*.6,vx:Math.cos(a)*S*(.6+Math.random()*1.6),vy:Math.sin(a)*S*(.5+Math.random()*1.2)-S*.4,r:S*(.25+Math.random()*.3),gr:S*(.5+Math.random()*.8),t:0,life:9+Math.random()*4,ph:Math.random()*6}); } }
+      if(M.tm>1.8&&M.tm<2.2&&!M.ink2){ M.ink2=1; for(let i=0;i<8;i++){ const a=Math.random()*6.283; M.ink.push({x:K.x,y:tkG(K.x)-S*.5,vx:Math.cos(a)*S*.6,vy:Math.sin(a)*S*.5-S*.3,r:S*.3,gr:S*(.4+Math.random()*.5),t:0,life:8+Math.random()*3,ph:Math.random()*6}); } }
+      if(M.tm>6.2){ M.st="drag"; M.tm=0; M.d0=[M.head[0],M.head[1]]; M.tk0=[K.x,0]; } }
+    else if(M.st==="drag"){ /* 穴の中へ引きずりこむ：ぐいっ、ぐいっと数回に分けて */
+      const pulls=mrE(0,.8,M.tm)*.35+mrE(1.3,2.1,M.tm)*.35+mrE(2.7,3.8,M.tm)*.3, e=pulls;
+      const ex=M.hx+d*S*.6, ey=M.hy; M.head[0]=M.d0[0]+(ex-M.d0[0])*e; M.head[1]=M.d0[1]+(ey-M.d0[1])*e+Math.sin(M.tm*11)*S*.03*(1-e); ta=(d>0?Math.PI:0)-d*.05; M.ha=ta;
+      M.gape+=(.2-M.gape)*Math.min(1,s*6); M.roll=0; M.coil=1-mrE(1.0,3.0,M.tm);
+      if(M.tm>4.6){ M.st="after"; M.tm=0; if(TK&&TK.mr) TK=null; M.head=[M.hx+d*S*1.2,M.hy]; }
+      return mrTako(s); }
+    else if(M.st==="after"){ /* しばらくして、また穴から顔をのぞかせて息をする */
+      const k=mrE(2.5,6,M.tm); tgx=M.hx+d*S*1.2-d*S*1.5*k; tgy=M.hy; M.gape+=(breath*k-M.gape)*Math.min(1,s*5); if(M.tm>7&&!M.ink.length){ M.st="idle"; window.__gbMR=false; } }
+    if(M.st!=="drag"&&M.st!=="lunge"){ M.head[0]+=(tgx-M.head[0])*Math.min(1,s*sp); M.head[1]+=(tgy-M.head[1])*Math.min(1,s*sp); let da=ta-M.ha; while(da>3.14) da-=6.28; while(da<-3.14) da+=6.28; M.ha+=da*Math.min(1,s*sp*1.5); }
+    mrTako(s);
+    for(const p of M.ink){ p.t+=s; const f=Math.exp(-p.t*1.1); p.x+=p.vx*f*s+Math.sin(p.t*.5+p.ph)*S*.05*s; p.y+=p.vy*f*s-S*.06*s; }
+    M.ink=M.ink.filter(p=>p.t<p.life);
+  }
+  /* タコ：かまれてからは、ウツボの口にくわえられたまま。体ごと持ち上げられて振られ、穴へ引きこまれる */
+  function mrTako(s){ const M=MR, K=TK; if(!K||!K.mr) return; const S=M.S, d=M.d;
+    if(M.st==="fight"||M.st==="drag"||(M.st==="lunge"&&M.tm>.18)){ K.mr.v=0;
+      const ax=Math.cos(M.ha), ay=Math.sin(M.ha), jx=M.head[0]+ax*(-S*.35), jy=M.head[1]+ay*(-S*.35);   // 口の奥のあたり
+      const cx0=K.x, cy0=tkG(K.x)-K.S*.45, kb=M.st==="lunge"?mrE(0,1,M.tm/.22):M.st==="fight"?1:1, rot=-d*(.8*kb+(M.st==="drag"?.65*mrE(0,1.2,M.tm):0))+(M.st==="fight"?Math.sin(M.tm*13)*.15:0);   /* ver.3.30：かまれた側と反対へ頭が大きく傾く（右からかまれたら左へ） */
+      const dx=jx-d*K.S*.45-cx0, dy=jy-cy0, c=Math.cos(rot), sn=Math.sin(rot);
+      K.mxf=[c,sn,-sn,c,cx0+dx-(c*cx0-sn*cy0),cy0+dy-(sn*cx0+c*cy0)];
+      K.mr.reach=M.st!=="drag"?1:0; K.yaw=0; for(const a of K.arms){ a.reach=a.k<=2; a.curlT=2.5+2.5*Math.abs(Math.sin(M.T*(1.3+a.k*.4)+a.k)); a.lenT=a.L0*(.55+.4*Math.abs(Math.sin(M.T*(1.7+a.k*.3)+a.k*2))); a.wr+=((M.st==="drag"?.8:.4)-a.wr)*.05; }
+      K.mr.colT=.5+.5*Math.sin(M.T*7);   // 色がめまぐるしく変わる（白くなったり濃くなったり）
+      K.mr.hT=.6; } }
+  function drawRockMr(){ const M=MR; if(!M) return; mrRockMake(M); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=M.a; ctx.drawImage(MRC,0,0); ctx.globalAlpha=1; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  /* 岩の外側と穴の口だけに描く（穴に入った物は見えなくなる） */
+  function mrClip(M,deep){ const p=new Path2D(); p.rect(-50,-50,W+100,H+100); p.addPath(M.rockPath); if(!deep) p.addPath(M.holePath); ctx.clip(p,"evenodd"); }
+  function drawTakoMr(){ const M=MR; if(!TK) return; if(!M||!TK.mr){ drawTako(); return; }
+    ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0); mrClip(M,false);
+    const into=M.st==="drag"?mrE(2.6,4.4,M.tm):0; ctx.globalAlpha=1; drawTako(); ctx.restore();
+    if(into>0){ ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=into*.95; ctx.fillStyle="#040404"; ctx.fill(M.holePath); ctx.restore(); } }
+  const S2=M=>M.S;
+  /* ウツボの体：太い筒。黄色がかった茶色に、こげ茶の不規則なまだら（網目のように残る明るい地）。背びれは頭のうしろから続き、ふちが白い。月の光は上から */
+  const MR_BASE=[158,124,66], MR_DARK="rgba(62,40,18,", MR_BEL=[218,200,146];
+  function drawMoray(){ const M=MR; if(!M) return; const S=M.S, d=M.d, P=mrBody(M), n=P.length, cr=Math.cos(M.roll), sg=cr>=0?1:-1, vr=Math.max(.35,Math.abs(cr)), bk=Math.max(0,-cr);
+    ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=M.a; mrClip(M,false);
+    const Nn=[], Wd=[]; for(let i=0;i<n;i++){ const a=P[Math.max(0,i-1)], b=P[Math.min(n-1,i+1)]; let tx=b[0]-a[0], ty=b[1]-a[1]; const l=Math.hypot(tx,ty)||1; let nx=-ty/l, ny=tx/l; if(ny>0){ nx=-nx; ny=-ny; } Nn.push([nx,ny]); Wd.push(S*(.43-.05*i/n)); }   // Nn：画面の上側
+    const off=(i,k)=>[P[i][0]+Nn[i][0]*Wd[i]*k,P[i][1]+Nn[i][1]*Wd[i]*k];
+    const line=(k,w,c)=>{ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.beginPath(); for(let i=0;i<n;i++){ const q=off(i,k); ctx[i?"lineTo":"moveTo"](q[0],q[1]); } ctx.stroke(); };
+    mrCoils(M,P,Nn,Wd,false);
+    /* 背びれ（回ると下側へ） */
+    const fs=sg; ctx.fillStyle="rgba(128,98,52,.95)"; ctx.beginPath(); for(let i=0;i<n;i++){ const q=off(i,fs*.96); ctx[i?"lineTo":"moveTo"](q[0],q[1]); } for(let i=n-1;i>=0;i--){ const q=off(i,fs*(.96+.5*vr+.05*Math.sin(i*1.1+M.T*5))); ctx.lineTo(q[0],q[1]); } ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="rgba(236,228,196,.8)"; ctx.lineWidth=S*.04; ctx.beginPath(); for(let i=0;i<n;i++){ const q=off(i,fs*(.96+.3*vr+.04*Math.sin(i*1.1+M.T*5))); ctx[i?"lineTo":"moveTo"](q[0],q[1]); } ctx.stroke();
+    /* 胴 */
+    const body=new Path2D(); { let q=off(0,1); body.moveTo(q[0],q[1]); for(let i=1;i<n;i++){ q=off(i,1); body.lineTo(q[0],q[1]); } for(let i=n-1;i>=0;i--){ q=off(i,-1); body.lineTo(q[0],q[1]); } body.closePath(); }
+    ctx.fillStyle=`rgb(${MR_BASE})`; ctx.fill(body);
+    ctx.save(); ctx.clip(body);
+    let acc=0; const al=[0]; for(let i=1;i<n;i++){ acc+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); al.push(acc); } const tot=acc;
+    for(const q of M.pat){ const L=q[0]*S*9-((M.ext0??0)); if(L>tot) continue; let i=al.findIndex(v=>v>=tot-L); if(i<0) i=n-1; const c=P[i], r=S*q[2]*.32, o=q[1]*Wd[i]*.95*sg;
+      ctx.fillStyle=MR_DARK+((.75+.2*q[3])*(1-bk*.8))+")"; ctx.beginPath(); ctx.ellipse(c[0]+Nn[i][0]*o,c[1]+Nn[i][1]*o,r*(1.1+q[3]),r*(.8+q[3]*.6),q[3]*3+i*.2,0,6.283); ctx.fill(); }
+    if(bk>.02) line(-sg*.15,S*.62*bk,`rgba(${MR_BEL},${.85*bk})`);   // 回ると明るい腹が見える
+    line(-.8,Wd[0]*.6,"rgba(28,18,8,.55)"); line(.85,Wd[0]*.45,"rgba(28,18,8,.42)"); line(-.45,Wd[0]*.35,"rgba(28,18,8,.18)");   // 筒のかげ
+    line(.4,Wd[0]*.4,"rgba(255,240,205,.2)"); line(.48,Wd[0]*.12,"rgba(255,245,215,.25)");   // 上からの光
+    const hg=ctx.createRadialGradient(M.hx,M.hy,S*.15,M.hx,M.hy,S*1.0); hg.addColorStop(0,"rgba(0,0,0,.92)"); hg.addColorStop(.5,"rgba(0,0,0,.45)"); hg.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=hg; ctx.fillRect(M.hx-S*2,M.hy-S*2,S*4,S*4);   // 穴に近いほど暗い
+    ctx.restore();
+    ctx.strokeStyle="rgba(40,26,12,.55)"; ctx.lineWidth=S*.025; ctx.stroke(body);
+    mrHead(M,sg,vr,cr);
+    mrCoils(M,P,Nn,Wd,true);
+    ctx.restore();
+    /* 墨：ふわっと広がり、ゆっくり薄くなる */
+    if(M.ink.length){ ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0); for(const p of M.ink){ const k=p.t/p.life, r=p.r+p.gr*(1-Math.exp(-p.t*.7)), al2=(1-k)*(1-k)*.85*Math.min(1,p.t*6);
+      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r); g.addColorStop(0,`rgba(14,10,14,${al2})`); g.addColorStop(.55,`rgba(18,14,18,${al2*.6})`); g.addColorStop(1,"rgba(20,16,20,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,6.283); ctx.fill(); } ctx.restore(); } }
+  /* タコの抵抗：足を何本もウツボの首〜胴にぐるぐる巻きつけて締め上げる（体の向こうへ回る所は胴に隠れる）。ウツボが回ると巻いた足も一緒に回る */
+  function mrCoils(M,P,Nn,Wd,front){ const K=TK; if(!K||!K.mr||!(M.coil>0)) return; const S=M.S, n=P.length, k=K.col||0;
+    const skin=tkMix([150,72,50],[96,36,26],k), hi=tkMix([196,112,84],[140,58,40],k);
+    const ax=Math.cos(M.ha), ay=Math.sin(M.ha), A=[M.head[0]-ax*S*.5-Nn[n-1][0]*S*.15, M.head[1]-ay*S*.5-Nn[n-1][1]*S*.15];
+    const arms=[[0,.75,.26,0,0],[2.6,.6,.2,.35,.06],[4.6,.8,.22,.6,.14],[1.3,.5,.14,.8,.02]];   /* ver.3.30：巻きつく足は首のまわりに短く（長すぎた） */
+    for(const [ph0,turns,len,dl,u0] of arms){ const c=Math.max(0,Math.min(1,(M.coil-dl*.3)/(1-dl*.3))); if(c<=0) continue; const span=(n-2)*len*c, m=34, pts=[];
+      for(let j=0;j<=m;j++){ const u=j/m, fi=n-1.5-(u0*(n-2))*c-u*span, i0=Math.max(0,Math.floor(fi)), i1=Math.min(n-1,i0+1), f=fi-i0;
+        const cx=P[i0][0]+(P[i1][0]-P[i0][0])*f, cy=P[i0][1]+(P[i1][1]-P[i0][1])*f, nx=Nn[i0][0], ny=Nn[i0][1], w=Wd[i0]*1.02+S*.04;
+        const phi=u*turns*6.283+ph0+M.roll+Math.sin(M.T*3+ph0)*.25+Math.sin(u*9+ph0)*.35, cz=Math.sin(phi), r=w*(1+.12*Math.sin(u*7+ph0*2))*Math.cos(phi);
+        pts.push([cx+nx*r, cy+ny*r, cz, K.S*(.28-.18*u)*(.85+.15*cz)]); }
+      /* つけ根（タコの体）から巻き始めまで */
+      if(front){ const p0=pts[0]; ctx.strokeStyle=skin; ctx.lineCap="round"; ctx.lineWidth=K.S*.3; ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.quadraticCurveTo((A[0]+p0[0])/2+Math.sin(M.T*4+ph0)*S*.15,(A[1]+p0[1])/2-S*.2,p0[0],p0[1]); ctx.stroke(); }
+      for(let j=0;j<m;j++){ const a=pts[j], b=pts[j+1], z=(a[2]+b[2])/2; if((z>=0)!==front) continue;
+        ctx.strokeStyle=front?skin:"rgb(70,32,24)"; ctx.lineCap="round"; ctx.lineWidth=a[3]; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+        if(front&&z>.25){ ctx.strokeStyle=hi; ctx.lineWidth=a[3]*.35; ctx.beginPath(); ctx.moveTo(a[0],a[1]-a[3]*.18); ctx.lineTo(b[0],b[1]-a[3]*.18); ctx.stroke();
+          if(j%2===0){ const dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1, sx=-dy/l, sy=dx/l, sd=(a[1]>b[1]?1:-1); ctx.fillStyle="#f0d6c4"; ctx.beginPath(); ctx.arc(a[0]+sx*a[3]*.38*sd,a[1]+sy*a[3]*.38*sd,a[3]*.2,0,6.283); ctx.fill(); } } }   // 吸盤（ウツボに吸いつく側にのぞく）
+      const e=pts[m]; if(front&&e[2]>=0){ ctx.strokeStyle=skin; ctx.lineWidth=e[3]*.8; ctx.beginPath(); ctx.moveTo(e[0],e[1]); ctx.quadraticCurveTo(e[0]+Math.sin(M.T*5+ph0)*S*.2,e[1]+S*.1,e[0]+Math.cos(M.T*4+ph0)*S*.25,e[1]+S*.2); ctx.stroke(); }   // 足先はうねる
+    } }
+  /* 頭：鼻先はとがり、目のうしろから首が盛り上がる。口は目のうしろまで裂け、針のような歯が並ぶ（前の歯ほど長い）。小さな目、鼻先に管のような鼻 */
+  function mrHead(M,sg,vr,cr){ const S=M.S, hl=S*1.1, ax=Math.cos(M.ha), ay=Math.sin(M.ha); let nx=-ay, ny=ax; if(ny>0){ nx=-nx; ny=-ny; }
+    ctx.save(); ctx.transform(ax,ay,nx*sg*vr,ny*sg*vr,M.head[0],M.head[1]);
+    const g=M.gape*1.05, hU=-hl*.64, hV=-S*.03, base=`rgb(${MR_BASE})`;
+    const top=[[S*.02,S*.02],[-hl*.15,S*.13],[-hl*.45,S*.26],[-hl*.8,S*.37],[-hl*1.12,S*.48],[-hl*1.45,S*.45],[-hl*1.7,S*.42]];
+    const curve=(c,pts)=>{ c.lineTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length-1;i++) c.quadraticCurveTo(pts[i][0],pts[i][1],(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2); const e=pts[pts.length-1]; c.lineTo(e[0],e[1]); };
+    const jl=-hU+S*.05, jawTip=[jl,S*.02+(-hV)*0];
+    /* 口の中（赤黒く、奥は暗い） */
+    if(g>.03){ const ex=Math.cos(-g)*jl, ey=Math.sin(-g)*jl; const mg=ctx.createLinearGradient(0,0,hU,hV); mg.addColorStop(0,"#7a2a26"); mg.addColorStop(1,"#1a0606"); ctx.fillStyle=mg; ctx.beginPath(); ctx.moveTo(S*.02,S*.0); ctx.lineTo(hU,hV); ctx.lineTo(hU+ex,hV+ey); ctx.closePath(); ctx.fill(); }
+    /* 頭とのど（下あごより後ろ） */
+    const hp=new Path2D(); hp.moveTo(S*.02,S*.0); curve(hp,top); hp.lineTo(-hl*1.7,-S*.4); hp.quadraticCurveTo(-hl*1.2,-S*.42,-hl*.86,-S*.32); hp.lineTo(hU,hV); hp.closePath();
+    ctx.fillStyle=base; ctx.fill(hp);
+    /* 下あご（つけ根で下へ回る） */
+    ctx.save(); ctx.translate(hU,hV); ctx.rotate(-g);
+    const jp=new Path2D(); jp.moveTo(-S*.04,S*.02); jp.lineTo(jl,S*.035); jp.quadraticCurveTo(jl+S*.03,-S*.03,jl-S*.06,-S*.09); jp.quadraticCurveTo(jl*.55,-S*.2,-S*.05,-S*.3); jp.quadraticCurveTo(-S*.22,-S*.25,-S*.22,-S*.1); jp.closePath();
+    ctx.fillStyle=base; ctx.fill(jp);
+    ctx.save(); ctx.clip(jp); ctx.fillStyle=MR_DARK+".7)"; for(let k=0;k<5;k++){ ctx.beginPath(); ctx.ellipse(jl*(.15+k*.18),-S*(.12+.05*(k%2)),S*.07,S*.045,k,0,6.283); ctx.fill(); } const jg=ctx.createLinearGradient(0,0,0,-S*.3); jg.addColorStop(0,"rgba(255,240,205,.0)"); jg.addColorStop(1,"rgba(20,12,4,.35)"); ctx.fillStyle=jg; ctx.fill(jp); ctx.restore();
+    ctx.strokeStyle="rgba(40,26,12,.6)"; ctx.lineWidth=S*.02; ctx.stroke(jp);
+    ctx.fillStyle="rgba(240,234,214,.97)"; for(let k=0;k<8;k++){ const u=jl*(.1+k*.11), h=S*(k>=6?.13:.06+.01*k); ctx.beginPath(); ctx.moveTo(u-S*.022,S*.025); ctx.quadraticCurveTo(u-S*.004,S*.025+h*.7,u+S*.012,S*.025+h); ctx.lineTo(u+S*.022,S*.025); ctx.closePath(); ctx.fill(); }   // 下の歯（前ほど長く、少し内側へ曲がる）
+    ctx.restore();
+    /* 上の歯 */
+    ctx.fillStyle="rgba(244,238,218,.97)"; for(let k=0;k<10;k++){ const t=k/9, u=-hl*.03+(hU+hl*.08)*t, v=hV*t, h=S*(k<2?.15:k<4?.09:.06); ctx.beginPath(); ctx.moveTo(u-S*.02,v); ctx.quadraticCurveTo(u-S*.002,v-h*.7,u-S*.016,v-h); ctx.lineTo(u+S*.02,v); ctx.closePath(); ctx.fill(); }
+    /* 頭の模様とかげ */
+    ctx.save(); ctx.clip(hp);
+    for(let k=0;k<16;k++){ const u=-hl*(.3+((k*37)%100)/100*1.4), v=S*(((k*53)%100)/100*.85-.4), r=S*(.05+((k*17)%10)/10*.09); ctx.fillStyle=MR_DARK+".75)"; ctx.beginPath(); ctx.ellipse(u,v,r*1.4,r,k,0,6.283); ctx.fill(); }
+    const sh=ctx.createLinearGradient(0,S*.5,0,-S*.42); sh.addColorStop(0,"rgba(255,242,210,.18)"); sh.addColorStop(.45,"rgba(255,242,210,0)"); sh.addColorStop(1,"rgba(20,12,4,.4)"); ctx.fillStyle=sh; ctx.fillRect(-hl*2,-S,hl*2.2,S*2);
+    ctx.restore();
+    ctx.strokeStyle="rgba(40,26,12,.55)"; ctx.lineWidth=S*.02; ctx.stroke(hp);
+    ctx.strokeStyle="rgba(40,26,12,.7)"; ctx.lineWidth=S*.025; ctx.beginPath(); ctx.moveTo(S*.02,0); ctx.lineTo(hU,hV); ctx.stroke();   // 口の線
+    /* えらの穴（小さく丸い、黒っぽい） */
+    ctx.fillStyle="rgba(22,12,6,.9)"; ctx.beginPath(); ctx.ellipse(-hl*1.38,-S*.1,S*.055,S*.04,.3,0,6.283); ctx.fill();
+    /* 鼻：鼻先の管と、目の上の小さな穴 */
+    ctx.strokeStyle=base; ctx.lineWidth=S*.05; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo(-hl*.07,S*.09); ctx.lineTo(-S*.0,S*.17); ctx.stroke(); ctx.strokeStyle="rgba(40,26,12,.6)"; ctx.lineWidth=S*.012; ctx.stroke(); ctx.lineCap="butt";
+    ctx.fillStyle="rgba(22,12,6,.85)"; ctx.beginPath(); ctx.arc(-hl*.3,S*.21,S*.022,0,6.283); ctx.fill();
+    /* 目：小さめ。こはく色の虹彩に黒いひとみ、上にうっすら影 */
+    if(cr>-.3){ const ex=-hl*.42, ey=S*.16, er=S*.08; ctx.fillStyle="#cdb064"; ctx.beginPath(); ctx.arc(ex,ey,er,0,6.283); ctx.fill(); ctx.fillStyle="#080604"; ctx.beginPath(); ctx.arc(ex+er*.08,ey-er*.02,er*.58,0,6.283); ctx.fill(); ctx.fillStyle="rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(ex+er*.32,ey+er*.32,er*.17,0,6.283); ctx.fill(); ctx.strokeStyle="rgba(40,24,10,.85)"; ctx.lineWidth=S*.018; ctx.beginPath(); ctx.arc(ex,ey,er,0,6.283); ctx.stroke(); }
+    ctx.restore(); }
   /* ver.3.4：もう1つの出かた「ドキッ」：左の奥から小さく現れて這いながらゆっくり近づき、少し身を低くして色が濃くなった次の瞬間、
      足を広げて画面いっぱいにこちらへ襲いかかる（足の裏の吸盤・膜・口が見える）→ すぐに引いて消える */
   function startTakoScare(){
-    if(!SB) return; startTako(); if(!TK) return; const T=TK; T.dir=1; T.scare=1; T.yaw=Math.PI/2*.85; T.sp=1; T.ph2="app"; T.k=0; T.vx=W*.5; T.st="crawl";
+    if(!SB) return; startTako(); if(!TK) return; const T=TK; T.dir=1; T.scare=1; T.mir=MR&&MR.d<0?1:0; T.yaw=Math.PI/2*.85; T.sp=1; T.ph2="app"; T.k=0; T.vx=W*.5; T.st="crawl";
   }
   function stepScare(dt){
     const T=TK, S=T.S; T.t+=dt; T.br+=dt*.05; let v=.26, hT=.55, colT=0;
@@ -7935,7 +8163,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     const g2=ctx.createRadialGradient(C.cx,C.cy,0,C.cx,C.cy,C.R*.04); g2.addColorStop(0,"rgba(255,255,255,.95)"); g2.addColorStop(.5,"rgba(230,240,250,.45)"); g2.addColorStop(1,"rgba(255,255,255,0)"); ctx.fillStyle=g2; ctx.beginPath(); ctx.arc(C.cx,C.cy,C.R*.04,0,6.283); ctx.fill();   // 当たった所は細かく砕けて白い
     for(const p of C.sh){ ctx.fillStyle=p.c; ctx.beginPath(); ctx.moveTo(p.x+Math.cos(p.b)*p.s,p.y+Math.sin(p.b)*p.s); ctx.lineTo(p.x+Math.cos(p.b+2.2)*p.s*.6,p.y+Math.sin(p.b+2.2)*p.s*.6); ctx.lineTo(p.x+Math.cos(p.b+4)*p.s*.7,p.y+Math.sin(p.b+4)*p.s*.7); ctx.closePath(); ctx.fill(); }   // 細かい破片
     ctx.restore(); ctx.globalAlpha=1; }
-  function scarePos(T){ const k=T.k, e=Math.pow(k,1.35), sc=.22+.95*e, ax=W*(.08+.36*e), ay=SB.sandY(ax)+SB.hb*(.03+.3*e); return {sc,ax,ay}; }
+  function scarePos(T){ const k=T.k, e=Math.pow(k,1.35), sc=.22+.95*e, ax0=W*(.08+.36*e), ax=T.mir?W-ax0:ax0, ay=SB.sandY(ax)+SB.hb*(.03+.3*e); return {sc,ax,ay}; }   /* ver.3.30：夜の岩が左にある時は、右の奥から来る（T.mir） */
   function drawScare(){   // 画面いっぱいに広がる足（こちら側から見た、足の裏）
     const T=TK; if(!T||!(T.ph2==="lunge"||T.ph2==="hold"||T.ph2==="back")) return;
     const S=T.S, q=scarePos(T), p=T.ph2==="lunge"?Math.min(1,(T.t-T.t0)/13):1, e=p*p*p, bk=T.ph2==="back"?Math.min(1,(T.t-T.t0)/26):0;
@@ -8084,14 +8312,16 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     nextCrab-=dt*16.7; if(nextCrab<=0){ const r=Math.random(), n=r<.55?1:r<.85?2:12+((Math.random()*10)|0); crabGroup(n); nextCrab=25000+Math.random()*20000; }   /* 1匹・2匹・ときどき大群 */
     nextEbi-=dt*16.7; if(nextEbi<=0){ startCrab("ebi"); nextEbi=12000+Math.random()*13000;   /* エビは多めに */ }
     stepCrabs(dt);
-    if(!TK){ nextTako-=dt*16.7; if(nextTako<=0){ if(HS||OSP||ospWait||ospWait) nextTako=8000; else if(SB){ let sc=Math.random()<.5; if(TKh.length>=2&&TKh[0]===TKh[1]) sc=!TKh[0]; TKh.unshift(sc); TKh.length=Math.min(2,TKh.length); if(sc) startTakoScare(); else startTako(); nextTako=140000; } }   /* ver.3.10：カニの狩りと「ドキッ」はくじで決め、同じのが2回続いたら3回目はもう一方に。シュモクザメの群れ（海が暗くなる）とは同時に出さない */   /* 約2分30秒ごと */ } else stepTako(dt);   /* ver.3.4：タコの狩り */
+    if(!TK){ nextTako-=dt*16.7; if(nextTako<=0){ if(HS||OSP||ospWait||ospWait) nextTako=8000; else if(SB&&document.body.classList.contains("zen")&&document.body.classList.contains("fishnight")){ /* ver.3.30：字が消えた夜の海では、タコは「ドキッ」・ウツボに襲われる・張り付く前にウツボにかみつかれる の3つだけ（同じのは続けない） */ let r=(Math.random()*3)|0; if(r===TKn) r=(r+1+((Math.random()*2)|0))%3; TKn=r; if(r===0) startTakoScare(); else if(r===1){ startTakoScare(); if(TK) TK.mrBite=1; } else if(!startMoray()) startTakoScare(); nextTako=140000; } else if(SB){ let sc=Math.random()<.5; if(TKh.length>=2&&TKh[0]===TKh[1]) sc=!TKh[0]; TKh.unshift(sc); TKh.length=Math.min(2,TKh.length); if(sc) startTakoScare(); else startTako(); nextTako=140000; } }   /* ver.3.10：カニの狩りと「ドキッ」はくじで決め、同じのが2回続いたら3回目はもう一方に。シュモクザメの群れ（海が暗くなる）とは同時に出さない */   /* 約2分30秒ごと */ } else stepTako(dt);   /* ver.3.4：タコの狩り */
+    { const zn=document.body.classList.contains("zen")&&document.body.classList.contains("fishnight"); if(zn&&!MR) mkMoray(); if(window.__gbAfterTC){ window.__gbAfterTC=0; if(zn&&!TK) nextTako=Math.min(nextTako,4000); } if(MR){ if(!zn&&!MR.leave){ MR.leave=1; window.__gbMR=false; if(TK&&(TK.mr||TK.mrBite)) TK=null; }   /* 触って字が戻ったら、すぐふだんの背景へ */ stepMoray(dt); } }   /* ver.3.30：岩とウツボ（字が消えた夜の海だけ。岩は消えている間ずっと置く） */
     if(!AN){ nextAna-=dt*16.7; if(nextAna<=0&&SB){ startAna(); nextAna=35000+Math.random()*25000; } } else stepAna(dt);
     /* ver.3.28：ミサゴは字が消えている（スクリーンセーバー）昼の海だけ。消えたらすぐ1回、その後は3分以上あけて。大きな見せ場とは重ねない（出ている物が終わるのを待つ） */
     { const zen=document.body.classList.contains("zen")&&!document.body.classList.contains("fishnight");
       if(zen&&!ospZen){ nextOsp=Math.max(0,180000-(performance.now()-ospLast)); } ospZen=zen;
       if(OSP){ if(!zen) OSP=null; else stepMisago(dt); }
       else if(zen){ nextOsp-=dt*16.7; if(nextOsp<=0){ if(PG||JN||MA||HS||DL||TK||SH||U&&U.peng){ nextOsp=500; ospWait=true; } else { ospWait=false; startMisago(); ospLast=performance.now(); nextOsp=180000; } } }
-      if(!zen) ospWait=false; }
+      if(!zen) ospWait=!!window.__gbNS;   /* ver.3.29：夜のタチウオ・ウツボの間は、ほかの大きな見せ場を始めない */
+      window.__gbBigNow=!!(PG||JN||MA||HS||DL||TK||SH||SQ||U&&U.peng); }
     if(!U){ nextUzu-=dt*16.7; if(nextUzu<=0){ if(PG||DL||OSP||ospWait) nextUzu=8000; else { startUzu(); nextUzu=50000; } } } else stepUzu(dt);   /* ver.3.9：ペンギン・イルカがいる間は渦（ブリ）を出さない */
     const gx=W*.5+Math.cos(t*.6)*W*.4, gy=H*.6+Math.sin(t*.8)*H*.28;
     for(const f of F){
@@ -8279,12 +8509,149 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     cx.restore(); const v=.5+.5*Math.sin(o.ph*2.0-1.57), b=v*v*(3-2*v), ct=Math.cos(tilt), st=Math.sin(tilt), gx=x+d*lx*ct-ly*st, gy=y+d*lx*st+ly*ct;   /* ver.2.51：提灯は約3秒でゆっくり点いたり消えたりする */
     if(b>.01){ glow(gx,gy,s*1.6,"230,255,170",.9*b); glow(gx,gy,s*.35,"255,255,225",b); }
     return d>0?x<XRn(o.z,100):x>XLn(o.z,100); }
+  /* ver.3.29：タチウオの群れの狩り（字が消えた夜の魚偏だけ）。
+     夜、深い所から群れが上がってきて、頭を上にした「立ち泳ぎ」で並ぶ。背びれを波打たせてその場にとどまり、ゆっくり体の向きを変えるたびに銀の体が月の光でギラッと光る。
+     上をキビナゴの群れが通ると、1匹ずつ体をS字にして下から一気に突き上げ、牙の並んだ口でくわえる（ときどき空振り）。くわえた小魚は暴れ、少しして頭から呑み込む。鱗が舞う。 */
+  let TC=null, tcZen=false, tcLast=-1e9, nextTC=0, nzMr=false, nzTurn=Math.random()<.5?0:1;   /* 夜の見せ場：タチウオとウツボを交代で */ const TCN=48, TCH=.14;
+  const tcSm=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); };
+  const tcWY=(z,f)=>H/2+(H*f-H/2)/S3(z), tcWX=(z,f)=>W/2+(W*f-W/2)/S3(z);
+  function tcDep(s){ return s<TCH?Math.pow(s/TCH,.85):s<.5?1:Math.pow(1-(s-.5)/.5,1.25)*.97+.03; }
+  function startTachi(){
+    const n=11+(R()*3|0), fish=[];
+    for(let i=0;i<n;i++){ const z=i===0?-40:220+R()*900, L=190+R()*60, fx=.12+((i*.618+R()*.25)%1)*.76, hy=tcWY(z,.5+R()*.2), hx=tcWX(z,fx);
+      const f={ i, z, L, D:L*.068, hx, hy, x:hx, y:hy+L*1.4, a:-1.57+(R()-.5)*.3, phi:R()*6.28, vphi:(R()<.5?-1:1)*(.12+R()*.2), ph:R()*6.28, st:"rise", tm:0, ha:[], gape:0, wav:.012, held:null, sw:0, del:R()*2.2, pts:[] };
+      for(let k=0;k<TCN;k++) f.pts.push([f.x,f.y+k*L/(TCN-1)]); fish.push(f); }
+    fish.sort((a,b)=>b.z-a.z);
+    const dir=R()<.5?1:-1, sz=260+R()*100, prey=[];
+    for(let i=0;i<70;i++){ const r=Math.cbrt(R()), th=R()*6.28, ph2=Math.acos(2*R()-1);
+      prey.push({ ox:r*Math.sin(ph2)*Math.cos(th)*125, oy:r*Math.cos(ph2)*55, sh:.55+R()*.45, dz:r*Math.sin(ph2)*Math.sin(th)*110, vx:0, vy:0, ph:R()*6.28, s:20+R()*5, gone:false, flee:0, ang:0 }); }
+    TC={ T:0, fish, dir, sz, cx:dir>0?XLn(sz,60):XRn(sz,60), cy:tcWY(sz,.34), prey, nextStrike:6, strikes:0, flakes:[], dark:0 };
+    tcLast=clk; window.__gbNS=true; }
+  window._gbTachi=()=>{ startTachi(); }; window._gbTC=()=>TC;   // 見本の確認用
+  function tcPreyPos(p){ return [TC.cx+p.ox, TC.cy+p.oy, TC.sz+p.dz]; }
+  function stepTachi(dt){ dt=Math.max(0,dt); const o=TC; o.T+=dt; const T=o.T;
+    o.dark=Math.min(1,T/3)*(1-tcSm(29,33,T));
+    /* キビナゴの群れ：ゆっくり横切る。襲われるとはじけるように逃げ、また集まる */
+    if(T>3.5) o.cx+=o.dir*(25+o.strikes*1.5)*dt; o.cy+=Math.sin(T*.7)*4*dt;
+    for(const p of o.prey){ if(p.gone||p.held) continue; p.ph+=dt*(9+p.flee*14); p.vx+=(-p.vx*1.6)*dt; p.vy+=(-p.vy*1.6)*dt; p.ox+=p.vx*dt+Math.sin(T*.9+p.ph*.1)*6*dt; p.oy+=p.vy*dt+Math.cos(T*1.1+p.ph*.07)*3*dt; p.flee=Math.max(0,p.flee-dt*.9);
+      p.ox+=(-p.ox*.06)*dt; p.oy+=(-p.oy*.08)*dt; p.ang+=((Math.atan2(p.vy*.6,o.dir*40+p.vx))-p.ang)*Math.min(1,dt*6); }
+    /* 狩り：群れが上に来たら、下にいるタチウオが1匹ずつ突き上げる */
+    const ins=o.cx>W*.05&&o.cx<W*.95;
+    if(ins&&T>o.nextStrike&&T<25){ const cand=o.fish.filter(f=>f.st==="hover"&&Math.abs(f.z-o.sz)<800);
+      if(cand.length){ const f=cand[R()*cand.length|0]; let best=null,bd=1e9; for(const p of o.prey){ if(p.gone||p.held) continue; const [px,py,pz]=tcPreyPos(p), d=Math.hypot(px-f.x,(py-f.y)*.7,(pz-f.z)*.8); if(d<bd&&py<f.y){ bd=d; best=p; } }
+        if(best&&bd<f.L*4.2){ f.st="aim"; f.tm=0; f.tgt=best; f.miss=(o.strikes%4===2); best.tgt=f; o.strikes++; o.nextStrike=T+1.2+R()*1.2; } } }
+    for(const f of o.fish){ f.ph+=dt; f.tm+=dt; f.phi+=f.vphi*dt+Math.sin(f.ph*.8)*.15*dt; const L=f.L;
+      let ta=-1.57+Math.sin(f.ph*.45+f.i)*.1, sp=2.2, wv=.012;
+      if(f.st==="rise"){ if(T>f.del){ const k=tcSm(0,4.5,T-f.del); f.y=f.hy+L*1.4*(1-k); f.x=f.hx+Math.sin(f.ph*.5)*4; if(k>=1){ f.st="hover"; } } else f.y=f.hy+L*1.4; }
+      else if(f.st==="hover"){ f.x+=(f.hx+Math.sin(f.ph*.31+f.i)*10-f.x)*Math.min(1,dt*.8); f.y+=(f.hy+Math.sin(f.ph*.4+f.i*2)*6-f.y)*Math.min(1,dt*.8); if(T>27) f.st="sink"; }
+      else if(f.st==="aim"){ const p=f.tgt, [px,py,pz]=tcPreyPos(p); ta=Math.atan2(py-f.y,px-f.x); sp=4; wv=.03;
+        f.y+=dt*L*.12; if(f.tm>.45){ f.st="lunge"; f.tm=0; f.lx=f.x; f.ly=f.y; f.lz=f.z; } }
+      else if(f.st==="lunge"){ const p=f.tgt, [px,py,pz]=tcPreyPos(p), u=Math.min(1,f.tm/.32), e=1-Math.pow(1-u,2.2);
+        const ex=px-Math.cos(f.a)*L*.01, ey=py-Math.sin(f.a)*L*.01; f.x=f.lx+(ex-f.lx)*e; f.y=f.ly+(ey-f.ly)*e; f.z=f.lz+(pz-f.lz)*e; ta=Math.atan2(py-f.ly,px-f.lx); sp=14; wv=.07;
+        f.gape=Math.min(1,u*2.2)*(u<.86?1:Math.max(0,1-(u-.86)/.14));
+        if(f.miss&&u>.55&&!p.dodged){ p.dodged=1; p.vx+=(R()<.5?-1:1)*260; p.vy-=160; p.flee=1; }
+        if(u>=1){ f.tm=0; f.gape=0; if(f.miss){ f.st="return"; f.hx=f.x; p.tgt=null; } else { f.st="hold"; f.held=p; p.held=f; p.hph=0; for(let k=0;k<14;k++) o.flakes.push({ x:px, y:py, z:pz, vx:(R()-.5)*60, vy:(R()-.5)*60-10, r:1+R()*1.6, ph:R()*6.28, life:2+R()*1.5 }); }
+          for(const q of o.prey){ if(q===p||q.gone) continue; const [qx,qy,qz]=tcPreyPos(q), dx=qx-px, dy=qy-py, d=Math.hypot(dx,dy,(qz-pz)*.5)||1; if(d<150){ q.vx+=dx/d*(150-d)*2.6; q.vy+=dy/d*(150-d)*2.2; q.flee=1; } } } }
+      else if(f.st==="hold"){ sp=3; wv=.035; const k=tcSm(0,2.2,f.tm); ta=f.a0??(f.a0=f.a); ta=ta+((-1.57)-ta)*k; f.x+=Math.cos(f.a)*L*.05*(1-k)*dt; f.y+=Math.sin(f.a)*L*.05*(1-k)*dt+Math.sin(f.tm*20)*.4; f.sw=tcSm(1.4,2.6,f.tm); if(f.tm>2.8){ f.held.gone=true; f.held=null; f.st="return"; f.hx=f.x; f.tm=0; f.a0=undefined; } }
+      else if(f.st==="return"){ sp=2; wv=.02; f.y+=(f.hy-f.y)*Math.min(1,dt*.6);   /* ver.3.30：斜めに襲っても、降りる時はその場からまっすぐ下へ */ if(f.tm>2.5) f.st=T>27?"sink":"hover"; }
+      else if(f.st==="sink"){ f.y+=dt*L*.18*tcSm(0,2,f.tm); f.z+=dt*60; }
+      if(f.st==="hover"||f.st==="rise"||f.st==="return"||f.st==="sink"){ /* 立ち泳ぎ：体の向きをゆっくり変える */ }
+      else { const c=Math.cos(f.phi); f.phi+=((c>=0?Math.round(f.phi/6.283)*6.283:Math.round((f.phi-Math.PI)/6.283)*6.283+Math.PI)-f.phi)*Math.min(1,dt*5); }
+      let da=ta-f.a; while(da>3.14) da-=6.28; while(da<-3.14) da+=6.28; f.a+=da*Math.min(1,dt*sp); f.wav+=(wv-f.wav)*Math.min(1,dt*4);
+      /* 背骨：頭の向きの「少し前の値」を尾へ向かって順に使う（尾は頭の通った向きに遅れてついてくる）＋泳ぐ波 */
+      f.ha.push(T,f.a); while(f.ha.length>4&&f.ha[2]<T-1.6) f.ha.splice(0,2);
+      const P=f.pts, sg=L/(TCN-1), lag=f.st==="lunge"?.5:f.st==="aim"?.7:.9, A=f.wav*7, om=f.st==="lunge"?16:3.2; P[0][0]=f.x; P[0][1]=f.y; let hi=f.ha.length-2;
+      for(let k=1;k<TCN;k++){ const s=k/(TCN-1), tq=T-s*lag; while(hi>0&&f.ha[hi]>tq) hi-=2; let ang=f.ha[hi+1];
+        if(hi+2<f.ha.length&&f.ha[hi]<tq){ const t0=f.ha[hi], t1=f.ha[hi+2], u=(tq-t0)/((t1-t0)||1); let d2=f.ha[hi+3]-ang; while(d2>3.14) d2-=6.28; while(d2<-3.14) d2+=6.28; ang+=d2*u; }
+        ang+=Math.sin(s*7.5-f.ph*om)*A*Math.min(1,s*2.5);
+        P[k][0]=P[k-1][0]-Math.cos(ang)*sg; P[k][1]=P[k-1][1]-Math.sin(ang)*sg; } }
+    for(const q of o.flakes){ q.life-=dt; q.ph+=dt*6; q.vx*=Math.pow(.3,dt); q.vy=q.vy*Math.pow(.3,dt)+18*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; }
+    o.flakes=o.flakes.filter(q=>q.life>0);
+    if(T>34) { TC=null; window.__gbNS=false; nextTC=clk+180; window.__gbAfterTC=1; } }   /* 次のタチウオは3分以上あけて。終わったらすぐタコ（ウツボ）の番 */
+  /* キビナゴ：細長い銀の体に青い帯。月の光で向きによってキラッ */
+  function tcKibi(x,y,s,ang,ph,fl,a,sh0){ cx.save(); cx.translate(x,y); cx.rotate(ang); const w=Math.sin(ph)*(.12+fl*.3);
+    cx.globalAlpha*=a; const b=(sh0||.8)*(.55+.45*Math.max(0,Math.sin(ph*.13+x*.01))), sh=Math.round(110+140*b);
+    cx.fillStyle=`rgb(${sh-40},${sh-20},${sh})`; cx.beginPath(); cx.moveTo(s*.5,0); cx.quadraticCurveTo(s*.3,-s*.1,-s*.2,-s*.07); cx.lineTo(-s*.42,-s*.02+w*s*.15); cx.lineTo(-s*.42,s*.02+w*s*.15); cx.lineTo(-s*.2,s*.07); cx.quadraticCurveTo(s*.3,s*.1,s*.5,0); cx.fill();
+    cx.beginPath(); cx.moveTo(-s*.4,w*s*.15); cx.lineTo(-s*.58,-s*.11+w*s*.3); cx.lineTo(-s*.5,w*s*.18); cx.lineTo(-s*.58,s*.11+w*s*.3); cx.closePath(); cx.fill();
+    cx.strokeStyle="rgba(80,150,230,.85)"; cx.lineWidth=s*.035; cx.beginPath(); cx.moveTo(s*.38,-s*.005); cx.lineTo(-s*.34,w*s*.1); cx.stroke();
+    cx.fillStyle="#111"; cx.beginPath(); cx.arc(s*.4,-s*.015,s*.032,0,6.283); cx.fill(); cx.restore(); }
+  function drawTachiFish(f,T){ const P=f.pts, L=f.L, D=f.D, c=Math.cos(f.phi), sg=c>=0?1:-1, vis=Math.max(Math.abs(c),.14), a0=Math.min(1,tcSm(0,1.6,T-f.del)*1.2)*(f.st==="sink"?1-tcSm(.5,3,f.tm):1);
+    if(a0<=.01) return; cx.save(); wz(f.z); cx.globalAlpha*=a0;
+    const Q=P, N=new Array(TCN);
+    for(let k=0;k<TCN;k++){ const q=P[Math.min(TCN-1,k+1)], r=P[Math.max(0,k-1)]; let tx=r[0]-q[0], ty=r[1]-q[1]; const tl=Math.hypot(tx,ty)||1; N[k]=[-ty/tl*sg,tx/tl*sg]; }
+    const fog=1-Math.min(.55,Math.max(0,(f.z-100)/1700)), MS=.5*TCH, MV=.02;   /* MS：口の角（あごのつけ根）の位置、MV：そこでの口の線の深さ */
+    const half=(k)=>D*tcDep(k/(TCN-1))*.5*vis;
+    /* 背びれ：えらぶたのすぐうしろから尾の近くまで続く、すき通った低く長いひれ。細かい波が頭から尾へ流れる */
+    const fin=[]; for(let k=Math.round(TCH*(TCN-1));k<TCN-1;k++){ const s=k/(TCN-1), d=half(k), h=D*.36*(1-.6*s)*(.86+.14*Math.sin(s*70-f.ph*10))*vis*Math.min(1,(s-TCH)*25+.3); fin.push([Q[k][0]+N[k][0]*d,Q[k][1]+N[k][1]*d,Q[k][0]+N[k][0]*(d+h),Q[k][1]+N[k][1]*(d+h)]); }
+    cx.fillStyle=`rgba(180,196,212,${.18*fog})`; cx.beginPath(); cx.moveTo(fin[0][0],fin[0][1]); for(const e of fin) cx.lineTo(e[2],e[3]); for(let k=fin.length-1;k>=0;k--) cx.lineTo(fin[k][0],fin[k][1]); cx.closePath(); cx.fill();
+    cx.strokeStyle=`rgba(205,215,228,${.1*fog})`; cx.lineWidth=.35; cx.beginPath(); for(let k=0;k<fin.length-2;k++){ const e=fin[k], e2=fin[k+2]; cx.moveTo(e[0],e[1]); cx.lineTo(e2[2],e2[3]); } cx.stroke();
+    cx.strokeStyle=`rgba(150,165,180,${.35*fog})`; cx.lineWidth=.5; cx.beginPath(); cx.moveTo(fin[0][2],fin[0][3]); for(const e of fin) cx.lineTo(e[2],e[3]); cx.stroke();
+    /* 体：刀のような銀の帯。向きを変えるたびに月の光がギラッと走る */
+    const glint=Math.pow(Math.max(0,Math.cos(f.phi-.5)),6), hd=Q[0], tl=Q[TCN-1];
+    const col=(s)=>{ const band=.5+.5*Math.sin(s*6.5-f.ph*1.3+f.i), b=(.3+.25*Math.abs(c)+.5*glint*band)*fog; return `rgb(${Math.min(255,70+165*b)|0},${Math.min(255,82+160*b)|0},${Math.min(255,104+150*b)|0})`; };
+    const gr=cx.createLinearGradient(hd[0],hd[1],tl[0],tl[1]); for(let k=0;k<=8;k++) gr.addColorStop(k/8,col(k/8)); const hc=col(.04);
+    cx.fillStyle=gr; cx.beginPath();
+    for(let k=0;k<TCN;k++){ const d=half(k); cx[k?"lineTo":"moveTo"](Q[k][0]+N[k][0]*d,Q[k][1]+N[k][1]*d); }
+    for(let k=TCN-1;k>=0;k--){ const s=k/(TCN-1), d=s<MS?D*MV*vis*(s/MS):half(k); cx.lineTo(Q[k][0]-N[k][0]*d,Q[k][1]-N[k][1]*d); }
+    cx.closePath(); cx.fill();
+    /* 背中は少し暗い鉛色、腹側は明るく */
+    cx.strokeStyle=`rgba(64,78,102,${.5*fog})`; cx.lineWidth=Math.max(.5,D*.09*vis); cx.beginPath(); for(let k=2;k<TCN-2;k++){ const d=half(k)-D*.045*vis; cx[k>2?"lineTo":"moveTo"](Q[k][0]+N[k][0]*d,Q[k][1]+N[k][1]*d); } cx.stroke();
+    cx.strokeStyle=`rgba(225,232,242,${(.18+.3*glint)*fog})`; cx.lineWidth=Math.max(.5,D*.12*vis); cx.beginPath(); for(let k=Math.round(TCH*(TCN-1));k<TCN-6;k++){ const d=-half(k)*.55; cx[k>Math.round(TCH*(TCN-1))?"lineTo":"moveTo"](Q[k][0]+N[k][0]*d,Q[k][1]+N[k][1]*d); } cx.stroke();
+    /* 頭（ここからは頭の向きの座標：u＝前へ、v＝背中側） */
+    const hx=Q[0][0], hy=Q[0][1], fx=Math.cos(f.a), fy=Math.sin(f.a), nx=-fy*sg, ny=fx*sg, hl=L*TCH;
+    cx.save(); cx.transform(fx,fy,nx*vis,ny*vis,hx,hy);
+    const g=f.gape*.62, hU=-MS*L, hV=-MV*D, jl=-hU+hl*.05, hp=u=>D*.5*Math.pow(Math.max(0,Math.min(1,-u/hl)),.85);
+    const m=Math.atan2(-hV,-hU), ml=Math.hypot(hU,hV), jl2=ml+hl*.05, ja=m-g;
+    if(g>.02){ cx.fillStyle=`rgba(52,14,24,${.92*fog})`; cx.beginPath(); cx.moveTo(0,0); cx.lineTo(hU,hV); cx.lineTo(hU+Math.cos(ja)*jl2,hV+Math.sin(ja)*jl2); cx.closePath(); cx.fill(); }
+    /* 下あご：上あごより前に突き出す。開くと、つけ根を軸に下へ回る */
+    cx.save(); cx.translate(hU,hV); cx.rotate(-g);
+    cx.fillStyle=hc; cx.beginPath(); cx.moveTo(hl*.02*Math.cos(m),hl*.02*Math.sin(m)-D*.03); cx.lineTo(Math.cos(m)*jl2,Math.sin(m)*jl2);
+    for(let k=0;k<=10;k++){ const u=hl*.04-(hl*.04-hU+hl*.1)*k/10, du=u-hU, dv=-hp(u)*.98-hV; cx.lineTo(du,dv); } cx.closePath(); cx.fill();
+    cx.strokeStyle=`rgba(58,70,92,${.55*fog})`; cx.lineWidth=Math.max(.3,D*.025); cx.stroke();
+    cx.strokeStyle=`rgba(238,242,250,${.85*fog*Math.min(1,f.gape*3)})`; cx.lineCap="round"; cx.lineWidth=Math.max(.3,D*.022); cx.beginPath();
+    for(let k=0;k<7;k++){ const t=.25+k*.1, px=Math.cos(m)*jl2*t, py=Math.sin(m)*jl2*t; cx.moveTo(px,py); cx.lineTo(px-Math.sin(m)*D*.05+Math.cos(m)*D*.01,py+Math.cos(m)*D*.05); } cx.stroke(); cx.restore();
+    /* 上あご：先に鉤のような大きな牙が2本、そのうしろに細い歯 */
+    cx.strokeStyle=`rgba(242,246,252,${.92*fog})`;
+    for(let k=0;k<2;k++){ const u=-hl*(.05+k*.06), v0=hV*(-u/-hU), l=D*(.1-.02*k)*(1+1.1*f.gape); cx.lineWidth=Math.max(.45,D*.035); cx.beginPath(); cx.moveTo(u,v0); cx.quadraticCurveTo(u+D*.02,v0-l*.75,u-D*.05,v0-l); cx.stroke(); }
+    cx.strokeStyle=`rgba(242,246,252,${.9*fog*Math.min(1,f.gape*3)})`; cx.lineWidth=Math.max(.3,D*.02); cx.beginPath(); for(let k=0;k<8;k++){ const u=-hl*.17-k*(-hU-hl*.2)/8, v0=hV*(-u/-hU); cx.moveTo(u,v0); cx.lineTo(u-D*.01,v0-D*.055); } cx.stroke(); cx.lineCap="butt";
+    cx.strokeStyle=`rgba(50,60,80,${.65*fog})`; cx.lineWidth=Math.max(.35,D*.03); cx.beginPath(); cx.moveTo(0,0); cx.lineTo(hU,hV); cx.stroke();   /* 口の線 */
+    /* えらぶた：頭の終わりに、うしろへ張り出す弧 */
+    cx.strokeStyle=`rgba(72,86,110,${.55*fog})`; cx.lineWidth=Math.max(.45,D*.04); cx.beginPath(); cx.moveTo(-hl*.86,hp(-hl*.86)*.85); cx.quadraticCurveTo(-hl*1.04,-D*.05,-hl*.9,-hp(-hl*.9)*.9); cx.stroke();
+    /* 目：大きく、頭の背中寄り。夜の光を返す */
+    const ex=-hl*.47, er=D*.16, ey=hp(ex)-er*1.25; { const eg=cx.createRadialGradient(ex,ey,er*.5,ex,ey,er); eg.addColorStop(0,`rgb(${(150*fog+50)|0},${(140*fog+50)|0},${(95*fog+40)|0})`); eg.addColorStop(1,`rgb(${(110*fog+40)|0},${(118*fog+40)|0},${(120*fog+45)|0})`); cx.fillStyle=eg; } cx.beginPath(); cx.arc(ex,ey,er,0,6.283); cx.fill();
+    cx.fillStyle="#05070a"; cx.beginPath(); cx.arc(ex+er*.06,ey,er*.68,0,6.283); cx.fill();
+    cx.fillStyle=`rgba(255,255,255,${.85*fog})`; cx.beginPath(); cx.arc(ex+er*.28,ey+er*.25,er*.15,0,6.283); cx.fill();
+    cx.strokeStyle=`rgba(55,65,85,${.7*fog})`; cx.lineWidth=Math.max(.35,er*.1); cx.beginPath(); cx.arc(ex,ey,er,0,6.283); cx.stroke();
+    /* 胸びれ：えらぶたのうしろ、体の真ん中より少し下に小さく */
+    cx.fillStyle=`rgba(195,208,222,${.28*fog})`; cx.beginPath(); cx.moveTo(-hl*1.02,-D*.08); cx.quadraticCurveTo(-hl*1.25,-D*.38+Math.sin(f.ph*6)*D*.06,-hl*1.42,-D*.26); cx.quadraticCurveTo(-hl*1.22,-D*.14,-hl*1.02,-D*.08); cx.fill();
+    cx.restore();
+    /* くわえた小魚：はじめは口に横ぐわえで暴れ、やがて頭から呑み込まれる */
+    if(f.held){ const p=f.held, sw=f.sw; p.hph+=.4; const jd=hl*.18+hl*.5*sw, jx=hx-fx*jd-nx*D*.05, jy=hy-fy*jd-ny*D*.05, pa=f.a+Math.PI/2*(1-sw)+Math.sin(p.hph)*.4*(1-sw)+Math.PI*sw;
+      tcKibi(jx,jy,p.s*(1-sw*.6),pa,p.hph*2,1-sw,1-sw*.9); }
+    cx.restore(); }
+  function drawTachi(){ const o=TC, T=o.T; if(o.dark>0){ cx.fillStyle=`rgba(2,6,14,${.38*o.dark})`; cx.fillRect(0,0,W,H); }
+    const items=[]; for(const f of o.fish) items.push([f.z,0,f]); for(const p of o.prey) if(!p.gone&&!p.held) items.push([o.sz+p.dz,1,p]); for(const q of o.flakes) items.push([q.z,2,q]);
+    items.sort((a,b)=>b[0]-a[0]);
+    const pa=tcSm(3,6,T)*(1-tcSm(26,30,T));
+    for(const [z,k,e] of items){
+      if(k===0) drawTachiFish(e,T);
+      else if(k===1){ if(pa<=.01) continue; const [x,y,pz]=tcPreyPos(e); cx.save(); wz(pz); const d=o.dir; tcKibi(x,y,e.s,e.ang,e.ph,e.flee,pa*(1-Math.min(.5,Math.max(0,(pz-100)/1600))),e.sh); cx.restore(); }
+      else { cx.save(); wz(e.z); cx.globalAlpha*=Math.min(1,e.life)*(.5+.5*Math.abs(Math.sin(e.ph))); cx.fillStyle="rgba(225,238,255,1)"; cx.beginPath(); cx.ellipse(e.x,e.y,e.r,e.r*.6*Math.abs(Math.sin(e.ph))+.2,e.ph,0,6.283); cx.fill(); cx.restore(); } } }
   function step(t){ const dt=Math.min(.05,(t-last)/1000); last=t; clk+=dt; if(clk>chk){ chk=clk+20; applyNight(); }
     cx.clearRect(0,0,W,H);
     if(night){ rays(); cx.save(); cx.globalCompositeOperation="lighter"; noct(dt); cx.restore();
       for(const j of jf){ cx.save(); cx.globalCompositeOperation="lighter"; jelly(j,dt); cx.restore(); }
       if(!sq&&clk>nextSq) sq=mkSq(); if(sq){ cx.save(); const keep=squid(sq,dt); cx.restore(); if(!keep){ sq=null; nextSq=clk+15+R()*20; } }
-      if(!ang&&clk>nextAng) ang=mkAng(); if(ang){ cx.save(); const keep=angler(ang,dt); cx.restore(); if(!keep){ ang=null; nextAng=clk+30+R()*30; } } }
+      if(!ang&&clk>nextAng) ang=mkAng(); if(ang){ cx.save(); const keep=angler(ang,dt); cx.restore(); if(!keep){ ang=null; nextAng=clk+30+R()*30; } } 
+    /* ver.3.29：字が消えた夜の海だけ、タチウオの群れの狩り。消えたらすぐ1回、その後は3分以上あけて */
+    { const zen=night&&document.body.classList.contains("zen");
+      if(zen&&!tcZen) nextTC=clk+Math.max(0,180-(clk-tcLast)); tcZen=zen;
+      if(TC){ if(!zen){ TC=null; window.__gbNS=false; } else { stepTachi(dt); if(TC){ cx.save(); drawTachi(); cx.restore(); } } }
+      else if(window.__gbMR){ window.__gbNS=true; nzMr=true; }   /* ウツボは昼の海の canvas で動く。出ている間はほかの見せ場を止めておく */
+      else { if(nzMr){ nzMr=false; tcLast=clk; nextTC=clk+180; window.__gbNS=false; }
+        if(zen&&clk>=nextTC){ if(window.__gbBigNow){ window.__gbNS=true; nextTC=clk+.5; } else { startTachi(); } }
+        else if(!zen) window.__gbNS=false; } }
+  }
     raf=requestAnimationFrame(step); }
   function sync(){ applyNight(); const on=document.body.classList.contains("fishbg")&&!document.hidden;
     if(on&&!running){ if(!nc.length) init(); running=true; chk=clk+20; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(step); }

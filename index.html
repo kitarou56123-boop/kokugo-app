@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.35（2026-12-13）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.36（2026-12-13）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -9812,17 +9812,26 @@ function head(x,y,n,s,rot){ // s: 状態 {lid:0..1, sleep:0..1, swirl:角度, bu
   // 怒りマーク
   const am=s.angry; if(am>0){ g.save(); g.translate(-38,-62*sq+n*14); g.scale(am,am); g.strokeStyle="#d8261c"; g.lineWidth=5; g.lineCap="round";
   for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ g.beginPath(); g.moveTo(a*4,b*13); g.quadraticCurveTo(a*4,b*4,a*13,b*4); g.stroke(); } g.restore(); }
-  // 鉢巻き（必勝）
+  // 鉢巻き（必勝）：アイコンのように太く、頭に巻いた丸みと布の陰、右に大きな結び目と長く垂れる2本のはし（ver.3.36）
   const by=-26*sq+n*22; g.save();
-  g.fillStyle="#fafafa"; g.strokeStyle="#c9c9c9"; g.lineWidth=1;
-  g.beginPath(); g.moveTo(-86,by-4); g.quadraticCurveTo(0,by-16,86,by-4); g.lineTo(86,by+22); g.quadraticCurveTo(0,by+10,-86,by+22); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle="#d63a2a"; g.beginPath(); g.arc(0,by+5,10,0,6.283); g.fill();
-  g.fillStyle=INK; g.font="900 19px serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("必",-44,by+7); g.fillText("勝",44,by+7);
-  // 結び目のはし（右へなびく）
-  const fl=Math.sin(T*2.2)*4;
-  g.fillStyle="#fafafa"; g.strokeStyle="#c9c9c9";
-  g.beginPath(); g.moveTo(80,by); g.lineTo(140,by-26+fl); g.lineTo(148,by-12+fl); g.lineTo(86,by+14); g.closePath(); g.fill(); g.stroke();
-  g.beginPath(); g.moveTo(82,by+8); g.lineTo(136,by+18-fl); g.lineTo(132,by+32-fl); g.lineTo(84,by+20); g.closePath(); g.fill(); g.stroke();
+  const fl=Math.sin(T*2.2)*4, fl2=Math.sin(T*2.2+1.1)*4;
+  // 結び目のはし（頭の後ろから出るので先に描く）
+  const tail=(x0,y0,dx,dy,w,f)=>{ const x1=x0+dx, y1=y0+dy+f; g.beginPath(); g.moveTo(x0,y0-w/2); g.quadraticCurveTo(x0+dx*.5,y0-w/2+dy*.3-f*.6,x1,y1-w*.42); g.lineTo(x1+4,y1+w*.42); g.quadraticCurveTo(x0+dx*.5,y0+w/2+dy*.3-f*.6,x0,y0+w/2); g.closePath();
+    const tg=g.createLinearGradient(0,y0-w/2,0,y0+w/2+dy); tg.addColorStop(0,"#ffffff"); tg.addColorStop(1,"#dcdcdc"); g.fillStyle=tg; g.fill(); g.strokeStyle="#b8b8b8"; g.lineWidth=1.2; g.stroke();
+    g.strokeStyle="rgba(150,150,150,.45)"; g.lineWidth=1; g.beginPath(); g.moveTo(x0+6,y0); g.quadraticCurveTo(x0+dx*.5,y0+dy*.3-f*.6,x1-2,y1); g.stroke(); };
+  tail(92,by-6,74,-30,22,fl); tail(92,by+6,66,30,20,fl2);
+  // 帯（額をぐるりと。上下は丸く反って、上下のふちは陰）
+  g.beginPath(); g.moveTo(-90,by-14); g.quadraticCurveTo(0,by-34,90,by-14); g.lineTo(90,by+20); g.quadraticCurveTo(0,by+4,-90,by+20); g.closePath();
+  const bg=g.createLinearGradient(0,by-30,0,by+20); bg.addColorStop(0,"#e2e2e2"); bg.addColorStop(.25,"#ffffff"); bg.addColorStop(.75,"#fafafa"); bg.addColorStop(1,"#d6d6d6");
+  g.fillStyle=bg; g.fill(); g.strokeStyle="#b5b5b5"; g.lineWidth=1.4; g.stroke();
+  g.strokeStyle="rgba(160,160,160,.35)"; g.lineWidth=1; for(const k of [-.55,.6]){ g.beginPath(); g.moveTo(-84,by+k*16-2); g.quadraticCurveTo(0,by-17+k*16,84,by+k*16-2); g.stroke(); }   // 布のしわ
+  // 結び目
+  g.fillStyle="#f2f2f2"; g.strokeStyle="#b5b5b5"; g.lineWidth=1.3; g.beginPath(); g.ellipse(92,by,13,17,.15,0,6.283); g.fill(); g.stroke();
+  g.strokeStyle="rgba(150,150,150,.5)"; g.beginPath(); g.moveTo(84,by-8); g.quadraticCurveTo(94,by,86,by+10); g.stroke();
+  // 日の丸と「必勝」（太い筆の字）
+  g.fillStyle="#d32f22"; g.beginPath(); g.arc(0,by-6,15,0,6.283); g.fill();
+  g.fillStyle=INK; g.font="900 29px 'Yu Mincho','Hiragino Mincho ProN','Noto Serif JP',serif"; g.textAlign="center"; g.textBaseline="middle";
+  g.save(); g.translate(-48,by-2); g.rotate(.06); g.fillText("必",0,0); g.restore(); g.save(); g.translate(48,by-2); g.rotate(-.06); g.fillText("勝",0,0); g.restore();
   g.restore();
   // まゆ（アイコンと同じ、太くて外のはしが少し下へ曲がる怒り眉。眠いと力が抜けて平らに）
   const ey=26+fy; g.fillStyle=INK;

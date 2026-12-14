@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.45（2026-12-14）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.46（2026-12-14）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -932,7 +932,7 @@ function resetTab(n){ try{
   if(n==="write"){ $("clear")?.click(); if(typeof wordClear==="function") wordClear(); if(typeof window.partsReset==="function") window.partsReset(); }
   else if(n==="read"){ const q=$("q"); if(q&&q.value){ if($("qClear")) $("qClear").click(); else { q.value=""; ev(q); } } }
   else if(n==="cam"){ $("camView").hidden=true; $("selbox").hidden=true; ["camRes","wordInfo"].forEach(i=>{ if($(i)) $(i).innerHTML=""; }); ["cstat","cmeta"].forEach(i=>{ if($(i)) $(i).textContent=""; });
-    try{ if(typeof photo!=="undefined"&&photo){ photo.width=0; photo.height=0; photo=null; } if(typeof photoHi!=="undefined") photoHi=null; }catch(_){}
+    try{ if(typeof photo!=="undefined"&&photo){ photo.width=0; photo.height=0; photo=null; } if(typeof photoHi!=="undefined") photoHi=null; if(typeof hiDrop==="function") hiDrop(); }catch(_){}
     const pc=$("pc"); if(pc){ pc.width=0; pc.height=0; } ["camIn","picIn"].forEach(i=>{ if($(i)) $(i).value=""; }); }
   else if(n==="eng"){ const e=$("eq"); if(e&&e.value){ e.value=""; ev(e); } }
   else if(n==="kot"){ const k=$("kq"); if(k&&k.value){ k.value=""; ev(k); } }
@@ -946,7 +946,8 @@ function clearQ(){ try{ const q=document.getElementById("q"); if(!q||!q.value) r
 let camWarmed=false;
 function camPrewarm(){ if(camWarmed) return; camWarmed=true;
   setTimeout(()=>{ try{ loadKuromoji().catch(()=>{ camWarmed=false; }); }catch(e){ camWarmed=false; }
-    try{ if(typeof loadV5Det==="function") loadV5Det().catch(()=>{}); else if(typeof loadV5==="function") loadV5().catch(()=>{}); }catch(e){} },50); }   // ver.2.0：なぞった所を探す部品も
+    try{ if(typeof loadV5Det==="function") loadV5Det().catch(()=>{}); else if(typeof loadV5==="function") loadV5().catch(()=>{}); }catch(e){}
+    setTimeout(()=>{ try{ if(typeof placeHome==="function") placeHome("長崎").catch(()=>{}); }catch(e){} },1500); },50); }   // ver.3.46：地名の読みの準備も先に（初めてなぞった時に約0.4秒待たされていた）   // ver.2.0：なぞった所を探す部品も
 function showTab(n){
   if(n==="cam") camPrewarm();
   if(n!==curTabN){ resetTab(curTabN); if(n==="read") clearQ(); curTabN=n; }
@@ -1867,6 +1868,20 @@ const camIn=document.getElementById("camIn"), picIn=document.getElementById("pic
 const camView=document.getElementById("camView"), cstat=document.getElementById("cstat"), camRes=document.getElementById("camRes"), wordInfo=document.getElementById("wordInfo");
 const furiBtn=document.getElementById("furiBtn"), hereBtn=document.getElementById("hereBtn");
 let photo=null, photoHi=null, sel=null, camBusy=false;
+/* ver.3.46（待ち時間を減らす）：細かい元の写真は、写真を選んだ直後に裏で1回だけ開いて取っておき、なぞるたびに使い回す
+   （今までは なぞるたびに2回ずつ開き直していた）。90秒なぞらない・別の写真・カメラの画面を出た・アプリを裏へ回した時は捨てる（メモリを使い続けない） */
+let hiP=null, hiOf=null, hiT=null;
+function hiDrop(){ const p=hiP; hiP=null; hiOf=null; clearTimeout(hiT); if(p) p.then(b=>{ try{ if(b&&b.close) b.close(); }catch(e){} }); }
+function hiBitmap(){
+  const ph=photoHi; if(!ph) return Promise.resolve(null);
+  if(hiOf!==ph){ hiDrop(); hiOf=ph;
+    hiP=(async()=>{ const kk=Math.min(1,4096/Math.max(ph.W,ph.H)); const o={imageOrientation:"from-image"};
+      if(kk<1){ o.resizeWidth=Math.round(ph.W*kk); o.resizeHeight=Math.round(ph.H*kk); o.resizeQuality="high"; }
+      return await createImageBitmap(ph.file,o); })().catch(()=>null); }
+  clearTimeout(hiT); hiT=setTimeout(hiDrop,90000);
+  return hiP;
+}
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) hiDrop(); });
 async function loadPhoto(f){
   if(!f) return;
   let src;
@@ -1879,6 +1894,7 @@ async function loadPhoto(f){
   // 文字を読む時用に、元の写真ファイルを覚えておく（細かい写真は読む瞬間だけ作ってすぐ捨てる。保存はしない）
   photoHi=(k<0.87)?{file:f,W:W0,H:H0}:null;
   photoBoxes(true);
+  if(photoHi) setTimeout(()=>hiBitmap(),400); else hiDrop();   // ver.3.46
   if(src.close) src.close();
   pc.width=photo.width; pc.height=photo.height; pc.getContext("2d").drawImage(photo,0,0);
   camPrewarm();
@@ -2011,13 +2027,11 @@ async function traceRead(path){
 // 写真の一部を、細かい元の写真から切り出す（なければ画面の写真から）
 async function cropHi(x,y,w,h,maxSide){
   let src=photo, tmp=null;
-  if(photoHi){ try{ const kk=Math.min(1,4096/Math.max(photoHi.W,photoHi.H)); const o={imageOrientation:"from-image"};
-      if(kk<1){ o.resizeWidth=Math.round(photoHi.W*kk); o.resizeHeight=Math.round(photoHi.H*kk); o.resizeQuality="high"; }
-      tmp=await createImageBitmap(photoHi.file,o); src=tmp; }catch(e){ src=photo; tmp=null; } }
+  if(photoHi){ try{ const b=await hiBitmap(); if(b&&b.width) src=b; }catch(e){ src=photo; } }   // ver.3.46：取っておいた細かい写真
   const f=src.width/photo.width, k=Math.min(f,maxSide/Math.max(w,h));
   const c=document.createElement("canvas"); c.width=Math.max(8,Math.round(w*k)); c.height=Math.max(8,Math.round(h*k));
   const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.imageSmoothingQuality="high";
-  g.drawImage(src,x*f,y*f,w*f,h*f,0,0,c.width,c.height); if(tmp&&tmp.close) tmp.close();
+  try{ g.drawImage(src,x*f,y*f,w*f,h*f,0,0,c.width,c.height); }catch(e){ const f2=1, k2=Math.min(f2,maxSide/Math.max(w,h)); c.width=Math.max(8,Math.round(w*k2)); c.height=Math.max(8,Math.round(h*k2)); g.drawImage(photo,x,y,w,h,0,0,c.width,c.height); return {c,k:k2}; }
   return {c,k};   // k：写真の1ドットが切り出しの何ドットか
 }
 /* ver.3.26：写真を撮ったら、なぞる前に写真全体の「字の場所」を裏で先に探しておく。
@@ -2621,7 +2635,9 @@ function rubyFor(surface,reading){
   return frag;
 }
 const meanCache=new Map();
-async function fetchJSON(u){ const r=await fetch(u); if(!r.ok) throw new Error(r.status); return r.json(); }
+async function fetchJSON(u,ms){   // ver.3.46：電波が悪い時にいつまでも待たないよう、時間を区切る（ms を渡した時だけ）
+  const ac=ms&&typeof AbortController!=="undefined"?new AbortController():null, tm=ac?setTimeout(()=>ac.abort(),ms):0;
+  try{ const r=await fetch(u,ac?{signal:ac.signal}:undefined); if(!r.ok) throw new Error(r.status); return await r.json(); } finally{ if(tm) clearTimeout(tm); } }
 // ウィクショナリーの説明文から、日本語の最初の意味を取り出す
 function pickWiktMeaning(txt,word){
   if(!txt) return "";
@@ -2652,21 +2668,23 @@ async function lookupMeaning(word){
   if(ATEJI.has(word)) return atejiMeaning(word);
   { const ex=EXTRA_WORDS.find(x=>x[0]===word); if(ex) return ex[1].length>1?ex[2]+"（読み："+ex[1].join("・")+"）":ex[2]; }   // ver.1.30：ガリ勉に足した言葉（海狗・孫子の地名など）
   if(meanCache.has(word)) return meanCache.get(word);
-  let m="";
-  try{
-    const j=await fetchJSON("https://ja.wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&origin=*&titles="+encodeURIComponent(word));
-    const pg=Object.values(j.query&&j.query.pages||{})[0];
+  if(meanWait.has(word)) return meanWait.get(word);
+  /* ver.3.46：ウィクショナリーとウィキペディアに同時に聞く（今までは1つ目の返事を待ってから2つ目）。使う順は今までと同じ */
+  const p=(async()=>{
+    const wk=fetchJSON("https://ja.wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&origin=*&titles="+encodeURIComponent(word),6000).catch(()=>null);
+    const wp=fetchJSON("https://ja.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(word),6000).catch(()=>null);
+    let m="", ok=false;
+    const j=await wk; if(j) ok=true;
+    const pg=j&&Object.values(j.query&&j.query.pages||{})[0];
     if(pg && !("missing" in pg)){ grabReading(word,pg.extract||""); m=pickWiktMeaning(pg.extract||"",word); }
-  }catch(e){}
-  if(!m){
-    try{
-      const j=await fetchJSON("https://ja.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(word));
-      if(j && j.type!=="disambiguation" && j.extract){ grabReading(word,j.extract); m=j.extract.split("。")[0]; if(m) m+="。"; m=m.slice(0,140); }
-    }catch(e){}
-  }
-  meanCache.set(word,m);
-  return m;
+    if(!m){ const j2=await wp; if(j2) ok=true;
+      if(j2 && j2.type!=="disambiguation" && j2.extract){ grabReading(word,j2.extract); m=j2.extract.split("。")[0]; if(m) m+="。"; m=m.slice(0,140); } }
+    if(ok||m) meanCache.set(word,m);   // 電波がなくて聞けなかった時は覚えない（あとで聞き直せるように）
+    meanWait.delete(word); return m;
+  })();
+  meanWait.set(word,p); return p;
 }
+const meanWait=new Map();
 // 形の似た漢字（写真の読み取りで取り違えやすい組）
 const LOOKALIKE=["減滅","未末","士土","己已巳","日曰","人入","千干","大犬太","王玉主","本木","休体","微徴","侯候","鳥烏","栗粟","問間同向閣関開閉門","侍待持特","綱網鋼","経径軽","陪倍培","揚場湯陽","低底抵","復複腹","祭際察","侮悔梅海","境鏡","識織職","健建鍵","検険験剣","診珍疹","療寮僚","看着","護穫獲","科料","薬楽","熱熟勢","症証","晴睛清","輸愉諭","院浣","列例","衛衡","失矢","牛午","刃刀","右石","戌戍戊","績積","策築","援緩","析折","状伏","貸貨","祝税","拾捨"];
 const LOOK=new Map();
@@ -3105,8 +3123,9 @@ async function showWordResult(text,info){
   const t2=document.createElement("p"); t2.className="section-t"; t2.textContent="言葉の読みと意味"; wordInfo.appendChild(t2);
   const box=document.createElement("div"); box.className="words"; wordInfo.appendChild(box);
   let shown=0;
-  for(const c of cands.slice(0,8)){
-    const m=await lookupMeaning(c.w);
+  const mPro=cands.slice(0,8).map(c=>lookupMeaning(c.w));   // ver.3.46：8語ぶん全部いっしょに聞き始める（1語ずつ待たない）。出す順は今まで通り
+  for(const [ci,c] of cands.slice(0,8).entries()){
+    const m=await mPro[ci];
     if(myGen!==camGen) return;
     // 「あやしい」と思った字を含む言葉の意味が見つかった時は、正しい言葉なので候補の表示を消す（例：伊右衛門）
     if(m && nearUI.length && nearKeep.some(pp=>c.w.includes(pp))){ nearUI.forEach(e=>e.remove()); nearUI=[]; }
@@ -3955,13 +3974,7 @@ async function runSelectionOCR(){
   const cw=Math.max(1,x1-x0), ch=Math.max(1,y1-y0);
   // 細かい元の写真があれば、読む瞬間だけ開いて切り出し、すぐ捨てる（小さい字の線がつぶれない・メモリを使い続けない）
   let srcImg=photo, tmp=null;
-  if(photoHi){
-    try{
-      const kk=Math.min(1,4096/Math.max(photoHi.W,photoHi.H));
-      const o={imageOrientation:"from-image"}; if(kk<1){ o.resizeWidth=Math.round(photoHi.W*kk); o.resizeHeight=Math.round(photoHi.H*kk); o.resizeQuality="high"; }
-      tmp=await createImageBitmap(photoHi.file,o); srcImg=tmp;
-    }catch(e){ srcImg=photo; tmp=null; }
-  }
+  if(photoHi){ try{ const b=await hiBitmap(); if(b&&b.width) srcImg=b; }catch(e){ srcImg=photo; } }   // ver.3.46：取っておいた細かい写真
   const f=srcImg.width/photo.width;
   const hx=x0*f, hy=y0*f, hw=cw*f, hh=ch*f;
   // 文字の大きさをそろえる：小さく囲んだ時は拡大、大きく囲んだ時は縮小（大きすぎると読むのに時間がかかりすぎる）

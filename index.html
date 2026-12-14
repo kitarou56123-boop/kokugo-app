@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.48（2026-12-15）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.49（2026-12-15）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -1977,7 +1977,7 @@ function isTrace(path){
 photoEl.addEventListener("pointerdown",e=>{
   photoEl.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,vp(e));
   if(ptrs.size===1 && panMode){ const v=vp(e); pan={x:v[0],y:v[1],sl:photoEl.scrollLeft,st:photoEl.scrollTop}; }
-  else if(ptrs.size===1){ prevSel=sel; selStart=imgPt(e); trPath=[selStart]; sel=null; selbox.hidden=true; showLoupe(e,selStart); }
+  else if(ptrs.size===1){ prevSel=sel; selStart=imgPt(e); trPath=[selStart]; sel=null; selbox.hidden=true; showLoupe(e,selStart); fineKick(selStart); }
   else if(ptrs.size===2){
     pan=null; if(selStart){ selStart=null; hideTrace(); sel=prevSel; showSel(); }
     const [a,b]=[...ptrs.values()];
@@ -2049,6 +2049,42 @@ async function preBoxes(rx0,ry0,rx1,ry1){
   const th=inr.map(b=>Math.min(b.x1-b.x0,b.y1-b.y0)*P.k).sort((a,b)=>a-b)[inr.length>>1];
   return th>=22?inr:null;
 }
+/* ver.3.49（小さい字・画数の多い字で遅い）：小さい字は、なぞるたびに その場所を細かく切り出して字の場所を探し直していた（1回 約0.7秒、
+   遅いスマホでは数秒。なぞっている間の先読みでも何回も）。字の大きさに合わせた細かさで、画面に見えている横（縦書きは縦）いっぱいを1回だけ探し、
+   なぞっている間もその後も使い回す（fineCache）。字の大きさがわからない時は今まで通り */
+const fineCache=[];
+async function fineBoxes(rx0,ry0,rx1,ry1,vert,pl,ph){
+  const pid=photoId, m=22/(pc.clientWidth/pc.width);
+  // 線の向きは全部入っていること。直角の向きは、なぞった線のまわり（画面で22点）が入っていれば同じ探した結果を使う（長くなぞると囲む範囲が広がるため）
+  const cov=f=>vert?(f.y0<=ry0+1&&f.y1>=ry1-1&&(pl==null?(f.x0<=rx0+1&&f.x1>=rx1-1):(f.x0<=pl-m&&f.x1>=ph+m))):(f.x0<=rx0+1&&f.x1>=rx1-1&&(pl==null?(f.y0<=ry0+1&&f.y1>=ry1-1):(f.y0<=pl-m&&f.y1>=ph+m)));
+  for(const f of fineCache) if(f.pid===pid&&f.vert===vert&&cov(f)) return f.p.then(b=>b&&b.filter(q=>q.x1>rx0&&q.x0<rx1&&q.y1>ry0&&q.y0<ry1));
+  const pp=photoBoxes(false); const P=pp?await pp:null; if(!P||!P.bx.length) return null;
+  const inr=P.bx.filter(b=>b.x1>rx0&&b.x0<rx1&&b.y1>ry0&&b.y0<ry1); if(!inr.length) return null;
+  const th=inr.map(b=>Math.min(b.x1-b.x0,b.y1-b.y0)).sort((a,b)=>a-b)[inr.length>>1];   // 字の太さ（写真の点）
+  if(!(th>0)) return null;
+  const e=Math.max(0.5,Math.min(4,36/th));   // 字の太さが約36点になる細かさで探す
+  const s=pc.clientWidth/pc.width, vis=(vert?photoEl.clientHeight:photoEl.clientWidth)/s;
+  const W=photo.width,H=photo.height;
+  let x0=rx0,y0=ry0,x1=rx1,y1=ry1;
+  if(vert){ y0=Math.max(0,ry0-vis*0.6); y1=Math.min(H,ry1+vis*0.6); const m=(rx1-rx0)*0.15; x0=Math.max(0,rx0-m); x1=Math.min(W,rx1+m); }
+  else { x0=Math.max(0,rx0-vis*0.6); x1=Math.min(W,rx1+vis*0.6); const m=(ry1-ry0)*0.15; y0=Math.max(0,ry0-m); y1=Math.min(H,ry1+m); }
+  const lim=2.4e6; if((x1-x0)*(y1-y0)*e*e>lim){ const keep=lim/((vert?(x1-x0):(y1-y0))*e*e), mid=vert?(ry0+ry1)/2:(rx0+rx1)/2, half=Math.max(keep/2,(vert?ry1-ry0:rx1-rx0)/2);
+    if(vert){ y0=Math.max(0,mid-half); y1=Math.min(H,mid+half); } else { x0=Math.max(0,mid-half); x1=Math.min(W,mid+half); } }
+  const f={pid,vert,x0,y0,x1,y1};
+  f.p=(async()=>{ const ms=Math.ceil(Math.max(x1-x0,y1-y0)*e); const {c,k}=await cropHi(x0,y0,x1-x0,y1-y0,ms);
+    const bx=await v5Boxes(c,Math.max(c.width,c.height)+32); return bx.map(b=>({x0:x0+b.x0/k,y0:y0+b.y0/k,x1:x0+b.x1/k,y1:y0+b.y1/k})); })().catch(()=>null);
+  fineCache.push(f); while(fineCache.length>6) fineCache.shift();
+  const b=await f.p; return b&&b.filter(q=>q.x1>rx0&&q.x0<rx1&&q.y1>ry0&&q.y0<ry1);
+}
+// ver.3.49：指を置いた瞬間に、そこが小さい字の行なら、行の向きに合わせて先に探し始める（なぞり始めてからでは間に合わないため）
+async function fineKick(pt){ try{
+  if(!photo||!pt) return; const pp=photoBoxes(false); const P=pp?await pp:null; if(!P) return;
+  const b=P.bx.find(q=>pt[0]>=q.x0&&pt[0]<=q.x1&&pt[1]>=q.y0-(q.y1-q.y0)*0.5&&pt[1]<=q.y1+(q.y1-q.y0)*0.5); if(!b) return;
+  if(Math.min(b.x1-b.x0,b.y1-b.y0)*P.k>=22) return;   // 大きい字は今まで通り（先に探した結果で足りる）
+  const vert=(b.y1-b.y0)>(b.x1-b.x0)*1.5, s=pc.clientWidth/pc.width, R=45/s, W=photo.width,H=photo.height;
+  const rx0=Math.max(0,pt[0]-R), ry0=Math.max(0,pt[1]-R), rx1=Math.min(W,pt[0]+R), ry1=Math.min(H,pt[1]+R);
+  await loadV5Det(); fineBoxes(rx0,ry0,rx1,ry1,vert,vert?pt[0]:pt[1],vert?pt[0]:pt[1]);
+}catch(e){} }
 async function traceBox(path){
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const p of path){ if(p[0]<x0)x0=p[0]; if(p[0]>x1)x1=p[0]; if(p[1]<y0)y0=p[1]; if(p[1]>y1)y1=p[1]; }
   const vert=(y1-y0)>=(x1-x0), A=vert?1:0, P=vert?0:1;                 // A：なぞった向き、P：それと直角の向き
@@ -2060,7 +2096,7 @@ async function traceBox(path){
   if(rx1-rx0<4||ry1-ry0<4) return null;
   const {c:img,k}=await cropHi(rx0,ry0,rx1-rx0,ry1-ry0,1400);
   // 1) 字の場所を見つける部品で、字の並びの四角を探す
-  let boxes=[]; try{ await loadV5Det(); boxes=(await preBoxes(rx0,ry0,rx1,ry1))||(await v5Boxes(img)).map(b=>({x0:rx0+b.x0/k,y0:ry0+b.y0/k,x1:rx0+b.x1/k,y1:ry0+b.y1/k})); }catch(e){ boxes=[]; }
+  let boxes=[]; try{ await loadV5Det(); boxes=(await preBoxes(rx0,ry0,rx1,ry1))||(await fineBoxes(rx0,ry0,rx1,ry1,vert,cs[0],cs[cs.length-1]))||(await v5Boxes(img)).map(b=>({x0:rx0+b.x0/k,y0:ry0+b.y0/k,x1:rx0+b.x1/k,y1:ry0+b.y1/k})); }catch(e){ boxes=[]; }
   const lo=b=>vert?b.x0:b.y0, hi=b=>vert?b.x1:b.y1, alo=b=>vert?b.y0:b.x0, ahi=b=>vert?b.y1:b.x1;
   const hits=b=>path.filter(p=>p[P]>=lo(b)&&p[P]<=hi(b)&&p[A]>=alo(b)-(hi(b)-lo(b))*0.3&&p[A]<=ahi(b)+(hi(b)-lo(b))*0.3).length;
   let best=null, bh=0; for(const b of boxes){ const h=hits(b); if(h>bh){ bh=h; best=b; } }
@@ -3612,8 +3648,8 @@ async function v5DictFix(best){
 const V5_DET_URL="https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx/resolve/main/inference.onnx";
 let v5Det=null, v5DetP=null;
 function loadV5Det(){ if(!v5DetP) v5DetP=(async()=>{ await loadV5(); v5Det=await ort.InferenceSession.create(V5_DET_URL,{executionProviders:["wasm"],graphOptimizationLevel:"all"}); })().catch(e=>{ v5DetP=null; throw e; }); return v5DetP; }
-async function v5Boxes(img){
-  const M=960, k=Math.min(1,M/Math.max(img.width,img.height)), W=Math.max(32,Math.round(img.width*k/32)*32), H=Math.max(32,Math.round(img.height*k/32)*32);
+async function v5Boxes(img,MX){
+  const M=MX||960, k=Math.min(1,M/Math.max(img.width,img.height)), W=Math.max(32,Math.round(img.width*k/32)*32), H=Math.max(32,Math.round(img.height*k/32)*32);
   const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(img,0,0,W,H);
   const d=g.getImageData(0,0,W,H).data, n=W*H, x=new Float32Array(3*n), mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225];
   for(let i=0;i<n;i++){ x[i]=(d[i*4+2]/255-mean[0])/std[0]; x[n+i]=(d[i*4+1]/255-mean[1])/std[1]; x[2*n+i]=(d[i*4]/255-mean[2])/std[2]; }

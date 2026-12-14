@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.47（2026-12-14）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.48（2026-12-15）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -1892,7 +1892,7 @@ async function loadPhoto(f){
   photo=document.createElement("canvas"); photo.width=Math.round(W0*k); photo.height=Math.round(H0*k);
   photo.getContext("2d").drawImage(src,0,0,photo.width,photo.height);
   // 文字を読む時用に、元の写真ファイルを覚えておく（細かい写真は読む瞬間だけ作ってすぐ捨てる。保存はしない）
-  photoHi=(k<0.87)?{file:f,W:W0,H:H0}:null; photoId++; specLast=null;
+  photoHi=(k<0.87)?{file:f,W:W0,H:H0}:null; photoId++; specLast=null; specNew=null;
   photoBoxes(true);
   if(photoHi) setTimeout(()=>hiBitmap(),400); else hiDrop();   // ver.3.46
   if(src.close) src.close();
@@ -3949,7 +3949,7 @@ async function runOCRPlan(img,plan,pre){
   };
   try{
     cstat.textContent="写真を見やすく整えています…";
-    await new Promise(r=>setTimeout(r,30));
+    if(!pre) await new Promise(r=>setTimeout(r,30));   // ver.3.48：先に読んだ答えがある時は待たない
     const R=camSelR, best=pre?await pre:await ocrSerial(()=>{ camSelR=R; return ocrBest(img,plan,()=>myGen===camGen,()=>{ step++; }); });
     if(myGen!==camGen) return;
     // 読みがなの辞書は大きいので、初めて使う時は読み取り用の作業者を片付けてメモリを空ける
@@ -3994,11 +3994,12 @@ let ocrQ=Promise.resolve();
 function ocrSerial(fn){ const p=ocrQ.then(fn,fn); ocrQ=p.catch(()=>{}); return p; }
 let photoId=0;
 const selKey=b=>[photoId,camLang,Math.max(0,Math.floor(b.x)),Math.max(0,Math.floor(b.y)),Math.ceil(b.x+b.w),Math.ceil(b.y+b.h)].join(",");
-const selCache=new Map(); let ocrWant=null;
+const selCache=new Map(); let ocrWant=null, specNew=null;
 function selCompute(box){
   const k=selKey(box); if(selCache.has(k)) return selCache.get(k);
   const ph=photo, pid=photoId;
-  const alive=()=>photo===ph&&(ocrWant===null||ocrWant===k);   // 指を離して別の所を読む時は、先読みをすぐやめる
+  // 指を離して別の所を読む時は、先読みをすぐやめる。ver.3.48：なぞっている間も、もっと新しい囲みが出たら古い囲みは読まずに飛ばす（順番待ちがたまって、最後の囲みを読み始めるのが遅れていた）
+  const alive=()=>photo===ph&&(ocrWant!==null?ocrWant===k:(specNew===null||specNew===k));
   const p=ocrSerial(async()=>{ if(!alive()) return null; const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; const best=await ocrBest(P.img,P.plan,alive,null); return alive()?best:null; })
     .then(b=>{ if(b===null&&!alive()&&selCache.get(k)===p) selCache.delete(k); return b; },()=>{ if(selCache.get(k)===p) selCache.delete(k); return null; });
   selCache.set(k,p); while(selCache.size>8) selCache.delete(selCache.keys().next().value);
@@ -4019,7 +4020,7 @@ function selSpec(){
   specT=now; specBusy=true; specDirty=false;
   const path=trPath.slice();
   (async()=>{ try{ if(!isTrace(path)) return; const box=await traceBox(path); if(!box) return; specLast={n:path.length,box,pid:photoId};
-      const k=selKey(box), fresh=!selCache.has(k), p=selCompute(box);
+      const k=selKey(box); specNew=k; const fresh=!selCache.has(k), p=selCompute(box);
       if(fresh) p.then(best=>specMeanings(best)); }catch(e){}
     finally{ specBusy=false; if(specDirty&&selStart){ specDirty=false; selSpec(); } } })();
 }

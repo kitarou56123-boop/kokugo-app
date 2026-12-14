@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.46（2026-12-14）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.47（2026-12-14）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -1892,7 +1892,7 @@ async function loadPhoto(f){
   photo=document.createElement("canvas"); photo.width=Math.round(W0*k); photo.height=Math.round(H0*k);
   photo.getContext("2d").drawImage(src,0,0,photo.width,photo.height);
   // 文字を読む時用に、元の写真ファイルを覚えておく（細かい写真は読む瞬間だけ作ってすぐ捨てる。保存はしない）
-  photoHi=(k<0.87)?{file:f,W:W0,H:H0}:null;
+  photoHi=(k<0.87)?{file:f,W:W0,H:H0}:null; photoId++; specLast=null;
   photoBoxes(true);
   if(photoHi) setTimeout(()=>hiBitmap(),400); else hiDrop();   // ver.3.46
   if(src.close) src.close();
@@ -1995,7 +1995,7 @@ photoEl.addEventListener("pointermove",e=>{
   }
   if(pan){ const v=vp(e); photoEl.scrollLeft=pan.sl-(v[0]-pan.x); photoEl.scrollTop=pan.st-(v[1]-pan.y); return; }
   if(!selStart) return; const p=imgPt(e); trPath.push(p);
-  if(isTrace(trPath)||trPath.length<4){ sel=null; selbox.hidden=true; showTrace(); }
+  if(isTrace(trPath)||trPath.length<4){ sel=null; selbox.hidden=true; showTrace(); if(isTrace(trPath)) selSpec(); }
   else { trSvg.style.display="none"; sel={x:Math.min(p[0],selStart[0]),y:Math.min(p[1],selStart[1]),w:Math.abs(p[0]-selStart[0]),h:Math.abs(p[1]-selStart[1])}; showSel(); }
   showLoupe(e,p);
 });
@@ -2017,7 +2017,7 @@ async function traceRead(path){
   const my=++traceGen;
   if(camBusy) camCancel();
   cstat.textContent="なぞった所を探しています…"; camRes.innerHTML=""; wordInfo.innerHTML="";
-  let box=null; try{ box=await traceBox(path); }catch(e){ box=null; }
+  let box=null; try{ box=(specLast&&specLast.pid===photoId&&specLast.n===path.length)?specLast.box:await traceBox(path); }catch(e){ box=null; }
   if(my!==traceGen) return;
   hideTrace();
   if(!box){ cstat.textContent="字が見つかりませんでした。字の真上をもう一度なぞってください。"; sel=prevSel; showSel(); return; }
@@ -3936,7 +3936,7 @@ async function ocrBest(img,plan,alive,onStep,depth){
   }
   return best;
 }
-async function runOCRPlan(img,plan){
+async function runOCRPlan(img,plan,pre){
   if(camBusy) return;
   const myGen=++camGen;
   camBusy=true; furiBtn.disabled=true; hereBtn.disabled=true; camStopUI(true);
@@ -3945,12 +3945,12 @@ async function runOCRPlan(img,plan){
   ocrLog=m=>{
     const pct=Number.isFinite(m.progress)?` ${(m.progress*100).toFixed(0)}%`:"";
     const what=/recogniz/.test(m.status||"")?"読み取っています":"読み取りの準備をしています（初回は時間がかかります）";
-    cstat.textContent=`${what}${plan.length>1?`（${step}/${plan.length}通り目）`:""}${pct}`;
+    cstat.textContent=`${what}${plan&&plan.length>1?`（${step}/${plan.length}通り目）`:""}${pct}`;
   };
   try{
     cstat.textContent="写真を見やすく整えています…";
     await new Promise(r=>setTimeout(r,30));
-    const best=await ocrBest(img,plan,()=>myGen===camGen,()=>{ step++; });
+    const R=camSelR, best=pre?await pre:await ocrSerial(()=>{ camSelR=R; return ocrBest(img,plan,()=>myGen===camGen,()=>{ step++; }); });
     if(myGen!==camGen) return;
     // 読みがなの辞書は大きいので、初めて使う時は読み取り用の作業者を片付けてメモリを空ける
     if(camLang!=="eng"&&!kuroReady) stopOcrWorkers();
@@ -3967,10 +3967,12 @@ function runPhotoOCR(source){
   if(s>1.05){ img=document.createElement("canvas"); img.width=Math.round(source.width*s); img.height=Math.round(source.height*s); const g=img.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(source,0,0,img.width,img.height); }
   camSelR=0; runOCRPlan(img,[["jpn",3,75],["jpn_vert",5]]);
 }
-async function runSelectionOCR(){
-  if(!photo||!sel||camBusy) return;
-  const x0=Math.max(0,Math.floor(sel.x)), y0=Math.max(0,Math.floor(sel.y));
-  const x1=Math.min(photo.width,Math.ceil(sel.x+sel.w)), y1=Math.min(photo.height,Math.ceil(sel.y+sel.h));
+/* ver.3.47（待ち時間0へ）：なぞっている最中に、今の線で囲む所を先に探して、裏で先に読んでおく（selSpec）。
+   囲む所は字の切れ目に合わせて決まるので、最後の字の真ん中を過ぎた所で もう最後の囲みと同じになる。指を離した時に同じ囲みなら、読み終わった答えをすぐ使う。
+   読む部品（ocrBest）は camSelR などを共有しているので、1つずつ順番に動かす（ocrSerial） */
+async function selPrep(box){
+  const x0=Math.max(0,Math.floor(box.x)), y0=Math.max(0,Math.floor(box.y));
+  const x1=Math.min(photo.width,Math.ceil(box.x+box.w)), y1=Math.min(photo.height,Math.ceil(box.y+box.h));
   const cw=Math.max(1,x1-x0), ch=Math.max(1,y1-y0);
   // 細かい元の写真があれば、読む瞬間だけ開いて切り出し、すぐ捨てる（小さい字の線がつぶれない・メモリを使い続けない）
   let srcImg=photo, tmp=null;
@@ -3986,7 +3988,51 @@ async function runSelectionOCR(){
   bg.drawImage(srcImg,hx,hy,hw,hh,0,0,big.width,big.height);
   if(tmp&&tmp.close) tmp.close();
   // 囲みの形から、縦書き・横書き・1文字を見分けて読み方を選ぶ
-  camSelR=ch/cw; runOCRPlan(fitTextSize(cleanEdges(big)),selPlan(ch/cw));
+  return {img:fitTextSize(cleanEdges(big)),plan:selPlan(ch/cw),R:ch/cw};
+}
+let ocrQ=Promise.resolve();
+function ocrSerial(fn){ const p=ocrQ.then(fn,fn); ocrQ=p.catch(()=>{}); return p; }
+let photoId=0;
+const selKey=b=>[photoId,camLang,Math.max(0,Math.floor(b.x)),Math.max(0,Math.floor(b.y)),Math.ceil(b.x+b.w),Math.ceil(b.y+b.h)].join(",");
+const selCache=new Map(); let ocrWant=null;
+function selCompute(box){
+  const k=selKey(box); if(selCache.has(k)) return selCache.get(k);
+  const ph=photo, pid=photoId;
+  const alive=()=>photo===ph&&(ocrWant===null||ocrWant===k);   // 指を離して別の所を読む時は、先読みをすぐやめる
+  const p=ocrSerial(async()=>{ if(!alive()) return null; const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; const best=await ocrBest(P.img,P.plan,alive,null); return alive()?best:null; })
+    .then(b=>{ if(b===null&&!alive()&&selCache.get(k)===p) selCache.delete(k); return b; },()=>{ if(selCache.get(k)===p) selCache.delete(k); return null; });
+  selCache.set(k,p); while(selCache.size>8) selCache.delete(selCache.keys().next().value);
+  return p;
+}
+async function runSelectionOCR(){
+  if(!photo||!sel||camBusy) return;
+  const k=selKey(sel); ocrWant=k; const cached=selCache.get(k);
+  const pre=(async()=>{ let b=cached?await cached:null; if(!b) b=await selCompute(sel); if(ocrWant===k) ocrWant=null; return b; })();
+  runOCRPlan(null,null,pre);
+}
+// なぞっている最中の先読み
+let specBusy=false, specDirty=false, specLast=null, specT=0;
+function selSpec(){
+  if(!photo||camLang!=="jpn"&&camLang!=="eng") return;
+  if(specBusy){ specDirty=true; return; }
+  const now=performance.now(); if(now-specT<110){ specDirty=true; setTimeout(()=>{ if(specDirty&&!specBusy&&selStart) { specDirty=false; selSpec(); } },120); return; }
+  specT=now; specBusy=true; specDirty=false;
+  const path=trPath.slice();
+  (async()=>{ try{ if(!isTrace(path)) return; const box=await traceBox(path); if(!box) return; specLast={n:path.length,box,pid:photoId};
+      const k=selKey(box), fresh=!selCache.has(k), p=selCompute(box);
+      if(fresh) p.then(best=>specMeanings(best)); }catch(e){}
+    finally{ specBusy=false; if(specDirty&&selStart){ specDirty=false; selSpec(); } } })();
+}
+// 先に読んだ字の、意味も先に聞いておく（同じ言葉は lookupMeaning が覚えている）
+async function specMeanings(best){
+  try{ if(!best||!best.text||camLang!=="jpn"||!kuroReady) return; const tk=await loadKuromoji(); const all=String(best.text).replace(/\s+/g,"");
+    if(!all||[...all].length>12) return; const toks=await tk.tok(all); const ws=new Set([all]); let run=[];
+    const fl=()=>{ if(run.length>=2) ws.add(run.join("")); run=[]; };
+    for(const x of toks){ if(x.pos==="名詞") run.push(x.surface_form); else fl(); } fl();
+    for(const x of toks) if(x.pos==="名詞"&&hasKanji(x.surface_form)) ws.add(x.surface_form);
+    try{ const nm=await nameSplit(all,tk); if(nm){ ws.add(nm.a+"　"+nm.b); ws.add(nm.a); ws.add(nm.b); } }catch(e){}   // フルネームの時の言葉も
+    [...ws].filter(w=>hasKanji(w)).slice(0,8).forEach(w=>lookupMeaning(w).catch(()=>{}));
+  }catch(e){}
 }
 /* v80：字の大きさを読み取りに一番向いた大きさ（1字が約32ドット）にそろえる。
    大きすぎても小さすぎても読み間違いが増える（試験で正解率が5割→8割台に上がった） */

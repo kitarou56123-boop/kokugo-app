@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.51（2026-12-15）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.52（2026-12-15）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -3065,6 +3065,11 @@ async function nameSplit(t,tk){
   const w=s.replace(/ /g,""); if(L(w)<3||L(w)>7||!HAN.test(w)) return null;
   for(const [k] of NAME_FIRST) if(w.startsWith(k)&&L(w)-L(k)>=1&&L(w)-L(k)<=4) return {a:k,b:w.slice(k.length),ra:nf.get(k),rb:await giv(w.slice(k.length),k)};
   const tt=await tk.tok(w); if(tt.length<2||tt[0].pos_detail_3!=="姓") return null;
+  /* ver.3.52：「戎野満」を 戎（姓）＋野＋満（名）と分け、名前を「野満」にしていた。姓のすぐ後ろに人名でない字（野・田 など）が続き、
+     それを含めた名字が辞書にある時（戎野＝えびすの）は、そこまでを名字にする */
+  { const j=tt.findIndex((x,i)=>i>0&&x.pos_detail_2==="人名");
+    if(j>1&&tt.slice(1,j).every(x=>x.pos==="名詞"&&x.pos_detail_2!=="人名")){ const a2=tt.slice(0,j).map(x=>x.surface_form).join(""), b2=tt.slice(j).map(x=>x.surface_form).join("");
+      if(L(a2)<=4&&YOMI&&YOMI.has(a2)&&HAN.test(b2)&&L(b2)<=4&&tt.slice(j).every(x=>x.pos==="名詞")) return {a:a2,b:b2,ra:await sur(a2),rb:await giv(b2,a2)}; } }
   const rest=tt.slice(1), b=rest.map(x=>x.surface_form).join(""); if(!rest.some(x=>x.pos_detail_2==="人名")||!HAN.test(b)||L(b)>4||rest.some(x=>x.pos!=="名詞")) return null;
   const a=tt[0].surface_form; return {a,b,ra:await sur(a),rb:await giv(b,a)}; }
 async function showWordResult(text,info){

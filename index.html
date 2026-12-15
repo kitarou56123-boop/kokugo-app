@@ -629,7 +629,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.58（2026-12-15）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.59（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2033,8 +2033,12 @@ allFuri.onclick=()=>{ if(!photo) return;
   FU.show=true; allFuri.textContent="ふりがなを消す"; fc.hidden=false; furiPlace();
   if(FU.run&&FU.pid===photoId) cstat.textContent=FU.msg||"ふりがなを付けています…"; else furiAll(); };
 // かたまりの中の1字ずつの区切り：字のない所の近くで切る（v5Variant と同じ考え方）
-function furiCells(d,w,h,vert,a,z,N){ const L=z-a, prof=new Float32Array(L);
+function furiCells(d,w,h,vert,a,z,N,xs){ const L=z-a, prof=new Float32Array(L);
   for(let i=0;i<L;i++){ let c=0; if(vert){ const y=a+i; for(let x=0;x<w;x++) c+=d[y*w+x]; } else { const x=a+i; for(let y=0;y<h;y++) c+=d[y*w+x]; } prof[i]=c; }
+  // ver.3.59：読み取りが分かった字の位置があれば、隣どうしの字の真ん中の間で一番すいている所で区切る（字の幅がちがっても合う）
+  if(xs&&xs.length===N){ const m=xs.map(v=>v-a), cuts=[0]; let ok=true;
+    for(let k=1;k<N;k++){ const p=Math.max(cuts[k-1]+1,Math.round(m[k-1])), q2=Math.min(L-1,Math.round(m[k])); if(q2<=p){ ok=false; break; } let bi=Math.round((p+q2)/2),bv=1e18; for(let i=p;i<=q2;i++){ const v=prof[i]+Math.abs(i-(p+q2)/2)*0.01; if(v<bv){bv=v;bi=i;} } cuts.push(bi); }
+    if(ok){ cuts.push(L); return cuts.map(c=>a+c); } }
   const cuts=[0]; for(let k=1;k<N;k++){ const c=Math.round(L*k/N), r=Math.round(L/N*0.35); let bi=c,bv=1e18; for(let i=Math.max(1,c-r);i<=Math.min(L-2,c+r);i++){ const v=prof[i]+Math.abs(i-c)*0.01; if(v<bv){bv=v;bi=i;} } cuts.push(bi); }
   cuts.push(L); return cuts.map(c=>a+c); }
 async function furiAll(){
@@ -2108,10 +2112,13 @@ async function furiAll(){
   const cropRight=q=>{ for(let x=q.w-1;x>=0;x--) for(let y=q.a;y<q.z;y++) if(q.d[y*q.w+x]) return x+1; return q.w; };
   let done=0; const total=segs.length;
   // 押す言葉を記録して返す（行をまたぐ言葉をつなぐため）
-  const place=(q,t,rs)=>{ const N=[...t].length, cells=furiCells(q.d,q.w,q.h,q.vert,q.a,q.z,N); let i=0, run=null; const out=[];
+  const place=(q,t,rs)=>{ const N=[...t].length, cells=furiCells(q.d,q.w,q.h,q.vert,q.a,q.z,N,XS.get(q)); let i=0, run=null; const out=[];
     const flush=()=>{ if(run){ const a=cells[run.i], z=cells[run.j], w=q.vert?{x:q.x0,y:q.y0+a,w:q.w,h:z-a,t:run.t}:{x:q.x0+a,y:q.y0,w:z-a,h:q.h,t:run.t}; w.i=run.i; w.j=run.j; w.N=N; FU.words.push(w); out.push(w); run=null; } };
     for(const [sf,rd] of rs){ const L=[...sf].length;
-      if(HAN.test(sf)){ if(rd) draw(q,cells,i,L,rd); if(run){ run.t+=sf; run.j=i+L; } else run={t:sf,i,j:i+L}; } else flush();   // 押す言葉は、漢字の言葉が続く所をひとまとめ（長崎大学病院）
+      if(HAN.test(sf)){ if(rd){ const ch=[...sf], r=[...rd], hk=c=>c.replace(/[ァ-ヶ]/g,m=>String.fromCharCode(m.charCodeAt(0)-96)); let p=0, e=0;   // ver.3.59：送りがな（優しい→やさ）・前のかな（ご使用→しよう）にはふりがなを付けない
+          while(e<ch.length-1&&e<r.length-1&&/[ぁ-ゖァ-ヶ]/.test(ch[ch.length-1-e])&&hk(ch[ch.length-1-e])===hk(r[r.length-1-e])) e++;
+          while(p<ch.length-1-e&&p<r.length-1-e&&/[ぁ-ゖァ-ヶ]/.test(ch[p])&&hk(ch[p])===hk(r[p])) p++;
+          draw(q,cells,i+p,L-p-e,r.slice(p,r.length-e).join("")); } if(run){ run.t+=sf; run.j=i+L; } else run={t:sf,i,j:i+L}; } else flush();   // 押す言葉は、漢字の言葉が続く所をひとまとめ（長崎大学病院）
       i+=L; } flush(); return out; };
   // ver.3.54：行の並び（横書きは下の段、縦書きは左の行）
   const LG=new Map(); for(const [id,L] of lines){ const f=L[0], l=L[L.length-1], v=f.vert;
@@ -2125,7 +2132,7 @@ async function furiAll(){
     return best; };
   const prevOf=new Map(); for(const id of LG.keys()){ const n=nextLine(id); if(n!=null&&!prevOf.has(n)) prevOf.set(n,id); }
   // 読み取り（一度読んだかたまりは覚えておく）
-  const TX=new Map(), used=new Set();
+  const TX=new Map(), XS=new Map(), used=new Set();
   const ocrSeg=async q=>{ if(TX.has(q)) return TX.get(q);
     say(`ふりがなを付けています（${done}/${total}）… 知りたい言葉は押すと意味が出ます`);
     // 前後に少し余白をつけて読む。ただし その余白に引き出し線（細い横線）がある側は付けない（「一」と読むため）
@@ -2136,6 +2143,7 @@ async function furiAll(){
     let best=null; const busy=()=>!!selStart||ocrWant!==null;   // なぞっている・読んでいる間は待つ（そちらを先に）
     for(let tr=0;tr<200;tr++){ if(my!==FU.gen) return ""; if(busy()){ await new Promise(r=>setTimeout(r,250)); continue; } best=await furiOCR(box,my); if(best||!busy()) break; }
     done++; let t=best&&best.text?best.text.replace(/\s+/g,""):""; if(q.vert) t=t.replace(/([ぁ-んァ-ン・])[一ー－]/g,"$1）");
+    if(best&&best.xs&&!q.vert&&best.xs.length===[...t].length) XS.set(q,best.xs.map(f=>box.x+f*box.w-q.x0));
     TX.set(q,t); return t; };
   // 行の終わりと次の行の始めが漢字なら、つなげて読んでみる。言葉が境目をまたいだら、つなげた読みを使う
   const tryJoin=async(idA,idB)=>{ const A=LG.get(idA).segs, B=LG.get(idB).segs, qA=A[A.length-1], qB=B[0];
@@ -2174,7 +2182,7 @@ function furiOCR(box,gen){ const ph=photo, pid=photoId, alive=()=>photo===ph&&ph
     /* ver.3.55：まず軽い読み方（切り出してそのまま1回読む）。自信がある時はこれで決める */
     { try{ await loadV5(); const vt=box.h>box.w*1.3, T=vt?box.w:box.h, ms=Math.min(2400,Math.max(box.w,box.h)*64/T);
       const {c}=await cropHi(box.x,box.y,box.w,box.h,ms); if(!alive()) return null; const x=vt?await v5ReadColumn(c):await v5Line(c); if(!alive()) return null;
-      if(x&&x.t&&x.p>=0.85){ let b={text:x.t,lines:[{t:x.t,c:x.p*100,sc:null}],score:x.p*100,conf:x.p*100,lang:vt?"jpn_vert":"jpn",psm:0,v5:true,sure:x.p>=0.9}; try{ b=await v5DictFix(b); }catch(e){} return alive()?b:null; } }catch(e){} }
+      if(x&&x.t&&x.p>=0.85){ let b={xs:vt?null:x.xs,text:x.t,lines:[{t:x.t,c:x.p*100,sc:null}],score:x.p*100,conf:x.p*100,lang:vt?"jpn_vert":"jpn",psm:0,v5:true,sure:x.p>=0.9}; const xs0=b.xs; try{ b=await v5DictFix(b); }catch(e){} b.xs=xs0; return alive()?b:null; } }catch(e){} }
     const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; const b=await ocrBest(P.img,P.plan,alive,null); return alive()?b:null; } finally{ un(); } }).catch(()=>null); }
 // 押した所の言葉
 function furiTap(path){
@@ -3149,7 +3157,12 @@ async function fixReadings(toks){
     for(let i=0;i<out.length;i++){ const s1=out[i].surface_form;
       if(nf.has(s1)){ out[i]=Object.assign({},out[i],{reading:toKata(nf.get(s1)),fixed:1}); continue; }
       if(i+1<out.length){ const s2=s1+out[i+1].surface_form; if(nf.has(s2)){ out.splice(i,2,Object.assign({},out[i],{surface_form:s2,basic_form:s2,reading:toKata(nf.get(s2)),pos:"名詞",pos_detail_1:"固有名詞",fixed:1})); } } } }
-  return sinoRun(out);
+  /* ver.3.59：「使用上の注意」「安全上」のように、2字以上の漢字の名詞のすぐ後ろの「上」は じょう（うえ と読んでいた） */
+  { const R=sinoRun(out); for(let k=1;k<R.length;k++){ const t=R[k], p=R[k-1], n=R[k+1];
+      const m=t&&/^上([のはでもにが]?)$/.exec(t.surface_form);
+      if(m&&/^ウエ/.test(t.reading||"")&&p&&p.pos==="名詞"&&/^[\u3400-\u9fff々]{2,}$/.test(p.surface_form)&&(m[1]||!n||n.pos==="助詞"||/^[、。，．）)]/.test(n.surface_form))) R[k]=Object.assign({},t,{reading:"ジョウ"+t.reading.slice(2)}); }
+    return R; }
+
 }
 /* ver.2.32：漢字ばかりが続く専門用語（総掌側指神経・下唇下制筋・浅掌動脈弓など）は、音読みでそろえる
    ・続きの中に音読みの熟語（神経・動脈・下制など）があるか、筋・骨・腺などで終わる時だけ、専門用語とみなす
@@ -3559,12 +3572,14 @@ async function v5Line(src){
   for(let i=0;i<n;i++){ x[i]=d[i*4+2]/127.5-1; x[n+i]=d[i*4+1]/127.5-1; x[2*n+i]=d[i*4]/127.5-1; }   // BGRの順
   const feeds={}; feeds[v5Sess.inputNames[0]]=new ort.Tensor("float32",x,[1,3,H,W]);
   const out=(await v5Sess.run(feeds))[v5Sess.outputNames[0]], [,T,C]=out.dims, o=out.data;
-  let s="", pmin=1, prev=-1, psum=0, pn=0;
+  let s="", pmin=1, prev=-1, psum=0, pn=0; const fr=[];   // ver.3.59：字ごとの位置（読み取りの時間の区切り）も取っておく（ふりがなの位置合わせ用）
   for(let t=0;t<T;t++){ let bi=0,bv=-1; for(let k=0;k<C;k++){ const v=o[t*C+k]; if(v>bv){ bv=v; bi=k; } }
-    if(bi!==prev && bi!==0){ s+=v5Dict[bi]||""; if(bv<pmin) pmin=bv; psum+=bv; pn++; } prev=bi; }
+    if(bi!==prev && bi!==0){ const ch=v5Dict[bi]||""; s+=ch; for(const _ of ch) fr.push([t,t]); if(bv<pmin) pmin=bv; psum+=bv; pn++; } else if(bi===prev&&bi!==0&&fr.length) fr[fr.length-1][1]=t; prev=bi; }
+  let xs=null; { const cs=[...s], keep=[]; cs.forEach((c,i)=>{ if(!/\s/.test(c)&&fr[i]) keep.push((fr[i][0]+fr[i][1]+1)/2/T); }); if(keep.length===[...s.replace(/\s+/g,"")].length) xs=keep; }
   s=[...s.trim()].map(c=>V5_SJ.get(c)||({"·":"・","•":"・"})[c]||c).join("");
   if(/\p{Script=Han}/u.test(s)) s=s.replace(/[□◻▢]/g,"口");   // 漢字といっしょの「□」は、たいてい「口」   // 中国で使う形（変→变 など）で読んだ時は、日本の形に直す
-  return {t:s, p:s?pmin:0, pa:pn?psum/pn:0};
+  if(xs&&xs.length!==[...s.replace(/\s+/g,"")].length) xs=null;
+  return {t:s, p:s?pmin:0, pa:pn?psum/pn:0, xs};
 }
 /* 囲んだ所が何行かある時は、字のない すき間で1行ずつに分ける（縦書きは右の列から） */
 function v5Split(src,vert){

@@ -628,7 +628,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.54（2026-12-15）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.55（2026-12-15）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -1898,6 +1898,7 @@ async function loadPhoto(f){
   // 文字を読む時用に、元の写真ファイルを覚えておく（細かい写真は読む瞬間だけ作ってすぐ捨てる。保存はしない）
   photoHi=(k<0.87)?{file:f,W:W0,H:H0}:null; photoId++; specLast=null; specNew=null; if(typeof furiReset==="function") furiReset();
   photoBoxes(true);
+  setTimeout(()=>{ if(typeof furiAll==="function") furiAll(); },300);   // ver.3.55：ふりがなは裏で先に付けておく
   if(photoHi) setTimeout(()=>hiBitmap(),400); else hiDrop();   // ver.3.46
   if(src.close) src.close();
   pc.width=photo.width; pc.height=photo.height; pc.getContext("2d").drawImage(photo,0,0);
@@ -2022,23 +2023,29 @@ photoEl.addEventListener("pointerup",selEnd); photoEl.addEventListener("pointerc
    写真の上の透明な canvas（#fc、写真と同じ大きさ）に、横書きは字の上、縦書きは字の右にふりがなを描く。画面に見えている所から順に。
    ふりがなを付けた言葉を1回押すと、その言葉を囲んで意味を出す（furiTap）。なぞる・囲むは今まで通り */
 const fc=document.getElementById("fc"), allFuri=document.getElementById("allFuri");
-let FU={on:false,pid:-1,words:[],busy:false,gen:0};
+let FU={run:false,show:false,msg:"",pid:-1,words:[],gen:0};   // ver.3.55：run＝裏で付けている・付け終わった、show＝見せている
 function furiPlace(){ if(fc.hidden) return; Object.assign(fc.style,{left:pc.offsetLeft+"px",top:pc.offsetTop+"px",width:pc.clientWidth+"px",height:pc.clientHeight+"px"}); }
-function furiReset(){ FU.gen++; FU={on:false,pid:photoId,words:[],busy:false,gen:FU.gen}; fc.hidden=true; allFuri.textContent="ふりがなを全部付ける"; }
-allFuri.onclick=()=>{ if(!photo) return; if(FU.on){ FU.gen++; FU.on=false; fc.hidden=true; allFuri.textContent="ふりがなを全部付ける"; cstat.textContent=""; return; } furiAll(); };
+function furiReset(){ FU.gen++; FU={run:false,show:false,msg:"",pid:photoId,words:[],gen:FU.gen}; fc.hidden=true; allFuri.textContent="ふりがなを全部付ける"; }
+/* ver.3.55：写真を選んだら裏で先に付けておき、押したらすぐ見せる。消しても付けたものは取っておく */
+allFuri.onclick=()=>{ if(!photo) return;
+  if(FU.show){ FU.show=false; fc.hidden=true; allFuri.textContent="ふりがなを全部付ける"; cstat.textContent=""; return; }
+  FU.show=true; allFuri.textContent="ふりがなを消す"; fc.hidden=false; furiPlace();
+  if(FU.run&&FU.pid===photoId) cstat.textContent=FU.msg||"ふりがなを付けています…"; else furiAll(); };
 // かたまりの中の1字ずつの区切り：字のない所の近くで切る（v5Variant と同じ考え方）
 function furiCells(d,w,h,vert,a,z,N){ const L=z-a, prof=new Float32Array(L);
   for(let i=0;i<L;i++){ let c=0; if(vert){ const y=a+i; for(let x=0;x<w;x++) c+=d[y*w+x]; } else { const x=a+i; for(let y=0;y<h;y++) c+=d[y*w+x]; } prof[i]=c; }
   const cuts=[0]; for(let k=1;k<N;k++){ const c=Math.round(L*k/N), r=Math.round(L/N*0.35); let bi=c,bv=1e18; for(let i=Math.max(1,c-r);i<=Math.min(L-2,c+r);i++){ const v=prof[i]+Math.abs(i-c)*0.01; if(v<bv){bv=v;bi=i;} } cuts.push(bi); }
   cuts.push(L); return cuts.map(c=>a+c); }
 async function furiAll(){
-  const my=++FU.gen; FU.on=true; FU.pid=photoId; FU.words=[]; allFuri.textContent="ふりがなを消す";
-  fc.width=pc.width; fc.height=pc.height; const g=fc.getContext("2d"); g.clearRect(0,0,fc.width,fc.height); fc.hidden=false; furiPlace();
-  cstat.textContent="字の場所を探しています…";
+  if(!photo||(FU.run&&FU.pid===photoId)) return;
+  const my=++FU.gen; FU.run=true; FU.pid=photoId; FU.words=[];
+  const say=t=>{ if(my!==FU.gen) return; FU.msg=t; if(FU.show) cstat.textContent=t; }, fail=t=>{ say(t); if(my===FU.gen) FU.run=false; };   // 見せていない時は表示を変えない
+  fc.width=pc.width; fc.height=pc.height; const g=fc.getContext("2d"); g.clearRect(0,0,fc.width,fc.height); if(FU.show){ fc.hidden=false; furiPlace(); }
+  say("字の場所を探しています…");
   let P=null; try{ const pp=photoBoxes(false); P=pp?await pp:null; }catch(e){}
-  if(my!==FU.gen) return; if(!P||!P.bx.length){ cstat.textContent="字が見つかりませんでした。"; return; }
+  if(my!==FU.gen) return; if(!P||!P.bx.length){ fail("字が見つかりませんでした。"); return; }
   let tk=null; try{ tk=await loadKuromoji(); await loadYomi(); }catch(e){} if(my!==FU.gen) return;
-  if(!tk){ cstat.textContent="読みがなの辞書を読み込めませんでした。電波の良い所でもう一度押してください。"; return; }
+  if(!tk){ fail("読みがなの辞書を読み込めませんでした。電波の良い所でもう一度押してください。"); return; }
   // 写真の白黒（字＝1）。行ごとに切り出して使う
   const W=photo.width,H=photo.height, src=document.createElement("canvas"); src.width=W; src.height=H; const sg=src.getContext("2d",{willReadFrequently:true}); sg.drawImage(photo,0,0);
   const ink=(x0,y0,w,h)=>{ const im=sg.getImageData(x0,y0,w,h).data, n=w*h, o=new Uint8Array(n); let sum=0; for(let i=0;i<n;i++) sum+=im[i*4]; const th=sum/n-45; for(let i=0;i<n;i++) o[i]=im[i*4]<th?1:0; return o; };
@@ -2115,9 +2122,10 @@ async function furiAll(){
   // 読み取り（一度読んだかたまりは覚えておく）
   const TX=new Map(), used=new Set();
   const ocrSeg=async q=>{ if(TX.has(q)) return TX.get(q);
-    cstat.textContent=`ふりがなを付けています（${done}/${total}）… 知りたい言葉は押すと意味が出ます`;
+    say(`ふりがなを付けています（${done}/${total}）… 知りたい言葉は押すと意味が出ます`);
     const pad=q.T*0.3, box=q.vert?{x:q.x0,y:Math.max(0,q.y0+q.a-pad),w:q.w,h:Math.min(H,q.y0+q.z+pad)-Math.max(0,q.y0+q.a-pad)}:{x:Math.max(0,q.x0+q.a-pad),y:q.y0,w:Math.min(W,q.x0+q.z+pad)-Math.max(0,q.x0+q.a-pad),h:q.h};
-    let best=null; for(let tr=0;tr<3&&!best;tr++){ best=await furiOCR(box); if(!best&&ocrWant!==null) await new Promise(r=>setTimeout(r,600)); }
+    let best=null; const busy=()=>!!selStart||ocrWant!==null;   // なぞっている・読んでいる間は待つ（そちらを先に）
+    for(let tr=0;tr<200;tr++){ if(my!==FU.gen) return ""; if(busy()){ await new Promise(r=>setTimeout(r,250)); continue; } best=await furiOCR(box,my); if(best||!busy()) break; }
     done++; let t=best&&best.text?best.text.replace(/\s+/g,""):""; if(q.vert) t=t.replace(/([ぁ-んァ-ン・])[一ー－]/g,"$1）");
     TX.set(q,t); return t; };
   // 行の終わりと次の行の始めが漢字なら、つなげて読んでみる。言葉が境目をまたいだら、つなげた読みを使う
@@ -2145,14 +2153,23 @@ async function furiAll(){
       if(k+1<got.length&&got[k+1][1]&&!used.has(got[k+1][0])&&/^[㐀-鿿々]{1,4}$/.test(t)&&/^[㐀-鿿々]{1,4}$/.test(got[k+1][1])){ let nm=null; try{ nm=await nameSplit(t+" "+got[k+1][1],tk); }catch(e){}
         if(nm&&nm.a===t){ place(q,t,[[t,nm.ra]]); place(got[k+1][0],nm.b,[[nm.b,nm.rb]]); const a=FU.words[FU.words.length-2], b=FU.words[FU.words.length-1]; if(a&&b){ a.t=t+"　"+nm.b; b.t=a.t; } k++; continue; } }
       place(q,t,await reads(t)); } }
-  if(my===FU.gen) cstat.textContent=FU.words.length?"ふりがなを付けました。知りたい言葉を1回押すと、意味が出ます。":"ふりがなを付ける字が見つかりませんでした。";
+  say(FU.words.length?"ふりがなを付けました。知りたい言葉を1回押すと、意味が出ます。":"ふりがなを付ける字が見つかりませんでした。");
 }
 // 読み取り：なぞった時と同じ。なぞる・押すが来たら、そちらを先にする（ocrWant）
-function furiOCR(box){ const ph=photo, pid=photoId, alive=()=>photo===ph&&photoId===pid&&FU.on&&ocrWant===null;
-  return ocrSerial(async()=>{ if(!alive()) return null; const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; const b=await ocrBest(P.img,P.plan,alive,null); return alive()?b:null; }).catch(()=>null); }
+// 読んでいる間の「読み取っています…」などは出さない（裏で付けているので）。ほかの所が書いた表示は後で戻す
+const FU_OWN=/^(読み取っています|細かい点々|字のまわりだけ|写真を見やすく)/;
+function furiMute(){ let last=null; Object.defineProperty(cstat,"textContent",{configurable:true,get(){ return Object.getOwnPropertyDescriptor(Node.prototype,"textContent").get.call(cstat); },set(v){ if(!FU_OWN.test(String(v))&&!/通り目/.test(String(v))) last=v; }});
+  return ()=>{ delete cstat.textContent; if(last!==null) cstat.textContent=last; }; }
+function furiOCR(box,gen){ const ph=photo, pid=photoId, alive=()=>photo===ph&&photoId===pid&&FU.gen===gen&&ocrWant===null&&!selStart;
+  return ocrSerial(async()=>{ if(!alive()) return null; const un=furiMute(); try{
+    /* ver.3.55：まず軽い読み方（切り出してそのまま1回読む）。自信がある時はこれで決める */
+    { try{ await loadV5(); const vt=box.h>box.w*1.3, T=vt?box.w:box.h, ms=Math.min(2400,Math.max(box.w,box.h)*64/T);
+      const {c}=await cropHi(box.x,box.y,box.w,box.h,ms); if(!alive()) return null; const x=vt?await v5ReadColumn(c):await v5Line(c); if(!alive()) return null;
+      if(x&&x.t&&x.p>=0.85){ let b={text:x.t,lines:[{t:x.t,c:x.p*100,sc:null}],score:x.p*100,conf:x.p*100,lang:vt?"jpn_vert":"jpn",psm:0,v5:true,sure:x.p>=0.9}; try{ b=await v5DictFix(b); }catch(e){} return alive()?b:null; } }catch(e){} }
+    const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; const b=await ocrBest(P.img,P.plan,alive,null); return alive()?b:null; } finally{ un(); } }).catch(()=>null); }
 // 押した所の言葉
 function furiTap(path){
-  if(!FU.on||!FU.words.length) return false; const p0=path[0], p1=path[path.length-1], s=pc.clientWidth/pc.width;
+  if(!FU.show||!FU.words.length) return false; const p0=path[0], p1=path[path.length-1], s=pc.clientWidth/pc.width;
   if(Math.hypot(p1[0]-p0[0],p1[1]-p0[1])*s>12) return false;
   const pad=4/s, w=FU.words.find(q=>p0[0]>=q.x-pad&&p0[0]<=q.x+q.w+pad&&p0[1]>=q.y-pad&&p0[1]<=q.y+q.h+pad); if(!w) return false;
   if(camBusy) camCancel(); camGen++;

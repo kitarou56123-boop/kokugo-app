@@ -624,7 +624,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.52（2026-12-15）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.53（2026-12-15）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -3045,6 +3045,10 @@ function sinoRun(out){
 let camSure=false;
 /* ver.3.43：名刺などのフルネーム（名字と名前の間が空いていても）を、名字＋名前として読む。
    名前だけを読んだ時と同じ読みにする（谷口寛和 → たにぐち ひろかず。和＝やまと のように1字ずつ読まない） */
+// ver.3.53：名前の字を「田中＋名前」として読みがなの辞書に分けてもらう（どの名字の後ろでも同じ読みになるように）。全部 人名 の時だけ
+async function tanakaGiv(b){ try{ const tk=await loadKuromoji(), z=await tk.tok("田中"+b);
+  if(z.length>=2&&z[0].surface_form==="田中"&&z.slice(1).every(x=>x.pos_detail_2==="人名"&&x.reading)&&z.slice(1).map(x=>x.surface_form).join("")===b) return kata2hira(z.slice(1).map(x=>x.reading).join(""));
+}catch(e){} return ""; }
 async function nameSplit(t,tk){
   const s=String(t||"").replace(/[\s　]+/g," ").trim(), HAN=/^[㐀-鿿豈-﫿々\u{20000}-\u{3134F}]+$/u, L=w=>[...w].length;
   if(!tk||!s) return null;
@@ -3055,6 +3059,7 @@ async function nameSplit(t,tk){
   const giv=async (b,a)=>{ if(nf.has(b)) return nf.get(b);
     if(a){ const ft=await tk.tok(a+b); let acc="", rr="", ok=true; for(let i=ft.length-1;i>=0&&L(acc)<L(b);i--){ acc=ft[i].surface_form+acc; rr=(ft[i].reading||"")+rr; if(ft[i].pos_detail_2!=="人名") ok=false; } if(ok&&acc===b&&rr) return H(rr); }   // 名字と並べた時の読み（周＝あまね）
     const tt=await tk.tok(b); if(tt.length===1&&tt[0].pos_detail_2==="人名"&&tt[0].reading) return H(tt[0].reading);
+    { const z=await tanakaGiv(b); if(z) return z; }   // ver.3.53：「田中＋名前」として読む（勝＝まさる。名字が地名あつかいの時 かち になっていた）
     if(YOMI&&/g/.test(String(YOMITAG.get(b)||""))) return P(b)||YOMI.get(b); return (await rd(b))||(YOMI&&YOMI.get(b))||""; };
   // 1) 名字と名前の間が空いている
   const sp=s.split(" ");
@@ -3064,7 +3069,12 @@ async function nameSplit(t,tk){
   // 2) くっついている時は、読みがなの辞書が「姓」＋「名」と分けた時だけ
   const w=s.replace(/ /g,""); if(L(w)<3||L(w)>7||!HAN.test(w)) return null;
   for(const [k] of NAME_FIRST) if(w.startsWith(k)&&L(w)-L(k)>=1&&L(w)-L(k)<=4) return {a:k,b:w.slice(k.length),ra:nf.get(k),rb:await giv(w.slice(k.length),k)};
-  const tt=await tk.tok(w); if(tt.length<2||tt[0].pos_detail_3!=="姓") return null;
+  const tt=await tk.tok(w); if(tt.length<2) return null;
+  /* ver.3.53：「稲津勝」は 稲津 が地名あつかい（姓ではない）で、名前として分けていなかった。最初の言葉が辞書で名字（YOMITAG に n）にもなっていて、
+     残りが「田中＋〇〇」と並べた時に全部 人名 になる時は、名字＋名前として読む（稲津病院 などは 病院 が人名でないので分けない） */
+  if(tt[0].pos_detail_3!=="姓"){ const a=tt[0].surface_form, b=tt.slice(1).map(x=>x.surface_form).join("");
+    if(HAN.test(a)&&L(a)>=2&&L(a)<=4&&HAN.test(b)&&L(b)<=3&&YOMI&&/n/.test(String(YOMITAG.get(a)||""))){ const rb=await tanakaGiv(b); if(rb) return {a,b,ra:await sur(a),rb}; }
+    return null; }
   /* ver.3.52：「戎野満」を 戎（姓）＋野＋満（名）と分け、名前を「野満」にしていた。姓のすぐ後ろに人名でない字（野・田 など）が続き、
      それを含めた名字が辞書にある時（戎野＝えびすの）は、そこまでを名字にする */
   { const j=tt.findIndex((x,i)=>i>0&&x.pos_detail_2==="人名");

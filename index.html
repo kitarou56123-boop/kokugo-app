@@ -629,7 +629,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.57（2026-12-15）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.58（2026-12-15）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2055,7 +2055,11 @@ async function furiAll(){
   for(const b of P.bx){ lid++; const x0=Math.max(0,Math.floor(b.x0)), y0=Math.max(0,Math.floor(b.y0)), x1=Math.min(W,Math.ceil(b.x1)), y1=Math.min(H,Math.ceil(b.y1)), w=x1-x0, h=y1-y0;
     if(w<4||h<4) continue; const vert=h>w*1.3, T=vert?w:h, d=ink(x0,y0,w,h), L=vert?h:w, prof=new Int32Array(L);
     for(let i=0;i<L;i++){ let c=0; if(vert){ for(let x=0;x<w;x++) c+=d[i*w+x]; } else { for(let y=0;y<h;y++) c+=d[y*w+i]; } prof[i]=c; }
-    let st=-1,last=-1,gap=0; const put=(a,z)=>{ if(z-a>=T*0.4) segs.push({x0,y0,w,h,vert,T,a,z,d,lid}); };
+    let st=-1,last=-1,gap=0;
+    // ver.3.58：字の後ろ（前）に続く引き出し線（図の名前の「――」）は切り落とす。細い線を「一」と読んで「いち」と付けていた
+    const thin=i=>{ let lo=1e9,hi=-1; const M=vert?w:h; for(let k=0;k<M;k++){ if(vert?d[i*w+k]:d[k*w+i]){ if(k<lo)lo=k; if(k>hi)hi=k; } } return hi<0||hi-lo<T*0.22; };
+    const trim=(a,z)=>{ let e=z; while(e>a&&thin(e-1)) e--; if(z-e<T*1.2) e=z; let b=a; while(b<e&&thin(b)) b++; if(b-a<T*1.2) b=a; while(e>b&&!prof[e-1]) e--; while(b<e&&!prof[b]) b++; return [b,e]; };
+    const put=(a,z)=>{ [a,z]=trim(a,z); if(z-a>=T*0.4) segs.push({x0,y0,w,h,vert,T,a,z,d,lid}); };
     for(let i=0;i<L;i++){ if(prof[i]>0){ if(st<0) st=i; gap=0; last=i; } else if(st>=0){ if(++gap>T*(vert?0.95:0.55)){ put(st,last+1); st=-1; } } }
     if(st>=0) put(st,last+1); }
   // 画面に見えている所から順に
@@ -2112,7 +2116,7 @@ async function furiAll(){
   // ver.3.54：行の並び（横書きは下の段、縦書きは左の行）
   const LG=new Map(); for(const [id,L] of lines){ const f=L[0], l=L[L.length-1], v=f.vert;
     LG.set(id,{v,T:f.T,st:v?f.y0+f.a:f.x0+f.a, en:v?l.y0+l.z:l.x0+l.z, lo:v?f.x0:f.y0, hi:v?f.x0+f.w:f.y0+f.h, segs:L}); }
-  const nextLine=id=>{ const A=LG.get(id); let best=null, bd=1e9;
+  const nextLine=id=>{ const A=LG.get(id); let best=null, bd=1e9; if(A.en-A.st<A.T*8) return null;   // ver.3.58：短い行（図の名前の並びなど）は次の行へ続かない
     for(const [id2,B] of LG){ if(id2===id||B.v!==A.v||B.T<A.T*0.7||B.T>A.T*1.4) continue;
       const gap=A.v?A.lo-B.hi:B.lo-A.hi; if(gap<-A.T*0.3||gap>A.T*1.1) continue;     // すぐ下（すぐ左）の行
       if(B.st>A.st+A.T*0.6||B.st<A.st-A.T*2.5) continue;                              // 書き出しがそろっている（Aは1字下げでもよい）
@@ -2124,7 +2128,11 @@ async function furiAll(){
   const TX=new Map(), used=new Set();
   const ocrSeg=async q=>{ if(TX.has(q)) return TX.get(q);
     say(`ふりがなを付けています（${done}/${total}）… 知りたい言葉は押すと意味が出ます`);
-    const pad=q.T*0.3, box=q.vert?{x:q.x0,y:Math.max(0,q.y0+q.a-pad),w:q.w,h:Math.min(H,q.y0+q.z+pad)-Math.max(0,q.y0+q.a-pad)}:{x:Math.max(0,q.x0+q.a-pad),y:q.y0,w:Math.min(W,q.x0+q.z+pad)-Math.max(0,q.x0+q.a-pad),h:q.h};
+    // 前後に少し余白をつけて読む。ただし その余白に引き出し線（細い横線）がある側は付けない（「一」と読むため）
+    const P0=q.T*0.3, lineAt=(s0,len)=>{ if(len<2) return false; const L=Math.round(len), bx=q.vert?[q.x0,s0,q.w,L]:[s0,q.y0,L,q.h]; if(bx[0]<0||bx[1]<0||bx[0]+bx[2]>W||bx[1]+bx[3]>H) return false;
+      const d2=ink(bx[0],bx[1],bx[2],bx[3]); let n=0,th=0; for(let i=0;i<L;i++){ let lo=1e9,hi=-1; const M=q.vert?q.w:q.h; for(let k=0;k<M;k++){ if(q.vert?d2[i*q.w+k]:d2[k*L+i]){ if(k<lo)lo=k; if(k>hi)hi=k; } } if(hi>=0){ n++; if(hi-lo<q.T*0.22) th++; } } return n>=L*0.5&&th>=n*0.8; };
+    const st0=(q.vert?q.y0:q.x0)+q.a, en0=(q.vert?q.y0:q.x0)+q.z, pa=lineAt(st0-P0,P0)?q.T*0.04:P0, pz=lineAt(en0,P0)?q.T*0.04:P0;
+    const box=q.vert?{x:q.x0,y:Math.max(0,st0-pa),w:q.w,h:Math.min(H,en0+pz)-Math.max(0,st0-pa)}:{x:Math.max(0,st0-pa),y:q.y0,w:Math.min(W,en0+pz)-Math.max(0,st0-pa),h:q.h};
     let best=null; const busy=()=>!!selStart||ocrWant!==null;   // なぞっている・読んでいる間は待つ（そちらを先に）
     for(let tr=0;tr<200;tr++){ if(my!==FU.gen) return ""; if(busy()){ await new Promise(r=>setTimeout(r,250)); continue; } best=await furiOCR(box,my); if(best||!busy()) break; }
     done++; let t=best&&best.text?best.text.replace(/\s+/g,""):""; if(q.vert) t=t.replace(/([ぁ-んァ-ン・])[一ー－]/g,"$1）");

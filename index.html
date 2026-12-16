@@ -563,6 +563,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
       <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
       <input type="file" id="picIn" accept="image/*" hidden>
     </div>
+    <div class="langhelp" id="langHelp"><div><b>日本語を読む</b>…日本語の文（英単語が混ざっていてもOK）。漢字にふりがな、英単語に意味</div><div><b>英語を読む</b>…英語だけの文。単語ごとに意味と発音</div></div>
     <div class="meta" id="cmeta"></div>
     <div id="camView" hidden>
       <div class="photo" id="photo"><canvas id="pc"></canvas><canvas id="fc" hidden></canvas><div class="selbox" id="selbox" hidden></div></div>
@@ -620,7 +621,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 #wordInfo>.section-t{margin-top:6px}
 .zhint{text-align:center;font-size:.8rem;color:var(--sub);margin-top:2px}
 /* ver.3.54：写真の上に直接ふりがな */
-#fc{position:absolute;pointer-events:none;margin:0} #fc[hidden]{display:none} #camView[hidden]~#camTail{display:none}
+#fc{position:absolute;pointer-events:none;margin:0} #fc[hidden]{display:none} .langhelp{margin:8px 2px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.85);font-size:.82rem;line-height:1.5;color:var(--ink)}.langhelp div+div{margin-top:3px}.langhelp b{color:#2f5d62} #camView[hidden]~#camTail{display:none}
 .zrow{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:2px}.zrow .zhint{margin-top:0;white-space:nowrap}.zrow .furitog{flex:none!important;width:auto!important;min-width:0!important;margin:0!important;border:1px solid #c0392b!important;color:#c0392b!important;background:#fff!important;border-radius:14px!important;padding:3px 12px!important;font-size:.8rem!important;font-weight:700;height:auto!important;line-height:1.4!important;box-shadow:none!important}
 #allFuri{min-width:60%}  /* ver.2.3：ボタンをやめ、指2本で拡大・縮小・移動 */
 </style>
@@ -629,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.65（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.66（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>

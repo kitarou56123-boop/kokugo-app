@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.70（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.71（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2201,8 +2201,8 @@ function furiTap(path){
   if(camBusy) camCancel(); camGen++;
   sel={x:w.x,y:w.y,w:w.w,h:w.h}; showSel(); hereBtn.disabled=false;
   camRes.innerHTML=""; wordInfo.innerHTML=""; cstat.textContent="";
-  if(/^[A-Za-z]/.test(w.t.normalize("NFKC"))){ const e=enEntry(w.t);   // ver.3.63：英単語は英和の意味をそのまま出す
-    if(e){ const t=document.createElement("p"); t.className="section-t"; t.textContent="英単語の意味"; wordInfo.appendChild(t); wordInfo.appendChild(eCard(e, e.asked&&e.base&&e.asked.toLowerCase()!==e.base?`（${e.asked} の元の形）`:"")); return true; } }
+  if(/^[A-Za-z]/.test(w.t.normalize("NFKC"))){ const es=enParts(w.t);   // ver.3.63：英単語は英和の意味をそのまま出す（ver.3.71：引き方は enParts で共通）
+    if(es.length){ const t=document.createElement("p"); t.className="section-t"; t.textContent="英単語の意味"; wordInfo.appendChild(t); for(const e of es) wordInfo.appendChild(enCard(e)); return true; } }
   showWordResult(w.t,[{t:w.t,c:null}],{fixed:true,sure:false}); return true;
 }
 /* なぞった線から、字の並び（行・列）を見つけて、なぞった最初から最後までをぴったり囲み、すぐ読む */
@@ -2727,7 +2727,7 @@ async function showEnglishOcr(text){
     for(const part of line.split(/(\s+)/)){
       const m=part.match(/^([^A-Za-z]*)([A-Za-z][A-Za-z'\-]*)([^A-Za-z]*)$/);
       if(!m){ p.append(part); continue; }
-      if(/-/.test(m[2])&&!enEntry(m[2])&&m[2].split("-").filter(Boolean).length>1){ p.append(m[1]); const ps=m[2].split("-"); ps.forEach((w,i)=>{ if(i) p.append("-"); const f=w&&enEntry(w); if(f){ const b=document.createElement("button"); b.type="button"; b.textContent=w; b.onclick=()=>{ const el=document.getElementById("ew-"+f.w.toLowerCase()); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); }; p.append(b); const id=f.w.toLowerCase(); if(!seen.has(id)){ seen.add(id); words.push(f); } } else p.append(w); }); p.append(m[3]); continue; }   // ver.3.68：Insufflation-Exsufflation のようにハイフンでつながった語は分けて引く
+      if(!enEntry(m[2])&&enSplit(m[2])){ p.append(m[1]); const ps=m[2].split("-"); ps.forEach((w,i)=>{ if(i) p.append("-"); const f=w&&enEntry(w); if(f){ const b=document.createElement("button"); b.type="button"; b.textContent=w; b.onclick=()=>{ const el=document.getElementById("ew-"+f.w.toLowerCase()); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); }; p.append(b); const id=f.w.toLowerCase(); if(!seen.has(id)){ seen.add(id); words.push(f); } } else p.append(w); }); p.append(m[3]); continue; }   // ver.3.68：Insufflation-Exsufflation のようにハイフンでつながった語は分けて引く
       p.append(m[1]);
       const f=enEntry(m[2]);
       if(f){
@@ -2743,9 +2743,8 @@ async function showEnglishOcr(text){
   const say=document.createElement("button"); say.className="btn"; say.style.cssText="width:100%;margin-top:4px"; say.textContent="🔊 文を読み上げる"; say.onclick=()=>speak(lines.join(" ")); camRes.appendChild(say);
   if(words.length){
     const t2=document.createElement("p"); t2.className="section-t"; t2.textContent="単語の意味"; wordInfo.appendChild(t2);
-    // a, the, is などの基本語は後ろに回す
-    words.sort((a,b)=>(a.w.length<=3&&EJTOP.has(a.w.toLowerCase()))-(b.w.length<=3&&EJTOP.has(b.w.toLowerCase())));
-    for(const f of words.slice(0,30)){ const c=eCard(f, f.asked.toLowerCase()!==f.w.toLowerCase()?`（${f.asked} の元の形）`:""); c.id="ew-"+f.w.toLowerCase(); wordInfo.appendChild(c); }
+    words.sort(enBasicLast);   // a, the, is などの基本語は後ろに回す
+    for(const f of words.slice(0,30)){ const c=enCard(f); c.id="ew-"+f.w.toLowerCase(); wordInfo.appendChild(c); }
   }
   cstat.textContent=words.length?"":"辞書にある単語が見つかりませんでした。なぞり直してください。";
 }
@@ -2967,19 +2966,30 @@ async function isJunkLine(line,tk){
 /* ver.3.63：英和辞書にない医療の英語（パンフレットや説明書によく出るもの） */
 const ENX={insufflation:"送気；空気を吹き込むこと",exsufflation:"排気；空気を吐き出させること",nppv:"非侵襲的陽圧換気（マスクで呼吸を助ける）",tppv:"気管切開下の陽圧換気",cpap:"持続陽圧呼吸療法",bipap:"二相性陽圧換気",peep:"呼気終末陽圧",spo2:"経皮的動脈血酸素飽和度",ventilation:"換気",ventilator:"人工呼吸器",tracheostomy:"気管切開",suction:"吸引",cough:"せき",assist:"補助",airway:"気道",oxygen:"酸素",nebulizer:"ネブライザー（吸入器）",catheter:"カテーテル",sputum:"たん",aspiration:"誤嚥；吸引",dysphagia:"嚥下障害",exhalation:"呼気；息を吐くこと",inhalation:"吸入；息を吸うこと",inspiration:"吸気",expiration:"呼気",peak:"ピーク；最大",flow:"流れ；流量",pressure:"圧力"};
 function enEntry(w){ w=String(w).normalize("NFKC"); const k=w.toLowerCase().replace(/[^a-z0-9]/g,""); if(ENX[k]) return {w:w,m:ENX[k],asked:w,base:k}; return EJ?ejFind(w):null; }
+/* ver.3.71：英単語の意味の引き方を1つにまとめた（写真の上の青い字・タップ・英文をなぞった時・日本語の中の英単語で同じ）。
+   ハイフンでつながった語（Insufflation-Exsufflation）は、まとめて辞書にない時は分けて引く */
+// 分けて引くのは、どの部分も3文字以上の時だけ（MI-E・e-mail を mi・e と引かないように）
+function enSplit(w){ const ps=String(w).split("-").filter(Boolean); return ps.length>1&&ps.every(p=>p.replace(/[^A-Za-z]/g,"").length>=3)?ps:null; }
+function enParts(w){ w=String(w).normalize("NFKC"); const e=enEntry(w); if(e) return [e];
+  const ps=enSplit(w); return ps?ps.map(enEntry).filter(Boolean):[]; }
+function enNote(f){ return f.asked&&f.asked.toLowerCase()!==f.w.toLowerCase()?`（${f.asked} の元の形）`:""; }
+function enCard(f){ return eCard(f,enNote(f)); }
+const enBasicLast=(a,b)=>(a.w.length<=3&&EJTOP.has(a.w.toLowerCase()))-(b.w.length<=3&&EJTOP.has(b.w.toLowerCase()));   // a, the, is などの基本語は後ろに
+function enWordList(text,min){ const out=[], seen=new Set();
+  for(const w of (String(text).normalize("NFKC").match(/[A-Za-z][A-Za-z'\-]*/g)||[])){ if(w.replace(/[^A-Za-z]/g,"").length<(min||1)) continue;
+    for(const f of enParts(w)){ const id=f.w.toLowerCase(); if(!seen.has(id)){ seen.add(id); out.push(f); } } }
+  return out.sort(enBasicLast); }
 // 英単語の上に付ける短い意味（例：Mechanical→機械の）
-function enGloss(w){ const e=enEntry(w); if(!e) return "";
-  let g=senses(e.m)[0]||""; g=g.replace(/《[^》]*》|〈[^〉]*〉|\([^)]*\)|（[^）]*）|\[[^\]]*\]|『|』/g,"").split(/[;,；，、]/)[0].replace(/^…?(を|に|が|の|と|へ|で)?/,"").trim();
+function enGloss1(e){ let g=senses(e.m)[0]||""; g=g.replace(/《[^》]*》|〈[^〉]*〉|\([^)]*\)|（[^）]*）|\[[^\]]*\]|『|』/g,"").split(/[;,；，、]/)[0].replace(/^…?(を|に|が|の|と|へ|で)?/,"").trim(); return g; }
+function enGloss(w){ const g=enParts(w).map(enGloss1).filter(Boolean).join("・");
   return [...g].length>8?[...g].slice(0,8).join("")+"…":g; }
 // 日本語にまじった英単語の意味を英和辞書から出す
 async function addEnglishCards(text){
-  const ws=(String(text).match(/[A-Za-z][A-Za-z'\-]+/g)||[]); if(!ws.length) return 0;
+  if(!/[A-Za-z]{2,}/.test(String(text).normalize("NFKC"))) return 0;
   try{ await loadEJ(); }catch(e){ return 0; }
-  const seen=new Set(), found=[];
-  for(const w of ws){ const f=enEntry(w); if(f && !seen.has(f.w.toLowerCase())){ seen.add(f.w.toLowerCase()); found.push(f); } }
-  if(!found.length) return 0;
+  const found=enWordList(text,2); if(!found.length) return 0;
   const t=document.createElement("p"); t.className="section-t"; t.textContent="英単語の意味"; wordInfo.appendChild(t);
-  for(const f of found.slice(0,10)) wordInfo.appendChild(eCard(f, f.asked&&f.asked.toLowerCase()!==f.w.toLowerCase()?`（${f.asked} の元の形）`:""));
+  for(const f of found.slice(0,10)) wordInfo.appendChild(enCard(f));
   return found.length;
 }
 // 1字だけ読み違えた熟語を辞書から探して直す（例：骨粗素症→骨粗鬆症）

@@ -566,13 +566,13 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
     <div class="meta" id="cmeta"></div>
     <div id="camView" hidden>
       <div class="photo" id="photo"><canvas id="pc"></canvas><canvas id="fc" hidden></canvas><div class="selbox" id="selbox" hidden></div></div>
-      <div class="zhint">指2本で 拡大・縮小・移動</div><div class="zbar2" style="display:none"><button class="btn" id="zOut">－ 縮小</button><button class="btn" id="zFit">全体</button><button class="btn" id="zIn">＋ 拡大</button><button class="btn" id="panBtn" aria-pressed="false">✋ 動かす</button></div>
+      <div class="zrow"><span class="zhint">指2本で 拡大・縮小・移動</span><button id="allFuri" class="furitog">ふりがなを隠す</button></div><div class="zbar2" style="display:none"><button class="btn" id="zOut">－ 縮小</button><button class="btn" id="zFit">全体</button><button class="btn" id="zIn">＋ 拡大</button><button class="btn" id="panBtn" aria-pressed="false">✋ 動かす</button></div>
             <div class="row camrow" style="display:none"><button class="btn primary" id="furiBtn">囲んだ所を読む</button><button class="btn" id="hereBtn" hidden disabled></button></div>
     </div>
     <div class="meta" id="cstat"></div>
     <div id="camRes"></div>
     <div id="wordInfo"></div>
-    <div id="camTail"><div class="phint" id="phint"><div class="ph1"><b>①</b> 知りたい字を<b>指でなぞる</b><span>→ 読みと意味が出ます</span></div><div class="ph1"><b>②</b> 全部にふりがなを付ける時は<span>下の<b>ボタン</b>を押す</span><span>→ 言葉を<b>1回押す</b>と意味が出ます</span></div></div><div class="row" id="allFuriRow"><button class="btn primary" id="allFuri">ふりがなを全部付ける</button></div></div>
+    <div id="camTail"><div class="phint" id="phint"><div class="ph1" id="phintTx"></div></div>
   </section>
 
   <section id="p-eng" hidden>
@@ -612,7 +612,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 .wquit{margin-left:8px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
 .photo{position:relative}
 #p-cam>.row{position:sticky;top:0;z-index:5;padding:6px 0;margin-top:0;background:var(--bg)}  /* ver.2.4：下へ動かしても、写真を撮る・選ぶボタンがいつも見える */
-.phint{margin-top:8px;text-align:left;color:var(--ink);line-height:1.5;border:2px solid #2f5d62;border-radius:12px;padding:8px 12px;background:rgba(255,255,255,.9)}.phint .ph1{font-size:15px}.phint .ph1+.ph1{margin-top:6px}.phint .ph1 span{display:block;padding-left:1.6em}.phint b{color:#2f5d62}#photo{scroll-margin-top:12px}  /* ver.2.1：字を隠さないよう、写真の上（外）に出す */
+.phint{margin-top:8px;text-align:left;color:var(--ink);line-height:1.5;border:2px solid #2f5d62;border-radius:12px;padding:8px 12px;background:rgba(255,255,255,.9)}.phint .ph1{font-size:15px}.phint .ph1+.ph1{margin-top:6px}.phint .ph1 span{display:block;padding-left:1.6em}#phintTx span{padding-left:1em}.phint b{color:#2f5d62}#photo{scroll-margin-top:12px}  /* ver.2.1：字を隠さないよう、写真の上（外）に出す */
 
 #cmeta:empty,#cstat:empty{display:none}   /* ver.2.6：空の行のすき間を詰め、言葉の読みと意味まで画面に収める */
 #p-cam .phint{margin-top:8px}
@@ -621,7 +621,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 .zhint{text-align:center;font-size:.8rem;color:var(--sub);margin-top:2px}
 /* ver.3.54：写真の上に直接ふりがな */
 #fc{position:absolute;pointer-events:none;margin:0} #fc[hidden]{display:none} #camView[hidden]~#camTail{display:none}
-#allFuriRow{justify-content:center;margin-top:6px}
+.zrow{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:2px}.zrow .zhint{margin-top:0;white-space:nowrap}.zrow .furitog{flex:none!important;width:auto!important;min-width:0!important;margin:0!important;border:1px solid #c0392b!important;color:#c0392b!important;background:#fff!important;border-radius:14px!important;padding:3px 12px!important;font-size:.8rem!important;font-weight:700;height:auto!important;line-height:1.4!important;box-shadow:none!important}
 #allFuri{min-width:60%}  /* ver.2.3：ボタンをやめ、指2本で拡大・縮小・移動 */
 </style>
 <style>.reqlink{display:block;margin:10px auto 0;padding:8px 16px;border:1.5px solid var(--accent);border-radius:999px;background:var(--surface);color:var(--accent);font-size:.85rem;font-weight:700;width:max-content;text-decoration:none}
@@ -629,7 +629,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.61（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.62（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2026,11 +2026,17 @@ photoEl.addEventListener("pointerup",selEnd); photoEl.addEventListener("pointerc
 const fc=document.getElementById("fc"), allFuri=document.getElementById("allFuri");
 let FU={run:false,show:false,msg:"",pid:-1,words:[],gen:0};   // ver.3.55：run＝裏で付けている・付け終わった、show＝見せている
 function furiPlace(){ if(fc.hidden) return; Object.assign(fc.style,{left:pc.offsetLeft+"px",top:pc.offsetTop+"px",width:pc.clientWidth+"px",height:pc.clientHeight+"px"}); }
-function furiReset(){ FU.gen++; FU={run:false,show:false,msg:"",pid:photoId,words:[],gen:FU.gen}; fc.hidden=true; allFuri.textContent="ふりがなを全部付ける"; }
+/* ver.3.62：ふりがなは写真を選んだら最初から見せる（大きなボタンはやめ、写真の下の小さな「ふりがなを隠す」で切りかえ） */
+let FU_HIDE=false;
+// ver.3.62：使い方の説明はふりがなの出し隠しで切りかえる（作り手の案）
+function furiGuide(){ const el=document.getElementById("phintTx"); if(!el) return;
+  el.innerHTML=FU_HIDE?'調べたい言葉を<b>指でなぞる</b><span>→ 読みと意味が出ます</span>':'ふりがなが付いている言葉を<b>タップ</b><span>→ 読みと意味が出ます</span>'; }
+furiGuide();
+function furiReset(){ FU.gen++; FU={run:false,show:!FU_HIDE,msg:"",pid:photoId,words:[],gen:FU.gen}; fc.hidden=true; allFuri.textContent=FU_HIDE?"ふりがなを出す":"ふりがなを隠す"; furiGuide(); }
 /* ver.3.55：写真を選んだら裏で先に付けておき、押したらすぐ見せる。消しても付けたものは取っておく */
 allFuri.onclick=()=>{ if(!photo) return;
-  if(FU.show){ FU.show=false; fc.hidden=true; allFuri.textContent="ふりがなを全部付ける"; cstat.textContent=""; return; }
-  FU.show=true; allFuri.textContent="ふりがなを消す"; fc.hidden=false; furiPlace();
+  if(FU.show){ FU.show=false; FU_HIDE=true; fc.hidden=true; allFuri.textContent="ふりがなを出す"; furiGuide(); if(cstat.textContent===FU.msg) cstat.textContent=""; return; }
+  FU.show=true; FU_HIDE=false; allFuri.textContent="ふりがなを隠す"; furiGuide(); fc.hidden=false; furiPlace();
   if(FU.run&&FU.pid===photoId) cstat.textContent=FU.msg||"ふりがなを付けています…"; else furiAll(); };
 // かたまりの中の1字ずつの区切り：字のない所の近くで切る（v5Variant と同じ考え方）
 function furiCells(d,w,h,vert,a,z,N,xs){ const L=z-a, prof=new Float32Array(L);
@@ -2044,7 +2050,7 @@ function furiCells(d,w,h,vert,a,z,N,xs){ const L=z-a, prof=new Float32Array(L);
 async function furiAll(){
   if(!photo||(FU.run&&FU.pid===photoId)) return;
   const my=++FU.gen; FU.run=true; FU.pid=photoId; FU.words=[];
-  const say=t=>{ if(my!==FU.gen) return; FU.msg=t; if(FU.show) cstat.textContent=t; }, fail=t=>{ say(t); if(my===FU.gen) FU.run=false; };   // 見せていない時は表示を変えない
+  const say=t=>{ if(my!==FU.gen) return; const prev=FU.msg; FU.msg=t; if(FU.show&&(cstat.textContent===""||cstat.textContent===prev)) cstat.textContent=t; }   // なぞった所の表示は上書きしない, fail=t=>{ say(t); if(my===FU.gen) FU.run=false; };   // 見せていない時は表示を変えない
   fc.width=pc.width; fc.height=pc.height; const g=fc.getContext("2d"); g.clearRect(0,0,fc.width,fc.height); if(FU.show){ fc.hidden=false; furiPlace(); }
   say("字の場所を探しています…");
   let P=null; try{ const pp=photoBoxes(false); P=pp?await pp:null; }catch(e){}
@@ -2170,7 +2176,7 @@ async function furiAll(){
       if(k+1<got.length&&got[k+1][1]&&!used.has(got[k+1][0])&&/^[㐀-鿿々]{1,4}$/.test(t)&&/^[㐀-鿿々]{1,4}$/.test(got[k+1][1])){ let nm=null; try{ nm=await nameSplit(t+" "+got[k+1][1],tk); }catch(e){}
         if(nm&&nm.a===t){ place(q,t,[[t,nm.ra]]); place(got[k+1][0],nm.b,[[nm.b,nm.rb]]); const a=FU.words[FU.words.length-2], b=FU.words[FU.words.length-1]; if(a&&b){ a.t=t+"　"+nm.b; b.t=a.t; } k++; continue; } }
       place(q,t,await reads(t)); } }
-  say(FU.words.length?"ふりがなを付けました。知りたい言葉を1回押すと、意味が出ます。":"ふりがなを付ける字が見つかりませんでした。");
+  say(FU.words.length?"ふりがなを付けました。":"ふりがなを付ける字が見つかりませんでした。");
 }
 // 読み取り：なぞった時と同じ。なぞる・押すが来たら、そちらを先にする（ocrWant）
 // 読んでいる間の「読み取っています…」などは出さない（裏で付けているので）。ほかの所が書いた表示は後で戻す

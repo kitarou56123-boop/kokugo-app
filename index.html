@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.73（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.74（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -3322,6 +3322,10 @@ let camSure=false;
    読みがなの辞書が知らない字（掖など）は漢字の辞書の音読み（なければ訓読み） */
 const LT_HONOR={"様":"さま","殿":"どの"};
 const LT_NAMERE=/(長男|長女|次男|次女|三男|三女|妻|夫|父|母|兄|姉|弟|妹|孫|祖父|祖母)?([\u3400-\u9fff々]{1,6})(さん|様|氏|君|ちゃん|先生|殿)(?![\u3400-\u9fff々])([^（(]{0,8}[（(]([ぁ-ゖー]+)[・･ ]([ぁ-ゖー]+)[）)])?/g;
+function dayReading(n,afterMonth){ const SP={2:"ふつか",3:"みっか",4:"よっか",5:"いつか",6:"むいか",7:"なのか",8:"ようか",9:"ここのか",10:"とおか",14:"じゅうよっか",20:"はつか",24:"にじゅうよっか"};
+  if(n===1) return afterMonth?"ついたち":"いちにち"; if(SP[n]) return SP[n]; if(n<11||n>31) return null;
+  const one=["","いち","に","さん","よん","ご","ろく","しち","はち","く"], ten=["","じゅう","にじゅう","さんじゅう"];
+  return ten[Math.floor(n/10)]+one[n%10]+"にち"; }
 function ltTok(w,r,nm){ return {surface_form:w,reading:r?toKata(r):"",pos:"名詞",pos_detail_1:"固有名詞",basic_form:w,word_type:"KNOWN",nm:nm||0}; }
 async function lineTokens0(t,tk){ if(!t) return [];
   if(LT_HONOR[t]) return [ltTok(t,LT_HONOR[t])];
@@ -3347,6 +3351,13 @@ async function lineTokens(t,tk){
       out.push(...await lineTokens0(m[0].slice(kin.length+nmT.length),tk)); last=m.index+m[0].length; }
     if(last<t.length) out.push(...await lineTokens0(t.slice(last),tk));
   } else out=await lineTokens0(t,tk);
+  /* ver.3.74：数字＋日 は日にちの読みに（14日＝じゅうよっか、20日＝はつか、3月1日＝ついたち、5日間＝いつかかん）、数字＋月 は〇がつ。「日」だけに にち、「月」に つき と付けていた */
+  for(let i=0;i+1<out.length;i++) if(/^[0-9０-９]+$/.test(out[i].surface_form)&&/^[0-9０-９]+$/.test(out[i+1].surface_form)){ out.splice(i,2,Object.assign({},out[i],{surface_form:out[i].surface_form+out[i+1].surface_form})); i--; }   // １４ のように分かれた数字はつなぐ
+  for(let i=0;i+1<out.length;i++){ const d=out[i].surface_form.normalize("NFKC"), nx=out[i+1].surface_form; if(!/^[0-9]{1,2}$/.test(d)) continue; const n=+d;
+    if(nx==="月"&&n>=1&&n<=12){ out.splice(i,2,ltTok(out[i].surface_form+"月",["","いち","に","さん","し","ご","ろく","しち","はち","く","じゅう","じゅういち","じゅうに"][n]+"がつ")); continue; }   // 3月＝さんがつ（つき と読んでいた）
+    if(nx!=="日"&&nx!=="日間") continue;
+    const prevM=i>0&&/月$/.test(out[i-1].surface_form); const r=dayReading(n,prevM&&nx==="日"); if(!r) continue;
+    out.splice(i,2,ltTok(out[i].surface_form+nx,r+(nx==="日間"?"かん":""))); }
   // 読みがなの辞書が知らない字は、漢字の辞書の読み
   return out.map(x=>{ if(x.reading) return x; const cs=[...x.surface_form]; if(cs.length&&cs.every(c=>DB.has(c))){ const r=cs.map(c=>{ const e=DB.get(c); return (e.on[0]||e.kun[0]||"").replace(/[.\-].*$/,""); }); if(r.every(Boolean)) return Object.assign({},x,{reading:toKata(r.join(""))}); } return x; });
 }
@@ -3683,14 +3694,14 @@ async function v5Line(src){
   for(let i=0;i<n;i++){ x[i]=d[i*4+2]/127.5-1; x[n+i]=d[i*4+1]/127.5-1; x[2*n+i]=d[i*4]/127.5-1; }   // BGRの順
   const feeds={}; feeds[v5Sess.inputNames[0]]=new ort.Tensor("float32",x,[1,3,H,W]);
   const out=(await v5Sess.run(feeds))[v5Sess.outputNames[0]], [,T,C]=out.dims, o=out.data;
-  let s="", pmin=1, prev=-1, psum=0, pn=0; const fr=[];   // ver.3.59：字ごとの位置（読み取りの時間の区切り）も取っておく（ふりがなの位置合わせ用）
+  let s="", pmin=1, prev=-1, psum=0, pn=0; const fr=[], pr=[];   // ver.3.59：字ごとの位置（読み取りの時間の区切り）も取っておく（ふりがなの位置合わせ用）
   for(let t=0;t<T;t++){ let bi=0,bv=-1; for(let k=0;k<C;k++){ const v=o[t*C+k]; if(v>bv){ bv=v; bi=k; } }
-    if(bi!==prev && bi!==0){ const ch=v5Dict[bi]||""; s+=ch; for(const _ of ch) fr.push([t,t]); if(bv<pmin) pmin=bv; psum+=bv; pn++; } else if(bi===prev&&bi!==0&&fr.length) fr[fr.length-1][1]=t; prev=bi; }
-  let xs=null; { const cs=[...s], keep=[]; cs.forEach((c,i)=>{ if(!/\s/.test(c)&&fr[i]) keep.push((fr[i][0]+fr[i][1]+1)/2/T); }); if(keep.length===[...s.replace(/\s+/g,"")].length) xs=keep; }
+    if(bi!==prev && bi!==0){ const ch=v5Dict[bi]||""; s+=ch; for(const _ of ch){ fr.push([t,t]); pr.push(bv); } if(bv<pmin) pmin=bv; psum+=bv; pn++; } else if(bi===prev&&bi!==0&&fr.length) fr[fr.length-1][1]=t; prev=bi; }
+  let xs=null, ps=null; { const cs=[...s], keep=[], kp=[]; cs.forEach((c,i)=>{ if(!/\s/.test(c)&&fr[i]){ keep.push((fr[i][0]+fr[i][1]+1)/2/T); kp.push(pr[i]); } }); if(keep.length===[...s.replace(/\s+/g,"")].length){ xs=keep; ps=kp; } }
   s=[...s.trim()].map(c=>V5_SJ.get(c)||({"·":"・","•":"・"})[c]||c).join("");
   if(/\p{Script=Han}/u.test(s)) s=s.replace(/[□◻▢]/g,"口");   // 漢字といっしょの「□」は、たいてい「口」   // 中国で使う形（変→变 など）で読んだ時は、日本の形に直す
-  if(xs&&xs.length!==[...s.replace(/\s+/g,"")].length) xs=null;
-  return {t:s, p:s?pmin:0, pa:pn?psum/pn:0, xs};
+  if(xs&&xs.length!==[...s.replace(/\s+/g,"")].length){ xs=null; ps=null; }
+  return {t:s, p:s?pmin:0, pa:pn?psum/pn:0, xs, ps};
 }
 /* 囲んだ所が何行かある時は、字のない すき間で1行ずつに分ける（縦書きは右の列から） */
 function v5Split(src,vert){
@@ -3766,7 +3777,7 @@ function v5Stack(col){
   const dims=chs.map(([a,b])=>{ let xa=w,xb=-1,ya=b,yb=a-1; for(let y=a;y<b;y++) for(let x=0;x<w;x++) if(ink(x,y)){ if(x<xa)xa=x; if(x>xb)xb=x; if(y<ya)ya=y; if(y>yb)yb=y; } return [Math.max(0,xb-xa+1),Math.max(0,yb-ya+1)]; });
   const med=a=>{ const t=a.slice().sort((x,y)=>x-y); return t[Math.floor(t.length/2)]||1; }, mw=med(dims.map(d=>d[0])), mh=med(dims.map(d=>d[1]));
   o.dims=dims; o.cw=cw;
-  o.nch=chs.length; o.geo={x0,x1,top:chs[0][0],bot:chs[chs.length-1][1],k,dark};
+  o.nch=chs.length; o.geo={x0,x1,top:chs[0][0],bot:chs[chs.length-1][1],k,dark}; o.chs=chs; o.pad=pad;
   return o;
 }
 /* ver.1.89：縦1列を、同じ高さで n 字に等分して横に並べ直す（すき間で切るのが うまくいかない時の、もう一つの案） */
@@ -3780,11 +3791,42 @@ function v5StackN(col,g,n){
 const V5_FULLH={"つ":0.63,"よ":0.83,"ゆ":0.85,"や":0.86,"ツ":0.76,"ヨ":0.7,"ヤ":0.8,"ユ":0.65};   // よく使う小さいかな（っ・ょ・ゅ・ゃ）だけ
 const V5_SMALL={"つ":"っ","よ":"ょ","や":"ゃ","ゆ":"ゅ","あ":"ぁ","い":"ぃ","う":"ぅ","え":"ぇ","お":"ぉ","ツ":"ッ","ヨ":"ョ","ヤ":"ャ","ユ":"ュ","ア":"ァ","イ":"ィ","ウ":"ゥ","エ":"ェ","オ":"ォ"};
 /* 縦1列を読む：すき間で切った案と、等分した案（字の数 ±1）を読み比べ、一番自信の高いものを選ぶ */
+/* ver.3.74：縦書きの中の、横に寝かせた数字（85歳・14日・3丁目）を「品歳」「日」「い丁目」と読んでいた。
+   字ごとの箱を1つずつ左へ90度回して並べ、もう一度読む（v5SideDigits）。回して読んだ時にその箱が数字だけ（自信0.9以上）なら、その箱の字を数字にする（v5SideFix）。
+   ただし、もとの読みがその箱で自信0.9以上の漢字・かな・数字、または 一・ー の時はそのまま（一を回すと 1 に見えるため） */
+async function v5SideDigits(col,st){
+  if(!st||!st.chs||st.chs.length<1) return null;
+  const {x0,x1,k,dark}=st.geo, cw=x1-x0+1, pad=st.pad;
+  const slots=st.chs.map(([a,b])=>({a,b,w:(b-a)+pad*2,h:cw+pad*2}));
+  const H=Math.max(...slots.map(q=>q.h)), W=slots.reduce((u,q)=>u+q.w,0);
+  const o=document.createElement("canvas"); o.width=Math.round(W/k); o.height=Math.round(H/k);
+  const g=o.getContext("2d"); g.fillStyle=dark?"#fff":"#000"; g.fillRect(0,0,o.width,o.height);
+  let ox=0; const bounds=[];
+  for(const q of slots){ const sw=q.h/k, sh=q.w/k;   // 元の箱：横 cw+pad、縦 (b-a)+pad
+    g.save(); g.translate((ox+q.w/2)/k, (H/2)/k); g.rotate(-Math.PI/2); g.drawImage(col,(x0-pad)/k,(q.a-pad)/k,sw,sh,-sw/2,-sh/2,sw,sh); g.restore();
+    bounds.push([ox/W,(ox+q.w)/W]); ox+=q.w; }
+  const r=await v5Line(o); return {r,bounds,img:o};
+}
+function v5SideFix(A,st,B){
+  if(!B||!B.r||!B.r.xs||!B.r.ps||!A.xs||!A.ps) return A;
+  const n=st.chs.length, ac=[...A.t.replace(/\s+/g,"")], bc=[...B.r.t.replace(/\s+/g,"")]; if(ac.length!==A.xs.length||bc.length!==B.r.xs.length) return A;
+  const slotA=x=>Math.min(n-1,Math.floor(x*n)), slotB=x=>{ for(let i=0;i<B.bounds.length;i++) if(x<B.bounds[i][1]) return i; return n-1; };
+  const out=[], ch=Array.from({length:n},()=>({a:[],b:[]}));
+  ac.forEach((c,i)=>ch[slotA(A.xs[i])].a.push([c,A.ps[i]])); bc.forEach((c,i)=>ch[slotB(B.r.xs[i])].b.push([c,B.r.ps[i]]));
+  let changed=false;
+  for(const q of ch){
+    const bs=q.b.map(x=>x[0]).join(""), bok=/^(?:[0-9]{1,4}|[（）])$/.test(bs)&&q.b.every(x=>x[1]>=0.9);
+    const keep=q.a.some(([c,p])=>/^[一ー－]$/.test(c)) || (q.a.length===1&&q.a[0][1]>=0.9&&/[\u3040-\u30ff\u3400-\u9fff々0-9０-９]/.test(q.a[0][0])) || (q.a.length&&q.a.every(([c,p])=>/[0-9０-９]/.test(c)&&p>=0.9));
+    if(bok&&!keep&&q.a.map(x=>x[0]).join("")!==bs){ out.push(...bs); changed=true; } else out.push(...q.a.map(x=>x[0])); }
+  if(!changed) return A;
+  return Object.assign({},A,{t:out.join(""),xs:null,ps:null,side:true}); }
 async function v5ReadColumn(part){
   const st=v5Stack(part); let best=await v5Line(st);
   /* 小さいかな：読んだかなの、ふつうの大きさの時の高さ（字の大きさに対する割合）より はっきり低ければ、小さいかなにする（つ→っ、よ→ょ） */
   if(st.dims && [...best.t].length===st.nch){ const a=[...best.t], em=Math.max(st.cw/0.95, Math.max(...st.dims.map(d=>d[1]))/0.94);
     a.forEach((c,i)=>{ const full=V5_FULLH[c]; if(full && st.dims[i][1]/em<full*0.9) a[i]=V5_SMALL[c]; }); best.t=a.join(""); }
+  /* ver.3.74：横に寝かせた数字。字が抜けた・自信の低い字がある・数字を読んだ時だけ、回してもう一度読む */
+  if(st.chs&&best.ps&&([...best.t.replace(/\s+/g,"")].length!==st.nch||best.ps.some(p=>p<0.9)||/[0-9０-９]/.test(best.t))){ try{ const fx=v5SideFix(best,st,await v5SideDigits(part,st)); if(fx.side){ fx.pa=Math.max(fx.pa,0.97); best=fx; } }catch(e){} }
   if(st.geo && best.pa<0.97){
     const n0=st.nch;
     const L=x=>[...x.t].length;

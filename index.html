@@ -629,7 +629,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.63（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.64（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2171,7 +2171,11 @@ async function furiAll(){
       pos+=L; }
     const wa=place(qA,tA,ra), wb=place(qB,tB,rb); used.add(qA); used.add(qB);
     const a=wa.find(w=>w.j===w.N), b=wb.find(w=>w.i===0); if(a&&b){ a.t=b.t=a.t+(nmj&&!cross?"　":"")+b.t; } };
-  for(const line of order){ const id=line[0].lid;
+  /* ver.3.64：次に読む行は毎回えらび直す。拡大・移動したら、今 画面の真ん中に近い行から先に付ける */
+  const left=new Set(order);
+  const pick=()=>{ const s=pc.clientWidth/pc.width, cx=(photoEl.scrollLeft+photoEl.clientWidth/2-pc.offsetLeft)/s, cy=(photoEl.scrollTop+photoEl.clientHeight/2-pc.offsetTop)/s;
+    let best=null, bd=1e18; for(const L of left){ let d=1e18; for(const q of L){ const m=mid(q), dd=Math.hypot(m[0]-cx,m[1]-cy); if(dd<d) d=dd; } if(d<bd){ bd=d; best=L; } } left.delete(best); return best; };
+  while(left.size){ const line=pick(); const id=line[0].lid;
     if(prevOf.has(id)) await tryJoin(prevOf.get(id),id); const nx=nextLine(id); if(nx!=null) await tryJoin(id,nx);
     const got=[];
     for(const q of line){ if(my!==FU.gen||photoId!==FU.pid) return; if(used.has(q)) { got.push([q,null]); continue; }

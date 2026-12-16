@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.69（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.70（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2136,6 +2136,7 @@ async function furiAll(){
     let best=null; const busy=()=>!!selStart||ocrWant!==null;   // なぞっている・読んでいる間は待つ（そちらを先に）
     for(let tr=0;tr<200;tr++){ if(my!==FU.gen) return ""; if(busy()){ await new Promise(r=>setTimeout(r,250)); continue; } best=await furiOCR(box,my); if(best||!busy()) break; }
     done++; let t=best&&best.text?best.text.replace(/\s+/g,""):""; if(q.vert) t=t.replace(/([ぁ-んァ-ン・])[一ー－]/g,"$1）");
+    if(t&&best&&!(best.camAgree||best.sure)){ try{ t=await fixLine(t,tk); }catch(e){} }   // ver.3.70：なぞった時と同じ直し（陽圧・心筋梗塞など）
     if(best&&best.xs&&!q.vert&&best.xs.length===[...t].length) XS.set(q,best.xs.map(f=>box.x+f*box.w-q.x0));
     TX.set(q,t); return t; };
   // 行の終わりと次の行の始めが漢字なら、つなげて読んでみる。言葉が境目をまたいだら、つなげた読みを使う
@@ -2202,7 +2203,7 @@ function furiTap(path){
   camRes.innerHTML=""; wordInfo.innerHTML=""; cstat.textContent="";
   if(/^[A-Za-z]/.test(w.t.normalize("NFKC"))){ const e=enEntry(w.t);   // ver.3.63：英単語は英和の意味をそのまま出す
     if(e){ const t=document.createElement("p"); t.className="section-t"; t.textContent="英単語の意味"; wordInfo.appendChild(t); wordInfo.appendChild(eCard(e, e.asked&&e.base&&e.asked.toLowerCase()!==e.base?`（${e.asked} の元の形）`:"")); return true; } }
-  showWordResult(w.t,[{t:w.t,c:null}]); return true;
+  showWordResult(w.t,[{t:w.t,c:null}],{fixed:true,sure:false}); return true;
 }
 /* なぞった線から、字の並び（行・列）を見つけて、なぞった最初から最後までをぴったり囲み、すぐ読む */
 let traceGen=0;
@@ -2806,6 +2807,7 @@ async function fixNear(line,tk,sc){
     if(!/[\u3400-\u9fff]/.test(a.surface_form)||!/[\u3400-\u9fff]/.test(b.surface_form)) continue;
     const pair=a.surface_form+b.surface_form;
     if(dictReading(pair)) continue;
+    { const lc=[...line]; if(partOfWord(lc,p0)||partOfWord(lc,p0+1)) continue; }   // ver.3.70：辞書の言葉（侵襲など）の一部なら読み違いではない
     let c=await tk.near(pair); if(!c.length) continue;
     // 読み取りの字の候補（Tesseractが2番目以下に考えた字）が辞書の言葉になる時だけ、自動で直す
     const s0=sc&&sc[p0], s1=sc&&sc[p0+1]; let auto=null;
@@ -2920,14 +2922,32 @@ const LOOKALIKE=["減滅","未末","士土","己已巳","日曰","人入","千�
 const LOOK=new Map();
 for(const g of LOOKALIKE) for(const ch of g) LOOK.set(ch,[...g].filter(x=>x!==ch));
 // 似た字に置きかえると辞書にある熟語になる時だけ直す（例：仏減→仏滅）
+/* ver.3.70：読み取った字を辞書に合わせて直す仕組みを1つにまとめた（写真のふりがな・なぞった所・タップで同じ字になるように）。
+   順番：形の似た字（fixLookalike）→ 当て字（atejiFix）→ 1字違いの熟語（fuzzyFix）。フルネームは直さない。字の数が変わる直しはしない */
+async function fixLine(t,tk){ if(!tk||!t) return t;
+  try{ if(await nameSplit(t,tk)) return t; }catch(e){}
+  let s=await fixLookalike(t,tk); s=await atejiFix(s,tk); s=await fuzzyFix(s,tk);
+  return [...s].length===[...t].length?s:t; }
+/* ver.3.70：その字が、まわりの字と辞書の言葉（陽圧・侵襲など）になっている時は読み違いではない（名前・地名だけの言葉は数えない）。
+   陽圧 → 的場圧（名字の的場）、非侵襲 →「非侵 は辞書にありません」と直していた */
+function knownW(w){ return /^[\u3400-\u9fff\uf900-\ufaff々]+$/.test(w)&&!!dictReading(w)&&!YOMITAG.get(w); }
+function wordLenAt(cs,i){
+  for(let L=6;L>=2;L--) for(let a=Math.max(0,i-L+1);a<=i&&a+L<=cs.length;a++) if(knownW(cs.slice(a,a+L).join(""))) return L;
+  return 0; }
+/* 行の字のうち、辞書の言葉（2字以上）でおおえる字の数（いちばん多くなる分け方） */
+function wordCover(cs){ const n=cs.length, f=new Array(n+1).fill(0);
+  for(let k=1;k<=n;k++){ f[k]=f[k-1]; for(let L=2;L<=8&&L<=k;L++) if(knownW(cs.slice(k-L,k).join(""))) f[k]=Math.max(f[k],f[k-L]+L); }
+  return f[n]; }
+function partOfWord(cs,i){ return wordLenAt(cs,i)>0; }
 async function fixLookalike(line,tk){
   let cur=line, n=(await tk.tok(cur)).length;
   for(let pass=0;pass<3;pass++){
     let changed=false; const cs=[...cur];
     outer: for(let i=0;i<cs.length;i++){
       const alts=LOOK.get(cs[i]); if(!alts) continue;
+      const C0=wordLenAt(cs,i)?wordCover(cs):-1;   // ver.3.70：その字がもう辞書の言葉の一部の時は、直して辞書の言葉でおおえる字が増える時だけ直す（陽圧換気→的場圧換気 にしない。女子犬学→女子大学 は直す）
       for(const a of alts){
-        const t=[...cs]; t[i]=a; const s2=t.join(""); const toks=await tk.tok(s2);
+        const t=[...cs]; t[i]=a; if(C0>=0&&wordCover(t)<=C0) continue; const s2=t.join(""); const toks=await tk.tok(s2);
         let pos=0, ok=false;
         for(const x of toks){ const L=[...x.surface_form].length; if(i>=pos&&i<pos+L){ ok=L>=2&&x.word_type==="KNOWN"&&hasKanji(x.surface_form); break; } pos+=L; }
         if(ok&&toks.length<n){ cur=s2; n=toks.length; changed=true; break outer; }
@@ -3324,7 +3344,7 @@ async function nameSplit(t,tk){
       if(L(a2)<=4&&YOMI&&YOMI.has(a2)&&HAN.test(b2)&&L(b2)<=4&&tt.slice(j).every(x=>x.pos==="名詞")) return {a:a2,b:b2,ra:await sur(a2),rb:await giv(b2,a2)}; } }
   const rest=tt.slice(1), b=rest.map(x=>x.surface_form).join(""); if(!rest.some(x=>x.pos_detail_2==="人名")||!HAN.test(b)||L(b)>4||rest.some(x=>x.pos!=="名詞")) return null;
   const a=tt[0].surface_form; return {a,b,ra:await sur(a),rb:await giv(b,a)}; }
-async function showWordResult(text,info){
+async function showWordResult(text,info,opt){
   camRes.innerHTML=""; wordInfo.innerHTML="";
   let items=(info&&info.length?info:String(text||"").split(/\r?\n/).map(t=>({t,c:null})))
     .map(x=>({t:String(x.t||"").trim().replace(/\u6af8/g,"\u6b05"),c:x.c,sc:x.sc||null})).filter(x=>x.t);   // ver.2.8：中国の形の櫸（U+6AF8）で読まれたら、日本の字の欅（U+6B05）にする
@@ -3339,11 +3359,10 @@ async function showWordResult(text,info){
   let tk=null; try{ tk=await loadKuromoji(); }catch(e){ if(myGen===camGen) cstat.textContent="読みがなの辞書を読み込めませんでした。電波の良い所で、もう一度押してください。"; }
   if(myGen!==camGen) return;
   // 読み違いの直しと、切れ端の行の取り除き（全部消えてしまう時は元のまま）
-  const fixOK=tk && !camSure;   // ver.1.25：1字ずつ確かめが取れた時は、辞書の言葉に寄せて書き換えない
+  const sure=opt&&("sure" in opt)?opt.sure:camSure;   // ver.3.70：写真のふりがなをタップした時は、前になぞった時の値を使わない
+  const fixOK=tk && !sure;   // ver.1.25：1字ずつ確かめが取れた時は、辞書の言葉に寄せて書き換えない
   for(const x of items) x.name=tk?await nameSplit(x.t,tk):null;   // ver.3.43：フルネームは書き換えない
-  if(fixOK) for(const x of items){ if(x.name) continue; x.t=await fixLookalike(x.t,tk); if(myGen!==camGen) return; }
-  if(fixOK) for(const x of items) if(!x.name) x.t=await atejiFix(x.t,tk);
-  if(fixOK) for(const x of items) if(!x.name) x.t=await fuzzyFix(x.t,tk);
+  if(fixOK&&!(opt&&opt.fixed)) for(const x of items){ if(x.name) continue; x.t=await fixLine(x.t,tk); if(myGen!==camGen) return; }   // ver.3.70：写真のふりがなと同じ直し（ふりがなをタップした時は直し済み）
   let nearAlts=[], nearKeep=[], nearUI=[];
   if(fixOK) for(const x of items){ if([...x.t].length>12||x.name) continue; const r=await fixNear(x.t,tk,x.sc&&x.sc.length===[...x.t].length?x.sc:null); x.t=r.t; nearAlts.push(...r.alts); nearKeep.push(...r.keep); if(myGen!==camGen) return; }
   const junkFlags=[]; for(const x of items) junkFlags.push(tk?await isJunkLine(x.t,tk):false);

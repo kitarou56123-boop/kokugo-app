@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.75（2026-12-17）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.76（2026-12-17）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -3335,6 +3335,16 @@ async function lineTokens0(t,tk){ if(!t) return [];
   try{ const hp=await placeHome(t); if(hp) return [ltTok(t,hp.r)]; }catch(e){}
   let tt=null; try{ tt=await addrTokens(t,tk); }catch(e){} if(!tt) tt=await fixReadings(await tk.tok(t));
   return tt; }
+const LT_DIR=new Set(["東","西","南","北","上","下","左","右","前","後","後ろ","奥","手前","横","表","裏","内","外","中","こちら","そちら","あちら","どちら","こっち","そっち","あっち","どっち","向こう","北側","南側","東側","西側","山","海","川","空","駅","窓","入口","出口","陸","沖","岸","先","根元","足元","頭","右手","左手","正面"]);
+const LT_KATA_NX=new Set(["は","も","には","にも","のみ","だけ","限定","向け","専用","対象","歓迎","大歓迎","募集","です","でした","でしょ","でも","や","など","へは"]);
+function ltKata(out){
+  const isEnd=x=>!x||x.pos==="記号"||/^[\s　・･•、。，．！？!?:：）)」』]+$/.test(x.surface_form);
+  for(let i=1;i<out.length;i++){ const x=out[i]; if(x.surface_form!=="方"||!/^ホウ$/.test(x.reading||"")) continue;
+    const p=out[i-1], pp=out[i-2], n=out[i+1], n2=out[i+2];
+    const okP=(p.pos==="助詞"&&p.surface_form==="の"&&!(pp&&LT_DIR.has(pp.surface_form)&&pp.pos_detail_1!=="接尾"))||p.pos==="形容詞"||p.pos==="動詞"||p.pos==="助動詞"||(p.pos==="連体詞"&&p.surface_form!=="あっち");
+    if(!okP) continue;
+    const okN=isEnd(n)||LT_KATA_NX.has(n.surface_form)||((n.surface_form==="に"||n.surface_form==="へ")&&(isEnd(n2)||(n2&&/^(は|も|ご|お)$/.test(n2.surface_form))));
+    if(okN) out[i]=Object.assign({},x,{reading:"カタ"}); } }
 async function lineTokens(t,tk){
   let out=[];
   const RE=new RegExp(LT_NAMERE.source,"g");   // 毎回新しく作る（写真のふりがなと なぞった所を同時に読んでも混ざらないように）
@@ -3358,6 +3368,10 @@ async function lineTokens(t,tk){
     if(nx!=="日"&&nx!=="日間") continue;
     const prevM=i>0&&/月$/.test(out[i-1].surface_form); const r=dayReading(n,prevM&&nx==="日"); if(!r) continue;
     out.splice(i,2,ltTok(out[i].surface_form+nx,r+(nx==="日間"?"かん":""))); }
+  /* ver.3.76：人を指す「方」は かた（こんな職業の方に！・水仕事が多い方・初めての方へ・お困りの方は）。読みがなの辞書は ほう と読んでいた。
+     前が「の／形容詞／動詞・助動詞／この・こんな」で、後ろが 行の終わり・記号・は・も・に（の後が終わりか記号）・へ（同）・のみ・向け など の時だけ。
+     「多い方が良い」「飲んだ方がいい」「駅の方に向かう」（後ろが が・を・続く言葉）と、右の方・こちらの方 などの向きは ほう のまま */
+  ltKata(out);
   // 読みがなの辞書が知らない字は、漢字の辞書の読み
   return out.map(x=>{ if(x.reading) return x; const cs=[...x.surface_form]; if(cs.length&&cs.every(c=>DB.has(c))){ const r=cs.map(c=>{ const e=DB.get(c); return (e.on[0]||e.kun[0]||"").replace(/[.\-].*$/,""); }); if(r.every(Boolean)) return Object.assign({},x,{reading:toKata(r.join(""))}); } return x; });
 }

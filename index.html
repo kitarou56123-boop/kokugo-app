@@ -556,14 +556,14 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
   </section>
 
   <section id="p-cam" hidden>
-    <div class="lang2"><button type="button" class="btn" id="mJa" aria-pressed="true">日本語を読む</button><button type="button" class="btn" id="mEn" aria-pressed="false">英語を読む</button></div>
+    <div class="lang2" hidden style="display:none"><button type="button" class="btn" id="mJa" aria-pressed="true">日本語を読む</button><button type="button" class="btn" id="mEn" aria-pressed="false">英語を読む</button></div>
     <div class="row">
       <button type="button" class="btn primary" id="camGo">📷 写真を撮る</button>
       <button type="button" class="btn" id="picGo">🖼 写真を選ぶ</button>
       <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
       <input type="file" id="picIn" accept="image/*" hidden>
     </div>
-    <div class="langhelp" id="langHelp"><div><b>日本語を読む</b>…日本語の文（英単語が混ざっていてもOK）。漢字にふりがな、英単語に意味</div><div><b>英語を読む</b>…英語だけの文。単語ごとに意味と発音</div></div>
+    <div class="langhelp" id="langHelp"><div>日本語も英語も、そのまま読めます。英語の文をなぞると、単語ごとに意味と発音が出ます。</div></div>
     <div class="meta" id="cmeta"></div>
     <div id="camView" hidden>
       <div class="photo" id="photo"><canvas id="pc"></canvas><canvas id="fc" hidden></canvas><div class="selbox" id="selbox" hidden></div></div>
@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.67（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.68（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2746,8 +2746,9 @@ async function showEnglishOcr(text){
     for(const part of line.split(/(\s+)/)){
       const m=part.match(/^([^A-Za-z]*)([A-Za-z][A-Za-z'\-]*)([^A-Za-z]*)$/);
       if(!m){ p.append(part); continue; }
+      if(/-/.test(m[2])&&!enEntry(m[2])&&m[2].split("-").filter(Boolean).length>1){ p.append(m[1]); const ps=m[2].split("-"); ps.forEach((w,i)=>{ if(i) p.append("-"); const f=w&&enEntry(w); if(f){ const b=document.createElement("button"); b.type="button"; b.textContent=w; b.onclick=()=>{ const el=document.getElementById("ew-"+f.w.toLowerCase()); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); }; p.append(b); const id=f.w.toLowerCase(); if(!seen.has(id)){ seen.add(id); words.push(f); } } else p.append(w); }); p.append(m[3]); continue; }   // ver.3.68：Insufflation-Exsufflation のようにハイフンでつながった語は分けて引く
       p.append(m[1]);
-      const f=ejFind(m[2]);
+      const f=enEntry(m[2]);
       if(f){
         const b=document.createElement("button"); b.type="button"; b.textContent=m[2];
         b.onclick=()=>{ const el=document.getElementById("ew-"+f.w.toLowerCase()); if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.style.outline="3px solid var(--accent)"; setTimeout(()=>el.style.outline="",1500); } };

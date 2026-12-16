@@ -629,7 +629,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.64（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.65（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2090,7 +2090,7 @@ async function furiAll(){
   const HAN=/[\u3400-\u9fff\uf900-\ufaff々〆ヶ]/, HONOR={"様":"さま","殿":"どの"};
   // 文の中の「〇〇さん／様／氏…」は名前として読む。新聞のように後ろに（えびすの・みつる）とあれば、その読みを使う
   // 「長男毅彦さん」のように前に続き柄があれば、それを除いた所を名前（下の名前だけ）として読む
-  const NAMERE=/(長男|長女|次男|次女|三男|三女|妻|夫|父|母|兄|姉|弟|妹|孫|祖父|祖母)?([\u3400-\u9fff々]{1,6})(さん|様|氏|君|ちゃん|先生|殿)([^（(]{0,8}[（(]([ぁ-ゖー]+)[・･ ]([ぁ-ゖー]+)[）)])?/g;
+  const NAMERE=/(長男|長女|次男|次女|三男|三女|妻|夫|父|母|兄|姉|弟|妹|孫|祖父|祖母)?([\u3400-\u9fff々]{1,6})(さん|様|氏|君|ちゃん|先生|殿)(?![\u3400-\u9fff々])([^（(]{0,8}[（(]([ぁ-ゖー]+)[・･ ]([ぁ-ゖー]+)[）)])?/g;
   const reads=async t=>{ if(HONOR[t]) return [[t,HONOR[t]]];
     NAMERE.lastIndex=0; if(NAMERE.test(t)){ NAMERE.lastIndex=0; const out=[]; let last=0, m;
       while((m=NAMERE.exec(t))){ const kin=m[1]||"", nmT=m[2];
@@ -3184,7 +3184,10 @@ async function fixReadings(toks){
       if(nf.has(s1)){ out[i]=Object.assign({},out[i],{reading:toKata(nf.get(s1)),fixed:1}); continue; }
       if(i+1<out.length){ const s2=s1+out[i+1].surface_form; if(nf.has(s2)){ out.splice(i,2,Object.assign({},out[i],{surface_form:s2,basic_form:s2,reading:toKata(nf.get(s2)),pos:"名詞",pos_detail_1:"固有名詞",fixed:1})); } } } }
   /* ver.3.59：「使用上の注意」「安全上」のように、2字以上の漢字の名詞のすぐ後ろの「上」は じょう（うえ と読んでいた） */
-  { const R=sinoRun(out); for(let k=1;k<R.length;k++){ const t=R[k], p=R[k-1], n=R[k+1];
+  { const R=sinoRun(out);
+    /* ver.3.65：図の名前の（上腹）（下腹）は じょうふく・かふく（うえはら と名字の読みになっていた） */
+    for(let k=1;k+1<R.length;k++){ const p=R[k-1], a1=R[k], b1=R[k+1]; if(p&&/[（(]$/.test(p.surface_form)&&a1&&b1&&b1.surface_form==="腹"&&(a1.surface_form==="上"||a1.surface_form==="下")){ R.splice(k,2,Object.assign({},a1,{surface_form:a1.surface_form+"腹",reading:a1.surface_form==="上"?"ジョウフク":"カフク",pos:"名詞"})); } }
+    for(let k=1;k<R.length;k++){ const t=R[k], p=R[k-1], n=R[k+1];
       const m=t&&/^上([のはでもにが]?)$/.exec(t.surface_form);
       if(m&&/^ウエ/.test(t.reading||"")&&p&&p.pos==="名詞"&&/^[\u3400-\u9fff々]{2,}$/.test(p.surface_form)&&(m[1]||!n||n.pos==="助詞"||/^[、。，．）)]/.test(n.surface_form))) R[k]=Object.assign({},t,{reading:"ジョウ"+t.reading.slice(2)}); }
     return R; }

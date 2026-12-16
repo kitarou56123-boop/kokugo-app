@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.68（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.69（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2088,29 +2088,9 @@ async function furiAll(){
       if(ov<0.6*Math.min(a[1]-a[0],b[1]-b[0])) continue;
       const pos=q=>(q.vert?q.y0:q.x0)+q.a; for(const q of B){ q.lid=ids[i]; A.push(q); } A.sort((p,q)=>pos(p)-pos(q)); lines.delete(ids[j]); } }
   const order=[...lines.values()].map(a=>a.sort((p,q)=>((p.vert?p.y0:p.x0)+p.a)-((q.vert?q.y0:q.x0)+q.a))).sort((p,q)=>{ const dd=L=>Math.min(...L.map(x=>{ const m=mid(x); return Math.hypot(m[0]-cx,m[1]-cy); })); return dd(p)-dd(q); });
-  const HAN=/[\u3400-\u9fff\uf900-\ufaff々〆ヶ]/, HONOR={"様":"さま","殿":"どの"};
-  // 文の中の「〇〇さん／様／氏…」は名前として読む。新聞のように後ろに（えびすの・みつる）とあれば、その読みを使う
-  // 「長男毅彦さん」のように前に続き柄があれば、それを除いた所を名前（下の名前だけ）として読む
-  const NAMERE=/(長男|長女|次男|次女|三男|三女|妻|夫|父|母|兄|姉|弟|妹|孫|祖父|祖母)?([\u3400-\u9fff々]{1,6})(さん|様|氏|君|ちゃん|先生|殿)(?![\u3400-\u9fff々])([^（(]{0,8}[（(]([ぁ-ゖー]+)[・･ ]([ぁ-ゖー]+)[）)])?/g;
-  const reads=async t=>{ if(HONOR[t]) return [[t,HONOR[t]]];
-    NAMERE.lastIndex=0; if(NAMERE.test(t)){ NAMERE.lastIndex=0; const out=[]; let last=0, m;
-      while((m=NAMERE.exec(t))){ const kin=m[1]||"", nmT=m[2];
-        if(!kin&&[...nmT].length<2){ continue; }
-        if(m.index>last) out.push(...await reads0(t.slice(last,m.index)));
-        if(kin) out.push(...await reads0(kin));
-        let nm=null;
-        if(kin){ const g=await tanakaGiv(nmT); if(g) nm={a:nmT,b:"",ra:g,rb:""}; }
-        else { try{ nm=await nameSplit(nmT,tk); }catch(e){} }
-        if(m[5]&&nm&&nm.b){ nm.ra=m[5]; nm.rb=m[6]; } else if(m[5]){ nm={a:nmT,b:"",ra:m[5]+m[6],rb:""}; }
-        if(nm){ out.push([nm.a,nm.ra,nm.b?1:0]); if(nm.b) out.push([nm.b,nm.rb,2]); } else out.push(...await reads0(nmT));
-        out.push(...await reads0(m[0].slice(kin.length+nmT.length))); last=m.index+m[0].length; }
-      if(last<t.length) out.push(...await reads0(t.slice(last))); return out; }
-    return reads0(t); };
-  const reads0=async t=>{ if(!t) return []; if(HONOR[t]) return [[t,HONOR[t]]];
-    try{ const nm=await nameSplit(t,tk); if(nm) return [[nm.a,nm.ra,1],[nm.b,nm.rb,2]]; }catch(e){}
-    try{ const hp=await placeHome(t); if(hp) return [[t,hp.r]]; }catch(e){}
-    let tt=null; try{ tt=await addrTokens(t,tk); }catch(e){} if(!tt) tt=await fixReadings(await tk.tok(t));
-    return tt.map(x=>[x.surface_form,x.reading?kata2hira(x.reading):""]); };
+  const HAN=/[\u3400-\u9fff\uf900-\ufaff々〆ヶ]/;
+  // ver.3.69：読みは なぞった時・タップした時と同じ仕組み（lineTokens）で決める
+  const reads=async t=>{ if(LT_HONOR[t]) return [[t,LT_HONOR[t]]]; return (await lineTokens(t,tk)).map(x=>[x.surface_form,x.reading?kata2hira(x.reading):"",x.nm||0]); };
   const draw=(q,cells,i,L,rd,col="#c0392b")=>{ const T=q.T; let p0=cells[i], p1=cells[i+L]; const span=p1-p0, n=[...rd].length;
     const en=col!=="#c0392b"; let fs=Math.max(en?T*0.36:T*0.2,Math.min(T*0.38,span*0.98/n)); g.fillStyle="#c0392b";   // 英単語の意味は字が多いので小さくしすぎない（はみ出してよい）
     if(!q.vert){ const x=q.x0+(p0+p1)/2, y=q.y0+Math.max(0,cropTop(q))-1; g.font=`bold ${fs}px "Noto Sans JP","Noto Sans CJK JP",sans-serif`; g.textAlign="center"; g.textBaseline="bottom";
@@ -3275,6 +3255,39 @@ let camSure=false;
 /* ver.3.43：名刺などのフルネーム（名字と名前の間が空いていても）を、名字＋名前として読む。
    名前だけを読んだ時と同じ読みにする（谷口寛和 → たにぐち ひろかず。和＝やまと のように1字ずつ読まない） */
 // ver.3.53：名前の字を「田中＋名前」として読みがなの辞書に分けてもらう（どの名字の後ろでも同じ読みになるように）。全部 人名 の時だけ
+/* ver.3.69：言葉の読みを決める仕組みを1つにまとめた（写真のふりがな・なぞった所・タップした言葉で同じ読みになるように）。
+   順番：文の中の「〇〇さん／様…」の名前（NAMERE）→ フルネーム（nameSplit）→ 地元の地名（placeHome）→ 住所（addrTokens）→ 読みがなの辞書（fixReadings）。
+   読みがなの辞書が知らない字（掖など）は漢字の辞書の音読み（なければ訓読み） */
+const LT_HONOR={"様":"さま","殿":"どの"};
+const LT_NAMERE=/(長男|長女|次男|次女|三男|三女|妻|夫|父|母|兄|姉|弟|妹|孫|祖父|祖母)?([\u3400-\u9fff々]{1,6})(さん|様|氏|君|ちゃん|先生|殿)(?![\u3400-\u9fff々])([^（(]{0,8}[（(]([ぁ-ゖー]+)[・･ ]([ぁ-ゖー]+)[）)])?/g;
+function ltTok(w,r,nm){ return {surface_form:w,reading:r?toKata(r):"",pos:"名詞",pos_detail_1:"固有名詞",basic_form:w,word_type:"KNOWN",nm:nm||0}; }
+async function lineTokens0(t,tk){ if(!t) return [];
+  if(LT_HONOR[t]) return [ltTok(t,LT_HONOR[t])];
+  { const ex=EXTRA_WORDS.find(x=>x[0]===t); if(ex) return [ltTok(t,ex[1][0])]; }   // ガリ勉に足した言葉（海狗など）
+  if([...t].length===1&&DB.has(t)){ const e=DB.get(t), r=(e.on[0]||e.kun[0]||"").replace(/[.\-].*$/,""); if(r) return [ltTok(t,toHira(r))]; }   // 1字だけの時は漢字の辞書の読み（灯→とう）
+  try{ const nm=await nameSplit(t,tk); if(nm) return [ltTok(nm.a,nm.ra,1),ltTok(nm.b,nm.rb,2)]; }catch(e){}
+  try{ const hp=await placeHome(t); if(hp) return [ltTok(t,hp.r)]; }catch(e){}
+  let tt=null; try{ tt=await addrTokens(t,tk); }catch(e){} if(!tt) tt=await fixReadings(await tk.tok(t));
+  return tt; }
+async function lineTokens(t,tk){
+  let out=[];
+  const RE=new RegExp(LT_NAMERE.source,"g");   // 毎回新しく作る（写真のふりがなと なぞった所を同時に読んでも混ざらないように）
+  if(RE.test(t)){ RE.lastIndex=0; let last=0, m;
+    while((m=RE.exec(t))){ const kin=m[1]||"", nmT=m[2];
+      if(!kin&&[...nmT].length<2) continue;
+      if(m.index>last) out.push(...await lineTokens0(t.slice(last,m.index),tk));
+      if(kin) out.push(...await lineTokens0(kin,tk));
+      let nm=null;
+      if(kin){ const g=await tanakaGiv(nmT); if(g) nm={a:nmT,b:"",ra:g,rb:""}; }
+      else { try{ nm=await nameSplit(nmT,tk); }catch(e){} }
+      if(m[5]&&nm&&nm.b){ nm.ra=m[5]; nm.rb=m[6]; } else if(m[5]){ nm={a:nmT,b:"",ra:m[5]+m[6],rb:""}; }
+      if(nm){ out.push(ltTok(nm.a,nm.ra,nm.b?1:0)); if(nm.b) out.push(ltTok(nm.b,nm.rb,2)); } else out.push(...await lineTokens0(nmT,tk));
+      out.push(...await lineTokens0(m[0].slice(kin.length+nmT.length),tk)); last=m.index+m[0].length; }
+    if(last<t.length) out.push(...await lineTokens0(t.slice(last),tk));
+  } else out=await lineTokens0(t,tk);
+  // 読みがなの辞書が知らない字は、漢字の辞書の読み
+  return out.map(x=>{ if(x.reading) return x; const cs=[...x.surface_form]; if(cs.length&&cs.every(c=>DB.has(c))){ const r=cs.map(c=>{ const e=DB.get(c); return (e.on[0]||e.kun[0]||"").replace(/[.\-].*$/,""); }); if(r.every(Boolean)) return Object.assign({},x,{reading:toKata(r.join(""))}); } return x; });
+}
 async function tanakaGiv(b){ try{ const tk=await loadKuromoji(), z=await tk.tok("田中"+b);
   if(z.length>=2&&z[0].surface_form==="田中"&&z.slice(1).every(x=>x.pos_detail_2==="人名"&&x.reading)&&z.slice(1).map(x=>x.surface_form).join("")===b) return kata2hira(z.slice(1).map(x=>x.reading).join(""));
 }catch(e){} return ""; }
@@ -3342,26 +3355,21 @@ async function showWordResult(text,info){
   const toks=[]; let lineToks=[];
   if(tk){
     for(const line of lines){
-      let tt=await fixReadings(await tk.tok(line));
+      let tt=await lineTokens(line,tk);   // ver.3.69：写真のふりがなと同じ仕組みで読む
       // 囲みの端に入った文字の切れ端（例：健診ンズ の「ンズ」）を前後から取り除く
       const junk=x=>!hasKanji(x.surface_form)&&(x.word_type==="UNKNOWN"||/^[ンッーァィゥェォャュョヮヵヶっぁぃぅぇぉゃゅょゎん]/.test(x.surface_form)||/^[\s\p{P}\p{S}]+$/u.test(x.surface_form));
       if(tt.some(x=>hasKanji(x.surface_form))){ while(tt.length>1&&junk(tt[tt.length-1])) tt.pop(); while(tt.length>1&&junk(tt[0])) tt.shift(); }
       lineToks.push(tt);
     }
     lines=lineToks.map(tt=>tt.map(x=>x.surface_form).join("")); all=lines.join("");
-    // ver.1.30：行がまるごとガリ勉に足した言葉（海狗など）の時は、その読みをふりがなにする
-    lineToks=lineToks.map(tt=>{ const w=tt.map(x=>x.surface_form).join(""); const ex=EXTRA_WORDS.find(x=>x[0]===w); return ex?[{surface_form:w,reading:toKata(ex[1][0]),pos:"名詞",pos_detail_1:"一般",basic_form:w,word_type:"KNOWN"}]:tt; });
+    // ver.1.30 の「ガリ勉に足した言葉」は lineTokens の中へ（ver.3.69）
   }
   /* ver.3.43：フルネームは「名字」「（空き）」「名前」に分け、それぞれ名前の辞書の読みにする */
   const nameLine=new Set();
   if(tk) for(let li=0;li<lines.length;li++){ const nm=items[li]&&items[li].name; if(!nm) continue; nameLine.add(li); const T=(w,r)=>({surface_form:w,reading:r?toKata(r):"",pos:"名詞",pos_detail_1:"固有名詞",basic_form:w,word_type:"KNOWN"});
     lineToks[li]=[T(nm.a,nm.ra),{surface_form:"　",reading:"",pos:"記号",pos_detail_1:"空白",basic_form:"　",word_type:"KNOWN"},T(nm.b,nm.rb)]; lines[li]=nm.a+"　"+nm.b; }
   all=lines.join("");
-  /* ver.2.5：地元（長崎県）にその字の地名がある時は、その読みをふりがなにする（滑石→なめし、相川町→あいがわまち） */
-  if(tk) for(let li=0;li<lines.length;li++){ if(nameLine.has(li)) continue; const hp=await placeHome(lines[li]); if(myGen!==camGen) return; if(hp) lineToks[li]=[{surface_form:lines[li],reading:toKata(hp.r),pos:"名詞",pos_detail_1:"固有名詞",basic_form:lines[li],word_type:"KNOWN"}]; }
-  /* ver.2.67：住所の途中の町名も、その市・町の地名データの読みにする（長崎県長崎市滑石 → なめし。かっせき ではない）。
-     ver.2.68：全国の住所で。市区町村名も地名データの読みにし、市区町村がない「滑石2-6-20」も地元（なければ読みが1つの時）の読みに */
-  if(tk) for(let li=0;li<lines.length;li++){ if(lineToks[li].length<2||nameLine.has(li)) continue; const r=await addrTokens(lines[li],tk); if(myGen!==camGen) return; if(r) lineToks[li]=r; }
+  /* ver.2.5 の地元の地名・ver.2.67〜2.68 の住所の読みは lineTokens の中へ（ver.3.69） */
   const furiPs=[];
   lines.forEach((line,li)=>{
     const p=document.createElement("p"); p.className="furi"; furiPs[li]=p;

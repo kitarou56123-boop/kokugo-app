@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.71（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.72（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2072,7 +2072,11 @@ async function furiAll(){
     let st=-1,last=-1,gap=0;
     // ver.3.58：字の後ろ（前）に続く引き出し線（図の名前の「――」）は切り落とす。細い線を「一」と読んで「いち」と付けていた
     const thin=i=>{ let lo=1e9,hi=-1; const M=vert?w:h; for(let k=0;k<M;k++){ if(vert?d[i*w+k]:d[k*w+i]){ if(k<lo)lo=k; if(k>hi)hi=k; } } return hi<0||hi-lo<T*0.22; };
-    const trim=(a,z)=>{ let e=z; while(e>a&&thin(e-1)) e--; if(z-e<T*1.2) e=z; let b=a; while(b<e&&thin(b)) b++; if(b-a<T*1.2) b=a; while(e>b&&!prof[e-1]) e--; while(b<e&&!prof[b]) b++; return [b,e]; };
+    /* ver.3.72：細い線は、墨のある所だけを数える（字と字の間の空きまで数えると、先頭の「一」＋空きが線の長さになり「一般」の一を切っていた）。
+       線のとぎれ（――の間）は字の0.15個分まで続きとみなす */
+    const run=(i0,i1,st)=>{ let i=i0, ink=0, gp=0, end=i0; while(i!==i1){ let lo=1e9,hi=-1; const M=vert?w:h; for(let k=0;k<M;k++){ if(vert?d[i*w+k]:d[k*w+i]){ if(k<lo)lo=k; if(k>hi)hi=k; } }
+        if(hi<0){ if(++gp>T*0.15) break; } else if(hi-lo<T*0.22){ ink++; gp=0; end=i+st; } else break; i+=st; } return ink>=T*1.2?end:i0; };
+    const trim=(a,z)=>{ let e=run(z-1,a-1,-1); if(e!==z-1) e=e+1; else e=z; let b=run(a,z,1); while(e>b&&!prof[e-1]) e--; while(b<e&&!prof[b]) b++; return [b,e]; };
     const put=(a,z)=>{ [a,z]=trim(a,z); if(z-a>=T*0.4) segs.push({x0,y0,w,h,vert,T,a,z,d,lid}); };
     for(let i=0;i<L;i++){ if(prof[i]>0){ if(st<0) st=i; gap=0; last=i; } else if(st>=0){ if(++gap>T*(vert?0.95:0.55)){ put(st,last+1); st=-1; } } }
     if(st>=0) put(st,last+1); }

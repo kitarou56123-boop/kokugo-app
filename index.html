@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.66（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.67（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2136,7 +2136,7 @@ async function furiAll(){
   // ver.3.54：行の並び（横書きは下の段、縦書きは左の行）
   const LG=new Map(); for(const [id,L] of lines){ const f=L[0], l=L[L.length-1], v=f.vert;
     LG.set(id,{v,T:f.T,st:v?f.y0+f.a:f.x0+f.a, en:v?l.y0+l.z:l.x0+l.z, lo:v?f.x0:f.y0, hi:v?f.x0+f.w:f.y0+f.h, segs:L}); }
-  const nextLine=id=>{ const A=LG.get(id); let best=null, bd=1e9; if(A.en-A.st<A.T*8) return null;   // ver.3.58：短い行（図の名前の並びなど）は次の行へ続かない
+  const nextLine=id=>{ const A=LG.get(id); let best=null, bd=1e9; if(A.en-A.st<A.T*6) return null;   // ver.3.58：短い行（図の名前の並びなど）は次の行へ続かない。ver.3.67：8→6字分（表の中の「生活保護への移行予／防措置」がつながらなかった）
     for(const [id2,B] of LG){ if(id2===id||B.v!==A.v||B.T<A.T*0.7||B.T>A.T*1.4) continue;
       const gap=A.v?A.lo-B.hi:B.lo-A.hi; if(gap<-A.T*0.3||gap>A.T*1.1) continue;     // すぐ下（すぐ左）の行
       if(B.st>A.st+A.T*0.6||B.st<A.st-A.T*2.5) continue;                              // 書き出しがそろっている（Aは1字下げでもよい）
@@ -2168,7 +2168,7 @@ async function furiAll(){
     const ra=[], rb=[]; pos=0;
     for(const [sf,rd] of rs){ const ch=[...sf], L=ch.length;
       if(pos+L<=nA) ra.push([sf,rd]); else if(pos>=nA) rb.push([sf,rd]);
-      else { const k=nA-pos, r=[...(rd||"")], m=Math.round(r.length*k/L); ra.push([ch.slice(0,k).join(""),r.slice(0,m).join("")]); rb.push([ch.slice(k).join(""),r.slice(m).join("")]); }
+      else { const k=nA-pos, r=[...(rd||"")], m=furiSplitAt(ch,k,r); ra.push([ch.slice(0,k).join(""),r.slice(0,m).join("")]); rb.push([ch.slice(k).join(""),r.slice(m).join("")]); }
       pos+=L; }
     const wa=place(qA,tA,ra), wb=place(qB,tB,rb); used.add(qA); used.add(qB);
     const a=wa.find(w=>w.j===w.N), b=wb.find(w=>w.i===0); if(a&&b){ a.t=b.t=a.t+(nmj&&!cross?"　":"")+b.t; } };
@@ -2202,6 +2202,16 @@ function furiOCR(box,gen){ const ph=photo, pid=photoId, alive=()=>photo===ph&&ph
       const {c}=await cropHi(box.x,box.y,box.w,box.h,ms); if(!alive()) return null; const x=vt?await v5ReadColumn(c):await v5Line(c); if(!alive()) return null; if(!vt&&x&&x.xs) lx=x.xs;
       if(x&&x.t&&x.p>=0.85){ let b={xs:vt?null:x.xs,text:x.t,lines:[{t:x.t,c:x.p*100,sc:null}],score:x.p*100,conf:x.p*100,lang:vt?"jpn_vert":"jpn",psm:0,v5:true,sure:x.p>=0.9}; const xs0=b.xs; try{ b=await v5DictFix(b); }catch(e){} b.xs=xs0; return alive()?b:null; } }catch(e){} }
     const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; const b=await ocrBest(P.img,P.plan,alive,null); if(b&&lx&&b.text&&[...b.text.replace(/\s+/g,"")].length===lx.length) b.xs=lx; return alive()?b:null; } finally{ un(); } }).catch(()=>null); }
+/* ver.3.67：行をまたぐ言葉の読みの分け方。字の音読み・訓読みで切れ目をさがす（予防＝よ｜ぼう。今までは字の数で等分して よぼ｜う になっていた） */
+function furiSplitAt(ch,k,r){ const prop=Math.max(1,Math.min(r.length-1,Math.round(r.length*k/ch.length)));
+  try{ const rs=c=>{ const e=DB.get(c); const a=new Set(onList(c)); if(e) for(const x of (e.kun||[])){ const t=toHira(String(x).split(".")[0].replace(/-/g,"")); if(t) a.add(t); } return [...a]; };
+    const voi=t=>{ const m="かがきぎくぐけげこごさざしじすずせぜそぞただちぢつづてでとどはばひびふぶへべほぼ", i=m.indexOf(t[0]); const out=[t]; if(i>=0&&i%2===0) out.push(m[i+1]+t.slice(1)); if(t[0]==="は"||t[0]==="ひ"||t[0]==="ふ"||t[0]==="へ"||t[0]==="ほ") out.push(String.fromCharCode(t.charCodeAt(0)+2)+t.slice(1)); return out; };
+    const R=r.join(""), A=rs(ch[k-1]), B=rs(ch[k]); let best=-1, bd=1e9;
+    for(let m=1;m<r.length;m++){ const L=R.slice(0,m), Rt=R.slice(m);
+      const okA=A.some(x=>L.endsWith(x)||(x.length>1&&L.endsWith(x.slice(0,-1)+"っ"))), okB=B.some(x=>voi(x).some(v=>Rt.startsWith(v)));
+      if(okA&&okB&&Math.abs(m-prop)<bd){ bd=Math.abs(m-prop); best=m; } }
+    if(best>0) return best; }catch(e){}
+  return prop; }
 // 押した所の言葉
 function furiTap(path){
   if(!FU.show||!FU.words.length) return false; const p0=path[0], p1=path[path.length-1], s=pc.clientWidth/pc.width;

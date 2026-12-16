@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.74（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.75（2026-12-17）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -8883,7 +8883,7 @@ body.zen .wrap,body.zen .pwr{opacity:0;transition:opacity 2s ease}
    画面のどこかに触ると戻る。1回目のタッチは「戻すだけ」（見えないカードを押して字の画面が開かないように）。
    「戻る」ボタンも、まず字を戻すだけ。字の画面などを開いている時（読んでいる時）は消さない */
 (function(){
-  const IDLE=25000; let t=null, zen=false;   // ver.3.34：30秒→20秒、ver.3.40：25秒（作り手の希望）
+  const IDLE=30000; let t=null, zen=false;   // ver.3.34：30秒→20秒、ver.3.40：25秒、ver.3.75：30秒（作り手の希望）
   const cover=document.createElement("div"); cover.id="zenCover"; cover.setAttribute("aria-hidden","true"); document.body.appendChild(cover);
   const fish=()=>document.body.classList.contains("fishbg")||document.body.classList.contains("kotbg")||document.body.classList.contains("engbg");   /* ver.3.35：英語の書斎も */
   const busy=()=>document.hidden || !!document.querySelector(".sheet.open,.zoom.open,#so.open,#hs.open");
@@ -12757,7 +12757,7 @@ body.napback .wrap,body.napback .pwr{transition:opacity 1s ease}
 (function(){
   const cv=document.getElementById("napCv"), cover=document.getElementById("napCover"); if(!cv) return;
   let g=cv.getContext("2d"), W=0, H=0, dpr=1, raf=0, t0=0, wakeAt=-1, on=false, idleT=null;
-  const IDLE=45000;   // ver.3.34：30秒、ver.3.40：35秒、ver.3.60：45秒さわらないと（作り手の希望）
+  const IDLE=50000;   // ver.3.34：30秒、ver.3.40：35秒、ver.3.60：45秒、ver.3.75：50秒さわらないと（作り手の希望）
   const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t), lerp=(a,b,t)=>a+(b-a)*t;
 const SKIN="#f2c9a5", SKIN_D="#dba882", INK="#1b2228";
 

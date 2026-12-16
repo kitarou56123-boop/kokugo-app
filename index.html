@@ -612,7 +612,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 .wquit{margin-left:8px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
 .photo{position:relative}
 #p-cam>.row{position:sticky;top:0;z-index:5;padding:6px 0;margin-top:0;background:var(--bg)}  /* ver.2.4：下へ動かしても、写真を撮る・選ぶボタンがいつも見える */
-.phint{margin-top:8px;text-align:left;color:var(--ink);line-height:1.5;border:2px solid #2f5d62;border-radius:12px;padding:8px 12px;background:rgba(255,255,255,.9)}.phint .ph1{font-size:15px}.phint .ph1+.ph1{margin-top:6px}.phint .ph1 span{display:block;padding-left:1.6em}#phintTx span{padding-left:1em}.phint b{color:#2f5d62}#photo{scroll-margin-top:12px}  /* ver.2.1：字を隠さないよう、写真の上（外）に出す */
+.phint{margin-top:8px;text-align:left;color:var(--ink);line-height:1.5;border:2px solid #2f5d62;border-radius:12px;padding:8px 12px;background:rgba(255,255,255,.9)}.phint .ph1{font-size:15px}.phint .ph1+.ph1{margin-top:6px}.phint .ph1 span{display:block;padding-left:1.6em}#phintTx span{padding-left:1em}#phintTx .phnote{display:block;margin-top:6px;font-size:.8rem;color:var(--sub)}.handgo{display:block;width:100%;margin-top:10px;padding:9px 10px;border:1px dashed #2f5d62;border-radius:10px;background:#f3f8f7;color:var(--ink);font-size:.95rem;text-align:center}.handgo b{color:#2f5d62}.phint b{color:#2f5d62}#photo{scroll-margin-top:12px}  /* ver.2.1：字を隠さないよう、写真の上（外）に出す */
 
 #cmeta:empty,#cstat:empty{display:none}   /* ver.2.6：空の行のすき間を詰め、言葉の読みと意味まで画面に収める */
 #p-cam .phint{margin-top:8px}
@@ -629,7 +629,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.62（2026-12-16）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.63（2026-12-16）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2028,9 +2028,12 @@ let FU={run:false,show:false,msg:"",pid:-1,words:[],gen:0};   // ver.3.55：run�
 function furiPlace(){ if(fc.hidden) return; Object.assign(fc.style,{left:pc.offsetLeft+"px",top:pc.offsetTop+"px",width:pc.clientWidth+"px",height:pc.clientHeight+"px"}); }
 /* ver.3.62：ふりがなは写真を選んだら最初から見せる（大きなボタンはやめ、写真の下の小さな「ふりがなを隠す」で切りかえ） */
 let FU_HIDE=false;
+/* ver.3.63：カメラで読めない字は手書きで探す（手書きの方が出やすい）。押すと「手で書く」の画面へ */
+function handGoBtn(){ const b=document.createElement("button"); b.type="button"; b.className="handgo"; b.innerHTML="読めない字は → <b>手で書いて探す</b> ✍";
+  b.onclick=()=>{ const t=document.getElementById("t-write"); if(t){ t.click(); window.scrollTo({top:0,behavior:"smooth"}); } }; return b; }
 // ver.3.62：使い方の説明はふりがなの出し隠しで切りかえる（作り手の案）
 function furiGuide(){ const el=document.getElementById("phintTx"); if(!el) return;
-  el.innerHTML=FU_HIDE?'調べたい言葉を<b>指でなぞる</b><span>→ 読みと意味が出ます</span>':'ふりがなが付いている言葉を<b>タップ</b><span>→ 読みと意味が出ます</span>'; }
+  el.innerHTML=(FU_HIDE?'調べたい言葉（英単語）を<b>指でなぞる</b><span>→ 読みと意味が出ます</span>':'ふりがなの付いた言葉（英単語）を<b>タップ</b><span>→ 読みと意味が出ます</span>')+'<small class="phnote">※ 翻訳機能はありません</small>'; el.appendChild(handGoBtn()); }
 furiGuide();
 function furiReset(){ FU.gen++; FU={run:false,show:!FU_HIDE,msg:"",pid:photoId,words:[],gen:FU.gen}; fc.hidden=true; allFuri.textContent=FU_HIDE?"ふりがなを出す":"ふりがなを隠す"; furiGuide(); }
 /* ver.3.55：写真を選んだら裏で先に付けておき、押したらすぐ見せる。消しても付けたものは取っておく */
@@ -2049,17 +2052,17 @@ function furiCells(d,w,h,vert,a,z,N,xs){ const L=z-a, prof=new Float32Array(L);
   cuts.push(L); return cuts.map(c=>a+c); }
 async function furiAll(){
   if(!photo||(FU.run&&FU.pid===photoId)) return;
-  const my=++FU.gen; FU.run=true; FU.pid=photoId; FU.words=[];
+  const my=++FU.gen; FU.run=true; FU.pid=photoId; FU.words=[]; loadEJ().catch(()=>{});
   const say=t=>{ if(my!==FU.gen) return; const prev=FU.msg; FU.msg=t; if(FU.show&&(cstat.textContent===""||cstat.textContent===prev)) cstat.textContent=t; }   // なぞった所の表示は上書きしない, fail=t=>{ say(t); if(my===FU.gen) FU.run=false; };   // 見せていない時は表示を変えない
   fc.width=pc.width; fc.height=pc.height; const g=fc.getContext("2d"); g.clearRect(0,0,fc.width,fc.height); if(FU.show){ fc.hidden=false; furiPlace(); }
   say("字の場所を探しています…");
   let P=null; try{ const pp=photoBoxes(false); P=pp?await pp:null; }catch(e){}
   if(my!==FU.gen) return; if(!P||!P.bx.length){ fail("字が見つかりませんでした。"); return; }
   let tk=null; try{ tk=await loadKuromoji(); await loadYomi(); }catch(e){} if(my!==FU.gen) return;
-  if(!tk){ fail("読みがなの辞書を読み込めませんでした。電波の良い所でもう一度押してください。"); return; }
+  if(!tk){ fail("読みがなの辞書を読み込めませんでした。電波の良い所でもう一度押してください。"); return; } try{ await loadEJ(); }catch(e){}
   // 写真の白黒（字＝1）。行ごとに切り出して使う
   const W=photo.width,H=photo.height, src=document.createElement("canvas"); src.width=W; src.height=H; const sg=src.getContext("2d",{willReadFrequently:true}); sg.drawImage(photo,0,0);
-  const ink=(x0,y0,w,h)=>{ const im=sg.getImageData(x0,y0,w,h).data, n=w*h, o=new Uint8Array(n); let sum=0; for(let i=0;i<n;i++) sum+=im[i*4]; const th=sum/n-45; for(let i=0;i<n;i++) o[i]=im[i*4]<th?1:0; return o; };
+  const ink=(x0,y0,w,h)=>{ const im=sg.getImageData(x0,y0,w,h).data, n=w*h, o=new Uint8Array(n), Y=new Float32Array(n); let sum=0; for(let i=0;i<n;i++){ Y[i]=im[i*4]*0.299+im[i*4+1]*0.587+im[i*4+2]*0.114; sum+=Y[i]; } const th=sum/n-45; for(let i=0;i<n;i++) o[i]=Y[i]<th?1:0; return o; };   // ver.3.63：明るさで見る（赤だけで見ていたので、だいだい色の字が字にならなかった）
   // かたまりに分ける
   const segs=[]; let lid=0;
   for(const b of P.bx){ lid++; const x0=Math.max(0,Math.floor(b.x0)), y0=Math.max(0,Math.floor(b.y0)), x1=Math.min(W,Math.ceil(b.x1)), y1=Math.min(H,Math.ceil(b.y1)), w=x1-x0, h=y1-y0;
@@ -2107,12 +2110,12 @@ async function furiAll(){
     try{ const hp=await placeHome(t); if(hp) return [[t,hp.r]]; }catch(e){}
     let tt=null; try{ tt=await addrTokens(t,tk); }catch(e){} if(!tt) tt=await fixReadings(await tk.tok(t));
     return tt.map(x=>[x.surface_form,x.reading?kata2hira(x.reading):""]); };
-  const draw=(q,cells,i,L,rd)=>{ const T=q.T; let p0=cells[i], p1=cells[i+L]; const span=p1-p0, n=[...rd].length;
-    let fs=Math.max(T*0.2,Math.min(T*0.38,span*0.98/n)); g.fillStyle="#c0392b";
+  const draw=(q,cells,i,L,rd,col="#c0392b")=>{ const T=q.T; let p0=cells[i], p1=cells[i+L]; const span=p1-p0, n=[...rd].length;
+    const en=col!=="#c0392b"; let fs=Math.max(en?T*0.36:T*0.2,Math.min(T*0.38,span*0.98/n)); g.fillStyle="#c0392b";   // 英単語の意味は字が多いので小さくしすぎない（はみ出してよい）
     if(!q.vert){ const x=q.x0+(p0+p1)/2, y=q.y0+Math.max(0,cropTop(q))-1; g.font=`bold ${fs}px "Noto Sans JP","Noto Sans CJK JP",sans-serif`; g.textAlign="center"; g.textBaseline="bottom";
-      const tw=Math.min(g.measureText(rd).width,span*1.6); g.fillStyle="rgba(255,255,255,.85)"; g.fillRect(x-tw/2-2,y-fs-1,tw+4,fs+2); g.fillStyle="#c0392b"; g.fillText(rd,x,y,span*1.6); }
+      const mw=en?Math.max(span*1.6,g.measureText(rd).width):span*1.6, tw=Math.min(g.measureText(rd).width,mw); g.fillStyle="rgba(255,255,255,.85)"; g.fillRect(x-tw/2-2,y-fs-1,tw+4,fs+2); g.fillStyle=col; g.fillText(rd,x,y,mw); }
     else { const x=q.x0+Math.min(q.w,cropRight(q))+fs*0.6, y0=q.y0+p0+(span-fs*n)/2; g.font=`bold ${fs}px "Noto Sans JP","Noto Sans CJK JP",sans-serif`; g.textAlign="center"; g.textBaseline="top";
-      g.fillStyle="rgba(255,255,255,.85)"; g.fillRect(x-fs*0.55,y0-1,fs*1.1,fs*n+2); g.fillStyle="#c0392b"; [...rd].forEach((ch,k)=>g.fillText(ch,x,y0+k*fs)); } };
+      g.fillStyle="rgba(255,255,255,.85)"; g.fillRect(x-fs*0.55,y0-1,fs*1.1,fs*n+2); g.fillStyle=col; [...rd].forEach((ch,k)=>g.fillText(ch,x,y0+k*fs)); } };
   // 字の上はし（横書き）・右はし（縦書き）
   const cropTop=q=>{ for(let y=0;y<q.h;y++) for(let x=q.a;x<q.z;x++) if(q.d[y*q.w+x]) return y; return 0; };
   const cropRight=q=>{ for(let x=q.w-1;x>=0;x--) for(let y=q.a;y<q.z;y++) if(q.d[y*q.w+x]) return x+1; return q.w; };
@@ -2124,7 +2127,10 @@ async function furiAll(){
       if(HAN.test(sf)){ if(rd){ const ch=[...sf], r=[...rd], hk=c=>c.replace(/[ァ-ヶ]/g,m=>String.fromCharCode(m.charCodeAt(0)-96)); let p=0, e=0;   // ver.3.59：送りがな（優しい→やさ）・前のかな（ご使用→しよう）にはふりがなを付けない
           while(e<ch.length-1&&e<r.length-1&&/[ぁ-ゖァ-ヶ]/.test(ch[ch.length-1-e])&&hk(ch[ch.length-1-e])===hk(r[r.length-1-e])) e++;
           while(p<ch.length-1-e&&p<r.length-1-e&&/[ぁ-ゖァ-ヶ]/.test(ch[p])&&hk(ch[p])===hk(r[p])) p++;
-          draw(q,cells,i+p,L-p-e,r.slice(p,r.length-e).join("")); } if(run){ run.t+=sf; run.j=i+L; } else run={t:sf,i,j:i+L}; } else flush();   // 押す言葉は、漢字の言葉が続く所をひとまとめ（長崎大学病院）
+          draw(q,cells,i+p,L-p-e,r.slice(p,r.length-e).join("")); } if(run){ run.t+=sf; run.j=i+L; } else run={t:sf,i,j:i+L}; }
+      else if(!q.vert&&/^[A-Za-z][A-Za-z'\-]{2,}$/.test(sf.normalize("NFKC"))){ flush(); const gl=enGloss(sf.normalize("NFKC"));   // ver.3.63：英単語の上には短い日本語の意味（青）。押すと英和の意味
+        if(gl){ draw(q,cells,i,L,gl,"#1f5fa8"); run={t:sf,i,j:i+L}; flush(); } }
+      else flush();   // 押す言葉は、漢字の言葉が続く所をひとまとめ（長崎大学病院）
       i+=L; } flush(); return out; };
   // ver.3.54：行の並び（横書きは下の段、縦書きは左の行）
   const LG=new Map(); for(const [id,L] of lines){ const f=L[0], l=L[L.length-1], v=f.vert;
@@ -2171,7 +2177,7 @@ async function furiAll(){
     for(const q of line){ if(my!==FU.gen||photoId!==FU.pid) return; if(used.has(q)) { got.push([q,null]); continue; }
       const t=await ocrSeg(q); if(my!==FU.gen) return; if(t) got.push([q,t]); }
     for(let k=0;k<got.length;k++){ const [q,t]=got[k];
-      if(!t||used.has(q)||!HAN.test(t)) continue;
+      if(!t||used.has(q)||(!HAN.test(t)&&!/[A-Za-zＡ-Ｚａ-ｚ]{3,}/.test(t))) continue;
       // 名字と名前が別のかたまり（重橋　周）：つなげて名前として読む
       if(k+1<got.length&&got[k+1][1]&&!used.has(got[k+1][0])&&/^[㐀-鿿々]{1,4}$/.test(t)&&/^[㐀-鿿々]{1,4}$/.test(got[k+1][1])){ let nm=null; try{ nm=await nameSplit(t+" "+got[k+1][1],tk); }catch(e){}
         if(nm&&nm.a===t){ place(q,t,[[t,nm.ra]]); place(got[k+1][0],nm.b,[[nm.b,nm.rb]]); const a=FU.words[FU.words.length-2], b=FU.words[FU.words.length-1]; if(a&&b){ a.t=t+"　"+nm.b; b.t=a.t; } k++; continue; } }
@@ -2199,6 +2205,8 @@ function furiTap(path){
   if(camBusy) camCancel(); camGen++;
   sel={x:w.x,y:w.y,w:w.w,h:w.h}; showSel(); hereBtn.disabled=false;
   camRes.innerHTML=""; wordInfo.innerHTML=""; cstat.textContent="";
+  if(/^[A-Za-z]/.test(w.t.normalize("NFKC"))){ const e=enEntry(w.t);   // ver.3.63：英単語は英和の意味をそのまま出す
+    if(e){ const t=document.createElement("p"); t.className="section-t"; t.textContent="英単語の意味"; wordInfo.appendChild(t); wordInfo.appendChild(eCard(e, e.asked&&e.base&&e.asked.toLowerCase()!==e.base?`（${e.asked} の元の形）`:"")); return true; } }
   showWordResult(w.t,[{t:w.t,c:null}]); return true;
 }
 /* なぞった線から、字の並び（行・列）を見つけて、なぞった最初から最後までをぴったり囲み、すぐ読む */
@@ -2940,12 +2948,19 @@ async function isJunkLine(line,tk){
   if(toks.some(x=>[...x.surface_form].length>=2&&hasKanji(x.surface_form)&&x.word_type==="KNOWN")) return false;
   return toks.length>=4&&toks.filter(x=>[...x.surface_form].length===1).length/toks.length>=0.7;
 }
+/* ver.3.63：英和辞書にない医療の英語（パンフレットや説明書によく出るもの） */
+const ENX={insufflation:"送気；空気を吹き込むこと",exsufflation:"排気；空気を吐き出させること",nppv:"非侵襲的陽圧換気（マスクで呼吸を助ける）",tppv:"気管切開下の陽圧換気",cpap:"持続陽圧呼吸療法",bipap:"二相性陽圧換気",peep:"呼気終末陽圧",spo2:"経皮的動脈血酸素飽和度",ventilation:"換気",ventilator:"人工呼吸器",tracheostomy:"気管切開",suction:"吸引",cough:"せき",assist:"補助",airway:"気道",oxygen:"酸素",nebulizer:"ネブライザー（吸入器）",catheter:"カテーテル",sputum:"たん",aspiration:"誤嚥；吸引",dysphagia:"嚥下障害",exhalation:"呼気；息を吐くこと",inhalation:"吸入；息を吸うこと",inspiration:"吸気",expiration:"呼気",peak:"ピーク；最大",flow:"流れ；流量",pressure:"圧力"};
+function enEntry(w){ w=String(w).normalize("NFKC"); const k=w.toLowerCase().replace(/[^a-z0-9]/g,""); if(ENX[k]) return {w:w,m:ENX[k],asked:w,base:k}; return EJ?ejFind(w):null; }
+// 英単語の上に付ける短い意味（例：Mechanical→機械の）
+function enGloss(w){ const e=enEntry(w); if(!e) return "";
+  let g=senses(e.m)[0]||""; g=g.replace(/《[^》]*》|〈[^〉]*〉|\([^)]*\)|（[^）]*）|\[[^\]]*\]|『|』/g,"").split(/[;,；，、]/)[0].replace(/^…?(を|に|が|の|と|へ|で)?/,"").trim();
+  return [...g].length>8?[...g].slice(0,8).join("")+"…":g; }
 // 日本語にまじった英単語の意味を英和辞書から出す
 async function addEnglishCards(text){
   const ws=(String(text).match(/[A-Za-z][A-Za-z'\-]+/g)||[]); if(!ws.length) return 0;
   try{ await loadEJ(); }catch(e){ return 0; }
   const seen=new Set(), found=[];
-  for(const w of ws){ const f=ejFind(w); if(f && !seen.has(f.w.toLowerCase())){ seen.add(f.w.toLowerCase()); found.push(f); } }
+  for(const w of ws){ const f=enEntry(w); if(f && !seen.has(f.w.toLowerCase())){ seen.add(f.w.toLowerCase()); found.push(f); } }
   if(!found.length) return 0;
   const t=document.createElement("p"); t.className="section-t"; t.textContent="英単語の意味"; wordInfo.appendChild(t);
   for(const f of found.slice(0,10)) wordInfo.appendChild(eCard(f, f.asked&&f.asked.toLowerCase()!==f.w.toLowerCase()?`（${f.asked} の元の形）`:""));
@@ -3351,6 +3366,7 @@ async function showWordResult(text,info){
     const row=document.createElement("div"); row.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px";
     for(const a of nearAlts){ const b=document.createElement("button"); b.type="button"; b.className="btn"; b.style.flex="0 0 auto"; b.style.padding="6px 14px"; b.textContent=a; b.onclick=()=>showWordResult(a); row.appendChild(b); }
     camRes.appendChild(q); camRes.appendChild(row); nearUI=[q,row];
+    if(nearKeep.length){ const hb=handGoBtn(); camRes.appendChild(hb); nearUI.push(hb); }   // ver.3.63：辞書にない時は手書きへの案内も
   }
   if(!tk){ cstat.textContent="読みがなの辞書を読み込めませんでした。通信を確認してください。漢字は下のボタンから1字ずつ調べられます。"; }
   // 2) 意味を調べる言葉を選ぶ（全体 → つながった名詞 → 1語ずつ）

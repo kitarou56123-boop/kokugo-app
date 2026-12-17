@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.78（2026-12-17）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.79（2026-12-17）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -12838,6 +12838,31 @@ body.napback .wrap,body.napback .pwr{transition:opacity 1s ease}
   const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t), lerp=(a,b,t)=>a+(b-a)*t;
 const SKIN="#f2c9a5", SKIN_D="#dba882", INK="#1b2228";
 
+/* ver.3.79：ズラ（頭のてっぺんにかぶせた黒い七三分け。鉢巻きより上だけなので、コクッとした拍子にずれ落ちる）。頭の真ん中が原点、sq は縦の縮み */
+function wigShape(sq,by){ g.beginPath(); g.moveTo(-90,by-12); g.bezierCurveTo(-98,-60*sq,-62,-104*sq,-6,-104*sq); g.bezierCurveTo(50,-106*sq,98,-66*sq,90,by-12); g.quadraticCurveTo(0,by-38,-90,by-12); g.closePath(); }
+function wigDraw(sq,by){
+  wigShape(sq,by); const wg=g.createLinearGradient(-60,-100*sq,40,by); wg.addColorStop(0,"#2c2f33"); wg.addColorStop(.45,"#121417"); wg.addColorStop(1,"#08090a"); g.fillStyle=wg; g.fill();
+  g.save(); wigShape(sq,by); g.clip();
+  g.strokeStyle="rgba(120,130,140,.35)"; g.lineWidth=1.4; for(let i=0;i<16;i++){ const x0=-30+(i<5?-i*13:(i-5)*12); g.beginPath(); g.moveTo(-30,-98*sq); g.quadraticCurveTo(x0*.6,-80*sq,x0*1.15,by-20); g.stroke(); }   // 七三の分け目から流れる髪の筋
+  g.fillStyle="rgba(255,255,255,.22)"; g.beginPath(); g.ellipse(18,-78*sq,30,9,-.25,0,6.283); g.fill();   // 不自然なほどのつや
+  g.strokeStyle="rgba(240,220,200,.55)"; g.lineWidth=2.2; g.beginPath(); g.moveTo(-30,-100*sq); g.quadraticCurveTo(-34,-80*sq,-40,-60*sq); g.stroke(); g.restore();   // 分け目
+  g.strokeStyle="#000"; g.lineWidth=1.2; wigShape(sq,by); g.stroke(); }
+
+/* ver.3.79：机に落ちたズラ（少し上から見た形）。黒い髪のかたまりに七三の分け目、はみ出たほつれ毛、手前のふちから肌色の網の裏地がのぞく */
+function wigLying(){   // かぶっていた時と同じ七三の形を、少し平たくして置く。下のふちから肌色の網の裏地がのぞく
+  g.fillStyle="rgba(0,0,0,.2)"; g.beginPath(); g.ellipse(2,4,84,12,0,0,6.283); g.fill();
+  g.save(); g.beginPath(); g.ellipse(0,-3,80,10,0,0,Math.PI); g.closePath(); g.fillStyle="#dcc2a0"; g.fill(); g.clip();
+  g.strokeStyle="rgba(140,110,80,.65)"; g.lineWidth=.8; for(let x=-90;x<90;x+=6){ g.beginPath(); g.moveTo(x,-4); g.lineTo(x+10,10); g.stroke(); g.beginPath(); g.moveTo(x,10); g.lineTo(x+10,-4); g.stroke(); } g.restore();
+  g.save(); g.scale(.9,.62); g.translate(0,8); wigDraw(.92,-6); g.restore(); }
+/* ver.3.79：持ち上げた腕（学ランの袖と手）。肩 sx,sy から手 hx,hy まで */
+function armUp(sx,sy,hx,hy,grip){
+  const cx=Math.max(sx,hx)+50, cy=(sy+hy)/2+30;
+  g.strokeStyle="#1f262d"; g.lineCap="round"; g.lineWidth=40; g.beginPath(); g.moveTo(sx,sy); g.quadraticCurveTo(cx,cy,hx+10,hy+14); g.stroke();
+  g.strokeStyle="rgba(255,255,255,.08)"; g.lineWidth=6; g.beginPath(); g.moveTo(sx+8,sy-8); g.quadraticCurveTo(cx+6,cy-12,hx+16,hy+6); g.stroke();
+  g.fillStyle=SKIN; g.beginPath(); g.ellipse(hx,hy,19,16,-.4,0,6.283); g.fill();
+  g.strokeStyle=SKIN_D; g.lineWidth=2; for(let i=0;i<3;i++){ g.beginPath(); g.moveTo(hx-12+i*8,hy-6-(grip?0:4)); g.lineTo(hx-14+i*8,hy+(grip?6:2)); g.stroke(); }
+  g.fillStyle=SKIN; g.beginPath(); g.ellipse(hx+14,hy+4,7,10,-.8,0,6.283); g.fill(); }
+
 /* 頭（正面、うなずき n：0＝まっすぐ、1＝机に伏せる） */
 function head(x,y,n,s,rot){ // s: 状態 {lid:0..1, sleep:0..1, swirl:角度, bubble:0..1, angry:倍率, wide:0..1}
   g.save(); g.translate(x,y); g.rotate(rot||0);
@@ -12849,7 +12874,10 @@ function head(x,y,n,s,rot){ // s: 状態 {lid:0..1, sleep:0..1, swirl:角度, bu
   const hg=g.createRadialGradient(-25,-60,10,0,0,100); hg.addColorStop(0,"#fbe0c4"); hg.addColorStop(1,SKIN);
   g.fillStyle=hg; g.beginPath(); g.ellipse(0,0,84,96*sq,0,0,6.283); g.fill();
   // てっぺんの光
-  g.fillStyle="rgba(255,255,255,.55)"; g.beginPath(); g.ellipse(32,-70*sq+n*10,22,9,-.2,0,6.283); g.fill();
+  if(s.flush>0){ const fg=g.createLinearGradient(0,-96*sq,0,96*sq); fg.addColorStop(0,`rgba(235,60,50,${.55*s.flush})`); fg.addColorStop(.6,`rgba(235,70,60,${.35*s.flush})`); fg.addColorStop(1,`rgba(235,70,60,${.15*s.flush})`);
+    g.fillStyle=fg; g.beginPath(); g.ellipse(0,0,84,96*sq,0,0,6.283); g.fill(); g.fillStyle=`rgba(235,60,50,${.5*s.flush})`; for(const sd of[-1,1]){ g.beginPath(); g.ellipse(sd*84,6+fy*.6,14,20*sq,0,0,6.283); g.fill(); } }   // ver.3.79：恥ずかしくて頭のてっぺんから耳まで真っ赤
+  if(!s.wig){ g.fillStyle="rgba(255,255,255,.55)"; g.beginPath(); g.ellipse(32,-70*sq+n*10,22,9,-.2,0,6.283); g.fill(); }
+  if(s.wig){ const w=s.wig; g.save(); g.translate(w.dx||0,w.dy||0); g.rotate(w.r||0); wigDraw(sq,-26*sq+n*22); g.restore(); }   // ver.3.79：ズラ
   // 怒りマーク
   const am=s.angry; if(am>0){ g.save(); g.translate(-38,-62*sq+n*14); g.scale(am,am); g.strokeStyle="#d8261c"; g.lineWidth=5; g.lineCap="round";
   for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ g.beginPath(); g.moveTo(a*4,b*13); g.quadraticCurveTo(a*4,b*4,a*13,b*4); g.stroke(); } g.restore(); }
@@ -12876,7 +12904,7 @@ function head(x,y,n,s,rot){ // s: 状態 {lid:0..1, sleep:0..1, swirl:角度, bu
   g.restore();
   // まゆ（アイコンと同じ、太くて外のはしが少し下へ曲がる怒り眉。眠いと力が抜けて平らに）
   const ey=26+fy; g.fillStyle=INK;
-  for(const sd of[-1,1]){ const r=Math.min(1-s.sleep*.8-(s.lid||0)*.35,1-.85*(s.lazy||0)), f=s.fierce||0, X=v=>sd*34+sd*v, Y=(v,inner)=>ey+v+(inner?9*(1-r)+4*f:0)-6*s.wide;   // 起きると眉がグッと釣り上がる（f）
+  for(const sd of[-1,1]){ const r=Math.min(1-s.sleep*.8-(s.lid||0)*.35,1-.85*(s.lazy||0)), f=s.fierce||0, X=v=>sd*34+sd*v, Y=(v,inner)=>ey+v+(inner?9*(1-r)+4*f-14*(s.shy||0):3*(s.shy||0))-6*s.wide;   // shy：照れたハの字眉   // 起きると眉がグッと釣り上がる（f）
     g.beginPath(); g.moveTo(X(-22),Y(-26,1)); g.lineTo(X(30),Y(-39+10*(1-r)-11*f)); g.lineTo(X(31),Y(-28+8*(1-r)-10*f)); g.lineTo(X(-21),Y(-15,1)); g.closePath(); g.fill(); }
   // メガネ
   for(const sd of[-1,1]){ const cx=sd*34, cy=ey, r=26;
@@ -12884,7 +12912,8 @@ function head(x,y,n,s,rot){ // s: 状態 {lid:0..1, sleep:0..1, swirl:角度, bu
     if(s.sleep<.5){ // ぐるぐる
       g.save(); g.beginPath(); g.arc(cx,cy,r,0,6.283); g.clip(); g.strokeStyle="#9aa3a8"; g.lineWidth=2.2;
       g.translate(cx,cy); g.rotate(s.swirl*sd);
-      g.globalAlpha=1-.55*(s.eye||0); for(let k=1;k<=4;k++){ g.beginPath(); g.ellipse(0,0,k*5.6,k*5.6*(1-.1*s.wide),0,0,6.283); g.stroke(); } g.globalAlpha=1;
+      g.globalAlpha=(1-.55*(s.eye||0))*(1-(s.shy||0)); for(let k=1;k<=4;k++){ g.beginPath(); g.ellipse(0,0,k*5.6,k*5.6*(1-.1*s.wide),0,0,6.283); g.stroke(); } g.globalAlpha=1;
+      if(s.shy>0){ g.save(); g.rotate(-s.swirl*sd); g.globalAlpha=s.shy; g.strokeStyle=INK; g.lineWidth=3.6; g.lineCap="round"; g.beginPath(); g.moveTo(-12*sd,4); g.lineTo(5*sd,-2); g.lineTo(-12*sd,-7); g.stroke(); g.restore(); }   // ver.3.79：照れてぎゅっとつぶった目（＞＜）
       if(s.eye>0){ // オープニングと同じシャキッとした目（白目のアーモンド形、茶色の瞳、太い上まぶた）
         g.save(); g.rotate(-s.swirl*sd); g.rotate(-sd*.087); g.globalAlpha=s.eye; const q=.58;
         const alm=()=>{ g.beginPath(); g.moveTo(-24*q*sd,2*q); g.quadraticCurveTo(0,-13*q,24*q*sd,2*q); g.quadraticCurveTo(0,10*q,-24*q*sd,2*q); g.closePath(); };
@@ -12906,7 +12935,11 @@ function head(x,y,n,s,rot){ // s: 状態 {lid:0..1, sleep:0..1, swirl:角度, bu
   // 口（アイコンと同じ、波打つへの字。寝ると半開き）
   const my=ey+50; g.strokeStyle="#3a2416"; g.lineWidth=5; g.lineCap="round"; g.lineJoin="round";
   if(s.sleep>.5){ g.fillStyle="#7a3a2a"; g.beginPath(); g.ellipse(0,my,9,6,0,0,6.283); g.fill(); }
+  else if(s.shy>.3){ g.strokeStyle="#4a2616"; g.lineWidth=5; g.beginPath(); g.moveTo(-18,my); g.quadraticCurveTo(-8,my+9,0,my+3); g.quadraticCurveTo(8,my+10,18,my-1); g.stroke(); }   // ver.3.79：照れ笑い（もごもごした笑み）
   else { const a=s.tight==null?1:s.tight; g.strokeStyle="#4a2616"; g.lineWidth=6; g.beginPath(); g.moveTo(-20-2*a,my+8*a); g.lineTo(-11,my-2*a); g.lineTo(-5,my+2*a); g.quadraticCurveTo(5,my-11*a,20+2*a,my+10*a); g.stroke(); }   // 口：眠いとゆるみ（a小）、起きるとグッとへの字（a大）
+  if(s.blush>0){ g.fillStyle=`rgba(232,70,70,${.6*s.blush})`; for(const sd of[-1,1]){ g.beginPath(); g.ellipse(sd*52,ey+34,24,12,0,0,6.283); g.fill(); g.strokeStyle=`rgba(190,40,40,${.8*s.blush})`; g.lineWidth=2.2; g.lineCap="round"; for(let i=0;i<4;i++){ g.beginPath(); g.moveTo(sd*52-14+i*8,ey+27); g.lineTo(sd*52-19+i*8,ey+40); g.stroke(); } } }   // ver.3.79：ほおの赤みと斜線（///）
+  if(s.sweat>0){ for(const [x0,y0,sc,ph] of [[70,-6,1,0],[-74,-12,.8,.4],[88,-30,.65,.8]]){ const k=Math.max(0,Math.min(1,s.sweat*1.4-ph*.4)); if(k<=0) continue; g.save(); g.globalAlpha=k; g.translate(x0+Math.sign(x0)*4*(1-k),y0+fy*.5+10*(1-k)+((T*20+ph*40)%24)*.0); g.scale(sc,sc); g.fillStyle="#bfe2f6"; g.strokeStyle="#6aa8cf"; g.lineWidth=1.5; g.beginPath(); g.moveTo(0,-14); g.quadraticCurveTo(9,2,0,8); g.quadraticCurveTo(-9,2,0,-14); g.fill(); g.stroke(); g.restore(); } }   // 冷や汗（3つ）
+  if(s.steam>0){ for(let i=0;i<3;i++){ const u=((T*.9+i/3)%1), x=(i-1)*34+Math.sin(u*6+i)*6, y=-98*sq-u*60; g.save(); g.globalAlpha=s.steam*Math.sin(u*Math.PI)*.85; g.fillStyle="#fff"; for(const [dx,dy,r] of [[0,0,9+u*8],[8,-5,7+u*6],[-7,-4,6+u*5]]){ g.beginPath(); g.arc(x+dx,y+dy,r,0,6.283); g.fill(); } g.restore(); } }   // 頭から湯気（ぷしゅー）
   // よだれ（寝ている間だけ。口の右のはしから、画面の真下へ垂れて少し揺れる）
   if(s.drool>0){ g.save(); g.translate(14,my+5); g.rotate(-(s.rot||0)); const L=4+42*s.drool, sw=Math.sin(T*1.7)*3*s.drool;
     g.strokeStyle="rgba(225,242,255,.92)"; g.lineCap="round"; g.lineWidth=4.2; g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(sw*.4,L*.6,sw,L); g.stroke();
@@ -12938,10 +12971,10 @@ function desk(y){ // 机と開いた本
   const ch="漢字書取練習帳勉強"; g.textBaseline="middle";
   for(let i=0;i<5;i++){ for(let j=0;j<3;j++){ for(const [c,x] of [[ch[(i*3+j)%ch.length],90+j*24],[ch[(i*2+j+3)%ch.length],230+j*24]]){ g.save(); g.translate(x,y+62+i*18); g.rotate(Math.PI); g.fillText(c,0,0); g.restore(); } } } }
 
-function arms(y,n){ // 机の上で組んだ腕（寝ると頭の下に）
+function arms(y,n,up){ // 机の上で組んだ腕（寝ると頭の下に）。up：右の腕を上げている（ver.3.79）
   g.fillStyle="#1f262d";
-  g.beginPath(); g.ellipse(120,y+8-6*n,88,26,.08,0,6.283); g.fill(); g.beginPath(); g.ellipse(270,y+8-6*n,88,26,-.08,0,6.283); g.fill();
-  g.fillStyle=SKIN; g.beginPath(); g.ellipse(190,y+2-6*n,20,14,0,0,6.283); g.fill(); g.beginPath(); g.ellipse(208,y+6-6*n,18,13,0,0,6.283); g.fill(); }
+  g.beginPath(); g.ellipse(120,y+8-6*n,88,26,.08,0,6.283); g.fill(); if(!up){ g.beginPath(); g.ellipse(270,y+8-6*n,88,26,-.08,0,6.283); g.fill(); }
+  g.fillStyle=SKIN; g.beginPath(); g.ellipse(190,y+2-6*n,20,14,0,0,6.283); g.fill(); if(!up){ g.beginPath(); g.ellipse(208,y+6-6*n,18,13,0,0,6.283); g.fill(); } }
 
 function zzz(t,x,y){ for(let i=0;i<3;i++){ const u=((t*.45+i/3)%1); g.save(); g.globalAlpha=Math.sin(u*Math.PI)*.85; g.fillStyle="#2f5d62"; g.font=`900 ${16+u*22}px sans-serif`; g.fillText("Z",x+u*60+Math.sin(u*6)*6,y-u*110); g.restore(); } }
 
@@ -12949,7 +12982,7 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
   g.beginPath(); for(let k=0;k<8;k++){ const an=k*Math.PI/4, rr=k%2?r*.16:r; g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr); } g.closePath(); g.fill(); g.restore(); }
 
 
-  let T=0;
+  let T=0, ZURA=false;   // ver.3.79：居眠りのたびに抽選（半々）。ハゲの回／ズラの回
   function frame(now){ const t=(now-t0)/1000; T=t; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height);
     const s=Math.min(W/390,H/844); g.setTransform(dpr*s,0,0,dpr*s,dpr*(W-390*s)/2,dpr*(H-844*s));
     const u=wakeAt<0?-1:(now-wakeAt)/1000;
@@ -12959,18 +12992,56 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
     if(u>3.1||(u>=0&&rise<=0&&u>.3)){ stop(); return; }
     if(rise>0){ const oy=(1-rise)*520, deskY=610+oy;   /* ver.3.41：机を高くして、ガリ勉くんごと上へ */
       let fierce=0, tight=1, eye=0, sweep=-1, rot=0, n=0, lid=0, sleep=0, bubble=0, wide=0, jump=0, angry=0;
-      const tt=u>=0?(wakeAt-t0)/1000:t;   // 起こされた時の姿から起きる
+      const tt0=u>=0?(wakeAt-t0)/1000:t, cyc=ZURA&&tt0>=308.2?Math.floor((tt0-8.2)/300):0, tt=tt0-300*cyc;   /* ver.3.79：ズラの回は、寝たままなら5分ごとにまたズラが落ちる（作り手の希望） */   // 起こされた時の姿から起きる
       if(tt>3.5&&tt<9){ const v=tt-3.5; const nod=(a,b,c)=>v>a&&v<c?(v<b?sm((v-a)/(b-a))*.55:1-sm((v-b)/(c-b)*4)):0;
         n=Math.max(nod(.6,2.2,2.6),nod(3.0,4.8,5.3)); lid=Math.min(.75,n*1.4); }
-      if(tt>=9){ const w=sm((tt-9)/1.4); n=.32*w; rot=.3*w; lid=Math.min(1,w*1.3); sleep=tt>9.8?1:0; bubble=tt>10.5?.55+.45*Math.sin((tt-10.5)*2.4):0; }
-      if(u<0) lid=Math.max(lid,.45);   // はじめからだらしない半目
+      if(tt>=9){ const kq=Math.min(1,(tt-9)/.32), w=!ZURA?sm((tt-9)/1.4):(1-Math.pow(1-kq,3))+.12*Math.sin(Math.min(1,(tt-9.32)/.5)*Math.PI*2)*Math.max(0,1-(tt-9.32)/.5)*(tt>9.32?1:0); n=(ZURA?.34:.32)*w; rot=(ZURA?.32:.3)*w; lid=Math.min(1,w*1.3);   /* ver.3.79：最後は大きくガクッと落ちて、少し揺り返す */ sleep=tt>9.8?1:0; bubble=tt>10.5?.55+.45*Math.sin((tt-10.5)*2.4):0; }
+      /* ver.3.79：ズラが落ちた後（作り手の案）：顔を上げ、寝ぼけたまま頭をぺたぺた → 気づいて目を見開き冷や汗 → 本の上のズラをつかみ、
+         照れくさそうに（赤いほお・ハの字眉・もごもご笑い）かぶり直し、ずれを押さえて直す → 手を戻して、また首をかしげて寝る */
+      const P=(a,b)=>sm((tt-a)/(b-a)); let shy=0, blush=0, sweat=0, flush=0, steam=0;
+      if(ZURA&&tt>=9.7){ const up=P(9.85,10.35), look=P(11.4,11.7)*(1-P(12.3,12.7)), back=P(14,15.2);
+        n=lerp(lerp(.34,.06,up)+.1*look,.32,back); rot=lerp(lerp(.32,0,up),.3,back);
+        lid=lerp(lerp(1,.55,up),0,P(11.2,11.3))*(1-P(11.9,12.3))+.3*P(11.9,12.3); lid=lerp(lid,1,P(13.9,14.9)); wide=.6*P(11.2,11.3)*(1-P(11.8,12.2));
+        sleep=tt>15?1:0; bubble=tt>15.6?.55+.45*Math.sin((tt-15.6)*2.4):0;
+        shy=P(12.0,12.25)*(1-P(14.1,14.6)); blush=P(11.35,11.7)*(1-P(14.6,15.4)); sweat=P(11.22,11.4)*(1-P(13.4,13.9)); flush=P(11.3,11.6)*(1-P(13.6,14.6)); steam=P(11.4,11.6)*(1-P(12.5,12.9));
+        rot-=.09*P(12.0,12.3)*(1-P(13.6,14.1)); n+=.05*P(12.0,12.3)*(1-P(13.6,14.1)); }   // 照れて首をすくめ、少しかしげる
+      if(cyc>0&&tt<9){ const k=sm((tt-8.2)/.8); n=lerp(.32,0,k); rot=lerp(.3,0,k); lid=lerp(1,.8,k); sleep=k<.3?1:0; bubble=0; }   // 2回目から：寝ている頭がふらっと持ち上がってから、ガクッ
+      if(u<0) lid=Math.max(lid,.45*(1-Math.max(shy,wide/.6)));   // はじめからだらしない半目（気づいた時・照れた時は目を見せる）
       if(u>=0){ const n0=n, r0=rot; n=n0*Math.max(0,1-sm(u/.18)); rot=r0*Math.max(0,1-sm(u/.18)); sleep=0; bubble=0; wide=0;
         jump=Math.sin(Math.min(1,u/.35)*Math.PI)*22; angry=0; sweep=(u-.75)/.3; lid=u<.15?1:u<.4?1-sm((u-.15)/.25):0; eye=1; fierce=sm((u-.38)/.18); tight=.35+1.05*sm((u-.38)/.18); angry=u<.38?0:Math.min(1.35,(u-.38)/.12)*(1+.3*Math.max(0,Math.sin((u-.38)*12))*Math.max(0,1-(u-.38)/.6)); }   // 怒りマークも起きた時にポンと出る
       const hx=195, hy=452+n*48-jump+rot*20, Y0=600;
+      /* ver.3.79（作り手の指示）：ズラはこっくりでは動かない。最後に首がガクッと落ちた瞬間、いきなり頭の右へ滑り落ちる（回らない） */
+      const WOFF=9.28, D=.42, LAND=WOFF+D, n9=.34, r9=.32, sq0=1-.22*n9, hy9=452+n9*48+r9*20, wr=.18, lx=48+72*sq0*Math.sin(wr), ly=16-72*sq0*Math.cos(wr);
+      const x0=195+1.38*(lx*Math.cos(r9)-ly*Math.sin(r9)), y0=deskY+1.38*(hy9-600+lx*Math.sin(r9)+ly*Math.cos(r9)), x1=Math.min(x0+10,282), y1=deskY+60;
+      const wx=195+(x1-195)/1.38, wy=600+60/1.38+4;   // 本の上のズラ（体の座標）
+      const PUT=12.62; let wig=null, wigOnDesk=false;
+      if(!ZURA){}   // ハゲの回：ズラなし
+      else if(tt<WOFF){ const sl=sm((tt-9)/.28); wig={dx:48*sl, dy:16*sl, r:.18*sl}; }
+      else if(tt>=PUT||(u>=0&&tt>=12.05)){ const adj=P(12.8,13.2); wig={dx:-9*(1-adj), dy:-5*(1-adj)+2*Math.max(0,Math.sin((tt-12.8)/.4*Math.PI*2))*(tt<13.2&&tt>12.8?1:0), r:-.14*(1-adj)}; }
+      else if(tt>=LAND&&tt<12.05) wigOnDesk=true;
+      // 手（体の座標）：机 → 頭のてっぺん（ぺたぺた）→ 本のズラ → 頭へ → 押さえて直す → 机
+      const sqN=1-.22*n, hyN=452+n*48+rot*20, topH=[hx+16,hyN-90*sqN], rest=[262,622], wg=[wx,wy-6];
+      let hand=null, grip=false;
+      if(ZURA&&u<0&&tt>=10.35&&tt<13.9){ const L=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k)]; const Q=(a,c,b,k)=>[(1-k)*(1-k)*a[0]+2*k*(1-k)*c[0]+k*k*b[0],(1-k)*(1-k)*a[1]+2*k*(1-k)*c[1]+k*k*b[1]];
+        if(tt<10.75) hand=L(rest,topH,P(10.35,10.75));
+        else if(tt<11.55){ hand=[topH[0],topH[1]-(tt<11.25?12*Math.abs(Math.sin((tt-10.75)/.25*Math.PI)):0)]; }
+        else if(tt<12.05) hand=Q(topH,[hx+150,hyN-10],wg,P(11.55,12.05));   // 顔の前を通らず、外側を回って本へ
+        else if(tt<PUT){ hand=Q(wg,[hx+150,hyN-30],[topH[0]-6,topH[1]-14],P(12.1,PUT)); grip=true; }
+        else if(tt<13.4){ hand=[topH[0],topH[1]-6-(tt>12.8&&tt<13.2?8*Math.abs(Math.sin((tt-12.8)/.2*Math.PI)):0)]; }
+        else hand=L(topH,rest,P(13.4,13.9)); }
       g.save(); g.translate(195,deskY); g.scale(1.38,1.38); g.translate(-195,-Y0);
-      body(hx,560+n*30-jump); head(hx,hy,n,{lid,sleep,swirl:u>=0?0:t*1.2,sweep,bubble,angry,wide,eye,fierce,rot,drool:u>=0?0:(tt>10.5?Math.min(1,(tt-10.5)/5)*(.92+.08*Math.sin(t*1.3)):0),lazy:u>=0?0:1,tight:u>=0?tight:.3},rot); arms(Y0+22,n); g.restore();
+      body(hx,560+n*30-jump); head(hx,hy,n,{wig,lid,sleep,swirl:u>=0?0:t*1.2,sweep,bubble,angry,wide,eye,fierce,rot,shy,blush,sweat,flush,steam,drool:u>=0?0:(tt>(ZURA?15.6:10.5)?Math.min(1,(tt-(ZURA?15.6:10.5))/5)*(.92+.08*Math.sin(t*1.3)):0),lazy:u>=0?0:1,tight:u>=0?tight:.3},rot); arms(Y0+22,n,!!hand); g.restore();
       desk(deskY);
-      if(u<0&&tt>10) zzz(t,290,deskY-260);
+      if(ZURA&&!wig&&tt<LAND){ const td=tt-WOFF;   // 滑り落ちた所から、そのまま下の本へ落ちる
+        const k=td/D, X=lerp(x0,x1,k), Y=lerp(y0,y1,k*k), R=lerp(r9+wr,.04,k), sc=1-.2*k;
+        g.save(); g.translate(X,Y); g.rotate(R); g.scale(1.38*sc,1.38*sc); g.translate(0,72*sq0); wigDraw(sq0,-26*sq0+n9*22); g.restore(); }
+      g.save(); g.translate(195,deskY); g.scale(1.38,1.38); g.translate(-195,-Y0);
+      if(ZURA&&(wigOnDesk||(!wig&&tt>=LAND&&!grip))){ const b=tt-LAND, by=-7*Math.max(0,Math.sin(Math.min(1,b/.25)*Math.PI))*Math.max(0,1-b/.25), sy=1+.12*Math.max(0,1-b/.3)*Math.sin(b*30);
+        g.save(); g.translate(wx,wy+by); g.scale(.95,.95*sy); wigLying(); g.restore(); }
+      else if(!wig&&grip&&hand){ g.save(); g.translate(hand[0]-6,hand[1]+22); g.rotate(-.1); g.scale(.85,.85); wigLying(); g.restore(); }   // 手に持ったズラ
+      if(hand) armUp(hx+122,590+n*30,hand[0],hand[1],grip);
+      g.restore();
+      if(u<0&&tt>10&&(!ZURA||tt>15.2)) zzz(t,290,deskY-260);
       if(u>=0&&u<.25){ const k=u/.25; g.save(); g.globalAlpha=1-k; g.strokeStyle="#9cc6e6"; g.lineWidth=2; const bx=262,by=deskY-118; for(let i=0;i<8;i++){ const an=i*.785; g.beginPath(); g.moveTo(bx+Math.cos(an)*20*k,by+Math.sin(an)*20*k); g.lineTo(bx+Math.cos(an)*(30+30*k),by+Math.sin(an)*(30+30*k)); g.stroke(); } g.restore(); }
       if(u>.95) kira(195+48*1.38,deskY-(600-hy-4)*1.38,(u-.95)/.75);
       if(u>1.05){ const k=Math.min(1,(u-1.05)/.35), sc=k<1?(1-Math.pow(1-k,3))*(1+.25*Math.sin(k*Math.PI)):1, al=u>2.2?Math.max(0,1-(u-2.2)/.5):1;   // 「キラーン！」（オープニングと同じ字）
@@ -12986,7 +13057,7 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
   addEventListener("focus",()=>{ if(picking) setTimeout(()=>{ picking=false; arm(); },1500); });
   const busy=()=>picking||document.hidden||!!document.querySelector(".sheet.open,.zoom.open,#so.open,#hs.open")||document.getElementById("splash")&&!document.getElementById("splash").classList.contains("hide")&&getComputedStyle(document.getElementById("splash")).display!=="none";
   const arm=()=>{ clearTimeout(idleT); idleT=null; if(!on&&top()) idleT=setTimeout(go,IDLE); };
-  function go(){ if(on||!top()||busy()){ arm(); return; } on=true; wakeAt=-1; size(); t0=performance.now(); try{ document.activeElement&&document.activeElement.blur(); }catch(e){}
+  function go(z){ if(on||!top()||busy()){ arm(); return; } on=true; ZURA=typeof z==="boolean"?z:Math.random()<.5; wakeAt=-1; size(); t0=performance.now(); try{ document.activeElement&&document.activeElement.blur(); }catch(e){}
     document.body.classList.remove("napback"); document.body.classList.add("nap"); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
   function stop(){ cancelAnimationFrame(raf); on=false; wakeAt=-1; document.body.classList.remove("nap"); cv.style.display=""; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); setTimeout(()=>document.body.classList.remove("napback"),1100); arm(); }
   function wake(e){ if(e){ if(e.cancelable) e.preventDefault(); e.stopPropagation(); } if(!on||wakeAt>=0) return; wakeAt=performance.now(); }
@@ -12998,7 +13069,7 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
   addEventListener("resize",()=>{ if(on) size(); });
   const mo=new MutationObserver(()=>{ if(on&&!top()) stop(); else if(!on&&!top()){ clearTimeout(idleT); idleT=null; } else if(!on&&!idleT) arm(); });
   mo.observe(document.body,{attributes:true,attributeFilter:["class"]}); for(const id of ["t-write","t-read","t-cam"]){ const b=document.getElementById(id); if(b) mo.observe(b,{attributes:true,attributeFilter:["aria-selected"]}); }
-  window._gbNap=go;   // 見本の確認用
+  window._gbNap=go;   // 見本の確認用（_gbNap(true) でズラの回、_gbNap(false) でハゲの回）
   arm();
 })();
 </script>

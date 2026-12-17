@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.76（2026-12-17）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.77（2026-12-17）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -10742,6 +10742,10 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     const L=a.len*(1+.1*Math.sin(g)*sw+.07*N(0)), n=20, ds=1/n;
     let t=[Math.cos(ph)*Math.cos(p),Math.sin(p),Math.sin(ph)*Math.cos(p)], dv=[Math.cos(ph)*Math.sin(p),-Math.cos(p),Math.sin(ph)*Math.sin(p)];   // 進む向きと、腹（吸盤）の向き
     let X=Math.cos(ph)*S*.22, Y=T.h*S, Z=Math.sin(ph)*S*.22;
+    /* ver.3.77：力尽きたタコ（ウツボにくわえられたまま）は、足が画面の下へだらりと垂れる（T.hang＝体の向きで見た「下」） */
+    const LM=T.limp||0; if(LM>0&&T.hang){ const h=T.hang, sp=.35+.08*a.k, g=[h[0]+Math.cos(ph)*sp,h[1],Math.sin(ph)*sp*1.3], gl=Math.hypot(...g)||1;
+      t=t.map((v,i)=>v*(1-LM)+g[i]/gl*LM); const tl=Math.hypot(...t)||1; t=t.map(v=>v/tl); const dd=dv[0]*t[0]+dv[1]*t[1]+dv[2]*t[2]; dv=dv.map((v,i)=>v-dd*t[i]); const dl=Math.hypot(...dv)||1; dv=dv.map(v=>v/dl);
+      Bv*=1-LM; Bs*=1-LM; Wv*=1-.75*LM; C=C*(1-LM)+.5*LM; }
     const pr=(X,Y,Z)=>{ const sx=T.x+d*X; return [sx, tkG(sx)-Y*TK_CE+Z*TK_ZK]; };
     const pts=[pr(X,Y,Z)], vis=[0], dn=[[0,1]]; let zs=Z, onG=false; const az=[Math.cos(ph),0,Math.sin(ph)];
     for(let i=1;i<=n;i++){ const u=i/n;
@@ -10750,7 +10754,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
       let ca=Math.cos(av), sa=Math.sin(av), t2=[t[0]*ca+dv[0]*sa,t[1]*ca+dv[1]*sa,t[2]*ca+dv[2]*sa]; dv=[dv[0]*ca-t[0]*sa,dv[1]*ca-t[1]*sa,dv[2]*ca-t[2]*sa]; t=t2;
       const l=[t[1]*dv[2]-t[2]*dv[1],t[2]*dv[0]-t[0]*dv[2],t[0]*dv[1]-t[1]*dv[0]]; ca=Math.cos(bs); sa=Math.sin(bs); t=[t[0]*ca+l[0]*sa,t[1]*ca+l[1]*sa,t[2]*ca+l[2]*sa];
       X+=t[0]*L*ds; Y+=t[1]*L*ds; Z+=t[2]*L*ds;
-      if(Y<0){ Y=0; onG=true; if(t[1]<0){ let h=[t[0],0,t[2]]; if(h[0]*az[0]+h[2]*az[2]<.3) h=[h[0]+az[0],0,h[2]+az[2]]; const k=Math.hypot(h[0],h[2])||1; t=[h[0]/k,0,h[2]/k]; dv=[0,-1,0]; } }   // 砂に着いたら、外へ向かって砂に沿って這う
+      if(Y<0&&LM<.3){ Y=0; onG=true; if(t[1]<0){ let h=[t[0],0,t[2]]; if(h[0]*az[0]+h[2]*az[2]<.3) h=[h[0]+az[0],0,h[2]+az[2]]; const k=Math.hypot(h[0],h[2])||1; t=[h[0]/k,0,h[2]/k]; dv=[0,-1,0]; } }   // 砂に着いたら、外へ向かって砂に沿って這う
       const q=pr(X,Y,Z); pts.push(q); zs+=Z;
       vis.push(dv[0]*TK_V[0]+dv[1]*TK_V[1]+dv[2]*TK_V[2]);
       const ex=d*dv[0], ey=-dv[1]*TK_CE+dv[2]*TK_ZK, el=Math.hypot(ex,ey)||1; dn.push([ex/el,ey/el]); }
@@ -10772,7 +10776,8 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
   function drawTako(){
     const T=TK; if(T.scare&&T.ph2!=="app"&&T.ph2!=="crouch") return;
     const S=T.S, d=T.dir, by=tkG(T.x)-S*(T.h+.06*(T.sg||0))*TK_CE, k=T.col;
-    const skin=tkMix([150,72,50],[96,36,26],k), skinHi=tkMix([196,112,84],[140,58,40],k), farS=tkMix([122,64,52],[82,38,30],k);
+    const pl=T.pale||0, PL=(a,b,c)=>tkMix(a.map((v,i)=>v+(b[i]-v)*k),c,pl);   /* ver.3.77：力尽きたタコは白っぽく色が抜ける */
+    const skin=PL([150,72,50],[96,36,26],[214,196,184]), skinHi=PL([196,112,84],[140,58,40],[236,224,214]), farS=PL([122,64,52],[82,38,30],[186,170,160]);
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1; if(T.mxf) ctx.transform(...T.mxf);   // ver.3.29：ウツボにくわえられた時は、体ごと持ち上げて回す
     if(T.scare){ const q=scarePos(T), vy=tkG(T.x); ctx.setTransform(dpr*q.sc,0,0,dpr*q.sc,dpr*(q.ax-q.sc*T.x),dpr*(q.ay-q.sc*vy)); ctx.globalAlpha=Math.min(1,.45+.7*T.k); }   // 奥から近づく（小さく・うすく → 大きく）
     const AS=T.arms.map(a=>({a,A:takoArm(T,a)})).sort((p,q)=>p.A.z-q.A.z);
@@ -10863,10 +10868,10 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(x0+d*S*1.2,gy+S*.15,S*1.6,S*.18,0,0,6.283); g.fill(); }
   /* ver.3.30：岩は、字が消えた夜の海になったらすぐ置き（ゆっくり現れる）、字が戻るまで消さない。ウツボはふだんは穴から顔をのぞかせて息をしているだけ */
   function mkMoray(){ if(!SB) return; const S=Math.min(W*.145,62), d=1, hx=W*.76;   /* 岩はいつも右（向かってくるタコは左から来るので） */
-    MR={ T:0, age:0, S, d, hx, hy:tkG(hx)-S*.75, head:[hx+d*S*.6,tkG(hx)-S*.75], ha:d>0?Math.PI:0, roll:0, gape:.15, st:"idle", tm:0, ink:[], a:0, pat:[] };
+    MR={ T:0, age:0, S, d, hx, hy:tkG(hx)-S*.75, dust:[], slap:0, head:[hx+d*S*.6,tkG(hx)-S*.75], ha:d>0?Math.PI:0, roll:0, gape:.15, st:"idle", tm:0, ink:[], a:0, pat:[] };
     for(let i=0;i<70;i++) MR.pat.push([Math.random(),Math.random()*2-1,.25+Math.random()*.55,Math.random()]); }
   function startMoray(){ if(!SB||TK) return false; if(!MR) mkMoray(); const M=MR; if(!M||M.leave||M.st!=="idle") return false; const S=M.S, d=M.d;
-    M.st="wait"; M.T=0; M.tm=0; M.inked=0; M.ink2=0; M.coil=0;
+    M.st="wait"; M.T=0; M.tm=0; M.inked=0; M.ink2=0; M.ink3=0; M.coil=0; M.slap=0; M.dust=[]; for(const k2 in M) if(/^du/.test(k2)&&k2!=="dust") delete M[k2];
     startTako(S*.7); const T=TK; T.dir=d; T.x=d>0?-S*1.2:W+S*1.2; T.mr={v:.5,hT:.55,colT:0}; T.st="mr";
     window.__gbMR=true; return true; }
   window.__gbStartMoray=startMoray; window._gbMoray=()=>{ TK=null; startMoray(); }; window._gbMRo=()=>MR; window._gbScareBite=()=>{ TK=null; startTakoScare(); if(TK) TK.mrBite=1; };   // 見本の確認用
@@ -10883,7 +10888,7 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     /* ver.3.30：こちらへ向かってきて張り付こうとするタコを、張り付く前に穴からかみつく */
     if(M.st==="idle"&&!M.leave&&K&&K.scare&&K.mrBite&&K.ph2==="app"&&K.k>.72){ const q=scarePos(K), dist=(M.hx-q.ax)*d;
       if(dist>S*.8&&dist<S*3.4){ K.scare=0; K.x=q.ax; K.dir=d; K.mr={v:0,hT:.55,colT:1}; K.st="mr"; for(const a of K.arms){ a.lenT=a.L0*.8; a.curlT=3; }
-        M.st="lunge"; M.T=0; M.tm=0; M.inked=0; M.ink2=0; M.coil=0; M.l0=[M.head[0],M.head[1]]; window.__gbMR=true; } }
+        M.st="lunge"; M.T=0; M.tm=0; M.inked=0; M.ink2=0; M.ink3=0; M.coil=0; M.slap=0; M.dust=[]; for(const k2 in M) if(/^du/.test(k2)&&k2!=="dust") delete M[k2]; M.l0=[M.head[0],M.head[1]]; window.__gbMR=true; } }
     if(M.st==="idle"){ /* 穴から顔をのぞかせて息をする。ときどき少し引っこむ */ const pk=.7+.3*Math.sin(M.age*.23); M.gape+=(breath-M.gape)*Math.min(1,s*6); tgx=rest[0]-d*S*.4*pk+Math.sin(M.age*.7)*S*.05; tgy=rest[1]+Math.sin(M.age*.9)*S*.04; ta+=Math.sin(M.age*.6)*.12; }
     else if(M.st==="wait"){ M.gape+=(breath-M.gape)*Math.min(1,s*6); const nx=rest[0]+Math.sin(T*.7)*S*.05; tgx=nx-d*S*.4*mrE(1,3,T); tgy=rest[1]+Math.sin(T*.9)*S*.04; ta+=Math.sin(T*.6)*.12;
       if(K&&K.mr){ const dist=(M.hx-K.x)*d; if(dist<S*4.6){ M.st="stalk"; M.tm=0; K.mr.v=.32; } } }
@@ -10894,18 +10899,30 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
       M.head[0]=M.l0[0]+(bx+d*S*.55-M.l0[0])*e; M.head[1]=M.l0[1]+(by-M.l0[1])*e; ta=Math.atan2(by-M.l0[1],bx-M.l0[0]); M.ha=ta; M.gape=u<.75?Math.min(.95,u*2.2):.95*(1-(u-.75)/.25)*.7+.2;
       if(u>=1){ M.st="fight"; M.tm=0; M.bx=K.x; for(const a of K.arms){ a.lenT=a.L0*(.55+Math.random()*.5); a.curlT=2.5+Math.random()*2.5; } K.mr.hT=.62; K.mr.colT=1; }
       return mrTako(s); }
-    else if(M.st==="fight"){ /* 頭を左右に振り、体をねじって回る（引きちぎる）。タコは墨を吐き、足を巻きつけて暴れる */
-      const sh=Math.sin(M.tm*13)*.22*(1-mrE(4.5,5.5,M.tm)), k=mrE(0,.6,M.tm);
+    else if(M.st==="fight"){ /* ver.3.77：タコは無抵抗ではなく戦う（作り手の希望）→ 結局ウツボにやられる。
+         ①反撃（〜4.6秒）：真っ赤になって足を首に巻きつけ、1本でウツボの顔をふさぎ、砂に足を踏んばってウツボを穴から ぐいっ、ぐいっと引きずり出す。墨は3回。
+         ②逆襲（〜8.6秒）：ウツボは頭を激しく振り、タコを持ち上げて砂にたたきつけ（2回、砂煙）、体ごと2回転して引きちぎる。巻いた足がゆるむ。
+         ③力尽きる（〜11秒）：足がだらりと垂れ、体が白っぽくなる → 穴へ引きこむ */
+      const t=M.tm, k=mrE(0,.6,t), cnt=mrE(4.4,5.0,t)*(1-mrE(8.2,8.9,t));
+      const pull=S*1.05*(mrE(.6,1.0,t)*.38+mrE(1.7,2.05,t)*.34+mrE(2.8,3.15,t)*.28)-S*.12*(Math.max(0,Math.sin((t-.6)*2.9))*(t<3.4?1:0));   // ぐいっ、ぐいっ（間に少し引き戻される）
+      const back=mrE(4.5,5.3,t);
+      K.x=M.bx-d*(pull*(1-back)-S*.15*back);
+      const sh=Math.sin(t*13)*(.07+.25*cnt)+Math.sin(t*23)*.05*(1-mrE(0,4.4,t))*(t<4.6?1:0);
       M.gape+=(.22-M.gape)*Math.min(1,s*8); ta=(d>0?Math.PI:0)-d*(.08+sh);
-      M.roll=6.283*2*mrE(2.6,4.0,M.tm); M.coil=mrE(.4,1.6,M.tm);
-      tgx=K.x+d*(K.S*.15+S*.55)+Math.sin(M.tm*9)*S*.05*(1-k); tgy=tkG(K.x)-K.S*.5-Math.abs(Math.sin(M.tm*13))*S*.08; sp=10;
-      if(!M.inked&&M.tm>.35){ M.inked=1; for(let i=0;i<16;i++){ const a=-Math.PI/2+(Math.random()-.5)*2.4-d*.6; M.ink.push({x:K.x-d*S*.3,y:tkG(K.x)-S*.6,vx:Math.cos(a)*S*(.6+Math.random()*1.6),vy:Math.sin(a)*S*(.5+Math.random()*1.2)-S*.4,r:S*(.25+Math.random()*.3),gr:S*(.5+Math.random()*.8),t:0,life:9+Math.random()*4,ph:Math.random()*6}); } }
-      if(M.tm>1.8&&M.tm<2.2&&!M.ink2){ M.ink2=1; for(let i=0;i<8;i++){ const a=Math.random()*6.283; M.ink.push({x:K.x,y:tkG(K.x)-S*.5,vx:Math.cos(a)*S*.6,vy:Math.sin(a)*S*.5-S*.3,r:S*.3,gr:S*(.4+Math.random()*.5),t:0,life:8+Math.random()*3,ph:Math.random()*6}); } }
-      if(M.tm>6.2){ M.st="drag"; M.tm=0; M.d0=[M.head[0],M.head[1]]; M.tk0=[K.x,0]; } }
+      M.roll=6.283*2*mrE(5.7,7.1,t); M.coil=mrE(.25,.9,t)*(1-mrE(7.1,10.2,t));
+      M.slap=mrE(.7,1.2,t)*(1-mrE(4.8,5.6,t));
+      const slam=(t0)=>{ const a=mrE(t0,t0+.4,t), b=mrE(t0+.4,t0+.55,t); return -S*.75*a*(1-b)+S*.32*b*(1-mrE(t0+.7,t0+1.2,t)); };
+      const sy=slam(4.75)+slam(7.25);
+      for(const t0 of [5.3,7.8]) if(t>t0&&!M["du"+t0]){ M["du"+t0]=1; for(let i=0;i<14;i++){ const a=-Math.PI*(.05+Math.random()*.9); M.dust.push({x:K.x+(Math.random()-.5)*S*.8,y:tkG(K.x),vx:Math.cos(a)*S*(.8+Math.random()*1.6),vy:Math.sin(a)*S*(.3+Math.random()*.9),r:S*(.18+Math.random()*.2),gr:S*(.5+Math.random()*.7),t:0,life:3+Math.random()*2}); } }
+      tgx=K.x+d*(K.S*.15+S*.55)+Math.sin(t*9)*S*.05*(1-k)-d*S*.06*Math.sin(t*2.9)*(t<3.4?1:0); tgy=tkG(K.x)-K.S*.5-Math.abs(Math.sin(t*13))*S*.08*cnt+sy; sp=10;
+      K.vig=1-mrE(7.8,10.2,t); K.pale=mrE(8.4,10.6,t);
+      const inkAt=(key,t0,nn,sc)=>{ if(!M[key]&&t>t0){ M[key]=1; for(let i=0;i<nn;i++){ const a=-Math.PI/2+(Math.random()-.5)*2.6-d*.6; M.ink.push({x:K.x-d*S*.3,y:tkG(K.x)-S*.6,vx:Math.cos(a)*S*(.6+Math.random()*1.6)*sc,vy:Math.sin(a)*S*(.5+Math.random()*1.2)*sc-S*.4,r:S*(.25+Math.random()*.3),gr:S*(.5+Math.random()*.8),t:0,life:9+Math.random()*4,ph:Math.random()*6}); } } };
+      inkAt("inked",.35,16,1); inkAt("ink2",2.0,10,.8); inkAt("ink3",3.3,10,.9);
+      if(t>11.2){ M.st="drag"; M.tm=0; M.d0=[M.head[0],M.head[1]]; M.tk0=[K.x,0]; } }
     else if(M.st==="drag"){ /* 穴の中へ引きずりこむ：ぐいっ、ぐいっと数回に分けて */
       const pulls=mrE(0,.8,M.tm)*.35+mrE(1.3,2.1,M.tm)*.35+mrE(2.7,3.8,M.tm)*.3, e=pulls;
       const ex=M.hx+d*S*.6, ey=M.hy; M.head[0]=M.d0[0]+(ex-M.d0[0])*e; M.head[1]=M.d0[1]+(ey-M.d0[1])*e+Math.sin(M.tm*11)*S*.03*(1-e); ta=(d>0?Math.PI:0)-d*.05; M.ha=ta;
-      M.gape+=(.2-M.gape)*Math.min(1,s*6); M.roll=0; M.coil=1-mrE(1.0,3.0,M.tm);
+      M.gape+=(.2-M.gape)*Math.min(1,s*6); M.roll=0; M.coil=0; M.slap=0;   /* ver.3.77：もう力尽きているので巻いた足はない */
       if(M.tm>4.6){ M.st="after"; M.tm=0; if(TK&&TK.mr) TK=null; M.head=[M.hx+d*S*1.2,M.hy]; }
       return mrTako(s); }
     else if(M.st==="after"){ /* しばらくして、また穴から顔をのぞかせて息をする */
@@ -10914,16 +10931,20 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     mrTako(s);
     for(const p of M.ink){ p.t+=s; const f=Math.exp(-p.t*1.1); p.x+=p.vx*f*s+Math.sin(p.t*.5+p.ph)*S*.05*s; p.y+=p.vy*f*s-S*.06*s; }
     M.ink=M.ink.filter(p=>p.t<p.life);
+    if(M.dust){ for(const p of M.dust){ p.t+=s; const f=Math.exp(-p.t*2.2); p.x+=p.vx*f*s; p.y+=p.vy*f*s+S*.05*s; } M.dust=M.dust.filter(p=>p.t<p.life); }
   }
   /* タコ：かまれてからは、ウツボの口にくわえられたまま。体ごと持ち上げられて振られ、穴へ引きこまれる */
   function mrTako(s){ const M=MR, K=TK; if(!K||!K.mr) return; const S=M.S, d=M.d;
     if(M.st==="fight"||M.st==="drag"||(M.st==="lunge"&&M.tm>.18)){ K.mr.v=0;
       const ax=Math.cos(M.ha), ay=Math.sin(M.ha), jx=M.head[0]+ax*(-S*.35), jy=M.head[1]+ay*(-S*.35);   // 口の奥のあたり
-      const cx0=K.x, cy0=tkG(K.x)-K.S*.45, kb=M.st==="lunge"?mrE(0,1,M.tm/.22):M.st==="fight"?1:1, rot=-d*(.8*kb+(M.st==="drag"?.65*mrE(0,1.2,M.tm):0))+(M.st==="fight"?Math.sin(M.tm*13)*.15:0);   /* ver.3.30：かまれた側と反対へ頭が大きく傾く（右からかまれたら左へ） */
+      const cx0=K.x, cy0=tkG(K.x)-K.S*.45, kb=M.st==="lunge"?mrE(0,1,M.tm/.22):M.st==="fight"?1:1, rot=-d*(.8*kb+(M.st==="drag"?.65*mrE(0,1.2,M.tm):0))+(M.st==="fight"?Math.sin(M.tm*13)*.15*(K.vig??1):0)+(M.st==="fight"||M.st==="drag"?.25*(K.pale||0)*-d:0);   /* ver.3.30：かまれた側と反対へ頭が大きく傾く（右からかまれたら左へ） */
       const dx=jx-d*K.S*.45-cx0, dy=jy-cy0, c=Math.cos(rot), sn=Math.sin(rot);
       K.mxf=[c,sn,-sn,c,cx0+dx-(c*cx0-sn*cy0),cy0+dy-(sn*cx0+c*cy0)];
-      K.mr.reach=M.st!=="drag"?1:0; K.yaw=0; for(const a of K.arms){ a.reach=a.k<=2; a.curlT=2.5+2.5*Math.abs(Math.sin(M.T*(1.3+a.k*.4)+a.k)); a.lenT=a.L0*(.55+.4*Math.abs(Math.sin(M.T*(1.7+a.k*.3)+a.k*2))); a.wr+=((M.st==="drag"?.8:.4)-a.wr)*.05; }
-      K.mr.colT=.5+.5*Math.sin(M.T*7);   // 色がめまぐるしく変わる（白くなったり濃くなったり）
+      K.limp=M.st==="drag"?1:1-(K.vig??1); K.hang=[d*sn,-c];   /* ver.3.77：体の向きで見た「下」 */
+      const vg=M.st==="drag"?0:(K.vig??1), early=M.st==="fight"&&M.tm<4.6;   /* ver.3.77：力のある間は激しく、力尽きると足がだらりと垂れる */
+      K.mr.reach=vg>.5?1:0; K.yaw=0; for(const a of K.arms){ a.reach=a.k<=2&&vg>.5; const fq=early?1.8:1;
+        a.curlT=vg*(2.5+2.5*Math.abs(Math.sin(M.T*(1.3+a.k*.4)*fq+a.k)))+(1-vg)*.25; a.lenT=a.L0*(vg*(.55+.4*Math.abs(Math.sin(M.T*(1.7+a.k*.3)*fq+a.k*2)))+(1-vg)*1.02); a.wr+=((vg>.3?(early?.6:.4):0)-a.wr)*.05; }
+      K.mr.colT=early?.85+.15*Math.sin(M.T*9):vg>.05?.5+.5*Math.sin(M.T*7):0;   // 反撃の間は真っ赤（怒り）、逆襲されると色がめまぐるしく変わり、力尽きると色が抜ける
       K.mr.hT=.6; } }
   function drawRockMr(){ const M=MR; if(!M) return; mrRockMake(M); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=M.a; ctx.drawImage(MRC,0,0); ctx.globalAlpha=1; ctx.setTransform(dpr,0,0,dpr,0,0); }
   /* 岩の外側と穴の口だけに描く（穴に入った物は見えなくなる） */
@@ -10962,10 +10983,13 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     ctx.restore();
     /* 墨：ふわっと広がり、ゆっくり薄くなる */
     if(M.ink.length){ ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0); for(const p of M.ink){ const k=p.t/p.life, r=p.r+p.gr*(1-Math.exp(-p.t*.7)), al2=(1-k)*(1-k)*.85*Math.min(1,p.t*6);
-      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r); g.addColorStop(0,`rgba(14,10,14,${al2})`); g.addColorStop(.55,`rgba(18,14,18,${al2*.6})`); g.addColorStop(1,"rgba(20,16,20,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,6.283); ctx.fill(); } ctx.restore(); } }
+      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r); g.addColorStop(0,`rgba(14,10,14,${al2})`); g.addColorStop(.55,`rgba(18,14,18,${al2*.6})`); g.addColorStop(1,"rgba(20,16,20,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,6.283); ctx.fill(); } ctx.restore(); }
+    /* ver.3.77：たたきつけた時の砂煙（月明かりの砂の色） */
+    if(M.dust&&M.dust.length){ ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0); for(const p of M.dust){ const k=p.t/p.life, r=p.r+p.gr*(1-Math.exp(-p.t*1.2)), al2=(1-k)*(1-k)*.55*Math.min(1,p.t*8);
+      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r); g.addColorStop(0,`rgba(150,150,140,${al2})`); g.addColorStop(1,"rgba(150,150,140,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,6.283); ctx.fill(); } ctx.restore(); } }
   /* タコの抵抗：足を何本もウツボの首〜胴にぐるぐる巻きつけて締め上げる（体の向こうへ回る所は胴に隠れる）。ウツボが回ると巻いた足も一緒に回る */
-  function mrCoils(M,P,Nn,Wd,front){ const K=TK; if(!K||!K.mr||!(M.coil>0)) return; const S=M.S, n=P.length, k=K.col||0;
-    const skin=tkMix([150,72,50],[96,36,26],k), hi=tkMix([196,112,84],[140,58,40],k);
+  function mrCoils(M,P,Nn,Wd,front){ const K=TK; if(!K||!K.mr||!(M.coil>0||M.slap>0)) return; const S=M.S, n=P.length, k=K.col||0, pl=K.pale||0, PL=(a,b,c)=>tkMix(a.map((v,i)=>v+(b[i]-v)*k),c,pl);
+    const skin=PL([150,72,50],[96,36,26],[214,196,184]), hi=PL([196,112,84],[140,58,40],[236,224,214]);
     const ax=Math.cos(M.ha), ay=Math.sin(M.ha), A=[M.head[0]-ax*S*.5-Nn[n-1][0]*S*.15, M.head[1]-ay*S*.5-Nn[n-1][1]*S*.15];
     const arms=[[0,.75,.26,0,0],[2.6,.6,.2,.35,.06],[4.6,.8,.22,.6,.14],[1.3,.5,.14,.8,.02]];   /* ver.3.30：巻きつく足は首のまわりに短く（長すぎた） */
     for(const [ph0,turns,len,dl,u0] of arms){ const c=Math.max(0,Math.min(1,(M.coil-dl*.3)/(1-dl*.3))); if(c<=0) continue; const span=(n-2)*len*c, m=34, pts=[];
@@ -10980,7 +11004,17 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
         if(front&&z>.25){ ctx.strokeStyle=hi; ctx.lineWidth=a[3]*.35; ctx.beginPath(); ctx.moveTo(a[0],a[1]-a[3]*.18); ctx.lineTo(b[0],b[1]-a[3]*.18); ctx.stroke();
           if(j%2===0){ const dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1, sx=-dy/l, sy=dx/l, sd=(a[1]>b[1]?1:-1); ctx.fillStyle="#f0d6c4"; ctx.beginPath(); ctx.arc(a[0]+sx*a[3]*.38*sd,a[1]+sy*a[3]*.38*sd,a[3]*.2,0,6.283); ctx.fill(); } } }   // 吸盤（ウツボに吸いつく側にのぞく）
       const e=pts[m]; if(front&&e[2]>=0){ ctx.strokeStyle=skin; ctx.lineWidth=e[3]*.8; ctx.beginPath(); ctx.moveTo(e[0],e[1]); ctx.quadraticCurveTo(e[0]+Math.sin(M.T*5+ph0)*S*.2,e[1]+S*.1,e[0]+Math.cos(M.T*4+ph0)*S*.25,e[1]+S*.2); ctx.stroke(); }   // 足先はうねる
-    } }
+    }
+    /* ver.3.77：反撃の足：1本がウツボの頭にかぶさり、顔（目）をふさいで鼻先へ巻きつく。吸盤がぎっしり */
+    if(front&&M.slap>0){ const sl=M.slap, hl=S*1.1, ux=Math.cos(M.ha), uy=Math.sin(M.ha); let px=-uy, py=ux; if(py>0){ px=-px; py=-py; }
+      const A2=[M.head[0]-ux*S*.7, M.head[1]-uy*S*.7+S*.1], m=26, pts=[];
+      for(let j=0;j<=m;j++){ const u=j/m*sl, along=-hl*1.25+hl*1.3*u, up=S*(.2+.08*Math.sin(u*3.1))*Math.sin(Math.min(1,u*2.2)*Math.PI*.5)+S*.07*Math.sin(M.T*6+u*8)*(1-u*.5);   /* 頭の上に乗せて目をふさぐ（浮かせない） */
+        const wrap=u>.72?(u-.72)/.28:0, ang=wrap*Math.PI*1.4, ex=along+(-S*.05)*wrap, ey=up*Math.cos(ang)-S*.05*wrap;
+        const x0=M.head[0]+ux*ex+px*ey, y0=M.head[1]+uy*ex+py*ey, bx=A2[0]+(x0-A2[0])*Math.min(1,j/4), by=A2[1]+(y0-A2[1])*Math.min(1,j/4);
+        pts.push([bx,by,Math.cos(ang),K.S*(.26-.17*j/m)]); }
+      for(let j=0;j<m;j++){ const a2=pts[j], b2=pts[j+1]; if(a2[2]<-.2) continue; ctx.strokeStyle=skin; ctx.lineCap="round"; ctx.lineWidth=a2[3]; ctx.beginPath(); ctx.moveTo(a2[0],a2[1]); ctx.lineTo(b2[0],b2[1]); ctx.stroke(); }
+      for(let j=0;j<m;j++){ const a2=pts[j], b2=pts[j+1]; if(a2[2]<-.2) continue; ctx.strokeStyle=hi; ctx.lineWidth=a2[3]*.3; ctx.beginPath(); ctx.moveTo(a2[0],a2[1]-a2[3]*.2); ctx.lineTo(b2[0],b2[1]-a2[3]*.2); ctx.stroke();
+        if(j%2===1){ const dx=b2[0]-a2[0], dy=b2[1]-a2[1], l=Math.hypot(dx,dy)||1; ctx.fillStyle="#f0d6c4"; ctx.beginPath(); ctx.arc(a2[0]+dy/l*a2[3]*.4,a2[1]-dx/l*a2[3]*.4,a2[3]*.2,0,6.283); ctx.fill(); } } } }
   /* 頭：鼻先はとがり、目のうしろから首が盛り上がる。口は目のうしろまで裂け、針のような歯が並ぶ（前の歯ほど長い）。小さな目、鼻先に管のような鼻 */
   function mrHead(M,sg,vr,cr){ const S=M.S, hl=S*1.1, ax=Math.cos(M.ha), ay=Math.sin(M.ha); let nx=-ay, ny=ax; if(ny>0){ nx=-nx; ny=-ny; }
     ctx.save(); ctx.transform(ax,ay,nx*sg*vr,ny*sg*vr,M.head[0],M.head[1]);
@@ -11432,7 +11466,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
   /* ver.3.29：タチウオの群れの狩り（字が消えた夜の魚偏だけ）。
      夜、深い所から群れが上がってきて、頭を上にした「立ち泳ぎ」で並ぶ。背びれを波打たせてその場にとどまり、ゆっくり体の向きを変えるたびに銀の体が月の光でギラッと光る。
      上をキビナゴの群れが通ると、1匹ずつ体をS字にして下から一気に突き上げ、牙の並んだ口でくわえる（ときどき空振り）。くわえた小魚は暴れ、少しして頭から呑み込む。鱗が舞う。 */
-  let TC=null, tcZen=false, tcLast=-1e9, nextTC=0, nzMr=false, nzTurn=Math.random()<.5?0:1;   /* 夜の見せ場：タチウオとウツボを交代で */ const TCN=48, TCH=.14;
+  let TC=null, tcZen=false, tcLast=-1e9, nextTC=0, nzMr=false, nzTurn=Math.random()<.5?0:1;   window._gbTCoff=()=>{ TC=null; window.__gbNS=false; nextTC=clk+999; };   /* ver.3.77：見本用（タチウオを止める） */   /* 夜の見せ場：タチウオとウツボを交代で */ const TCN=48, TCH=.14;
   const tcSm=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); };
   const tcWY=(z,f)=>H/2+(H*f-H/2)/S3(z), tcWX=(z,f)=>W/2+(W*f-W/2)/S3(z);
   function tcDep(s){ return s<TCH?Math.pow(s/TCH,.85):s<.5?1:Math.pow(1-(s-.5)/.5,1.25)*.97+.03; }

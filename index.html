@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.80（2026-12-17）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.81（2026-12-17）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -12854,14 +12854,37 @@ function wigLying(){   // かぶっていた時と同じ七三の形を、少し
   g.save(); g.beginPath(); g.ellipse(0,-3,80,10,0,0,Math.PI); g.closePath(); g.fillStyle="#dcc2a0"; g.fill(); g.clip();
   g.strokeStyle="rgba(140,110,80,.65)"; g.lineWidth=.8; for(let x=-90;x<90;x+=6){ g.beginPath(); g.moveTo(x,-4); g.lineTo(x+10,10); g.stroke(); g.beginPath(); g.moveTo(x,10); g.lineTo(x+10,-4); g.stroke(); } g.restore();
   g.save(); g.scale(.9,.62); g.translate(0,8); wigDraw(.92,-6); g.restore(); }
-/* ver.3.79：持ち上げた腕（学ランの袖と手）。肩 sx,sy から手 hx,hy まで */
+/* ver.3.79：持ち上げた腕（学ランの袖と手）。肩 sx,sy から手 hx,hy まで
+   ver.3.81（作り手の指摘）：手が袖の外から生えて見え、手首の向きが腕と合っていなかった → 手は前腕の向き（袖の先の向き）にそろえ、手首は袖口の中から出す。手を先に描いて袖をかぶせる */
 function armUp(sx,sy,hx,hy,grip){
-  const cx=Math.max(sx,hx)+50, cy=(sy+hy)/2+30;
-  g.strokeStyle="#1f262d"; g.lineCap="round"; g.lineWidth=40; g.beginPath(); g.moveTo(sx,sy); g.quadraticCurveTo(cx,cy,hx+10,hy+14); g.stroke();
-  g.strokeStyle="rgba(255,255,255,.08)"; g.lineWidth=6; g.beginPath(); g.moveTo(sx+8,sy-8); g.quadraticCurveTo(cx+6,cy-12,hx+16,hy+6); g.stroke();
-  g.fillStyle=SKIN; g.beginPath(); g.ellipse(hx,hy,19,16,-.4,0,6.283); g.fill();
-  g.strokeStyle=SKIN_D; g.lineWidth=2; for(let i=0;i<3;i++){ g.beginPath(); g.moveTo(hx-12+i*8,hy-6-(grip?0:4)); g.lineTo(hx-14+i*8,hy+(grip?6:2)); g.stroke(); }
-  g.fillStyle=SKIN; g.beginPath(); g.ellipse(hx+14,hy+4,7,10,-.8,0,6.283); g.fill(); }
+  /* ver.3.81（作り手の指摘）：袖が体の外から机まで垂れ下がっていた → 肩（学ランの肩の線の続き）から上腕を上げ、ひじで曲げて手へ。ひじは外側（右）に出す */
+  const L1=150, L2=140; let vx=hx-sx, vy=hy-sy; const d0=Math.hypot(vx,vy)||1, d=Math.max(Math.abs(L1-L2)+20,Math.min(L1+L2-2,d0));
+  const a=Math.atan2(vy,vx), b=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
+  let ex1=sx+L1*Math.cos(a+b), ey1=sy+L1*Math.sin(a+b); const ex2=sx+L1*Math.cos(a-b), ey2=sy+L1*Math.sin(a-b); if(ex2>ex1){ ex1=ex2; ey1=ey2; }   // ひじ
+  let dx=hx-ex1, dy=hy-ey1; const dl=Math.hypot(dx,dy)||1; dx/=dl; dy/=dl;   // 前腕の向き
+  const ex=hx-dx*24, ey=hy-dy*24, an=Math.atan2(dy,dx);   // 袖口
+  // 手（前腕の向きに沿う。手の甲が見える）
+  g.save(); g.translate(hx,hy); g.rotate(an);
+  g.fillStyle=SKIN; g.strokeStyle=SKIN_D; g.lineWidth=2;
+  g.beginPath(); g.ellipse(-18,0,14,12,0,0,6.283); g.fill();   // 手首（袖口の中から）
+  const fl=grip?9:20;   // 指の長さ（つかむ時は曲げて短く）
+  for(let i=0;i<4;i++){ const fy=-10.5+i*7, L=fl*(i===0||i===3?.85:1); g.beginPath(); g.ellipse(8+L/2,fy,L/2+5,4.2,0,0,6.283); g.fill(); }
+  g.beginPath(); g.ellipse(0,0,17,15,0,0,6.283); g.fill();   // 手の甲
+  for(let i=0;i<3;i++){ const fy=-7+i*7; g.beginPath(); g.moveTo(10,fy); g.lineTo(12+fl,fy); g.stroke(); }   // 指の間
+  if(grip){ g.beginPath(); g.moveTo(14+fl,-13); g.quadraticCurveTo(20+fl,0,14+fl,13); g.stroke(); }   // 曲げた指先
+  g.beginPath(); g.ellipse(-2,15,11,6,.5,0,6.283); g.fill();   // 親指
+  g.restore();
+  // 袖（肩 → ひじ → 袖口。手首にかぶせる。袖口は前腕の向きにまっすぐ切る）
+  g.strokeStyle="#1f262d"; g.lineCap="butt"; g.lineJoin="round"; g.lineWidth=42; g.beginPath(); g.moveTo(sx,sy); g.lineTo(ex1,ey1); g.lineTo(ex,ey); g.stroke();
+  g.fillStyle="#1f262d"; g.beginPath(); g.arc(ex1,ey1,21,0,6.283); g.fill();
+  const ux=(ex1-sx)/L1, uy=(ey1-sy)/L1;
+  g.save(); g.beginPath(); g.rect(-2000,-2000,4400,2600); g.clip(); g.beginPath(); g.arc(sx,sy,21,0,6.283); g.fill();
+  g.strokeStyle="#1f262d"; g.lineWidth=42; g.lineCap="butt"; g.beginPath(); g.moveTo(sx-ux*25,sy-uy*25); g.lineTo(sx+ux*40,sy+uy*40); g.stroke();   // 肩のつなぎ目のすき間を消す   // 肩（机より下は描かない）
+  if(uy<-.3){ const nx=uy, ny=-ux, ty=sy-38, t=(ty-(sy+ny*21))/uy, C=[sx+nx*21+ux*t,ty], B=[sx+nx*21+ux*(t+55),sy+ny*21+uy*(t+55)];   // ver.3.81：わきの下（肩の線から腕の内側へなめらかにつなぐ）
+    g.fillStyle="#1f262d"; g.beginPath(); g.moveTo(C[0]-55,ty); g.quadraticCurveTo(C[0],C[1],B[0],B[1]); g.lineTo(sx+ux*(t+55),sy+uy*(t+55)); g.lineTo(sx,sy+30); g.lineTo(C[0]-55,sy+30); g.closePath(); g.fill(); }
+  g.restore();
+  if(uy<-.3){ g.strokeStyle="rgba(255,255,255,.08)"; g.lineWidth=6; g.lineCap="round"; g.beginPath(); g.moveTo(sx+uy*10+ux*10,sy-ux*10+uy*10); g.lineTo(ex1+uy*10,ey1-ux*10); g.lineTo(ex+dy*10,ey-dx*10); g.stroke(); }
+  g.strokeStyle="#39434d"; g.lineWidth=3; g.beginPath(); g.moveTo(ex-dx*5-dy*21,ey-dy*5+dx*21); g.lineTo(ex-dx*5+dy*21,ey-dy*5-dx*21); g.stroke(); }   // 袖口の縫い目
 
 /* 頭（正面、うなずき n：0＝まっすぐ、1＝机に伏せる） */
 function head(x,y,n,s,rot){ // s: 状態 {lid:0..1, sleep:0..1, swirl:角度, bubble:0..1, angry:倍率, wide:0..1}
@@ -12971,10 +12994,10 @@ function desk(y){ // 机と開いた本
   const ch="漢字書取練習帳勉強"; g.textBaseline="middle";
   for(let i=0;i<5;i++){ for(let j=0;j<3;j++){ for(const [c,x] of [[ch[(i*3+j)%ch.length],90+j*24],[ch[(i*2+j+3)%ch.length],230+j*24]]){ g.save(); g.translate(x,y+62+i*18); g.rotate(Math.PI); g.fillText(c,0,0); g.restore(); } } } }
 
-function arms(y,n,up){ // 机の上で組んだ腕（寝ると頭の下に）。up：右の腕を上げている（ver.3.79）
+function arms(y,n,up,upL){ // 机の上で組んだ腕（寝ると頭の下に）。up：右の腕を上げている（ver.3.79）、upL：左の腕も（ver.3.81）
   g.fillStyle="#1f262d";
-  g.beginPath(); g.ellipse(120,y+8-6*n,88,26,.08,0,6.283); g.fill(); if(!up){ g.beginPath(); g.ellipse(270,y+8-6*n,88,26,-.08,0,6.283); g.fill(); }
-  g.fillStyle=SKIN; g.beginPath(); g.ellipse(190,y+2-6*n,20,14,0,0,6.283); g.fill(); if(!up){ g.beginPath(); g.ellipse(208,y+6-6*n,18,13,0,0,6.283); g.fill(); } }
+  if(!upL){ g.beginPath(); g.ellipse(120,y+8-6*n,88,26,.08,0,6.283); g.fill(); } if(!up){ g.beginPath(); g.ellipse(270,y+8-6*n,88,26,-.08,0,6.283); g.fill(); }
+  g.fillStyle=SKIN; if(!upL){ g.beginPath(); g.ellipse(190,y+2-6*n,20,14,0,0,6.283); g.fill(); } if(!up){ g.beginPath(); g.ellipse(208,y+6-6*n,18,13,0,0,6.283); g.fill(); } }
 
 function zzz(t,x,y){ for(let i=0;i<3;i++){ const u=((t*.45+i/3)%1); g.save(); g.globalAlpha=Math.sin(u*Math.PI)*.85; g.fillStyle="#2f5d62"; g.font=`900 ${16+u*22}px sans-serif`; g.fillText("Z",x+u*60+Math.sin(u*6)*6,y-u*110); g.restore(); } }
 
@@ -12982,6 +13005,7 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
   g.beginPath(); for(let k=0;k<8;k++){ const an=k*Math.PI/4, rr=k%2?r*.16:r; g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr); } g.closePath(); g.fill(); g.restore(); }
 
 
+  const ZSLOW=2.2;   /* ver.3.81（作り手の希望）：ズラが落ちた後の動き（ぺたぺた・取りに行く・かぶる・直す）が速すぎた → 人の普通の速さに、2.2倍ゆっくり */
   let T=0, ZURA=false;   // ver.3.79：居眠りのたびに抽選（半々）。ハゲの回／ズラの回
   function frame(now){ const t=(now-t0)/1000; T=t; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height);
     const s=Math.min(W/390,H/844); g.setTransform(dpr*s,0,0,dpr*s,dpr*(W-390*s)/2,dpr*(H-844*s));
@@ -12992,7 +13016,7 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
     if(u>3.1||(u>=0&&rise<=0&&u>.3)){ stop(); return; }
     if(rise>0){ const oy=(1-rise)*520, deskY=610+oy;   /* ver.3.41：机を高くして、ガリ勉くんごと上へ */
       let fierce=0, tight=1, eye=0, sweep=-1, rot=0, n=0, lid=0, sleep=0, bubble=0, wide=0, jump=0, angry=0;
-      const tt0=u>=0?(wakeAt-t0)/1000:t, cyc=ZURA&&tt0>=308.2?Math.floor((tt0-8.2)/300):0, tt=tt0-300*cyc;   /* ver.3.79：ズラの回は、寝たままなら5分ごとにまたズラが落ちる（作り手の希望） */   // 起こされた時の姿から起きる
+      const tt0=u>=0?(wakeAt-t0)/1000:t, cyc=ZURA&&tt0>=308.2?Math.floor((tt0-8.2)/300):0, ttr=tt0-300*cyc, tt=ZURA&&ttr>9.7?9.7+(ttr-9.7)/ZSLOW:ttr;   /* ver.3.79：ズラの回は、寝たままなら5分ごとにまたズラが落ちる（作り手の希望） */   // 起こされた時の姿から起きる
       if(tt>3.5&&tt<9){ const v=tt-3.5; const nod=(a,b,c)=>v>a&&v<c?(v<b?sm((v-a)/(b-a))*.55:1-sm((v-b)/(c-b)*4)):0;
         n=Math.max(nod(.6,2.2,2.6),nod(3.0,4.8,5.3)); lid=Math.min(.75,n*1.4); }
       if(tt>=9){ const kq=Math.min(1,(tt-9)/.32), w=!ZURA?sm((tt-9)/1.4):(1-Math.pow(1-kq,3))+.12*Math.sin(Math.min(1,(tt-9.32)/.5)*Math.PI*2)*Math.max(0,1-(tt-9.32)/.5)*(tt>9.32?1:0); n=(ZURA?.34:.32)*w; rot=(ZURA?.32:.3)*w; lid=Math.min(1,w*1.3);   /* ver.3.79：最後は大きくガクッと落ちて、少し揺り返す */ sleep=tt>9.8?1:0; bubble=tt>10.5?.55+.45*Math.sin((tt-10.5)*2.4):0; }
@@ -13021,16 +13045,20 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
       else if(tt>=LAND&&tt<12.05) wigOnDesk=true;
       // 手（体の座標）：机 → 頭のてっぺん（ぺたぺた）→ 本のズラ → 頭へ → 押さえて直す → 机
       const sqN=1-.22*n, hyN=452+n*48+rot*20, topH=[hx+16,hyN-90*sqN], rest=[262,622], wg=[wx,wy-6];
-      let hand=null, grip=false;
+      let hand=null, grip=false, handL=null, hold=null;
+      /* ver.3.81（作り手の希望）：ズラは両手でかぶる。右手で本のズラを取り、頭へ運ぶ間に左手も上がり、両手でズラの両はしを持ってかぶせ、両手で押さえて直し、両手を机へ戻す */
+      const wdx=tt>=PUT?-9*(1-P(12.8,13.2)):-9, R2=[hx+80+wdx,hyN-60*sqN], L2=[hx-96+wdx,hyN-60*sqN], restL=[150,622];
+      const bob=(tt>12.8&&tt<13.2?8*Math.abs(Math.sin((tt-12.8)/.2*Math.PI)):0);
       if(ZURA&&u<0&&tt>=10.35&&tt<13.9){ const L=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k)]; const Q=(a,c,b,k)=>[(1-k)*(1-k)*a[0]+2*k*(1-k)*c[0]+k*k*b[0],(1-k)*(1-k)*a[1]+2*k*(1-k)*c[1]+k*k*b[1]];
         if(tt<10.75) hand=L(rest,topH,P(10.35,10.75));
         else if(tt<11.55){ hand=[topH[0],topH[1]-(tt<11.25?12*Math.abs(Math.sin((tt-10.75)/.25*Math.PI)):0)]; }
         else if(tt<12.05) hand=Q(topH,[hx+150,hyN-10],wg,P(11.55,12.05));   // 顔の前を通らず、外側を回って本へ
-        else if(tt<PUT){ hand=Q(wg,[hx+150,hyN-30],[topH[0]-6,topH[1]-14],P(12.1,PUT)); grip=true; }
-        else if(tt<13.4){ hand=[topH[0],topH[1]-6-(tt>12.8&&tt<13.2?8*Math.abs(Math.sin((tt-12.8)/.2*Math.PI)):0)]; }
-        else hand=L(topH,rest,P(13.4,13.9)); }
+        else if(tt<PUT){ const k=P(12.1,PUT); hand=Q(wg,[hx+215,hyN-70],R2,k); grip=true; const kk=sm((k-.55)/.45); hold=[lerp(-6,-86,kk),lerp(22,-2,kk)];   // 顔の前を通らないよう外側を大きく回り、頭の上まで来てから両手でかぶせる
+          if(tt>=12.15) handL=Q(restL,[hx-160,hyN-20],L2,P(12.15,PUT)); }
+        else if(tt<13.4){ hand=[R2[0],R2[1]-bob]; handL=[L2[0],L2[1]-bob]; }
+        else { hand=Q(R2,[hx+150,hyN-10],rest,P(13.4,13.9)); handL=Q(L2,[hx-150,hyN-10],restL,P(13.4,13.9)); } }   // 顔の前を通らず、外側を回って机へ
       g.save(); g.translate(195,deskY); g.scale(1.38,1.38); g.translate(-195,-Y0);
-      body(hx,560+n*30-jump); head(hx,hy,n,{wig,lid,sleep,swirl:u>=0?0:t*1.2,sweep,bubble,angry,wide,eye,fierce,rot,shy,blush,sweat,flush,steam,drool:u>=0?0:(tt>(ZURA?15.6:10.5)?Math.min(1,(tt-(ZURA?15.6:10.5))/5)*(.92+.08*Math.sin(t*1.3)):0),lazy:u>=0?0:1,tight:u>=0?tight:.3},rot); arms(Y0+22,n,!!hand); g.restore();
+      body(hx,560+n*30-jump); head(hx,hy,n,{wig,lid,sleep,swirl:u>=0?0:t*1.2,sweep,bubble,angry,wide,eye,fierce,rot,shy,blush,sweat,flush,steam,drool:u>=0?0:(tt>(ZURA?15.6:10.5)?Math.min(1,(tt-(ZURA?15.6:10.5))/5)*(.92+.08*Math.sin(t*1.3)):0),lazy:u>=0?0:1,tight:u>=0?tight:.3},rot); arms(Y0+22,n,!!hand,!!handL); g.restore();
       desk(deskY);
       if(ZURA&&!wig&&tt<LAND){ const td=tt-WOFF;   // 滑り落ちた所から、そのまま下の本へ落ちる
         const k=td/D, X=lerp(x0,x1,k), Y=lerp(y0,y1,k*k), R=lerp(r9+wr,.04,k), sc=1-.2*k;
@@ -13038,8 +13066,9 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
       g.save(); g.translate(195,deskY); g.scale(1.38,1.38); g.translate(-195,-Y0);
       if(ZURA&&(wigOnDesk||(!wig&&tt>=LAND&&!grip))){ const b=tt-LAND, by=-7*Math.max(0,Math.sin(Math.min(1,b/.25)*Math.PI))*Math.max(0,1-b/.25), sy=1+.12*Math.max(0,1-b/.3)*Math.sin(b*30);
         g.save(); g.translate(wx,wy+by); g.scale(.95,.95*sy); wigLying(); g.restore(); }
-      else if(!wig&&grip&&hand){ g.save(); g.translate(hand[0]-6,hand[1]+22); g.rotate(-.1); g.scale(.85,.85); wigLying(); g.restore(); }   // 手に持ったズラ
-      if(hand) armUp(hx+122,590+n*30,hand[0],hand[1],grip);
+      else if(!wig&&grip&&hand){ g.save(); g.translate(hand[0]+(hold?hold[0]:-6),hand[1]+(hold?hold[1]:22)); g.rotate(-.1); g.scale(.85,.85); wigLying(); g.restore(); }   // 手に持ったズラ
+      if(hand) armUp(hx+128,590+n*30-jump,hand[0],hand[1],grip);   // ver.3.81：肩から
+      if(handL){ g.save(); g.translate(2*hx,0); g.scale(-1,1); armUp(hx+128,590+n*30-jump,2*hx-handL[0],handL[1],tt<PUT); g.restore(); }   // ver.3.81：左手（右手を左右に写す）
       g.restore();
       if(u<0&&tt>10&&(!ZURA||tt>15.2)) zzz(t,290,deskY-260);
       if(u>=0&&u<.25){ const k=u/.25; g.save(); g.globalAlpha=1-k; g.strokeStyle="#9cc6e6"; g.lineWidth=2; const bx=262,by=deskY-118; for(let i=0;i<8;i++){ const an=i*.785; g.beginPath(); g.moveTo(bx+Math.cos(an)*20*k,by+Math.sin(an)*20*k); g.lineTo(bx+Math.cos(an)*(30+30*k),by+Math.sin(an)*(30+30*k)); g.stroke(); } g.restore(); }

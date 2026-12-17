@@ -630,7 +630,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.77（2026-12-17）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.78（2026-12-17）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -9697,7 +9697,7 @@ function jinDraw(g,J,ph,dir){   // 尾を左右に振る（横から見ると、
     for(const b of M.foam){ b.x+=b.vx*s; b.y+=b.vy*s; b.vx*=.96; b.vy*=.9; b.l-=s*.25; } M.foam=M.foam.filter(b=>b.l>0);
     if(T>=3.4&&!M.caught){ M.caught=1; for(let i=0;i<30;i++){ const a=Math.random()*6.283, v=20+Math.random()*110; M.sc.push({x:M.fx,y:M.fy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:1.5+Math.random()*2.5,l:1,ph:Math.random()*6}); } }
     for(const c of M.sc){ c.x+=c.vx*s; c.y+=c.vy*s; c.vx*=.95; c.vy=c.vy*.95+12*s; c.l-=s*.4; c.ph+=s*12; } M.sc=M.sc.filter(c=>c.l>0);
-    if(T>=3.4){ M.fx=P.x; M.fy=P.y+36*U*P.z; const jk=Math.sin(T*11)*Math.max(0,Math.sin(T*3.7+1.3))+.5*Math.sin(T*17+.5)*Math.max(0,Math.sin(T*2.3)); M.fa=jk*.09*Math.max(.25,1-(T-3.4)/4); }
+    if(T>=3.4){ M.fx=P.x-M.dir*Math.max(0,P.x*0+.54*420*U*P.z+M.dir*(P.x-W/2)-W*.38); /* ver.3.78：開いた口が画面からはみ出さないよう、口先を画面の内側へ */ M.fy=P.y+36*U*P.z; const jk=Math.sin(T*11)*Math.max(0,Math.sin(T*3.7+1.3))+.5*Math.sin(T*17+.5)*Math.max(0,Math.sin(T*2.3)); M.fa=jk*.09*Math.max(.25,1-(T-3.4)/4); }
     if(T>10&&!M.bub.length) OSP=null;
   }
   // 海の色：前ぶれから暗い青緑のにごりへ沈め、去ったら戻す（下のほど暗い）。水面の裏は銀色の波
@@ -10192,7 +10192,36 @@ function jinDraw(g,J,ph,dir){   // 尾を左右に振る（横から見ると、
       ctx.drawImage(OW,pc.x0,pc.y0,OW.width/K,OW.height/K); }
     // 口（えらと一緒に、息をするように開け閉め）
     const L2=pc.L0, hh=L2*.105, mo=.5+.5*Math.sin(t*(held?14:7));
-    
+    /* ver.3.78：つかまれた瞬間、口をパコッと大きく開け、目を見開いて血走る（作り手の希望：無表情すぎる）。
+       体の帯の並べ直しに合わせて、目と口の位置（lx）を今の X に写して描き足す */
+    if(held){ const R=(v)=>v-Math.floor(v), k=Math.min(1,(t-3.4)/.1), X=(lx)=>{ const f=(pc.x1-lx)/(pc.x1-pc.x0)*N, i=Math.max(0,Math.min(N-1,Math.floor(f))), r=f-i; return xs[i]+(xs[i+1]-xs[i])*r; };
+      // 口：下あごが落ちて、ぱくっ、ぱくっと大きくあえぐ（不規則に）
+      const gs=Math.sin((t-3.4)*8.5), gp=k*(.55+.45*Math.abs(gs)*(.7+.3*Math.sin(t*3.1))), tip=[X(L2*.513),-hh*.06], hg=[X(L2*.462),hh*.34], ang=gp*1.35;
+      const jl=Math.hypot(tip[0]-hg[0],tip[1]-hg[1])*1.02, a0=Math.atan2(tip[1]-hg[1],tip[0]-hg[0]), jt=[hg[0]+Math.cos(a0+ang)*jl,hg[1]+Math.sin(a0+ang)*jl];
+      const ut=[tip[0]+hh*.12*gp,tip[1]-hh*.32*gp];   // 上あごも持ち上がる
+      let g=ctx.createRadialGradient(hg[0]+(tip[0]-hg[0])*.4,hg[1],1,hg[0]+(tip[0]-hg[0])*.4,hg[1],jl);
+      g.addColorStop(0,"#1a0606"); g.addColorStop(.55,"#5a1414"); g.addColorStop(1,"#a8484a");
+      ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(hg[0]-hh*.06,hg[1]-hh*.05); ctx.quadraticCurveTo(ut[0]-hh*.1,ut[1]-hh*.05,ut[0],ut[1]); ctx.lineTo(jt[0],jt[1]); ctx.quadraticCurveTo(hg[0]+hh*.1,hg[1]+hh*.25*gp,hg[0]-hh*.06,hg[1]+hh*.05); ctx.closePath(); ctx.fill();
+      // えらの奥の赤いひだ
+      ctx.strokeStyle=`rgba(190,60,60,${.55*gp})`; ctx.lineWidth=Math.max(1,L2*.004); for(let j=0;j<3;j++){ const u=.35+j*.15; ctx.beginPath(); ctx.moveTo(hg[0]+(ut[0]-hg[0])*u,hg[1]+(ut[1]-hg[1])*u+hh*.04); ctx.lineTo(hg[0]+(jt[0]-hg[0])*u,hg[1]+(jt[1]-hg[1])*u-hh*.04); ctx.stroke(); }
+      // 下あご（銀白のくちびる）
+      ctx.strokeStyle="#e4e8e6"; ctx.lineCap="round"; ctx.lineWidth=hh*.13; ctx.beginPath(); ctx.moveTo(hg[0],hg[1]+hh*.02); ctx.lineTo(jt[0],jt[1]); ctx.stroke();
+      ctx.strokeStyle="rgba(60,70,70,.6)"; ctx.lineWidth=Math.max(1,hh*.03); ctx.beginPath(); ctx.moveTo(hg[0],hg[1]+hh*.08); ctx.lineTo(jt[0],jt[1]+hh*.05); ctx.stroke();
+      // 上くちびる
+      ctx.strokeStyle="#d6dcd8"; ctx.lineWidth=hh*.1; ctx.beginPath(); ctx.moveTo(hg[0]+hh*.05,hg[1]-hh*.14); ctx.quadraticCurveTo(ut[0]-hh*.12,ut[1]-hh*.04,ut[0],ut[1]); ctx.stroke();
+      // 目：まわりが赤くはれ、目玉が飛び出すほど見開き、白目に血の筋、ひとみは小さく縮む
+      const ex=X(L2*.442), ey=-hh*.1, er=hh*.36*(1+.22*k);
+      g=ctx.createRadialGradient(ex,ey,er*.8,ex,ey,er*1.6); g.addColorStop(0,`rgba(200,40,40,${.45*k})`); g.addColorStop(1,"rgba(200,40,40,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(ex,ey,er*1.6,0,6.283); ctx.fill();
+      g=ctx.createRadialGradient(ex-er*.25,ey-er*.25,er*.1,ex,ey,er); g.addColorStop(0,"#fffaf4"); g.addColorStop(.7,"#f4dcd4"); g.addColorStop(1,"#e09a92");
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(ex,ey,er,0,6.283); ctx.fill();
+      ctx.strokeStyle="rgba(30,30,30,.85)"; ctx.lineWidth=Math.max(1,L2*.004); ctx.stroke();
+      ctx.lineCap="round"; for(let j=0;j<14;j++){ const a1=j*.449+.2, r0=er*.98, r1=er*(.45+.15*R(j*3.7)), bx=ex+Math.cos(a1)*r0, by=ey+Math.sin(a1)*r0, mx=ex+Math.cos(a1+.18*(R(j*1.9)-.5))*((r0+r1)/2), my=ey+Math.sin(a1+.18*(R(j*1.9)-.5))*((r0+r1)/2);
+        ctx.strokeStyle=`rgba(${190+40*R(j*5.1)|0},20,25,${.85*k})`; ctx.lineWidth=Math.max(.6,er*(.06-.02*R(j*2.3))); ctx.beginPath(); ctx.moveTo(bx,by); ctx.quadraticCurveTo(mx,my,ex+Math.cos(a1+.1)*r1,ey+Math.sin(a1+.1)*r1); ctx.stroke();
+        ctx.lineWidth*=.6; ctx.beginPath(); ctx.moveTo(mx,my); ctx.lineTo(mx+Math.cos(a1+1.2)*er*.15,my+Math.sin(a1+1.2)*er*.15); ctx.stroke(); }
+      const ir=er*(.5-.1*k); ctx.fillStyle="#c9a43a"; ctx.beginPath(); ctx.arc(ex+er*.05,ey+er*.03,ir,0,6.283); ctx.fill();
+      ctx.strokeStyle="rgba(90,60,10,.8)"; ctx.lineWidth=Math.max(.8,er*.05); ctx.stroke();
+      const jt2=Math.sin(t*37)*er*.03; ctx.fillStyle="#050505"; ctx.beginPath(); ctx.arc(ex+er*.05+jt2,ey+er*.03,ir*(.62-.22*k),0,6.283); ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(ex-er*.12,ey-er*.2,er*.11,0,6.283); ctx.fill(); }
     ctx.restore();
   }
   window._gbMisago=()=>{ startMisago(); };   // 見本の確認用

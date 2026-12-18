@@ -186,6 +186,17 @@ h1.logo .ver{display:block;font-family:var(--sans);font-size:.72rem;font-weight:
 .word .place{order:4}
 .word .wmore{order:5;margin-left:auto;font-size:.9rem;color:#fff;background:#2f5d62;border-radius:8px;padding:5px 12px;text-decoration:none}
 
+/* ver.3.96：熟語を大きく（.wz） */
+.word .w-chars button.wzb{font-family:inherit;font-size:.85rem;background:#2f5d62;color:#fff;border-color:#2f5d62}
+.word>b{cursor:zoom-in}
+.wz{position:fixed;inset:0;z-index:41;background:var(--surface);display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 8px calc(12px + env(safe-area-inset-bottom,0px))}
+.wz.open{display:flex}
+.wzg{display:grid;gap:0}
+.wzc{position:relative;width:var(--zs);height:var(--zs);border:2px solid var(--ink);margin:-1px 0 0 -1px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:500;font-size:calc(var(--zs)*.84);line-height:1;color:var(--ink)}
+.wzc svg{position:absolute;inset:0;width:100%;height:100%}
+.wz.noline .wzc svg{display:none}
+.wzr{margin-top:10px;font-size:1.3rem;color:var(--sub);letter-spacing:.1em}
+.wz .zbar{width:min(94vw,520px)}
 .word .w-chars button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;font-family:var(--serif);font-size:1rem;padding:2px 7px;cursor:pointer}
 input[type=text],input#q{-webkit-appearance:none;appearance:none;width:100%;font:inherit;font-size:1.3rem;padding:12px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--surface);color:var(--ink)}
 .section-t{font-size:.9rem;color:var(--sub);margin:18px 0 0;font-weight:600}
@@ -659,7 +670,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.95（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.96（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -702,6 +713,11 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
   <div class="meta" id="fpos" style="text-align:center"></div>
 </div>
 
+<div class="wz" id="wz" role="dialog" aria-modal="true" aria-label="言葉を大きく">
+  <div class="wzg" id="wzg"></div>
+  <div class="wzr" id="wzr"></div>
+  <div class="zbar"><button class="btn" id="wzline">補助線を消す</button><button class="btn primary" id="wzclose">閉じる</button></div>
+</div>
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="拡大表示">
   <div class="zbox">
     <svg id="zguide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -1696,7 +1712,7 @@ function showPlaceHits(hits){
     const sp=document.createElement("span"); sp.textContent=r+"　"+(area ? area : cs.split(",").map(i=>CITIES[+i]).join("、")+(cs.split(",").length>=3?" ほか":""));
     const c=document.createElement("div"); c.className="w-chars";
     [...new Set([...k])].filter(ch=>DB.has(ch)).forEach(ch=>{ const x=document.createElement("button"); x.textContent=ch; x.setAttribute("aria-label",ch+"を詳しく"); x.onclick=()=>openSheet(ch); c.appendChild(x); });
-    d.append(b,sp,c,moreLink(k)); box.appendChild(d);
+    wzBtn(k,c); d.append(b,sp,c,moreLink(k)); box.appendChild(d);
   }
   placeWrap.appendChild(box);
 }
@@ -2625,7 +2641,9 @@ async function addrTokens(line,tk,depth){
   }
   return null;
 }
-function charBtns(w){ const c=document.createElement("div"); c.className="w-chars"; [...new Set([...w])].filter(ch=>DB.has(ch)).forEach(ch=>{ const x=document.createElement("button"); x.textContent=ch; x.setAttribute("aria-label",ch+"を詳しく"); x.onclick=()=>openSheet(ch); c.appendChild(x); }); return c; }
+function charBtns(w){ const c=document.createElement("div"); c.className="w-chars"; [...new Set([...w])].filter(ch=>DB.has(ch)).forEach(ch=>{ const x=document.createElement("button"); x.textContent=ch; x.setAttribute("aria-label",ch+"を詳しく"); x.onclick=()=>openSheet(ch); c.appendChild(x); }); wzBtn(w,c); return c; }
+/* ver.3.96：熟語（2字以上で漢字を含む言葉）を大きく見る「🔍 大きく」。言葉の字（太字）を押しても同じ */
+function wzBtn(w,c){ if([...w].length<2||[...w].length>12||!/[\u3400-\u9fff\uf900-\ufaff々\u{20000}-\u{3134f}]/u.test(w)) return; const x=document.createElement("button"); x.className="wzb"; x.textContent="🔍 大きく"; x.setAttribute("aria-label",w+"を大きく見る"); x.onclick=()=>openWordZoom(w); c.appendChild(x); }
 
 function moreLink(w){ const a=document.createElement("a"); a.className="wmore"; a.href="https://www.google.com/search?q="+encodeURIComponent(w+" とは"); a.target="_blank"; a.rel="noopener"; a.textContent="詳しく見る ›"; return a; }
 async function wordCard(w,r,m){
@@ -5092,6 +5110,27 @@ document.getElementById("zclose").onclick=closeZoom;
 zline.onclick=()=>{ const h=zguide.style.display==="none"; zguide.style.display=h?"":"none"; zline.textContent=h?"補助線を消す":"補助線を出す"; };
 function closeSheet(){ sheet.classList.remove("open"); document.getElementById("ksheet").classList.remove("open"); document.getElementById("fsheet").classList.remove("open"); sbg.classList.remove("open"); }
 sbg.onclick=closeSheet; document.getElementById("sclose").onclick=closeSheet;
+/* ver.3.96：熟語を大きく。字ごとに補助線の入ったマス。画面に一番大きく入る並べ方（縦1列・横1行・何段か）を選ぶ */
+const wzEl=document.getElementById("wz"), wzG=document.getElementById("wzg"), wzLine=document.getElementById("wzline");
+let wzOpen=false, wzSkip=false;
+function wzLayout(){ const n=wzG.children.length; if(!n) return;
+  const W=Math.min(innerWidth*.96,900), H=innerHeight-150; let best=null;
+  for(let c=1;c<=n;c++){ const r=Math.ceil(n/c); if(c>1&&r>1&&(r-1)*c>=n) continue; const s=Math.min(W/c,H/r), sc=(c>1&&r>1)?s/1.2:s;   // 1列・1行を少しひいきする（読む順がわかりやすい）
+    if(!best||sc>best.sc) best={c,r,s,sc}; }
+  const s=Math.floor(Math.min(best.s,420)); wzG.style.gridTemplateColumns=`repeat(${best.c},${s}px)`; wzG.style.setProperty("--zs",s+"px"); }
+function openWordZoom(w){ wzG.innerHTML=""; const chs=[...w];
+  for(const ch of chs){ const d=document.createElement("div"); d.className="wzc"; d.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="50" y1="0" x2="50" y2="100" stroke="var(--guide)" stroke-width=".6" stroke-dasharray="3 3"/><line x1="0" y1="50" x2="100" y2="50" stroke="var(--guide)" stroke-width=".6" stroke-dasharray="3 3"/></svg>'; d.appendChild(document.createTextNode(ch)); wzG.appendChild(d); }
+  let r=""; try{ const card=[...document.querySelectorAll(".word")].find(x=>{ const b=x.querySelector("b"); return b&&b.textContent===w; }); const sp=card&&card.querySelector("span"); if(sp) r=(sp.textContent.split("　")[0]||"").trim(); }catch(e){}
+  document.getElementById("wzr").textContent=/^[\u3041-\u309f\u30a0-\u30ff・ー\s]+$/.test(r)?r:"";
+  wzLayout(); wzEl.classList.add("open"); if(!wzOpen){ wzOpen=true; try{ history.pushState({wz:1},""); }catch(e){} } }
+function closeWordZoom(fromPop){ if(!wzEl.classList.contains("open")) return; wzEl.classList.remove("open"); if(wzOpen){ wzOpen=false; if(!fromPop) try{ wzSkip=true; history.back(); }catch(e){ wzSkip=false; } } }
+document.getElementById("wzclose").onclick=()=>closeWordZoom(false);
+wzLine.onclick=()=>{ const off=wzEl.classList.toggle("noline"); wzLine.textContent=off?"補助線を出す":"補助線を消す"; };
+addEventListener("resize",()=>{ if(wzEl.classList.contains("open")) wzLayout(); });
+addEventListener("popstate",e=>{ if(wzSkip){ wzSkip=false; e.stopImmediatePropagation(); return; } if(wzOpen){ wzOpen=false; wzEl.classList.remove("open"); e.stopImmediatePropagation(); } });   // スマホの「戻る」は大きい表示を閉じるだけ
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".word>b"); if(!b) return; const w=b.textContent.trim(); if([...w].length>=2&&[...w].length<=12&&/[\u3400-\u9fff々]/.test(w)) openWordZoom(w); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&wzEl.classList.contains("open")){ e.stopImmediatePropagation(); closeWordZoom(false); } },true);
+window._gbWZ=openWordZoom;
 document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(zoom.classList.contains("open")) closeZoom(); else closeSheet(); });
 meanBtn.onclick=()=>{};
 

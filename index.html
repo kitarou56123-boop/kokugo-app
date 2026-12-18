@@ -670,7 +670,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.1（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.2（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2273,7 +2273,7 @@ async function furiAll(){
       if(HAN.test(sf)){ if(rd){ const ch=[...sf], r=[...rd], hk=c=>c.replace(/[ァ-ヶ]/g,m=>String.fromCharCode(m.charCodeAt(0)-96)); let p=0, e=0;   // ver.3.59：送りがな（優しい→やさ）・前のかな（ご使用→しよう）にはふりがなを付けない
           while(e<ch.length-1&&e<r.length-1&&/[ぁ-ゖァ-ヶ]/.test(ch[ch.length-1-e])&&hk(ch[ch.length-1-e])===hk(r[r.length-1-e])) e++;
           while(p<ch.length-1-e&&p<r.length-1-e&&/[ぁ-ゖァ-ヶ]/.test(ch[p])&&hk(ch[p])===hk(r[p])) p++;
-          draw(q,cells,i+p,L-p-e,r.slice(p,r.length-e).join("")); } if(run){ run.t+=sf; run.j=i+L; } else run={t:sf,i,j:i+L}; }
+          draw(q,cells,i+p,L-p-e,r.slice(p,r.length-e).join("")); } if(run&&!/^[㐀-鿿々〆ヶ]/.test(sf)) flush(); if(run){ run.t+=sf; run.j=i+L; } else run={t:sf,i,j:i+L}; }   /* ver.4.2：かなで始まる言葉（に関する）では、押す言葉を区切る（移行予防措置に関する認定 → 移行予防措置） */
       else if(!q.vert&&/^[A-Za-z][A-Za-z'\-]{2,}$/.test(sf.normalize("NFKC"))){ flush(); const gl=enGloss(sf.normalize("NFKC"));   // ver.3.63：英単語の上には短い日本語の意味（青）。押すと英和の意味
         if(gl){ draw(q,cells,i,L,gl,"#1f5fa8"); run={t:sf,i,j:i+L}; flush(); } }
       else flush();   // 押す言葉は、漢字の言葉が続く所をひとまとめ（長崎大学病院）

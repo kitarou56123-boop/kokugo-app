@@ -7,6 +7,23 @@ dd.nari{line-height:2.1}
 dd.nari rt{font-size:.55em;letter-spacing:0;opacity:.85}
 dd.nari .nwd{font:inherit;color:#1a6f8a;background:none;border:0;border-bottom:1.5px dotted #1a6f8a;padding:0;margin:0 1px;cursor:pointer}
 dd.nari .nbox{margin-top:.5em;padding:.5em .7em;border-radius:10px;background:rgba(26,111,138,.09);line-height:2.0;font-size:.95em}
+
+/* ver.3.85：ガリ勉の中のカメラ */
+#liveCam{position:fixed;inset:0;z-index:9000;background:#000;display:none;color:#fff;font-family:inherit}
+#liveCam.open{display:block}
+#lcV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#liveCam .lcTop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))}
+#liveCam .lcBtn{font:inherit;font-size:17px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.7);border-radius:22px;padding:8px 16px}
+#liveCam .lcBtn.on{background:#f5c518;color:#222;border-color:#f5c518}
+#liveCam .lcGuide{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 74px);text-align:center;font-size:16px;font-weight:700;line-height:1.5;text-shadow:0 1px 4px #000,0 0 2px #000}
+#liveCam .lcBot{position:absolute;left:0;right:0;bottom:0;padding:18px 0 calc(env(safe-area-inset-bottom) + 26px);display:flex;flex-direction:column;align-items:center;gap:14px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6))}
+#liveCam .lcNote{font-size:14px;opacity:.9;text-shadow:0 1px 3px #000}
+#lcS{width:84px;height:84px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.15);padding:6px;display:flex}
+#lcS span{flex:1;border-radius:50%;background:#fff;transition:transform .12s}
+#lcS:active span{transform:scale(.86)}
+#lcS:disabled{opacity:.5}
+#liveCam .lcFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+#liveCam .lcFlash.go{opacity:.85;transition:none}
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -556,6 +573,12 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
   </section>
 
   <section id="p-cam" hidden>
+    <!-- ver.3.85：ガリ勉の中のカメラ（撮った写真は写真アプリに残らない） -->
+    <div id="liveCam" aria-hidden="true"><video id="lcV" playsinline muted autoplay></video>
+      <div class="lcTop"><button type="button" id="lcX" class="lcBtn">✕ 閉じる</button><button type="button" id="lcL" class="lcBtn" hidden>💡 ライト</button></div>
+      <div class="lcGuide" id="lcG">読みたい字を画面に入れて<br>下の丸いボタンを押してください</div>
+      <div class="lcBot"><div class="lcNote">撮った写真はスマホに残りません</div><button type="button" id="lcS" aria-label="撮る"><span></span></button></div>
+      <div class="lcFlash" id="lcF"></div></div>
     <div class="lang2" hidden style="display:none"><button type="button" class="btn" id="mJa" aria-pressed="true">日本語を読む</button><button type="button" class="btn" id="mEn" aria-pressed="false">英語を読む</button></div>
     <div class="row">
       <button type="button" class="btn primary" id="camGo">📷 写真を撮る</button>
@@ -630,7 +653,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.84（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.85（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -1907,7 +1930,49 @@ async function loadPhoto(f){
   camPrewarm();
   sel=null; selbox.hidden=true; setCamLang(camLang); hereBtn.disabled=true; camView.hidden=false; pz=1; pc.style.width=baseW()+"px"; photoEl.scrollLeft=0; photoEl.scrollTop=0; camRes.innerHTML=""; wordInfo.innerHTML=""; cstat.textContent="";
 }
-document.getElementById("camGo").onclick=()=>{ cstat.textContent="カメラを起動しています…"; camIn.click(); };
+/* ver.3.85（作り手の指摘：撮った写真が写真アプリに残る）：スマホのカメラアプリを呼ぶと、カメラアプリが自分で写真アプリに保存してしまい、ガリ勉からは止められない。
+   → ガリ勉の中にカメラの画面を作り、撮った絵はガリ勉の中だけで使う（どこにも保存しない）。カメラが使えない機種・許可されなかった時だけ今まで通りカメラアプリを呼ぶ */
+const LC={st:null,ic:null,torch:false};
+const lcEl=document.getElementById("liveCam"), lcV=document.getElementById("lcV"), lcS=document.getElementById("lcS"), lcL=document.getElementById("lcL");
+function lcStop(){ try{ if(LC.st) LC.st.getTracks().forEach(t=>t.stop()); }catch(e){} LC.st=null; LC.ic=null; LC.torch=false; lcL.classList.remove("on"); lcV.srcObject=null; lcEl.classList.remove("open"); lcEl.setAttribute("aria-hidden","true"); if(history.state&&history.state.lc){ LC.skip=true; history.back(); } }
+async function lcOpen(){
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) return false;
+  let st=null;
+  try{ st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:3840},height:{ideal:2160}}}); }
+  catch(e){ try{ st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"}}}); }catch(e2){ return e2&&e2.name==="NotAllowedError"?"deny":false; } }
+  LC.st=st; const tr=st.getVideoTracks()[0];
+  try{ await tr.applyConstraints({advanced:[{focusMode:"continuous"}]}); }catch(e){}
+  try{ if(window.ImageCapture) LC.ic=new ImageCapture(tr); }catch(e){ LC.ic=null; }
+  let caps={}; try{ caps=tr.getCapabilities?tr.getCapabilities():{}; }catch(e){}
+  lcL.hidden=!caps.torch;
+  lcV.srcObject=st; lcEl.classList.add("open"); lcEl.setAttribute("aria-hidden","false"); lcS.disabled=false;
+  try{ history.pushState({lc:1},""); }catch(e){}
+  try{ await lcV.play(); }catch(e){}
+  return true;
+}
+async function lcShot(){
+  if(!LC.st) return; lcS.disabled=true;
+  const fl=document.getElementById("lcF"); fl.classList.add("go"); setTimeout(()=>fl.classList.remove("go"),40);
+  let blob=null;
+  try{ if(LC.ic) blob=await Promise.race([LC.ic.takePhoto(),new Promise((_,j)=>setTimeout(()=>j(0),5000))]); }catch(e){ blob=null; }   // カメラの最高画質で撮る（Android の Chrome）
+  if(!blob||!blob.size){ const c=document.createElement("canvas"); c.width=lcV.videoWidth; c.height=lcV.videoHeight; c.getContext("2d").drawImage(lcV,0,0);   // 撮れない機種は映像の1コマ
+    blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.95)); }
+  lcStop();
+  if(!blob){ cstat.textContent="写真を撮れませんでした。もう一度お試しください。"; return; }
+  cstat.textContent="写真を読み込んでいます…"; camRes.innerHTML=""; wordInfo.innerHTML="";
+  await new Promise(r=>setTimeout(r,20));
+  try{ await loadPhoto(blob); cstat.textContent=""; photoEl.scrollIntoView({behavior:"smooth",block:"start"}); }
+  catch(e){ cstat.textContent="写真を開けませんでした。もう一度お試しください。"; }
+}
+lcS.onclick=lcShot;
+document.getElementById("lcX").onclick=()=>{ lcStop(); cstat.textContent=""; };
+lcL.onclick=async()=>{ const tr=LC.st&&LC.st.getVideoTracks()[0]; if(!tr) return; LC.torch=!LC.torch; try{ await tr.applyConstraints({advanced:[{torch:LC.torch}]}); lcL.classList.toggle("on",LC.torch); }catch(e){ LC.torch=false; } };
+addEventListener("popstate",e=>{ if(LC.skip){ LC.skip=false; e.stopImmediatePropagation(); return; } if(lcEl.classList.contains("open")){ lcStop(); cstat.textContent=""; e.stopImmediatePropagation(); } });   // 「戻る」はカメラを閉じるだけ（手書きのトップへは戻らない）
+document.addEventListener("visibilitychange",()=>{ if(document.hidden&&lcEl.classList.contains("open")){ lcStop(); cstat.textContent=""; } });
+document.getElementById("camGo").onclick=async()=>{ cstat.textContent="カメラを起動しています…";
+  const r=await lcOpen(); if(r===true){ cstat.textContent=""; return; }
+  if(r==="deny"){ cstat.textContent="カメラの使用が許可されていません。スマホのカメラアプリで撮ります（その写真は写真アプリに残ります）。"; }
+  camIn.click(); };
 document.getElementById("picGo").onclick=()=>{ cstat.textContent="写真の一覧を開いています…"; picIn.click(); };
 window.addEventListener("focus",()=>setTimeout(()=>{ if(/起動しています|開いています/.test(cstat.textContent)) cstat.textContent=""; },1200));
 async function pickPhoto(inp){
@@ -2058,9 +2123,9 @@ async function furiAll(){
   fc.width=pc.width; fc.height=pc.height; const g=fc.getContext("2d"); g.clearRect(0,0,fc.width,fc.height); if(FU.show){ fc.hidden=false; furiPlace(); }
   say("字の場所を探しています…");
   let P=null; try{ const pp=photoBoxes(false); P=pp?await pp:null; }catch(e){}
-  if(my!==FU.gen) return; if(!P||!P.bx.length){ fail("字が見つかりませんでした。"); return; }
+  if(my!==FU.gen) return; if(!P||!P.bx.length){ say("字が見つかりませんでした。"); return; }
   let tk=null; try{ tk=await loadKuromoji(); await loadYomi(); }catch(e){} if(my!==FU.gen) return;
-  if(!tk){ fail("読みがなの辞書を読み込めませんでした。電波の良い所でもう一度押してください。"); return; } try{ await loadEJ(); }catch(e){}
+  if(!tk){ say("読みがなの辞書を読み込めませんでした。電波の良い所でもう一度開いてください。"); return; } try{ await loadEJ(); }catch(e){}
   // 写真の白黒（字＝1）。行ごとに切り出して使う
   const W=photo.width,H=photo.height, src=document.createElement("canvas"); src.width=W; src.height=H; const sg=src.getContext("2d",{willReadFrequently:true}); sg.drawImage(photo,0,0);
   const ink=(x0,y0,w,h)=>{ const im=sg.getImageData(x0,y0,w,h).data, n=w*h, o=new Uint8Array(n), Y=new Float32Array(n); let sum=0; for(let i=0;i<n;i++){ Y[i]=im[i*4]*0.299+im[i*4+1]*0.587+im[i*4+2]*0.114; sum+=Y[i]; } const th=sum/n-45; for(let i=0;i<n;i++) o[i]=Y[i]<th?1:0; return o; };   // ver.3.63：明るさで見る（赤だけで見ていたので、だいだい色の字が字にならなかった）
@@ -13095,7 +13160,7 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
   document.addEventListener("click",e=>{ if(e.target&&e.target.matches&&e.target.matches('input[type=file]')){ picking=true; clearTimeout(idleT); idleT=null; } },true);
   document.addEventListener("change",e=>{ if(e.target&&e.target.type==="file"){ picking=false; arm(); } },true);
   addEventListener("focus",()=>{ if(picking) setTimeout(()=>{ picking=false; arm(); },1500); });
-  const busy=()=>picking||document.hidden||!!document.querySelector(".sheet.open,.zoom.open,#so.open,#hs.open")||document.getElementById("splash")&&!document.getElementById("splash").classList.contains("hide")&&getComputedStyle(document.getElementById("splash")).display!=="none";
+  const busy=()=>picking||document.hidden||!!document.querySelector(".sheet.open,.zoom.open,#so.open,#hs.open,#liveCam.open")||document.getElementById("splash")&&!document.getElementById("splash").classList.contains("hide")&&getComputedStyle(document.getElementById("splash")).display!=="none";
   const arm=()=>{ clearTimeout(idleT); idleT=null; if(!on&&top()) idleT=setTimeout(go,IDLE); };
   function go(z){ if(on||!top()||busy()){ arm(); return; } on=true; ZURA=typeof z==="boolean"?z:Math.random()<.5; try{ if(typeof z!=="boolean"&&localStorage.getItem("gariben-zura")==="0") ZURA=true; localStorage.setItem("gariben-zura",ZURA?"1":"0"); }catch(_){}   /* ver.3.80：ハゲの回は2回続けない（前がハゲなら次は必ずズラ。閉じても覚えておく） */ wakeAt=-1; size(); t0=performance.now(); try{ document.activeElement&&document.activeElement.blur(); }catch(e){}
     document.body.classList.remove("napback"); document.body.classList.add("nap"); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }

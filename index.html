@@ -670,7 +670,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.2（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.3（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2245,11 +2245,22 @@ async function furiAll(){
   const mid=q=>q.vert?[q.x0+q.w/2,q.y0+(q.a+q.z)/2]:[q.x0+(q.a+q.z)/2,q.y0+q.h/2];
   // 行ごとにまとめ（名字と名前が別のかたまりでも つなげて読めるように）、画面の真ん中に近い行から
   const lines=new Map(); for(const q of segs){ if(!lines.has(q.lid)) lines.set(q.lid,[]); lines.get(q.lid).push(q); }
+  /* ver.4.3（作り手の表の写真：「生活保護への移行予／防措置に関する認定」の行が、右の欄の「□ 生活保護への移」と1つの行にまとめられ、
+     下の行の方が長く見えて「行の終わりまで字がある」の決まりに合わず、つなげなかった）：2つの箱のすき間に、行の高さいっぱいの線（表の罫線）があれば別の欄 */
+  const cellWall=(A,B,c0,c1,vert)=>{ try{ const e=L=>Math.max(...L.map(q=>(vert?q.y0:q.x0)+q.z)), s0=L=>Math.min(...L.map(q=>(vert?q.y0:q.x0)+q.a));
+      let g0,g1; if(e(A)<=s0(B)){ g0=e(A); g1=s0(B); } else if(e(B)<=s0(A)){ g0=e(B); g1=s0(A); } else return false;
+      const gw=Math.round(g1-g0), ch=Math.round(c1-c0); if(gw<2||ch<6) return false;
+      const Y=vert?lumaOf(sg,Math.round(c0),Math.round(g0),ch,gw):lumaOf(sg,Math.round(g0),Math.round(c0),gw,ch), W2=vert?ch:gw, H2=vert?gw:ch, n=W2*H2, hs=new Uint32Array(256);
+      for(let k=0;k<n;k++) hs[Y[k]]++; let acc=0, bg=255; for(let v=255;v>=0;v--){ acc+=hs[v]; if(acc>=n*0.2){ bg=v; break; } }
+      if(!vert){ for(let x=0;x<W2;x++){ let c=0; for(let y=0;y<H2;y++) if(Y[y*W2+x]<bg-40) c++; if(c>=H2*0.85) return true; } }
+      else { for(let y=0;y<H2;y++){ let c=0; for(let x=0;x<W2;x++) if(Y[y*W2+x]<bg-40) c++; if(c>=W2*0.85) return true; } }
+      return false; }catch(e){ return false; } };
   // ver.3.54：同じ行が いくつかの箱に分かれていたら1つの行にまとめる（行をまたぐ言葉をつなぐため）
   { const ids=[...lines.keys()], cr=id=>{ const q=lines.get(id)[0]; return q.vert?[q.x0,q.x0+q.w,true]:[q.y0,q.y0+q.h,false]; };
     for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ const A=lines.get(ids[i]), B=lines.get(ids[j]); if(!A||!B) continue;
       const a=cr(ids[i]), b=cr(ids[j]); if(a[2]!==b[2]) continue; const ov=Math.min(a[1],b[1])-Math.max(a[0],b[0]);
       if(ov<0.6*Math.min(a[1]-a[0],b[1]-b[0])) continue;
+      if(cellWall(A,B,Math.max(a[0],b[0]),Math.min(a[1],b[1]),a[2])) continue;   // ver.4.3：表の縦線（縦書きは横線）をはさむ別の欄はまとめない
       const pos=q=>(q.vert?q.y0:q.x0)+q.a; for(const q of B){ q.lid=ids[i]; A.push(q); } A.sort((p,q)=>pos(p)-pos(q)); lines.delete(ids[j]); } }
   const order=[...lines.values()].map(a=>a.sort((p,q)=>((p.vert?p.y0:p.x0)+p.a)-((q.vert?q.y0:q.x0)+q.a))).sort((p,q)=>{ const dd=L=>Math.min(...L.map(x=>{ const m=mid(x); return Math.hypot(m[0]-cx,m[1]-cy); })); return dd(p)-dd(q); });
   const HAN=/[\u3400-\u9fff\uf900-\ufaff々〆ヶ]/;

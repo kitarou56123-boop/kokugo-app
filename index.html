@@ -670,7 +670,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.0（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.1（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -4721,6 +4721,14 @@ function selCompute(box){
    次の行の始めの漢字のつながりを足して、言葉（読みがなの辞書の区切り）が境目をまたいだ時だけ、つないだ言葉で出し直す */
 async function crossJoin(box,text,gen){
   if(!/[㐀-鿿々]$/.test(text)) return;
+  /* ver.4.1（作り手の写真：表の線に囲まれた 移行予／防措置 で、なぞるとつながらなかった。写真のふりがなの方はつながっていた）：
+     裏で付けたふりがなが、なぞった所で行をまたいだ言葉を知っていれば、それを使う */
+  try{ if(FU&&FU.pid===photoId&&FU.words&&FU.words.length){ const ov=w=>{ const x0=Math.max(w.x,box.x), y0=Math.max(w.y,box.y), x1=Math.min(w.x+w.w,box.x+box.w), y1=Math.min(w.y+w.h,box.y+box.h); return x1>x0&&y1>y0?(x1-x0)*(y1-y0)/Math.max(1,Math.min(w.w*w.h,box.w*box.h)):0; };
+      const hit=FU.words.filter(w=>ov(w)>=0.5).map(w=>String(w.t||"")).find(t=>!/[\s　]/.test(t)&&t.length>text.length&&t.startsWith(text));
+      const run=hit?(hit.slice(text.length).match(/^[㐀-鿿々]+/)||[""])[0]:"";
+      if(run&&gen===camGen){ const jw=text+run; await showWordResult(jw,[{t:jw,c:null}]); if(gen!==camGen) return;
+        const note=document.createElement("p"); note.className="meta"; note.style.cssText="margin:2px 0 6px;font-size:.85rem;color:var(--sub)";
+        note.textContent=`言葉が次の行へ続いていたので、「${run}」とつなげて読みました（なぞった所：${text}）`; camRes.prepend(note); return; } } }catch(e){}
   const pp=photoBoxes(false); const P=pp?await pp:null; if(!P||!P.bx||!P.bx.length||gen!==camGen) return;
   const vert=box.h>box.w*1.3, cx=box.x+box.w/2, cy=box.y+box.h/2;
   const B=P.bx.filter(b=>cx>=b.x0&&cx<=b.x1&&cy>=b.y0&&cy<=b.y1).sort((a,b)=>(a.x1-a.x0)*(a.y1-a.y0)-(b.x1-b.x0)*(b.y1-b.y0))[0]; if(!B) return;

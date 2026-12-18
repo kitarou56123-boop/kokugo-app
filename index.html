@@ -659,7 +659,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.94（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.95（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -3474,7 +3474,12 @@ function ltKata(out){
    → 読みを決める時だけ、昔の形・異体字を今の字にして読む（見せる字は読んだまま。齋藤・渡邊・髙・﨑 も読みは同じ） */
 const LT_OLDX=new Map([..."歲歳嵗歳亊事"].reduce((a,c,i,arr)=>{ if(i%2===0) a.push([c,arr[i+1]]); return a; },[]));
 function ltNewForm(t){ return [...t].map(c=>{ let b=LT_OLDX.get(c)||null; try{ if(!b) b=VAR_OLD2NEW.get(c); }catch(e){} if(!b){ try{ const e=DB&&DB.get(c); if(e&&e.base) b=e.base; }catch(e){} } return b&&[...b].length===1?b:c; }).join(""); }
-async function lineTokens(t,tk){
+/* ver.3.95（作り手の指摘：蹌踉ける を そうろうける と読んだ）：送りがなが付くと読みが変わる言葉（熟字訓の動詞）。
+   漢字だけなら 蹌踉＝そうろう・彷徨＝ほうこう だが、後ろに送りがなが続くと 蹌踉ける＝よろける・彷徨う＝さまよう */
+const LT_JUKU=[["蹌踉","ヨロ","け"],["揶揄","カラカ","うわいっえお"],["彷徨","サマヨ","うわいっえお"],["嘲笑","アザワラ","うわいっえお"],["微笑","ホホエ","むまみんめ"],["足掻","アガ","くかきけい"],["項垂","ウナダ","れ"],["蔓延","ハビコ","るらりっれろ"],["躊躇","タメラ","うわいっえお"],["草臥","クタビ","れ"],["微睡","マドロ","むまみんめ"],["戦慄","ワナナ","くかきけい"],["強請","ネダ","るらりっれろ"],["燥","ハシャ","ぐがぎげい"],["誑","タブラカ","すさしせそ"]];
+function ltJuku(tt){ for(let i=0;i<tt.length-1;i++){ const x=tt[i]; for(const [w,r,ok] of LT_JUKU) if(x.surface_form===w&&ok.includes((tt[i+1].surface_form||"")[0])){ tt[i]=Object.assign({},x,{reading:r}); break; } } return tt; }
+async function lineTokens(t,tk){ return ltJuku(await lineTokens1(t,tk)); }
+async function lineTokens1(t,tk){
   const n=t?ltNewForm(t):t; if(!t||n===t) return lineTokensO(t,tk);
   const t0=await lineTokensO(t,tk), tt=await lineTokensO(n,tk), cs=[...t]; let i=0;
   if(tt.length>=t0.length) return t0;   // 今の字にしても言葉がまとまらない時（東嶋・齋藤 など）は、読んだ字のままの読みを使う

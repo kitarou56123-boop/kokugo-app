@@ -670,7 +670,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.98（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.99（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -4104,6 +4104,7 @@ function v5Norm(src,box){ const w=src.width,h=src.height, d=src.getContext("2d",
   let q=0; for(let i=0;i<N*N;i++){ v[i]-=m; q+=v[i]*v[i]; } q=Math.sqrt(q)||1; for(let i=0;i<N*N;i++) v[i]/=q; return v; }
 function v5Sim(a,b){ if(!a||!b) return 0; let s=0; for(let i=0;i<a.length;i++) s+=a[i]*b[i]; return s; }
 const V5_FONTS=['"Noto Serif JP",serif','"Noto Sans JP","Noto Sans CJK JP",sans-serif'];
+const V5_RARE_OLD=new Set([..."予弁芸欠缶台余証体当党学県塩"]);
 async function v5Variant(prepped,best){
   if(!best || (best.lines||[]).length!==1) return best;
   let chars=[...best.text.replace(/\s+/g,"")]; const n=chars.length;
@@ -4168,6 +4169,11 @@ async function v5Variant(prepped,best){
           if(tk){ const t=await tk.tok(w0); if(t.length===1&&t[0].pos==="名詞"&&(t[0].pos_detail_1==="一般"||t[0].pos_detail_1==="サ変接続")) back=true; } }
         if(back) out[k]=chars[k]; }
       changed=out.some((c,k)=>c!==chars[k]); }catch(e){} }
+    /* ver.3.99：今はまず使わない昔の形（予→豫・弁→辨 など）は、その字を含む辞書の言葉になる時だけ（移行予→移行豫 になっていた） */
+    if(changed){ for(let k=0;k<out.length;k++){ if(out[k]===chars[k]||!V5_RARE_OLD.has(chars[k])) continue; let ok=false;
+        for(let L=2;L<=4&&!ok;L++) for(let st=Math.max(0,k-L+1);st<=k&&st+L<=out.length&&!ok;st++) if(known(out.slice(st,st+L).join(""))) ok=true;
+        if(!ok) out[k]=chars[k]; }
+      changed=out.some((c,k)=>c!==chars[k]); }
   }
   if(!changed && N===n) return best;
   const t=out.join("");
@@ -4565,6 +4571,7 @@ async function runOCRPlan(img,plan,pre){
     if(camLang!=="eng"&&!kuroReady) stopOcrWorkers();
     camSure=!!(best&&(best.camAgree||best.sure));
     await (camLang==="eng"?showEnglishOcr:showWordResult)(best?best.text:"",best?best.lines:null);
+    if(pre&&sel&&camLang!=="eng"&&best&&best.text) crossJoin(sel,best.text.replace(/\s+/g,""),myGen).catch(()=>{});   // ver.3.99：行の終わりまでなぞった時は、次の行の始めとつなぐ
   }catch(e){ if(myGen===camGen) cstat.textContent="読み取りに失敗しました。通信を確認して、もう一度お試しください。"; }
   finally{ if(myGen===camGen){ ocrLog=null; camBusy=false; furiBtn.disabled=false; hereBtn.disabled=!sel; camStopUI(false); } }
 }
@@ -4613,6 +4620,40 @@ function selCompute(box){
     .then(b=>{ if(b===null&&!alive()&&selCache.get(k)===p) selCache.delete(k); return b; },()=>{ if(selCache.get(k)===p) selCache.delete(k); return null; });
   selCache.set(k,p); while(selCache.size>8) selCache.delete(selCache.keys().next().value);
   return p;
+}
+/* ver.3.99：なぞった所が行の終わりで、言葉が次の行（横書きは下の段、縦書きは左の行）へ続く時は、次の行の始めを読んでつなぐ
+   （作り手：「生活保護への移行予／防措置に関する認定」の 移行予 をなぞると 移行予防措置 にしたい）。
+   次の行の始めの漢字のつながりを足して、言葉（読みがなの辞書の区切り）が境目をまたいだ時だけ、つないだ言葉で出し直す */
+async function crossJoin(box,text,gen){
+  if(!/[㐀-鿿々]$/.test(text)) return;
+  const pp=photoBoxes(false); const P=pp?await pp:null; if(!P||!P.bx||!P.bx.length||gen!==camGen) return;
+  const vert=box.h>box.w*1.3, cx=box.x+box.w/2, cy=box.y+box.h/2;
+  const B=P.bx.filter(b=>cx>=b.x0&&cx<=b.x1&&cy>=b.y0&&cy<=b.y1).sort((a,b)=>(a.x1-a.x0)*(a.y1-a.y0)-(b.x1-b.x0)*(b.y1-b.y0))[0]; if(!B) return;
+  const T=vert?B.x1-B.x0:B.y1-B.y0, len=vert?B.y1-B.y0:B.x1-B.x0; if(!(T>0)||len<T*5) return;   // 短い行（図の名前など）はつながない
+  if(vert?(box.y+box.h<B.y1-T*0.9):(box.x+box.w<B.x1-T*0.9)) return;     // 行の終わりまでなぞった時だけ
+  let nx=null, bd=1e9;
+  for(const b of P.bx){ if(b===B) continue; const t=vert?b.x1-b.x0:b.y1-b.y0; if(t<T*0.7||t>T*1.4) continue;
+    const gap=vert?B.x0-b.x1:b.y0-B.y1; if(gap<-T*0.3||gap>T*1.2) continue;
+    const st=vert?b.y0-B.y0:b.x0-B.x0; if(st<-T*2.5||st>T*2.5) continue;
+    const sc=gap+Math.abs(st)*0.3; if(sc<bd){ bd=sc; nx=b; } }
+  if(!nx) return;
+  const L=Math.min(vert?nx.y1-nx.y0:nx.x1-nx.x0,T*7), pad=T*0.15;
+  const r=vert?{x:nx.x0-pad,y:nx.y0-pad,w:nx.x1-nx.x0+pad*2,h:L+pad}:{x:nx.x0-pad,y:nx.y0-pad,w:L+pad,h:nx.y1-nx.y0+pad*2};
+  r.x=Math.max(0,r.x); r.y=Math.max(0,r.y); r.w=Math.min(photo.width-r.x,r.w); r.h=Math.min(photo.height-r.y,r.h);
+  const ph=photo; const got=await ocrSerial(async()=>{ if(gen!==camGen||photo!==ph) return null; await loadV5();
+    const {c}=await cropHi(r.x,r.y,r.w,r.h,Math.min(2400,Math.max(r.w,r.h)*64/T)); const x=vert?await v5ReadColumn(c):await v5Line(c); if(!x||!x.t) return null;
+    let b={text:x.t,lines:[{t:x.t,c:x.p*100,sc:null}],score:x.p*100,conf:x.p*100,lang:vert?"jpn_vert":"jpn",psm:0,v5:true}; try{ b=await v5DictFix(b); }catch(e){} return b; }).catch(()=>null);
+  if(!got||gen!==camGen) return;
+  const nxt=String(got.text).replace(/\s+/g,""), run=(nxt.match(/^[㐀-鿿々]+/)||[""])[0]; if(!run) return;
+  let tk=null; try{ tk=await loadKuromoji(); }catch(e){ return; }
+  const toks=await lineTokens(text+run,tk); const n=[...text].length; let pos=0, cross=false;
+  for(const t of toks){ const l=[...t.surface_form].length; if(pos<n&&pos+l>n&&/[㐀-鿿々]/.test(t.surface_form)) cross=true; pos+=l; }
+  if(!cross||gen!==camGen) return;
+  const joined=text+run;
+  await showWordResult(joined,[{t:joined,c:null}]);
+  if(gen!==camGen) return;
+  const note=document.createElement("p"); note.className="meta"; note.style.cssText="margin:2px 0 6px;font-size:.85rem;color:var(--sub)";
+  note.textContent=`言葉が次の行へ続いていたので、「${run}」とつなげて読みました（なぞった所：${text}）`; camRes.prepend(note);
 }
 async function runSelectionOCR(){
   if(!photo||!sel||camBusy) return;

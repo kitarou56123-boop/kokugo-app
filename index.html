@@ -659,7 +659,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.90（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.91（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -1947,7 +1947,7 @@ function lcStop(){ try{ if(LC.st) LC.st.getTracks().forEach(t=>t.stop()); }catch
 async function lcOpen(){
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) return false;
   let st=null;
-  try{ st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}}}); }
+  try{ st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},frameRate:{ideal:30}}}); }
   catch(e){ try{ st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"}}}); }catch(e2){ return e2&&e2.name==="NotAllowedError"?"deny":false; } }
   LC.st=st; const tr=st.getVideoTracks()[0];
   let caps={}; try{ caps=tr.getCapabilities?tr.getCapabilities():{}; }catch(e){} LC.caps=caps;
@@ -2016,8 +2016,12 @@ document.getElementById("lcX").onclick=()=>{ lcStop(); cstat.textContent=""; };
 lcL.onclick=async()=>{ const tr=LC.st&&LC.st.getVideoTracks()[0]; if(!tr) return; LC.torch=!LC.torch; try{ await tr.applyConstraints({advanced:[{torch:LC.torch}]}); lcL.classList.toggle("on",LC.torch); }catch(e){ LC.torch=false; } };
 addEventListener("popstate",e=>{ if(LC.skip){ LC.skip=false; e.stopImmediatePropagation(); return; } if(lcEl.classList.contains("open")){ lcStop(); cstat.textContent=""; e.stopImmediatePropagation(); } });   // 「戻る」はカメラを閉じるだけ（手書きのトップへは戻らない）
 document.addEventListener("visibilitychange",()=>{ if(document.hidden&&lcEl.classList.contains("open")){ lcStop(); cstat.textContent=""; } });
-document.getElementById("camGo").onclick=async()=>{ cstat.textContent="カメラを起動しています…";
-  const r=await lcOpen(); if(r===true){ cstat.textContent=""; return; }
+/* ver.3.91（作り手の指摘：写真を撮るを押すと時々オープニングに戻る）：メモリの少ないスマホでは、カメラを動かした瞬間に Chrome がガリ勉を閉じて開き直すことがある。
+   → カメラは 1920×1080 で動かす（4K をやめてメモリを減らす）。押す前に「カメラの画面にいた」ことを残し、開き直された時はオープニングを出さずにカメラの画面へ戻す */
+function lcMark(on){ try{ if(on) localStorage.setItem("gbResume",JSON.stringify({t:Date.now(),tab:"cam",y:0,cam:1})); else localStorage.removeItem("gbResume"); }catch(e){} }
+document.getElementById("camGo").onclick=async()=>{ cstat.textContent="カメラを起動しています…"; lcMark(true);
+  const r=await lcOpen(); if(r===true){ cstat.textContent=""; setTimeout(()=>{ if(lcEl.classList.contains("open")) lcMark(false); },1500); return; }
+  lcMark(false);
   if(r==="deny"){ cstat.textContent="カメラの使用が許可されていません。スマホのカメラアプリで撮ります（その写真は写真アプリに残ります）。"; }
   camIn.click(); };
 document.getElementById("picGo").onclick=()=>{ cstat.textContent="写真の一覧を開いています…"; picIn.click(); };
@@ -12958,6 +12962,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     if(r.tab&&r.tab!=="write"){ if(r.tab==="fish"||r.tab==="eng"||r.tab==="kot"){ const tb=document.querySelector(".tabs"); if(tb) tb.classList.add("open"); } showTab(r.tab); if(typeof syncMore==="function") syncMore(); }
     if(r.tab==="fish"){ if(typeof fExtra!=="undefined"&&fExtra!==r.fx){ fExtra=r.fx; renderF(); } window.scrollTo({top:r.y||0}); if(r.open&&typeof openF==="function") openF(r.fi||0); }
     else window.scrollTo({top:r.y||0});
+    if(r.cam){ const cs=document.getElementById("cstat"); if(cs) cs.textContent="スマホのメモリが足りず、カメラが開けませんでした。もう一度「写真を撮る」を押してください。"; }   // ver.3.91
   }catch(e){} };
   go();   // ver.2.40：画面を描く前にすぐ戻す（トップ画面を一瞬も見せない）
 })();

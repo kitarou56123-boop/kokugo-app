@@ -654,7 +654,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.86（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.87（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -4077,7 +4077,28 @@ async function v5Variant(prepped,best){
    この表で直すと辞書にある言葉になる時だけ直す（発壳→発売） */
 /* ver.3.84：日本でも使う字で、中国の簡単な形にもなっている字（鬆→松、鬱→郁 など）も足した。骨粗鬆症 を 骨粗松症 と読んでいた */
 const V5_SJ2=(()=>{ const m=new Map(); for(const p of "產産 查査 无無 刘劉 价価 冲衝 种種 儿児 适適 脉脈 听聴 两両 愿願 迁遷 挂掛 几幾 荐薦 渊淵 吴呉 构構 灾災 洼窪 启啓 吃喫 涂塗 范範 并並 肤膚 网網 园園 圣聖 达達 荣栄 胶膠 佛仏 异異 采採 粮糧 阴陰 扑撲 卷巻 养養 咏詠 关関 窑窯 杰傑 仆僕 弃棄 册冊 从従 众衆 气気 宁寧 咨諮 减減 于於 游遊 笔筆 犹猶 沟溝 惊驚 阳陽 耻恥 凉涼 溪渓 棱稜 舍舎 泪涙 凑湊 个個 穗穂 叠畳 决決 迹跡 运運 广広 筝箏 响響 涌湧 云雲 灵霊 壳売 韵韻 复復 确確 烟煙 盖蓋 丰豊 离離 况況 岭嶺 夸誇 梦夢 吓嚇 开開 极極 坏壊 瓮甕 松鬆 郁鬱 后後 里裏 面麺 斗闘 谷穀 干乾 制製 准準 征徴 丑醜 尸屍 胡鬍 系係".split(" ")){ const a=[...p]; m.set(a[0],a[1]); } return m; })();
+/* ver.3.87（作り手の指摘：脂肪族多塩基酸エステル の エ を 工（こう）と読んだ）：形が同じ片仮名と漢字（エ工・ロ口・カ力・タ夕・ト卜・ハ八・ニ二・オ才・チ千・ー一）は、
+   すぐ後ろ（または前）が片仮名で、まわりの字と辞書の漢字の言葉になっていない時は片仮名にする（加工・人口・工場・二人 はそのまま）。
+   なぞった所の最後の字で、前が辞書の言葉で切れていて前の字とも言葉にならない時も片仮名（多塩基酸工 → 多塩基酸エ） */
+const KATA_AMB=new Map([..."工エ口ロ力カ夕タ卜ト八ハ二ニ才オ千チ一ー"].reduce((a,c,i,arr)=>{ if(i%2===0) a.push([c,arr[i+1]]); return a; },[]));
+const isKataC=c=>!!c&&/[ァ-ヺー]/.test(c), isKanjiC=c=>!!c&&/[㐀-鿿豈-﫿々]/.test(c);
+async function kataFix(text){
+  const cs=[...String(text||"")]; if(!cs.some(c=>KATA_AMB.has(c))) return text;
+  try{ await loadYomi(); }catch(e){ return text; }
+  let ch=false;
+  for(let i=0;i<cs.length;i++){ const k=KATA_AMB.get(cs[i]); if(!k) continue;
+    const p=cs[i-1], n=cs[i+1], pK=isKataC(p), nK=isKataC(n), last=i===cs.length-1;
+    if(wordLenAt(cs,i)) continue;   // 辞書の漢字の言葉の一部（加工・人口・工場 など）
+    let ok=false;
+    if(cs[i]==="一") ok=pK&&!isKanjiC(n);   // コ一ヒ一 → コーヒー
+    else if(nK) ok=true;
+    else if(pK&&!isKanjiC(n)) ok=true;
+    else if(last&&i>=3&&isKanjiC(p)){ for(let L=2;L<=6&&!ok;L++){ const a=i-L; if(a>=0&&knownW(cs.slice(a,i).join(""))) ok=true; } }
+    if(ok){ cs[i]=k; ch=true; } }
+  return ch?cs.join(""):text;
+}
 async function v5DictFix(best){
+  if(best&&best.text){ try{ const kt=await kataFix(best.text); if(kt!==best.text){ const ls=[]; for(const l of (best.lines||[])) ls.push(Object.assign({},l,{t:l.t?await kataFix(l.t):l.t})); best=Object.assign({},best,{text:kt,lines:ls}); } }catch(e){} }
   if(!best || (best.lines||[]).length!==1) return best;
   const cs=[...best.text.replace(/\s+/g,"")], pos=cs.map((c,k)=>V5_SJ2.has(c)?k:-1).filter(k=>k>=0);
   if(!pos.length || pos.length>4 || cs.length>8) return best;

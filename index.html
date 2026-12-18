@@ -14,9 +14,11 @@ dd.nari .nbox{margin-top:.5em;padding:.5em .7em;border-radius:10px;background:rg
 #lcV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #liveCam .lcTop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))}
 #liveCam .lcBtn{font:inherit;font-size:17px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.7);border-radius:22px;padding:8px 16px}
+#liveCam .lcXw{display:flex;align-items:center;gap:10px}
+#liveCam .lcXh{font-size:14px;font-weight:700;text-shadow:0 1px 3px #000,0 0 2px #000}
 #liveCam .lcBtn.on{background:#f5c518;color:#222;border-color:#f5c518}
 #liveCam .lcGuide{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 74px);text-align:center;font-size:16px;font-weight:700;line-height:1.5;text-shadow:0 1px 4px #000,0 0 2px #000}
-#liveCam .lcBot{position:absolute;left:0;right:0;bottom:0;padding:18px 0 calc(env(safe-area-inset-bottom) + 26px);display:flex;flex-direction:column;align-items:center;gap:14px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6))}
+#liveCam .lcBot{position:absolute;left:0;right:0;bottom:0;padding:18px 0 calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6))}
 #liveCam .lcNote{font-size:14px;opacity:.9;text-shadow:0 1px 3px #000}
 #lcS{width:84px;height:84px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.15);padding:6px;display:flex}
 #lcS span{flex:1;border-radius:50%;background:#fff;transition:transform .12s}
@@ -575,9 +577,8 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
   <section id="p-cam" hidden>
     <!-- ver.3.85：ガリ勉の中のカメラ（撮った写真は写真アプリに残らない） -->
     <div id="liveCam" aria-hidden="true"><video id="lcV" playsinline muted autoplay></video>
-      <div class="lcTop"><button type="button" id="lcX" class="lcBtn">✕ 閉じる</button><button type="button" id="lcL" class="lcBtn" hidden>💡 ライト</button></div>
-      <div class="lcGuide" id="lcG">読みたい字を画面に入れて<br>下の丸いボタンを押してください</div>
-      <div class="lcBot"><div class="lcNote">撮った写真はスマホに残りません</div><button type="button" id="lcS" aria-label="撮る"><span></span></button></div>
+      <div class="lcTop"><div class="lcXw"><button type="button" id="lcX" class="lcBtn">✕ 閉じる</button><span class="lcXh">撮らずに前の画面へ戻ります</span></div><button type="button" id="lcL" class="lcBtn" hidden>💡 ライト</button></div>
+      <div class="lcBot"><button type="button" id="lcS" aria-label="撮る"><span></span></button><div class="lcNote">撮った写真はスマホに残りません</div></div>
       <div class="lcFlash" id="lcF"></div></div>
     <div class="lang2" hidden style="display:none"><button type="button" class="btn" id="mJa" aria-pressed="true">日本語を読む</button><button type="button" class="btn" id="mEn" aria-pressed="false">英語を読む</button></div>
     <div class="row">
@@ -653,7 +654,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.85（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.86（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>

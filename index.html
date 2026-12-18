@@ -670,7 +670,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.96（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.97（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -2289,9 +2289,10 @@ async function furiAll(){
     if(best&&best.xs&&!q.vert&&best.xs.length===[...t].length) XS.set(q,best.xs.map(f=>box.x+f*box.w-q.x0));
     TX.set(q,t); return t; };
   // 行の終わりと次の行の始めが漢字なら、つなげて読んでみる。言葉が境目をまたいだら、つなげた読みを使う
-  const tryJoin=async(idA,idB)=>{ const A=LG.get(idA).segs, B=LG.get(idB).segs, qA=A[A.length-1], qB=B[0];
+  const tryJoin=async(idA,idB,first)=>{ const A=LG.get(idA).segs, B=LG.get(idB).segs, qA=A[A.length-1], qB=B[0];
     if(used.has(qA)||used.has(qB)) return;
-    const tA=await ocrSeg(qA); if(!/[㐀-鿿々]$/.test(tA)) return; const tB=await ocrSeg(qB); if(!/^[㐀-鿿々]/.test(tB)) return;
+    let tA,tB; if(first==="B"){ tB=await ocrSeg(qB); if(!/^[㐀-鿿々]/.test(tB)) return; tA=await ocrSeg(qA); if(!/[㐀-鿿々]$/.test(tA)) return; }   // ver.3.97：見ている側から先に読む
+    else { tA=await ocrSeg(qA); if(!/[㐀-鿿々]$/.test(tA)) return; tB=await ocrSeg(qB); if(!/^[㐀-鿿々]/.test(tB)) return; }
     if(my!==FU.gen) return; const nA=[...tA].length; let rs=null; try{ rs=await reads(tA+tB); }catch(e){} if(!rs) return;
     let pos=0, cross=false, nmj=false; for(let k=0;k<rs.length;k++){ const sf=rs[k][0], L=[...sf].length; if(pos<nA&&pos+L>nA&&HAN.test(sf)) cross=true; if(pos+L===nA&&rs[k][2]===1&&rs[k+1]&&rs[k+1][2]===2) nmj=true; pos+=L; }   // 名字と名前の間で行が変わった時も1つの名前
     if(!(cross||nmj)||pos!==nA+[...tB].length) return;
@@ -2302,21 +2303,29 @@ async function furiAll(){
       pos+=L; }
     const wa=place(qA,tA,ra), wb=place(qB,tB,rb); used.add(qA); used.add(qB);
     const a=wa.find(w=>w.j===w.N), b=wb.find(w=>w.i===0); if(a&&b){ a.t=b.t=a.t+(nmj&&!cross?"　":"")+b.t; } };
-  /* ver.3.64：次に読む行は毎回えらび直す。拡大・移動したら、今 画面の真ん中に近い行から先に付ける */
-  const left=new Set(order);
-  const pick=()=>{ const s=pc.clientWidth/pc.width, cx=(photoEl.scrollLeft+photoEl.clientWidth/2-pc.offsetLeft)/s, cy=(photoEl.scrollTop+photoEl.clientHeight/2-pc.offsetTop)/s;
-    let best=null, bd=1e18; for(const L of left){ let d=1e18; for(const q of L){ const m=mid(q), dd=Math.hypot(m[0]-cx,m[1]-cy); if(dd<d) d=dd; } if(d<bd){ bd=d; best=L; } } left.delete(best); return best; };
-  while(left.size){ const line=pick(); const id=line[0].lid;
-    if(prevOf.has(id)) await tryJoin(prevOf.get(id),id); const nx=nextLine(id); if(nx!=null) await tryJoin(id,nx);
-    const got=[];
-    for(const q of line){ if(my!==FU.gen||photoId!==FU.pid) return; if(used.has(q)) { got.push([q,null]); continue; }
-      const t=await ocrSeg(q); if(my!==FU.gen) return; if(t) got.push([q,t]); }
-    for(let k=0;k<got.length;k++){ const [q,t]=got[k];
-      if(!t||used.has(q)||(!HAN.test(t)&&!/[A-Za-zＡ-Ｚａ-ｚ]{3,}/.test(t))) continue;
-      // 名字と名前が別のかたまり（重橋　周）：つなげて名前として読む
-      if(k+1<got.length&&got[k+1][1]&&!used.has(got[k+1][0])&&/^[㐀-鿿々]{1,4}$/.test(t)&&/^[㐀-鿿々]{1,4}$/.test(got[k+1][1])){ let nm=null; try{ nm=await nameSplit(t+" "+got[k+1][1],tk); }catch(e){}
-        if(nm&&nm.a===t){ place(q,t,[[t,nm.ra]]); place(got[k+1][0],nm.b,[[nm.b,nm.rb]]); const a=FU.words[FU.words.length-2], b=FU.words[FU.words.length-1]; if(a&&b){ a.t=t+"　"+nm.b; b.t=a.t; } k++; continue; } }
-      place(q,t,await reads(t)); } }
+  /* ver.3.64：次に読む行は毎回えらび直す。拡大・移動したら、今 画面の真ん中に近い行から先に付ける
+     ver.3.97：行ごとではなく、かたまり（言葉の固まり）ごとに えらび直す（作り手：拡大した言葉より先に周りから付いた。
+     表や一覧は1行がいくつものかたまりに分かれ、行の左から順に読んでいたため）。行をまたぐ言葉のつなぎ・名字と名前のつなぎは今まで通り */
+  const segLine=new Map(); for(const L of order) L.forEach((q,k)=>segLine.set(q,[L,k]));
+  const left=new Set(order.flat()), placed=new Set();
+  const view=()=>{ const s=pc.clientWidth/pc.width; return [(photoEl.scrollLeft+photoEl.clientWidth/2-pc.offsetLeft)/s,(photoEl.scrollTop+photoEl.clientHeight/2-pc.offsetTop)/s]; };
+  const pick=()=>{ const [cx,cy]=view(); let best=null, bd=1e18; for(const q of left){ const m=mid(q), d=Math.hypot(m[0]-cx,m[1]-cy); if(d<bd){ bd=d; best=q; } } left.delete(best); return best; };
+  const KN=/^[㐀-鿿々]{1,4}$/;
+  while(left.size){ const q=pick(); if(my!==FU.gen||photoId!==FU.pid) return; if(used.has(q)||placed.has(q)) continue;
+    const [L,k]=segLine.get(q), id=q.lid;
+    if(k===0&&prevOf.has(id)) await tryJoin(prevOf.get(id),id,"B");
+    if(k===L.length-1){ const nx=nextLine(id); if(nx!=null) await tryJoin(id,nx); }
+    if(my!==FU.gen) return; if(used.has(q)) continue;
+    const t=await ocrSeg(q); if(my!==FU.gen) return;
+    if(!t||(!HAN.test(t)&&!/[A-Za-zＡ-Ｚａ-ｚ]{3,}/.test(t))) continue;
+    // 名字と名前が別のかたまり（重橋　周）：つなげて名前として読む（前のかたまり → 後ろのかたまりの順に試す）
+    if(KN.test(t)){ let done2=false;
+      for(const j of [k-1,k+1]){ const nb=L[j]; if(!nb||used.has(nb)||placed.has(nb)) continue; { const pos=x=>(x.vert?x.y0:x.x0), A=j<k?nb:q, B=j<k?q:nb; if(pos(B)+B.a-(pos(A)+A.z)>q.T*3) continue; }   /* 離れたかたまり（表の別の欄）は名前にしない */ const tn=await ocrSeg(nb); if(my!==FU.gen) return; if(!tn||!KN.test(tn)) continue;
+        const [qa,ta,qb,tb]=j<k?[nb,tn,q,t]:[q,t,nb,tn]; let nm=null; try{ nm=await nameSplit(ta+" "+tb,tk); }catch(e){}
+        if(nm&&nm.a===ta){ place(qa,ta,[[ta,nm.ra]]); place(qb,nm.b,[[nm.b,nm.rb]]); const a=FU.words[FU.words.length-2], b2=FU.words[FU.words.length-1]; if(a&&b2){ a.t=ta+"　"+nm.b; b2.t=a.t; }
+          placed.add(qa); placed.add(qb); left.delete(nb); done2=true; break; } }
+      if(done2) continue; }
+    place(q,t,await reads(t)); placed.add(q); }
   say(FU.words.length?"ふりがなを付けました。":"ふりがなを付ける字が見つかりませんでした。");
 }
 // 読み取り：なぞった時と同じ。なぞる・押すが来たら、そちらを先にする（ocrWant）

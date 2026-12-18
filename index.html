@@ -582,7 +582,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
   <section id="p-cam" hidden>
     <!-- ver.3.85：ガリ勉の中のカメラ（撮った写真は写真アプリに残らない） -->
     <div id="liveCam" aria-hidden="true"><video id="lcV" playsinline muted autoplay></video>
-      <div class="lcTop"><div class="lcXw"><button type="button" id="lcX" class="lcBtn">✕ 閉じる</button><span class="lcXh">撮らずに前の画面へ戻ります</span></div><button type="button" id="lcL" class="lcBtn" hidden>💡 ライト</button></div>
+      <div class="lcTop"><div class="lcXw"><button type="button" id="lcX" class="lcBtn">✕ 閉じる</button><span class="lcXh">撮らずに前の画面へ戻ります</span></div><button type="button" id="lcL" class="lcBtn" hidden style="display:none">💡 ライト</button></div>
       <div class="lcBot"><button type="button" id="lcS" aria-label="撮る"><span></span></button><div class="lcNote">撮った写真はスマホに残りません</div></div>
       <div class="lcZoom" id="lcZ"></div><div class="lcFlash" id="lcF"></div></div>
     <div class="lang2" hidden style="display:none"><button type="button" class="btn" id="mJa" aria-pressed="true">日本語を読む</button><button type="button" class="btn" id="mEn" aria-pressed="false">英語を読む</button></div>
@@ -659,7 +659,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.89（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.90（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -1956,7 +1956,7 @@ async function lcOpen(){
   try{ if(window.ImageCapture) LC.ic=new ImageCapture(tr); }catch(e){ LC.ic=null; }
   /* ver.3.89：ズームはカメラ自身のズーム（あれば）、なければ映像を拡大して撮る時に切り抜く。最大4倍 */
   LC.hw=caps.zoom&&caps.zoom.max>1?caps.zoom:null; LC.zMax=LC.hw?Math.min(LC.hw.max,8):4; LC.z=LC.hw?(tr.getSettings().zoom||1):1;
-  lcL.hidden=!caps.torch;
+  lcL.hidden=true;   // ver.3.90：ライトのボタンは出さない（作り手の希望）
   if(lcVP) lcVP.content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";   // 画面ぜんたいが拡大されてボタンが消えないように
   lcV.srcObject=st; lcEl.classList.add("open"); lcEl.setAttribute("aria-hidden","false"); lcS.disabled=false; lcZoomShow(false);
   try{ history.pushState({lc:1},""); }catch(e){}

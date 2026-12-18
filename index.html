@@ -659,7 +659,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.92（2026-12-18）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.3.93（2026-12-18）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -1992,7 +1992,8 @@ function lcSharp(src,w,h){ const S=lcSharp.c||(lcSharp.c=document.createElement(
   return n?s/n:0; }
 async function lcShot(){
   if(!LC.st) return; lcS.disabled=true;
-  const fl=document.getElementById("lcF"); fl.classList.add("go"); setTimeout(()=>fl.classList.remove("go"),40);
+  /* ver.3.93（作り手の案）：光ったまま読み取りの画面へ移る。押したら白くなり、白いまま写真の画面に変わって、そこから白がすっと消える */
+  const fd=lcFadeEl(); fd.style.transition="opacity .08s"; fd.style.opacity="1"; fd.style.display="block";
   const w=lcV.videoWidth, h=lcV.videoHeight; let best=null, bs=-1;
   if(w&&h){ const t0=performance.now();
     while(performance.now()-t0<300){   // 0.3秒（作り手の希望。ブレが多ければ 400〜500 に）
@@ -2005,12 +2006,16 @@ async function lcShot(){
     blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.95)); }
   if(!blob||!blob.size){ try{ if(LC.ic) blob=await Promise.race([LC.ic.takePhoto(),new Promise((_,j)=>setTimeout(()=>j(0),5000))]); }catch(e){ blob=null; } }
   lcStop();
-  if(!blob){ cstat.textContent="写真を撮れませんでした。もう一度お試しください。"; return; }
+  let faded=false; const fadeOut=()=>{ if(faded) return; faded=true; fd.style.transition="opacity .45s ease-out"; fd.style.opacity="0"; setTimeout(()=>{ if(fd.style.opacity==="0") fd.style.display="none"; },500); };
+  setTimeout(fadeOut,1200);   // 読み込みが遅くても白いままにしない
+  if(!blob){ fadeOut(); cstat.textContent="写真を撮れませんでした。もう一度お試しください。"; return; }
   cstat.textContent="写真を読み込んでいます…"; camRes.innerHTML=""; wordInfo.innerHTML="";
   await new Promise(r=>setTimeout(r,20));
-  try{ await loadPhoto(blob); cstat.textContent=""; photoEl.scrollIntoView({behavior:"smooth",block:"start"}); }
+  try{ await loadPhoto(blob); cstat.textContent=""; photoEl.scrollIntoView({behavior:"instant",block:"start"}); }
   catch(e){ cstat.textContent="写真を開けませんでした。もう一度お試しください。"; }
+  fadeOut();
 }
+function lcFadeEl(){ let d=document.getElementById("lcFade"); if(!d){ d=document.createElement("div"); d.id="lcFade"; d.style.cssText="position:fixed;inset:0;background:#fff;z-index:9500;opacity:0;display:none;pointer-events:none"; document.body.appendChild(d); } return d; }
 lcS.onclick=lcShot;
 document.getElementById("lcX").onclick=()=>{ lcStop(); cstat.textContent=""; };
 lcL.onclick=async()=>{ const tr=LC.st&&LC.st.getVideoTracks()[0]; if(!tr) return; LC.torch=!LC.torch; try{ await tr.applyConstraints({advanced:[{torch:LC.torch}]}); lcL.classList.toggle("on",LC.torch); }catch(e){ LC.torch=false; } };

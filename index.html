@@ -746,7 +746,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.9（2026-12-19）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.5.0（2026-12-19）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -13379,18 +13379,51 @@ function head(x,y,n,s,rot){ // s: 状態 {lid:0..1, sleep:0..1, swirl:角度, bu
   g.save(); g.translate(x,y); g.rotate(rot||0);
   const sq=1-.22*n; // うつむくと縦に縮んで見える（頭のてっぺんが見える）
   const fy=n*34;    // 顔の部品は下へ
+  /* 顔を少し横へ向ける（モヒカンの回）：頭をだ円体とみて、顔の部品は面の上の点を縦の軸のまわりに回して写す */
+  const YW=MOH?-.38:0, cY=Math.cos(YW), sY=Math.sin(YW);
+  const Z3=(x,y)=>84*Math.sqrt(Math.max(.02,1-(x/84)**2-(y/(96*sq))**2));
+  const PX=(x,y)=>YW?x*cY+Z3(x,y)*sY:x, KX=(x,y)=>YW?Math.min(1.12,Math.max(.4,cY-sY*x/Z3(x,y))):1;
+  const FB=(x,y)=>{ g.save(); if(!YW) return; g.translate(PX(x,y),y); g.scale(KX(x,y),1); g.translate(-x,-y); }, FE=()=>g.restore();
   // 耳
-  g.fillStyle=SKIN; for(const sd of[-1,1]){ g.beginPath(); g.ellipse(sd*84,6+fy*.6,14,20*sq,0,0,6.283); g.fill(); g.fillStyle=SKIN_D; g.beginPath(); g.ellipse(sd*85,6+fy*.6,6,10*sq,0,0,6.283); g.fill(); g.fillStyle=SKIN; }
+  g.fillStyle=SKIN; for(const sd of[-1,1]){ FB(sd*84,6); g.beginPath(); g.ellipse(sd*84,6+fy*.6,14,20*sq,0,0,6.283); g.fill(); g.fillStyle=SKIN_D; g.beginPath(); g.ellipse(sd*85,6+fy*.6,6,10*sq,0,0,6.283); g.fill(); g.fillStyle=SKIN; FE(); }
   // 頭
   const hg=g.createRadialGradient(-25,-60,10,0,0,100); hg.addColorStop(0,"#fbe0c4"); hg.addColorStop(1,SKIN);
   g.fillStyle=hg; g.beginPath(); g.ellipse(0,0,84,96*sq,0,0,6.283); g.fill();
   // てっぺんの光
   if(s.flush>0){ const fg=g.createLinearGradient(0,-96*sq,0,96*sq); fg.addColorStop(0,`rgba(235,60,50,${.55*s.flush})`); fg.addColorStop(.6,`rgba(235,70,60,${.35*s.flush})`); fg.addColorStop(1,`rgba(235,70,60,${.15*s.flush})`);
     g.fillStyle=fg; g.beginPath(); g.ellipse(0,0,84,96*sq,0,0,6.283); g.fill(); g.fillStyle=`rgba(235,60,50,${.5*s.flush})`; for(const sd of[-1,1]){ g.beginPath(); g.ellipse(sd*84,6+fy*.6,14,20*sq,0,0,6.283); g.fill(); } }   // ver.3.79：恥ずかしくて頭のてっぺんから耳まで真っ赤
-  if(!s.wig){ g.fillStyle="rgba(255,255,255,.55)"; g.beginPath(); g.ellipse(32,-70*sq+n*10,22,9,-.2,0,6.283); g.fill(); }
+  if(!s.wig){ g.fillStyle="rgba(255,255,255,.55)"; g.beginPath(); g.ellipse(PX(32,-70*sq),-70*sq+n*10,22*KX(32,-70*sq),9,-.2,0,6.283); g.fill(); }
+  if(MOH){ /* ver.5.0（作り手の案）：ピンクのモヒカン（立体）：頭をだ円体と見て、まん中の線（おでこの上〜てっぺん〜後ろ）に沿って毛を生やす。
+       少し右を向いた見え方で写すので、根元は頭のカーブに沿った弧になる。鉢巻きとは離す */
+    const A=84,Bh=96*sq,C=84, yaw=-.38, cy=Math.cos(yaw), sy=Math.sin(yaw);
+    const R=k=>{ let x=Math.sin(k*12.9898)*43758.5453; return x-Math.floor(x); };
+    const pr=(x,y,z)=>[x*cy+z*sy, y, -x*sy+z*cy];   // 右を向く（見る人から見て）
+    const N=64, f0=.70, f1=2.75, pts=[];
+    for(let i=0;i<=N;i++){ const u=i/N, f=f0+(f1-f0)*u, y=-Bh*Math.sin(f), z=C*Math.cos(f);
+      let nx=0, ny=y/(Bh*Bh), nz=z/(C*C); const l=Math.hypot(ny,nz); ny/=l; nz/=l;
+      const h=(16+54*Math.pow(Math.sin(Math.PI*Math.min(1,u*1.15)),.8))*(1-.15*n), sw=Math.sin(T*2.2+u*6)*1.2;
+      const b0=pr(0,y,z), t0=pr(0,y+ny*h,z+nz*h);
+      pts.push({u,b:b0,t:[t0[0]+sw,t0[1],t0[2]],z:b0[2]}); }
+    const outside=()=>{ g.beginPath(); g.rect(-400,-400,800,800); g.ellipse(0,0,A,96*sq,0,0,6.283); };
+    // 奥（頭の向こう側）から順に。根元が頭の向こうにある所は、頭の輪郭の外だけ見せる
+    const order=pts.map((p,i)=>i).sort((i,j)=>pts[i].z-pts[j].z);
+    for(const i of order){ const p=pts[i]; if(i===0) continue; const q=pts[i-1];
+      const back=p.z<0; g.save(); if(back){ outside(); g.clip("evenodd"); }
+      const lit=.55+.45*Math.max(0,Math.min(1,(p.z/C+1)/2));
+      const col=`rgb(${Math.round(235*lit+20)},${Math.round(50*lit+10)},${Math.round(130*lit+20)})`;
+      // 毛の束（根元2点から先へ、とがった房）
+      const mx=(p.t[0]+q.t[0])/2, my=(p.t[1]+q.t[1])/2, j=(R(i)-.5)*5;
+      g.fillStyle=col; g.beginPath(); g.moveTo(q.b[0],q.b[1]); g.quadraticCurveTo((q.b[0]+q.t[0])/2-2,(q.b[1]+q.t[1])/2,mx+j,my-4); g.quadraticCurveTo((p.b[0]+p.t[0])/2+2,(p.b[1]+p.t[1])/2,p.b[0],p.b[1]); g.closePath(); g.fill();
+      g.strokeStyle=`rgba(255,${190+Math.round(40*lit)},225,${.25+.3*lit})`; g.lineWidth=1; g.beginPath(); g.moveTo((p.b[0]+q.b[0])/2,(p.b[1]+q.b[1])/2); g.quadraticCurveTo((p.b[0]+mx)/2+1,(p.b[1]+my)/2,mx+j,my-4); g.stroke();
+      g.strokeStyle="rgba(140,10,70,.35)"; g.beginPath(); g.moveTo(q.b[0],q.b[1]); g.lineTo(mx+j*.6,my); g.stroke();
+      g.restore(); }
+    // 根元の影（頭の肌に落ちる）
+    g.save(); g.beginPath(); g.ellipse(0,0,A,96*sq,0,0,6.283); g.clip(); g.strokeStyle="rgba(160,70,60,.22)"; g.lineWidth=6; g.lineCap="round"; g.beginPath(); let st=0;
+    for(const p of pts){ if(p.z<0) break; if(!st){ g.moveTo(p.b[0]+3,p.b[1]+2); st=1; } else g.lineTo(p.b[0]+3,p.b[1]+2); } g.stroke(); g.restore();
+  }
   if(s.wig){ const w=s.wig; g.save(); g.translate(w.dx||0,w.dy||0); g.rotate(w.r||0); wigDraw(sq,-26*sq+n*22); g.restore(); }   // ver.3.79：ズラ
   // 怒りマーク
-  const am=s.angry; if(am>0){ g.save(); g.translate(-38,-62*sq+n*14); g.scale(am,am); g.strokeStyle="#d8261c"; g.lineWidth=5; g.lineCap="round";
+  const am=s.angry; if(am>0){ g.save(); g.translate(PX(-38,-62*sq),-62*sq+n*14); g.scale(am*KX(-38,-62*sq),am); g.strokeStyle="#d8261c"; g.lineWidth=5; g.lineCap="round";
   for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ g.beginPath(); g.moveTo(a*4,b*13); g.quadraticCurveTo(a*4,b*4,a*13,b*4); g.stroke(); } g.restore(); }
   // 鉢巻き（必勝）：アイコンのように太く、頭に巻いた丸みと布の陰、右に大きな結び目と長く垂れる2本のはし（ver.3.36）
   const by=-26*sq+n*22; g.save();
@@ -13399,26 +13432,26 @@ function head(x,y,n,s,rot){ // s: 状態 {lid:0..1, sleep:0..1, swirl:角度, bu
   const tail=(x0,y0,dx,dy,w,f)=>{ const x1=x0+dx, y1=y0+dy+f; g.beginPath(); g.moveTo(x0,y0-w/2); g.quadraticCurveTo(x0+dx*.5,y0-w/2+dy*.3-f*.6,x1,y1-w*.42); g.lineTo(x1+4,y1+w*.42); g.quadraticCurveTo(x0+dx*.5,y0+w/2+dy*.3-f*.6,x0,y0+w/2); g.closePath();
     const tg=g.createLinearGradient(0,y0-w/2,0,y0+w/2+dy); tg.addColorStop(0,"#ffffff"); tg.addColorStop(1,"#dcdcdc"); g.fillStyle=tg; g.fill(); g.strokeStyle="#b8b8b8"; g.lineWidth=1.2; g.stroke();
     g.strokeStyle="rgba(150,150,150,.45)"; g.lineWidth=1; g.beginPath(); g.moveTo(x0+6,y0); g.quadraticCurveTo(x0+dx*.5,y0+dy*.3-f*.6,x1-2,y1); g.stroke(); };
-  tail(92,by-6,74,-30,22,fl); tail(92,by+6,66,30,20,fl2);
+  FB(92,by); tail(92,by-6,74,-30,22,fl); tail(92,by+6,66,30,20,fl2); FE();
   // 帯（額をぐるりと。上下は丸く反って、上下のふちは陰）
   g.beginPath(); g.moveTo(-90,by-14); g.quadraticCurveTo(0,by-34,90,by-14); g.lineTo(90,by+20); g.quadraticCurveTo(0,by+4,-90,by+20); g.closePath();
   const bg=g.createLinearGradient(0,by-30,0,by+20); bg.addColorStop(0,"#e2e2e2"); bg.addColorStop(.25,"#ffffff"); bg.addColorStop(.75,"#fafafa"); bg.addColorStop(1,"#d6d6d6");
   g.fillStyle=bg; g.fill(); g.strokeStyle="#b5b5b5"; g.lineWidth=1.4; g.stroke();
   g.strokeStyle="rgba(160,160,160,.35)"; g.lineWidth=1; for(const k of [-.55,.6]){ g.beginPath(); g.moveTo(-84,by+k*16-2); g.quadraticCurveTo(0,by-17+k*16,84,by+k*16-2); g.stroke(); }   // 布のしわ
   // 結び目
-  g.fillStyle="#f2f2f2"; g.strokeStyle="#b5b5b5"; g.lineWidth=1.3; g.beginPath(); g.ellipse(92,by,13,17,.15,0,6.283); g.fill(); g.stroke();
-  g.strokeStyle="rgba(150,150,150,.5)"; g.beginPath(); g.moveTo(84,by-8); g.quadraticCurveTo(94,by,86,by+10); g.stroke();
+  FB(92,by); g.fillStyle="#f2f2f2"; g.strokeStyle="#b5b5b5"; g.lineWidth=1.3; g.beginPath(); g.ellipse(92,by,13,17,.15,0,6.283); g.fill(); g.stroke();
+  g.strokeStyle="rgba(150,150,150,.5)"; g.beginPath(); g.moveTo(84,by-8); g.quadraticCurveTo(94,by,86,by+10); g.stroke(); FE();
   // 日の丸と「必勝」（太い筆の字）
-  g.fillStyle="#d32f22"; g.beginPath(); g.arc(0,by-6,15,0,6.283); g.fill();
+  FB(0,by-6); g.fillStyle="#d32f22"; g.beginPath(); g.arc(0,by-6,15,0,6.283); g.fill(); FE();
   g.fillStyle=INK; g.font="900 29px 'Yu Mincho','Hiragino Mincho ProN','Noto Serif JP',serif"; g.textAlign="center"; g.textBaseline="middle";
-  g.save(); g.translate(-48,by-2); g.rotate(.06); g.fillText("必",0,0); g.restore(); g.save(); g.translate(48,by-2); g.rotate(-.06); g.fillText("勝",0,0); g.restore();
+  g.save(); g.translate(PX(-48,by-2),by-2); g.scale(KX(-48,by-2),1); g.rotate(.06); g.fillText("必",0,0); g.restore(); g.save(); g.translate(PX(48,by-2),by-2); g.scale(KX(48,by-2),1); g.rotate(-.06); g.fillText("勝",0,0); g.restore();
   g.restore();
   // まゆ（アイコンと同じ、太くて外のはしが少し下へ曲がる怒り眉。眠いと力が抜けて平らに）
   const ey=26+fy; g.fillStyle=INK;
-  for(const sd of[-1,1]){ const r=Math.min(1-s.sleep*.8-(s.lid||0)*.35,1-.85*(s.lazy||0)), f=s.fierce||0, X=v=>sd*34+sd*v, Y=(v,inner)=>ey+v+(inner?9*(1-r)+4*f-14*(s.shy||0):3*(s.shy||0))-6*s.wide;   // shy：照れたハの字眉   // 起きると眉がグッと釣り上がる（f）
-    g.beginPath(); g.moveTo(X(-22),Y(-26,1)); g.lineTo(X(30),Y(-39+10*(1-r)-11*f)); g.lineTo(X(31),Y(-28+8*(1-r)-10*f)); g.lineTo(X(-21),Y(-15,1)); g.closePath(); g.fill(); }
+  for(const sd of[-1,1]){ FB(sd*34,ey-25); const r=Math.min(1-s.sleep*.8-(s.lid||0)*.35,1-.85*(s.lazy||0)), f=s.fierce||0, X=v=>sd*34+sd*v, Y=(v,inner)=>ey+v+(inner?9*(1-r)+4*f-14*(s.shy||0):3*(s.shy||0))-6*s.wide;   // shy：照れたハの字眉   // 起きると眉がグッと釣り上がる（f）
+    g.beginPath(); g.moveTo(X(-22),Y(-26,1)); g.lineTo(X(30),Y(-39+10*(1-r)-11*f)); g.lineTo(X(31),Y(-28+8*(1-r)-10*f)); g.lineTo(X(-21),Y(-15,1)); g.closePath(); g.fill(); FE(); }
   // メガネ
-  for(const sd of[-1,1]){ const cx=sd*34, cy=ey, r=26;
+  for(const sd of[-1,1]){ const cx=sd*34, cy=ey, r=26; FB(cx,cy);
     g.fillStyle="#fff"; g.beginPath(); g.arc(cx,cy,r,0,6.283); g.fill();
     if(s.sleep<.5){ // ぐるぐる
       g.save(); g.beginPath(); g.arc(cx,cy,r,0,6.283); g.clip(); g.strokeStyle="#9aa3a8"; g.lineWidth=2.2;
@@ -13438,29 +13471,39 @@ function head(x,y,n,s,rot){ // s: 状態 {lid:0..1, sleep:0..1, swirl:角度, bu
       g.fillStyle=SKIN; g.beginPath(); g.arc(cx,cy,r-1,0,6.283); g.fill();
       g.strokeStyle=INK; g.lineWidth=3; g.beginPath(); g.arc(cx,cy+2,11,.15*Math.PI,.85*Math.PI); g.stroke(); }
     if(sd>0&&s.sweep>0&&s.sweep<1){ g.save(); g.beginPath(); g.arc(cx,cy,r,0,6.283); g.clip(); g.translate(cx-r-10+(2*r+20)*s.sweep,cy); g.transform(1,0,-.45,1,0,0); g.fillStyle="rgba(255,255,255,.95)"; g.fillRect(-5,-r-4,10,2*r+8); g.restore(); }   // オープニングと同じ、レンズを光が走る
-    g.strokeStyle="#161a1e"; g.lineWidth=7; g.beginPath(); g.arc(cx,cy,r,0,6.283); g.stroke(); }
-  g.lineWidth=5; g.beginPath(); g.moveTo(-8,ey-2); g.quadraticCurveTo(0,ey-7,8,ey-2); g.stroke();
-  g.beginPath(); g.moveTo(-60,ey-4); g.lineTo(-84,ey-8); g.moveTo(60,ey-4); g.lineTo(84,ey-8); g.stroke();
+    if(MOH){ /* グラサン：横長の黒いレンズ、ななめの光 */
+      const L=()=>{ g.beginPath(); g.moveTo(cx-34*sd+0,cy-20); g.lineTo(cx+30*sd,cy-20); g.quadraticCurveTo(cx+34*sd,cy-20,cx+33*sd,cy-8); g.quadraticCurveTo(cx+28*sd,cy+22,cx+2*sd,cy+22); g.quadraticCurveTo(cx-30*sd,cy+22,cx-33*sd,cy-4); g.quadraticCurveTo(cx-35*sd,cy-20,cx-34*sd,cy-20); g.closePath(); };
+      const lg=g.createLinearGradient(0,cy-20,0,cy+22); lg.addColorStop(0,"#0b0e12"); lg.addColorStop(1,"#3a4656"); g.fillStyle=lg; L(); g.fill();
+      g.save(); L(); g.clip(); g.fillStyle="rgba(255,255,255,.55)"; g.translate(cx,cy); g.transform(1,0,-.7,1,0,0); g.fillRect(-12*sd-6,-24,9,50); g.fillRect(-12*sd+8,-24,4,50);
+      if(sd>0&&s.sweep>0&&s.sweep<1){ g.fillStyle="rgba(255,255,255,.95)"; g.fillRect(-40+80*s.sweep,-26,12,54); } g.restore();
+      g.strokeStyle="#0d1013"; g.lineWidth=7; g.lineJoin="round"; L(); g.stroke(); }
+    else{ g.strokeStyle="#161a1e"; g.lineWidth=7; g.beginPath(); g.arc(cx,cy,r,0,6.283); g.stroke(); } FE(); }
+  FB(0,ey); g.strokeStyle="#161a1e"; g.lineWidth=5; g.beginPath(); g.moveTo(-8,ey-2); g.quadraticCurveTo(0,ey-7,8,ey-2); g.stroke(); FE();
+  for(const sd of[-1,1]){ FB(sd*68,ey-6); g.strokeStyle="#161a1e"; g.lineWidth=5; g.beginPath(); g.moveTo(sd*60,ey-4); g.lineTo(sd*84,ey-8); g.stroke(); FE(); }
   // 鼻
-  g.strokeStyle="#8a5a3a"; g.lineWidth=2.5; g.beginPath(); g.moveTo(2,ey+22); g.lineTo(10,ey+40); g.lineTo(0,ey+44); g.stroke();
+  FB(4,ey+34); g.strokeStyle="#8a5a3a"; g.lineWidth=2.5; const nd=YW?-1:1; g.beginPath(); g.moveTo(2*nd,ey+22); g.lineTo(10*nd,ey+40); g.lineTo(0,ey+44); g.stroke(); FE();   // 顔を左へ向けた時は鼻先も左へ
   // 口（アイコンと同じ、波打つへの字。寝ると半開き）
-  const my=ey+50; g.strokeStyle="#3a2416"; g.lineWidth=5; g.lineCap="round"; g.lineJoin="round";
+  const my=ey+50; FB(0,my); g.strokeStyle="#3a2416"; g.lineWidth=5; g.lineCap="round"; g.lineJoin="round";
   if(s.sleep>.5){ g.fillStyle="#7a3a2a"; g.beginPath(); g.ellipse(0,my,9,6,0,0,6.283); g.fill(); }
   else if(s.shy>.3){ g.strokeStyle="#4a2616"; g.lineWidth=5; g.beginPath(); g.moveTo(-18,my); g.quadraticCurveTo(-8,my+9,0,my+3); g.quadraticCurveTo(8,my+10,18,my-1); g.stroke(); }   // ver.3.79：照れ笑い（もごもごした笑み）
   else { const a=s.tight==null?1:s.tight; g.strokeStyle="#4a2616"; g.lineWidth=6; g.beginPath(); g.moveTo(-20-2*a,my+8*a); g.lineTo(-11,my-2*a); g.lineTo(-5,my+2*a); g.quadraticCurveTo(5,my-11*a,20+2*a,my+10*a); g.stroke(); }   // 口：眠いとゆるみ（a小）、起きるとグッとへの字（a大）
+  FE(); FB(0,ey+34);
   if(s.blush>0){ g.save(); g.beginPath(); g.ellipse(0,0,80,92*sq,0,0,6.283); g.clip(); g.fillStyle=`rgba(232,70,70,${.6*s.blush})`; for(const sd of[-1,1]){ g.beginPath(); g.ellipse(sd*50,ey+34,24,12,0,0,6.283); g.fill(); g.strokeStyle=`rgba(190,40,40,${.8*s.blush})`; g.lineWidth=2.2; g.lineCap="round"; for(let i=0;i<4;i++){ g.beginPath(); g.moveTo(sd*50-14+i*8,ey+27); g.lineTo(sd*50-19+i*8,ey+40); g.stroke(); } } g.restore(); }   // ver.3.79：ほおの赤みと斜線（///）。ver.3.82：顔の輪郭からはみ出ていた → 顔の中だけに描く（作り手の指摘）
   if(s.sweat>0){ for(const [x0,y0,sc,ph] of [[70,-6,1,0],[-74,-12,.8,.4],[88,-30,.65,.8]]){ const k=Math.max(0,Math.min(1,s.sweat*1.4-ph*.4)); if(k<=0) continue; g.save(); g.globalAlpha=k; g.translate(x0+Math.sign(x0)*4*(1-k),y0+fy*.5+10*(1-k)+((T*20+ph*40)%24)*.0); g.scale(sc,sc); g.fillStyle="#bfe2f6"; g.strokeStyle="#6aa8cf"; g.lineWidth=1.5; g.beginPath(); g.moveTo(0,-14); g.quadraticCurveTo(9,2,0,8); g.quadraticCurveTo(-9,2,0,-14); g.fill(); g.stroke(); g.restore(); } }   // 冷や汗（3つ）
   if(s.steam>0){ for(let i=0;i<3;i++){ const u=((T*.9+i/3)%1), x=(i-1)*34+Math.sin(u*6+i)*6, y=-98*sq-u*60; g.save(); g.globalAlpha=s.steam*Math.sin(u*Math.PI)*.85; g.fillStyle="#fff"; for(const [dx,dy,r] of [[0,0,9+u*8],[8,-5,7+u*6],[-7,-4,6+u*5]]){ g.beginPath(); g.arc(x+dx,y+dy,r,0,6.283); g.fill(); } g.restore(); } }   // 頭から湯気（ぷしゅー）
   // よだれ（寝ている間だけ。口の右のはしから、画面の真下へ垂れて少し揺れる）
+  FE(); FB(14,my);
   if(s.drool>0){ g.save(); g.translate(14,my+5); g.rotate(-(s.rot||0)); const L=4+42*s.drool, sw=Math.sin(T*1.7)*3*s.drool;
     g.strokeStyle="rgba(225,242,255,.92)"; g.lineCap="round"; g.lineWidth=4.2; g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(sw*.4,L*.6,sw,L); g.stroke();
     g.strokeStyle="rgba(255,255,255,.85)"; g.lineWidth=1; g.beginPath(); g.moveTo(-.8,2); g.quadraticCurveTo(sw*.4-.8,L*.6,sw-.8,L-2); g.stroke();
     const dg=g.createRadialGradient(sw-1.5,L+1.5,.5,sw,L+3,5.5); dg.addColorStop(0,"rgba(255,255,255,.95)"); dg.addColorStop(1,"rgba(170,210,240,.7)"); g.fillStyle=dg; g.beginPath(); g.ellipse(sw,L+3.5,4.2,5.2,0,0,6.283); g.fill(); g.restore(); }
   // 鼻ちょうちん
+  FE(); FB(12,ey+44);
   if(s.bubble>0){ const r=6+30*s.bubble, bx=12+r*.55, byy=ey+42+r*.25;
     const bg=g.createRadialGradient(bx-r*.35,byy-r*.35,1,bx,byy,r); bg.addColorStop(0,"rgba(255,255,255,.95)"); bg.addColorStop(.6,"rgba(200,230,255,.35)"); bg.addColorStop(1,"rgba(140,190,230,.55)");
     g.fillStyle=bg; g.strokeStyle="rgba(120,170,210,.7)"; g.lineWidth=1.5; g.beginPath(); g.arc(bx,byy,r,0,6.283); g.fill(); g.stroke();
     g.fillStyle="rgba(255,255,255,.9)"; g.beginPath(); g.ellipse(bx-r*.4,byy-r*.4,r*.18,r*.1,-.7,0,6.283); g.fill(); }
+  FE();
   g.restore(); }
 
 function body(x,y){ // 学ラン（肩から下）
@@ -13469,7 +13512,27 @@ function body(x,y){ // 学ラン（肩から下）
   const ns=g.createLinearGradient(0,y-46,0,y-4); ns.addColorStop(0,"rgba(160,100,60,.35)"); ns.addColorStop(1,"rgba(160,100,60,0)"); g.fillStyle=ns; g.fillRect(x-44,y-46,88,42);
   g.fillStyle="#1f262d"; g.beginPath(); g.moveTo(x-150,y+400); g.lineTo(x-150,y+60); g.quadraticCurveTo(x-140,y,x-60,y-8); g.lineTo(x+60,y-8); g.quadraticCurveTo(x+140,y,x+150,y+60); g.lineTo(x+150,y+400); g.closePath(); g.fill();
   g.fillStyle="#fafafa"; g.beginPath(); g.moveTo(x-30,y-8); g.lineTo(x,y+18); g.lineTo(x+30,y-8); g.closePath(); g.fill();
-  g.fillStyle="#c9a23a"; for(let i=0;i<4;i++){ g.beginPath(); g.arc(x,y+42+i*40,6,0,6.283); g.fill(); } }
+  g.fillStyle="#c9a23a"; for(let i=0;i<4;i++){ g.beginPath(); g.arc(x,y+42+i*40,6,0,6.283); g.fill(); }
+  if(MOH){ /* トゲトゲの首輪（ドーベルマン）：黒い革の帯が首を一周、銀のトゲが外へ向かって並ぶ */
+    const cy=y-12, R=51, H=34;   // 幅広（上はあごの後ろへ隠れる）
+    g.save(); g.beginPath(); g.moveTo(x-R,cy-H/2); g.quadraticCurveTo(x,cy-H/2+8,x+R,cy-H/2); g.lineTo(x+R,cy+H/2); g.quadraticCurveTo(x,cy+H/2+8,x-R,cy+H/2); g.closePath();
+    const lg=g.createLinearGradient(0,cy-H/2,0,cy+H/2+8); lg.addColorStop(0,"#3a3330"); lg.addColorStop(.45,"#1a1614"); lg.addColorStop(1,"#0b0908"); g.fillStyle=lg; g.fill();
+    const sg=g.createLinearGradient(x-R,0,x+R,0); sg.addColorStop(0,"rgba(0,0,0,.55)"); sg.addColorStop(.3,"rgba(0,0,0,0)"); sg.addColorStop(.7,"rgba(0,0,0,0)"); sg.addColorStop(1,"rgba(0,0,0,.55)"); g.fillStyle=sg; g.fill();
+    g.strokeStyle="rgba(200,190,180,.35)"; g.lineWidth=1; g.setLineDash([3,3]); for(const d of[-1,1]){ g.beginPath(); g.moveTo(x-R+3,cy+d*(H/2-3)); g.quadraticCurveTo(x,cy+d*(H/2-3)+8,x+R-3,cy+d*(H/2-3)); g.stroke(); } g.setLineDash([]);
+    // トゲ：首をぐるりと回る位置（角度 th）から外へ。正面は見る人の方へ突き出す
+    const sp=[]; for(const [row,off] of [[-1,0],[1,.18]]) for(let i=-5;i<=5;i++){ const th=i*.36+off; if(Math.abs(th)>1.5) continue; sp.push([th,row]); }   // 2列、下の列は半分ずらす
+    sp.sort((p,q)=>Math.abs(q[0])-Math.abs(p[0])||p[1]-q[1]);
+    for(const [th,row] of sp){ const bx=x+R*Math.sin(th), by=cy+row*8.5+8*Math.cos(th)*Math.cos(th)*.9, c=Math.cos(th), L=22;
+      const tx=bx+L*Math.sin(th)*1.15, ty=by;   // トゲは真横（首から外へ水平）。正面は見る人の方へまっすぐ   // 正面のトゲも少し上を向けて、とがりが見えるように   // 先は外へ（正面は手前＝ほとんど動かない）
+      const w=6.5*(.6+.4*c);
+      const cg=g.createLinearGradient(bx-w,by,bx+w,by); cg.addColorStop(0,"#6d737a"); cg.addColorStop(.35,"#f4f7fa"); cg.addColorStop(.6,"#b9c0c7"); cg.addColorStop(1,"#4b5056"); g.fillStyle=cg;
+      g.beginPath(); g.ellipse(bx,by,w,w*(.5+.5*c),0,0,6.283); g.fill();
+      { const ang=Math.atan2(ty-by,tx-bx)+Math.PI/2, ox=Math.cos(ang)*w, oy=Math.sin(ang)*w*(.5+.5*c); g.beginPath(); g.moveTo(bx-ox,by-oy); g.lineTo(tx,ty); g.lineTo(bx+ox,by+oy); g.closePath(); g.fill(); g.strokeStyle="rgba(40,44,48,.5)"; g.lineWidth=.8; g.stroke(); g.strokeStyle="rgba(255,255,255,.85)"; g.lineWidth=1.2; g.beginPath(); g.moveTo(bx-ox*.3,by-oy*.3); g.lineTo(tx,ty); g.stroke(); }
+      const tg=g.createRadialGradient(bx-w*.3+(tx-bx)*.3,by-w*.35,.5,bx,by,w); tg.addColorStop(0,"#ffffff"); tg.addColorStop(.4,"rgba(220,226,232,.6)"); tg.addColorStop(1,"rgba(80,86,92,0)");
+      g.fillStyle=tg; g.beginPath(); g.ellipse(bx+(tx-bx)*.15,by,w*.8*c+1,w*.7,0,0,6.283); g.fill();
+      g.fillStyle="#1d2024"; g.beginPath(); g.arc(bx+(tx-bx)*.6*c+(c>.95?0:0),by+(c>.95?0:0),c>.95?1.6:0,0,6.283); g.fill(); }
+    g.restore(); }
+ }
 
 function desk(y){ // 机と開いた本
   g.fillStyle="#b07a45"; g.fillRect(-2000,y,4390,1200); g.fillStyle="#c58d55"; g.fillRect(-2000,y,4390,10); g.fillStyle="rgba(0,0,0,.12)"; g.fillRect(-2000,y+10,4390,6);
@@ -13511,7 +13574,7 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
 
 
   const ZSLOW=2.2;   /* ver.3.81（作り手の希望）：ズラが落ちた後の動き（ぺたぺた・取りに行く・かぶる・直す）が速すぎた → 人の普通の速さに、2.2倍ゆっくり */
-  let T=0, ZURA=false;   // ver.3.79：居眠りのたびに抽選（半々）。ハゲの回／ズラの回
+  let T=0, ZURA=false, MOH=false;   // ver.5.0：モヒカンの回（ピンクのモヒカン・グラサン・トゲの首輪、顔はやや左向き）   // ver.3.79：居眠りのたびに抽選（半々）。ハゲの回／ズラの回
   function frame(now){ const t=(now-t0)/1000; T=t; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height);
     const s=Math.min(W/390,H/844); g.setTransform(dpr*s,0,0,dpr*s,dpr*(W-390*s)/2,dpr*(H-844*s));
     const u=wakeAt<0?-1:(now-wakeAt)/1000;
@@ -13591,7 +13654,7 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
   addEventListener("focus",()=>{ if(picking) setTimeout(()=>{ picking=false; arm(); },1500); });
   const busy=()=>picking||document.hidden||!!document.querySelector(".sheet.open,.zoom.open,#so.open,#hs.open,#liveCam.open")||document.getElementById("splash")&&!document.getElementById("splash").classList.contains("hide")&&getComputedStyle(document.getElementById("splash")).display!=="none";
   const arm=()=>{ clearTimeout(idleT); idleT=null; if(!on&&top()) idleT=setTimeout(go,IDLE); };
-  function go(z){ if(on||!top()||busy()){ arm(); return; } on=true; ZURA=typeof z==="boolean"?z:Math.random()<.5; try{ if(typeof z!=="boolean"&&localStorage.getItem("gariben-zura")==="0") ZURA=true; localStorage.setItem("gariben-zura",ZURA?"1":"0"); }catch(_){}   /* ver.3.80：ハゲの回は2回続けない（前がハゲなら次は必ずズラ。閉じても覚えておく） */ wakeAt=-1; size(); t0=performance.now(); try{ document.activeElement&&document.activeElement.blur(); }catch(e){}
+  function go(z){ if(on||!top()||busy()){ arm(); return; } on=true; let md=z==="moh"?2:z===true?1:z===false?0:-1; try{ if(md<0){ const pv=localStorage.getItem("gariben-zura"); md=pv==="0"?2:pv==="2"?1:0; } localStorage.setItem("gariben-zura",String(md)); }catch(_){ if(md<0) md=0; } ZURA=md===1; MOH=md===2;   /* ver.5.0：ハゲ → モヒカン → ズラ → ハゲ… の順番（作り手の決定。gariben-zura＝前の回 0ハゲ・2モヒカン・1ズラ） */   /* ver.3.80：ハゲの回は2回続けない（前がハゲなら次は必ずズラ。閉じても覚えておく） */ wakeAt=-1; size(); t0=performance.now(); try{ document.activeElement&&document.activeElement.blur(); }catch(e){}
     document.body.classList.remove("napback"); document.body.classList.add("nap"); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
   function stop(){ cancelAnimationFrame(raf); on=false; wakeAt=-1; document.body.classList.remove("nap"); cv.style.display=""; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); setTimeout(()=>document.body.classList.remove("napback"),1100); arm(); }
   function wake(e){ if(e){ if(e.cancelable) e.preventDefault(); e.stopPropagation(); } if(!on||wakeAt>=0) return; wakeAt=performance.now(); }
@@ -13603,7 +13666,7 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
   addEventListener("resize",()=>{ if(on) size(); });
   const mo=new MutationObserver(()=>{ if(on&&!top()) stop(); else if(!on&&!top()){ clearTimeout(idleT); idleT=null; } else if(!on&&!idleT) arm(); });
   mo.observe(document.body,{attributes:true,attributeFilter:["class"]}); for(const id of ["t-write","t-read","t-cam"]){ const b=document.getElementById(id); if(b) mo.observe(b,{attributes:true,attributeFilter:["aria-selected"]}); }
-  window._gbNap=go;   // 見本の確認用（_gbNap(true) でズラの回、_gbNap(false) でハゲの回）
+  window._gbNap=go;   // 見本の確認用（_gbNap(true) でズラの回、_gbNap(false) でハゲの回、_gbNap("moh") でモヒカンの回）
   arm();
 })();
 </script>

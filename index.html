@@ -746,7 +746,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.7（2026-12-19）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.8（2026-12-19）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -13479,8 +13479,25 @@ function desk(y){ // 机と開いた本
   g.beginPath(); g.moveTo(195,y+34); g.lineTo(195,y+152); g.stroke();
   g.fillStyle="#3a3a3a"; g.font="13px serif"; g.textAlign="center";
   // 本はガリ勉くんの方を向いている（こちらからは字が逆さま。縦書きで右の列から）
+  /* ver.4.8（作り手の手描き）：字の行は紙のカーブに沿わせる。行の上下のはしは上と下の弓なりの縁に合わせ、
+     傾きは外側の縁の傾き → のど（綴じ目）ではまっすぐ。のどに近いほど紙が沈むので字を細く詰める */
   const ch="漢字書取練習帳勉強"; g.textBaseline="middle";
-  for(let i=0;i<5;i++){ for(let j=0;j<3;j++){ for(const [c,x] of [[ch[(i*3+j)%ch.length],90+j*24],[ch[(i*2+j+3)%ch.length],230+j*24]]){ g.save(); g.translate(x,y+62+i*18); g.rotate(Math.PI); g.fillText(c,0,0); g.restore(); } } } }
+  const qb=(a,c,b,t)=>(1-t)*(1-t)*a+2*(1-t)*t*c+t*t*b;
+  if(ZURA){ /* ver.4.8（作り手の案）：ズラの回は英語の本。横書きの行を上下の縁のカーブに沿わせ、字は1つずつ紙の傾きに合わせる */
+    const EN=[["Knowledge is","power. Time is","money. Slow and","steady wins."],["Practice makes","perfect. Never","give up. Study","hard every day."]];   // [こちらから見て左, 右]。ガリ勉くんは右のページ（彼の左）から読む
+    g.font="italic 11px serif";
+    for(const [pg,ox,obx] of [[0,70,56],[1,320,334]]){ const cx=pg?260:130;
+      EN[pg].forEach((ln,r)=>{ const v=.8-r*.2, P=t=>[qb(ox,cx,195,t)*(1-v)+qb(obx,cx,195,t)*v, y+qb(30,18,34,t)*(1-v)+y+qb(150,136,152,t)*v-y];
+        const pts=[]; let L=0; for(let i=0;i<=40;i++){ const t=.1+.8*i/40, q=P(t); if(i) L+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]); pts.push([q[0],q[1],L]); }
+        const at=d=>{ let i=1; while(i<pts.length-1&&pts[i][2]<d) i++; const a=pts[i-1], b=pts[i], k=(d-a[2])/Math.max(1e-6,b[2]-a[2]); return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,Math.atan2(b[1]-a[1],b[0]-a[0])]; };
+        let d=pg?0:L;   // ガリ勉くんから見て左から右へ＝こちらからは右から左（字は逆さま）
+        for(const c of ln){ const w=g.measureText(c).width; const q=at(pg?d+w/2:d-w/2); g.save(); g.translate(q[0],q[1]); g.rotate(pg?q[2]:q[2]+Math.PI); g.fillText(c,0,0); g.restore(); d+=pg?w:-w; } }); }
+    return; }
+  for(const [pg,ox,obx] of [[0,70,56],[1,320,334]]){ const cx=pg?260:130;
+    for(let j=0;j<3;j++){ const t=.2+j*.25, tx=qb(ox,cx,195,t), ty=y+qb(30,18,34,t), bx=qb(obx,cx,195,t), by=y+qb(150,136,152,t);
+      const ps=Math.atan2(-(bx-tx),by-ty), sx=1-.28*t*t;
+      for(let i=0;i<5;i++){ const k=.17+i*.165, c=ch[pg?(i*2+j+3)%ch.length:(i*3+j)%ch.length];
+        g.save(); g.translate(tx+(bx-tx)*k,ty+(by-ty)*k); g.rotate(Math.PI+ps); g.scale(sx,1); g.fillText(c,0,0); g.restore(); } } } }
 
 function arms(y,n,up,upL){ // 机の上で組んだ腕（寝ると頭の下に）。up：右の腕を上げている（ver.3.79）、upL：左の腕も（ver.3.81）
   g.fillStyle="#1f262d";

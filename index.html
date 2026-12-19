@@ -746,7 +746,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.5.3（2026-12-19）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.5.4（2026-12-19）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -13606,12 +13606,12 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
       /* ver.5.2（作り手の案）：モヒカンの回は、最後に首がガクッと落ちた瞬間、あごが首輪のトゲに刺さって「グサッ！」→ 飛び上がって「ギャー！」
          （頭がはね上がり、眉が上がって口を大きく開けて叫ぶ、冷や汗）→ 落ち着いて、こんどはあごが刺さらない所までしかうつむかずに、首をかしげてまた寝る */
       let scream=0, gusa=-1, gya=-1, gaku=-1;
-      if(MOH&&u<0&&tt>=9){ const DI=9.45, PO=10.2, kq=Math.min(1,(tt-9)/(DI-9)), dn=kq*kq, pop=P(PO,PO+.2), set=P(11.9,13.2), dz=P(13.6,15.6);   /* ver.5.3（作り手の指摘）：落ちる所からが速すぎた → 0.45秒かけて加速しながら落ち、刺さったまま0.75秒止まって（小さく震える）から、はね上がる */
+      if(MOH&&u<0&&tt>=9){ const DI=9.45, PO=10.65, kq=Math.min(1,(tt-9)/(DI-9)), dn=kq*kq, pop=P(PO,PO+.2), set=P(12.35,13.65), dz=P(14.05,16.05);   /* ver.5.4：刺さったまま1.2秒固まり、冷や汗が1つたらっと出てから「ギャー！」（痛みが遅れて来る間） */   /* ver.5.3（作り手の指摘）：落ちる所からが速すぎた → 0.45秒かけて加速しながら落ち、刺さったまま0.75秒止まって（小さく震える）から、はね上がる */
         const hold=tt>=DI&&tt<PO?1:0;
-        n=lerp(lerp(.62*dn+hold*.012*Math.sin(tt*90),-.10,pop),.04,set); rot=lerp(lerp(.12*dn,-.06,pop),.02,set); jump=-14*dn*(1-pop)+36*Math.sin(Math.PI*Math.min(1,Math.max(0,(tt-PO)/.75)))+(tt>PO+.25&&tt<11.8?3*Math.sin(tt*70)*(1-P(PO+.25,11.8)):0);
-        lid=tt<DI?Math.min(1,dn*1.3):lerp(lerp(0,.5,set),1,dz); wide=tt<DI?0:1-set; scream=tt<PO+.02?0:Math.min(1,(tt-PO-.02)/.08)*(1-P(11.5,12.0)); sweat=P(PO+.15,PO+.35)*(1-P(12.4,13.2));
-        n=lerp(n,.2,dz); rot=lerp(rot,.3,dz); sleep=tt>15.3?1:0; bubble=tt>16?.55+.45*Math.sin((tt-16)*2.4):0;
-        gaku=tt>=9&&tt<9.8?(tt-9)/.8:-1; gusa=tt>=DI-.02&&tt<DI+1.45?(tt-DI+.02)/1.47:-1; gya=tt>=PO+.15&&tt<PO+2.3?(tt-PO-.15)/2.15:-1; }
+        n=lerp(lerp(.62*dn+hold*.012*Math.sin(tt*90),-.10,pop),.04,set); rot=lerp(lerp(.12*dn,-.06,pop),.02,set); jump=-14*dn*(1-pop)+36*Math.sin(Math.PI*Math.min(1,Math.max(0,(tt-PO)/.75)))+(tt>PO+.25&&tt<12.25?3*Math.sin(tt*70)*(1-P(PO+.25,12.25)):0);
+        lid=tt<DI?Math.min(1,dn*1.3):lerp(lerp(0,.5,set),1,dz); wide=tt<DI?0:1-set; scream=tt<PO+.02?0:Math.min(1,(tt-PO-.02)/.08)*(1-P(11.95,12.45)); sweat=Math.max(.42*P(DI+.45,DI+.85),P(PO+.15,PO+.35))*(1-P(12.85,13.65));
+        n=lerp(n,.2,dz); rot=lerp(rot,.3,dz); sleep=tt>15.75?1:0; bubble=tt>16.45?.55+.45*Math.sin((tt-16.45)*2.4):0;
+        gaku=tt>=9&&tt<9.8?(tt-9)/.8:-1; gusa=tt>=DI-.02&&tt<DI+1.9?(tt-DI+.02)/1.92:-1; gya=tt>=PO+.15&&tt<PO+2.3?(tt-PO-.15)/2.15:-1; }
       if(cyc>0&&tt<9){ const k=sm((tt-8.2)/.8); n=lerp(.32,0,k); rot=lerp(.3,0,k); lid=lerp(1,.8,k); sleep=k<.3?1:0; bubble=0; }   // 2回目から：寝ている頭がふらっと持ち上がってから、ガクッ
       if(u<0) lid=Math.max(lid,.45*(1-Math.max(shy,wide/.6)));   // はじめからだらしない半目（気づいた時・照れた時は目を見せる）
       if(u>=0){ const n0=n, r0=rot; n=n0*Math.max(0,1-sm(u/.18)); rot=r0*Math.max(0,1-sm(u/.18)); sleep=0; bubble=0; wide=0;
@@ -13641,7 +13641,7 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
         else if(tt<13.4){ hand=[R2[0],R2[1]-bob]; handL=[L2[0],L2[1]-bob]; }
         else { hand=Q(R2,[hx+150,hyN-10],rest,P(13.4,13.9)); handL=Q(L2,[hx-150,hyN-10],restL,P(13.4,13.9)); } }   // 顔の前を通らず、外側を回って机へ
       g.save(); g.translate(195,deskY); g.scale(1.38,1.38); g.translate(-195,-Y0);
-      body(hx,560+n*30-jump); head(hx,hy,n,{wig,lid,sleep,swirl:u>=0?0:t*1.2,sweep,bubble,angry,wide,eye,fierce,rot,shy,blush,sweat,flush,steam,scream,drool:u>=0?0:(tt>(MOH?16.6:ZURA?15.6:10.5)?Math.min(1,(tt-(MOH?16.6:ZURA?15.6:10.5))/5)*(.92+.08*Math.sin(t*1.3)):0),lazy:u>=0?0:1,tight:u>=0?tight:.3},rot); arms(Y0+22,n,!!hand,!!handL); g.restore();
+      body(hx,560+n*30-jump); head(hx,hy,n,{wig,lid,sleep,swirl:u>=0?0:t*1.2,sweep,bubble,angry,wide,eye,fierce,rot,shy,blush,sweat,flush,steam,scream,drool:u>=0?0:(tt>(MOH?17.05:ZURA?15.6:10.5)?Math.min(1,(tt-(MOH?17.05:ZURA?15.6:10.5))/5)*(.92+.08*Math.sin(t*1.3)):0),lazy:u>=0?0:1,tight:u>=0?tight:.3},rot); arms(Y0+22,n,!!hand,!!handL); g.restore();
       desk(deskY);
       if(ZURA&&!wig&&tt<LAND){ const td=tt-WOFF;   // 滑り落ちた所から、そのまま下の本へ落ちる
         const k=td/D, X=lerp(x0,x1,k), Y=lerp(y0,y1,k*k), R=lerp(r9+wr,.04,k), sc=1-.2*k;
@@ -13653,15 +13653,15 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
       if(hand) armUp(hx+128,590+n*30-jump,hand[0],hand[1],grip);   // ver.3.81：肩から
       if(handL){ g.save(); g.translate(2*hx,0); g.scale(-1,1); armUp(hx+128,590+n*30-jump,2*hx-handL[0],handL[1],tt<PUT); g.restore(); }   // ver.3.81：左手（右手を左右に写す）
       g.restore();
-      if(u<0&&tt>10&&(!ZURA||tt>15.2)&&(!MOH||tt>15.6)) zzz(t,290,deskY-260);
+      if(u<0&&tt>10&&(!ZURA||tt>15.2)&&(!MOH||tt>16.05)) zzz(t,290,deskY-260);
       /* ver.5.2：「グサッ！」（あごがトゲに刺さった所に衝撃の線）と「ギャー！」 */
       const say=(txt,x,y,rot,sc,al,fill,size)=>{ g.save(); g.translate(x,y); g.rotate(rot); g.scale(sc,sc); g.globalAlpha=al; g.font=`italic 900 ${size}px sans-serif`; g.textAlign="center"; g.textBaseline="middle"; g.lineJoin="round";
         g.fillStyle="#1b2228"; g.fillText(txt,3,3); g.strokeStyle="#1b2228"; g.lineWidth=5; g.strokeText(txt,0,0); g.fillStyle=fill; g.fillText(txt,0,0); g.restore(); };
       const pop=k=>k<.18?(1-Math.pow(1-k/.18,3))*(1+.3*Math.sin(k/.18*Math.PI)):1;
       if(gaku>=0){ const k=gaku, al=k>.6?1-(k-.6)/.4:1; say("ガクッ！",312,deskY-(600-hy+66)*1.38,.1,pop(k),al,"#9fd3ff",36); }
       if(gusa>=0){ const cx=181, cy=deskY-74, k=gusa, al=k>.75?1-(k-.75)/.25:1;
-        if(k<.45){ const e=k/.45; g.save(); g.globalAlpha=1-e*e; g.strokeStyle="#fff7c0"; g.lineWidth=4; g.lineCap="round"; for(let i=0;i<10;i++){ const an=i*.628+.2; g.beginPath(); g.moveTo(cx+Math.cos(an)*(10+30*e),cy+Math.sin(an)*(10+30*e)); g.lineTo(cx+Math.cos(an)*(26+46*e),cy+Math.sin(an)*(26+46*e)); g.stroke(); } g.restore(); }
-        say("グサッ！",cx-98+(k<.5?Math.sin(t*80)*3:0),cy+26,-.12,pop(k),al,"#ff6a3d",34); }
+        if(k<.35){ const e=k/.35; g.save(); g.globalAlpha=1-e*e; g.strokeStyle="#fff7c0"; g.lineWidth=4; g.lineCap="round"; for(let i=0;i<10;i++){ const an=i*.628+.2; g.beginPath(); g.moveTo(cx+Math.cos(an)*(10+30*e),cy+Math.sin(an)*(10+30*e)); g.lineTo(cx+Math.cos(an)*(26+46*e),cy+Math.sin(an)*(26+46*e)); g.stroke(); } g.restore(); }
+        say("グサッ！",cx-98+(k<.6?Math.sin(t*80)*3:0),cy+26,-.12,pop(k),al,"#ff6a3d",34); }
       if(gya>=0){ const k=gya, al=k>.8?1-(k-.8)/.2:1, sh=k<.7?Math.sin(t*60)*4:0;
         say("ギャー！",272+sh,deskY-(600-hy+118)*1.38+sh*.5,.16,pop(k)*1.15,al,"#ffe14a",44); }
       if(u>=0&&u<.25){ const k=u/.25; g.save(); g.globalAlpha=1-k; g.strokeStyle="#9cc6e6"; g.lineWidth=2; const bx=262,by=deskY-118; for(let i=0;i<8;i++){ const an=i*.785; g.beginPath(); g.moveTo(bx+Math.cos(an)*20*k,by+Math.sin(an)*20*k); g.lineTo(bx+Math.cos(an)*(30+30*k),by+Math.sin(an)*(30+30*k)); g.stroke(); } g.restore(); }

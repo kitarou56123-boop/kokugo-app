@@ -599,6 +599,13 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <canvas id="sea2" aria-hidden="true"></canvas>
 <canvas id="fishSea" aria-hidden="true"></canvas>
 <canvas id="fishNight" aria-hidden="true"></canvas>
+<style>/* ver.4.7：夕方（日の入りの50分前〜25分後） */
+#dusk{display:none;position:fixed;inset:0;z-index:-1;pointer-events:none}
+body.dusk.fishbg #dusk{display:block;background:linear-gradient(180deg,rgba(255,150,70,.55) 0%,rgba(255,120,80,.32) 14%,rgba(120,70,120,.22) 40%,rgba(30,30,80,.38) 75%,rgba(10,15,45,.5) 100%);mix-blend-mode:multiply}
+body.dusk.fishbg #dusk::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 22% at 50% 0%,rgba(255,190,110,.55),rgba(255,160,90,0) 70%),repeating-linear-gradient(100deg,rgba(255,180,100,0) 0 38px,rgba(255,180,100,.10) 44px,rgba(255,180,100,0) 58px);mix-blend-mode:screen}
+body.dusk.kotbg #dusk{display:block;background:linear-gradient(180deg,rgba(120,110,190,.55) 0%,rgba(240,140,150,.5) 35%,rgba(255,170,110,.55) 62%,rgba(255,200,140,.45) 80%,rgba(200,150,130,.4) 100%);mix-blend-mode:multiply}
+body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 66%,rgba(255,236,190,.95) 0,rgba(255,200,120,.75) 3.2%,rgba(255,170,100,.35) 12%,rgba(255,150,100,0) 34%),linear-gradient(180deg,rgba(255,170,120,0) 55%,rgba(255,170,120,.18) 66%,rgba(255,170,120,0) 80%);mix-blend-mode:screen}
+</style>
 <div id="sakuraTree" aria-hidden="true"></div>
 <canvas id="sakura" aria-hidden="true"></canvas>
 <canvas id="study" aria-hidden="true"></canvas>
@@ -739,7 +746,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.6（2026-12-19）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.7（2026-12-19）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -11824,6 +11831,18 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
 </script>
 <script>
 /* ver.2.47：魚偏も夕方18時30分〜朝6時は「夜の海」。月の光の筋、青く光る夜光虫、ときどきホタルイカの群れ、光るクラゲ、提灯を光らせるチョウチンアンコウ */
+/* ver.4.7：長崎の日の出・日の入り（分、日本時間）と、夕方（日の入りの50分前〜25分後）。見本用 URL の #yuu で夕方に */
+window.gbSun=function(){ const d=new Date(), m=d.getHours()*60+d.getMinutes(), N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+  const g=2*Math.PI/365*(N-1), eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),
+    dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),
+    la=32.75*Math.PI/180, ha=Math.acos(Math.cos(90.833*Math.PI/180)/(Math.cos(la)*Math.cos(dec))-Math.tan(la)*Math.tan(dec))*180/Math.PI,
+    noon=720-4*129.87-eq+540, rise=noon-4*ha, set=noon+4*ha;
+  const yuu=location.hash.indexOf("yuu")>=0;
+  return { rise, set, m, dusk:yuu||(m>=set-50&&m<set+25), night:!yuu&&(m>=set+25||m<rise-25) }; };
+/* 夕方の色（魚偏の海・ことわざの空）。見えている間だけ1分ごとに見直す */
+(function(){ const el=document.createElement("div"); el.id="dusk"; el.setAttribute("aria-hidden","true"); document.body.appendChild(el);
+  const up=()=>{ const b=document.body.classList, on=(b.contains("fishbg")||b.contains("kotbg"))&&window.gbSun().dusk; b.toggle("dusk",on); };
+  up(); setInterval(up,60000); new MutationObserver(()=>{ const b=document.body.classList, want=(b.contains("fishbg")||b.contains("kotbg"))&&window.gbSun().dusk; if(want!==b.contains("dusk")) up(); }).observe(document.body,{attributes:true,attributeFilter:["class"]}); })();
 window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classList, h=document.documentElement; const need=b.contains("kotnight")||b.contains("fishnight");
   if(need&&!h.hasAttribute("data-theme")){ h.setAttribute("data-theme","dark"); h.setAttribute("data-gbn","1"); }
   else if(!need&&h.hasAttribute("data-gbn")){ h.removeAttribute("data-theme"); h.removeAttribute("data-gbn"); } };
@@ -11835,7 +11854,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
   const FOC=700, S3=z=>FOC/(FOC+Math.max(-FOC*.75,z||0)), cam=()=>window.__cam3||{x:0,y:0};
   function wz(z){ const s=S3(z), c=cam(); cx.translate(W/2-(W/2+c.x)*s,H/2-(H/2+c.y)*s); cx.scale(s,s); cx.globalAlpha=1-Math.min(.7,Math.max(0,(z-100)/1500)); }
   const XLn=(z,m)=>W/2-(W/2+(m||0))/S3(z), XRn=(z,m)=>W/2+(W/2+(m||0))/S3(z), YBn=(z,m)=>H/2+(H/2+(m||0))/S3(z), YTn=(z,m)=>H/2-(H/2+(m||0))/S3(z);
-  const nightNow=()=>{ const d=new Date(), m=d.getHours()*60+d.getMinutes(); return m>=18*60+30||m<6*60; };
+  const nightNow=()=>window.gbSun().night;   /* ver.4.7：夜は日の入りの25分後〜日の出の25分前（長崎の日の出・日の入りで） */
   function applyNight(){ const on=document.body.classList.contains("fishbg")&&nightNow(); document.body.classList.toggle("fishnight",on); night=on; window.gbNightSync(); }
   function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); }
   function init(){ size(); nc=[]; for(let i=0;i<90;i++){ const z=-250+R()*1600; nc.push({ x:XLn(z)+R()*(XRn(z)-XLn(z)), y:YTn(z)+R()*(YBn(z)-YTn(z)), z, r:.8+R()*1.6, vx:(R()-.5)*5, vy:(R()-.5)*4, ph:R()*6.28, tw:.5+R()*1.4 }); }
@@ -12096,13 +12115,13 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
   let cx=cv.getContext("2d"); let W=0,H=0,dpr=1,ps=[],lt=[],mi=[],st=[],raf=0,running=false,last=0,clk=0,chk=0,night=false,themed=false;
   const R=Math.random;
   /* ver.4.6：季節で木と舞う物を替える（春＝桜 3/20〜4月、夏＝青葉 5〜9月、秋＝紅葉 10〜11月、冬＝雪の枝 12月〜3/19。見本用 #haru・#natsu・#aki・#fuyu） */
-  const KSEA=(()=>{ try{ const h=location.hash.slice(1); if(["haru","natsu","aki","fuyu"].includes(h)) return h; }catch(e){} const d=new Date(), m=d.getMonth()+1, dd=d.getDate();
+  const KSEA=(()=>{ try{ const h=location.hash; for(const k of ["haru","natsu","aki","fuyu"]) if(h.indexOf(k)>=0) return k; }catch(e){} const d=new Date(), m=d.getMonth()+1, dd=d.getDate();
     if((m===3&&dd>=20)||m===4) return "haru"; if(m>=5&&m<=9) return "natsu"; if(m>=10&&m<=11) return "aki"; return "fuyu"; })();
   document.body.classList.add("kt-"+KSEA); window.__kSea=KSEA;
-  const FF=(()=>{ if(location.hash==="#natsu") return true; const d=new Date(), md=(d.getMonth()+1)*100+d.getDate(); return md>=520&&md<=710; })();   /* ホタルは5月20日〜7月10日ごろだけ */
+  const FF=(()=>{ if(location.hash.indexOf("natsu")>=0) return true; const d=new Date(), md=(d.getMonth()+1)*100+d.getDate(); return md>=520&&md<=710; })();   /* ホタルは5月20日〜7月10日ごろだけ */
   const AKI_C=["#d9452a","#e8622c","#f08a2e","#f3b23a","#c9362a","#e9c24a"], NATSU_C=["#7fb069","#94c27a","#6a9f5a"];
   /* ver.2.46：夕方18時30分〜朝6時は、月の出た夜桜ライトアップに切り替える */
-  const nightNow=()=>{ const d=new Date(), m=d.getHours()*60+d.getMinutes(); return m>=18*60+30||m<6*60; };
+  const nightNow=()=>window.gbSun().night;   /* ver.4.7：夜は日の入りの25分後〜日の出の25分前（長崎の日の出・日の入りで） */
   function applyNight(){ const on=document.body.classList.contains("kotbg")&&nightNow(); document.body.classList.toggle("kotnight",on); night=on; window.gbNightSync(); }   /* 夜は画面の字を夜用の明るい色に（魚偏の夜の海と共通） */
   function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); }
   function mkP(top){ const s=6+R()*6, z=-260+R()*1500, r=(700/(700+Math.max(-525,z)))/(700/880); return { z, x0:W/2+(R()-.5)*W*1.15/r, x:0, y:top?H/2-(H/2+20)/r-R()*H*.4/r:H/2+(R()-.5)*H/r, s, vy:8.5+R()*8.5+s*.5, sw:20+R()*30, sp:.25+R()*.4, ph:R()*6.28,

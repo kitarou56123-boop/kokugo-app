@@ -746,7 +746,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.5.0（2026-12-19）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.5.1（2026-12-19）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -13481,9 +13481,12 @@ function head(x,y,n,s,rot){ // s: 状態 {lid:0..1, sleep:0..1, swirl:角度, bu
   FB(0,ey); g.strokeStyle="#161a1e"; g.lineWidth=5; g.beginPath(); g.moveTo(-8,ey-2); g.quadraticCurveTo(0,ey-7,8,ey-2); g.stroke(); FE();
   for(const sd of[-1,1]){ FB(sd*68,ey-6); g.strokeStyle="#161a1e"; g.lineWidth=5; g.beginPath(); g.moveTo(sd*60,ey-4); g.lineTo(sd*84,ey-8); g.stroke(); FE(); }
   // 鼻
-  FB(4,ey+34); g.strokeStyle="#8a5a3a"; g.lineWidth=2.5; const nd=YW?-1:1; g.beginPath(); g.moveTo(2*nd,ey+22); g.lineTo(10*nd,ey+40); g.lineTo(0,ey+44); g.stroke(); FE();   // 顔を左へ向けた時は鼻先も左へ
+  /* ver.5.1（作り手の案）：うつむくと頭は縦に縮むのに、鼻・口は下へずれるだけで、あごの外へはみ出していた。
+     下を向いた時は、あごの外へ出る口を消す（あごのふちを越えるほど薄く）。鼻は消さずに（のっぺらぼうになるので）、あごの内側に収まるよう縦に縮める */
+  const edgeY=96*sq+4, kN=Math.max(.4,Math.min(1,(96*sq-4-(ey+22))/22)), aMouth=Math.max(0,Math.min(1,(edgeY-(ey+50))/6));
+  FB(4,ey+34); if(YW) g.translate(-7,0);   /* モヒカンの回は鼻を少し左へ（作り手の希望） */ g.translate(0,ey+22); g.scale(1,kN); g.translate(0,-(ey+22)); g.strokeStyle="#8a5a3a"; g.lineWidth=2.5; const nd=YW?-1:1; g.beginPath(); g.moveTo(2*nd,ey+22); g.lineTo(10*nd,ey+40); g.lineTo(0,ey+44); g.stroke(); FE();   // 顔を左へ向けた時は鼻先も左へ
   // 口（アイコンと同じ、波打つへの字。寝ると半開き）
-  const my=ey+50; FB(0,my); g.strokeStyle="#3a2416"; g.lineWidth=5; g.lineCap="round"; g.lineJoin="round";
+  const my=ey+50; FB(0,my); g.globalAlpha=aMouth; g.strokeStyle="#3a2416"; g.lineWidth=5; g.lineCap="round"; g.lineJoin="round";
   if(s.sleep>.5){ g.fillStyle="#7a3a2a"; g.beginPath(); g.ellipse(0,my,9,6,0,0,6.283); g.fill(); }
   else if(s.shy>.3){ g.strokeStyle="#4a2616"; g.lineWidth=5; g.beginPath(); g.moveTo(-18,my); g.quadraticCurveTo(-8,my+9,0,my+3); g.quadraticCurveTo(8,my+10,18,my-1); g.stroke(); }   // ver.3.79：照れ笑い（もごもごした笑み）
   else { const a=s.tight==null?1:s.tight; g.strokeStyle="#4a2616"; g.lineWidth=6; g.beginPath(); g.moveTo(-20-2*a,my+8*a); g.lineTo(-11,my-2*a); g.lineTo(-5,my+2*a); g.quadraticCurveTo(5,my-11*a,20+2*a,my+10*a); g.stroke(); }   // 口：眠いとゆるみ（a小）、起きるとグッとへの字（a大）

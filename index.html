@@ -355,6 +355,10 @@ body.fishbg .fbtn.c-etc{background:rgba(242,234,249,.58)!important}
 body.kotbg #sakuraTree,body.kotbg #sakura{display:block}
 @keyframes sbreath{0%,100%{opacity:.78}50%{opacity:1}}
 body.kotbg{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Cfilter%20id%3D%22f%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%223%22%20seed%3D%225%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.55%20%200%200%200%200%20.48%20%200%200%200%200%20.38%20%200%200%200%20.09%200%22/%3E%3C/filter%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20filter%3D%22url%28%23f%29%22/%3E%3C/svg%3E"),linear-gradient(175deg,#fbf6ea 0%,#efe6f0 100%)!important;background-attachment:fixed!important}
+/* ver.4.6：季節の空の色（春は今まで通り） */
+body.kotbg.kt-natsu{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Cfilter%20id%3D%22f%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%223%22%20seed%3D%225%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.55%20%200%200%200%200%20.48%20%200%200%200%200%20.38%20%200%200%200%20.09%200%22/%3E%3C/filter%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20filter%3D%22url%28%23f%29%22/%3E%3C/svg%3E"),linear-gradient(175deg,#f5f8ef 0%,#e6efe0 100%)!important;background-attachment:fixed!important}
+body.kotbg.kt-aki{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Cfilter%20id%3D%22f%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%223%22%20seed%3D%225%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.55%20%200%200%200%200%20.48%20%200%200%200%200%20.38%20%200%200%200%20.09%200%22/%3E%3C/filter%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20filter%3D%22url%28%23f%29%22/%3E%3C/svg%3E"),linear-gradient(175deg,#fbf3e6 0%,#f1e2d4 100%)!important;background-attachment:fixed!important}
+body.kotbg.kt-fuyu{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Cfilter%20id%3D%22f%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%223%22%20seed%3D%225%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.55%20%200%200%200%200%20.48%20%200%200%200%200%20.38%20%200%200%200%20.09%200%22/%3E%3C/filter%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20filter%3D%22url%28%23f%29%22/%3E%3C/svg%3E"),linear-gradient(175deg,#f3f6fa 0%,#e3e9f2 100%)!important;background-attachment:fixed!important}
 body.kotbg #sea,body.kotbg #seaL,body.kotbg #sea2,body.kotbg #fishSea{display:none!important}
 body.kotbg .kstick{background:transparent!important;box-shadow:none!important}
 body.kotbg .tabs button:not(#t-more){background:rgba(255,255,255,.55)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
@@ -397,6 +401,14 @@ body.engbg #eq{background:rgba(255,255,255,.75)!important}
 <style>/* ver.2.46：夜（18:30〜6:00）は、月の出た夜桜ライトアップ */
 html:root body.kotbg.kotnight{background:radial-gradient(ellipse 90% 40% at 72% 108%,rgba(255,168,120,.30),rgba(255,168,120,0) 70%),radial-gradient(ellipse 70% 30% at 15% 106%,rgba(255,150,180,.20),rgba(255,150,180,0) 70%),linear-gradient(180deg,#070b1f 0%,#11153a 40%,#211a3c 75%,#33213c 100%)!important;background-attachment:fixed!important}
 html:root body.kotbg.kotnight #sakuraTree{background-image:url("sakura-tree-night.webp");filter:none}
+/* ver.4.6：季節の木 */
+body.kotbg.kt-natsu #sakuraTree{background-image:url("sakura-tree-natsu.webp")}
+body.kotbg.kt-aki #sakuraTree{background-image:url("sakura-tree-aki.webp")}
+body.kotbg.kt-fuyu #sakuraTree{background-image:url("sakura-tree-fuyu.webp")}
+html:root body.kotbg.kotnight.kt-natsu #sakuraTree{background-image:url("sakura-tree-natsu-night.webp")}
+html:root body.kotbg.kotnight.kt-aki #sakuraTree{background-image:url("sakura-tree-aki-night.webp")}
+html:root body.kotbg.kotnight.kt-fuyu #sakuraTree{background-image:url("sakura-tree-fuyu-night.webp")}
+
 html:root body.kotbg.kotnight #kq,html:root body.kotbg.kotnight .kitem{background:rgba(16,18,40,.78)!important}
 html:root body.kotbg.kotnight #p-kot,html:root body.kotbg.kotnight h1.logo .tag{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6)}
 html:root body.kotbg.kotnight .tabs button:not(#t-more),html:root body.kotbg.kotnight .helpbtn,html:root body.kotbg.kotnight .kmodes button[aria-pressed="false"],html:root body.kotbg.kotnight .krows button[aria-pressed="false"]{background:rgba(20,22,48,.55)!important}
@@ -727,7 +739,7 @@ html body.fishbg.fishnight .tabs #t-more{color:#e6f2f6!important;border-color:rg
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.5（2026-12-19）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.4.6（2026-12-19）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
 
 </div>
@@ -12083,16 +12095,27 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
   const cv=document.getElementById("sakura"); if(!cv) return;
   let cx=cv.getContext("2d"); let W=0,H=0,dpr=1,ps=[],lt=[],mi=[],st=[],raf=0,running=false,last=0,clk=0,chk=0,night=false,themed=false;
   const R=Math.random;
+  /* ver.4.6：季節で木と舞う物を替える（春＝桜 3/20〜4月、夏＝青葉 5〜9月、秋＝紅葉 10〜11月、冬＝雪の枝 12月〜3/19。見本用 #haru・#natsu・#aki・#fuyu） */
+  const KSEA=(()=>{ try{ const h=location.hash.slice(1); if(["haru","natsu","aki","fuyu"].includes(h)) return h; }catch(e){} const d=new Date(), m=d.getMonth()+1, dd=d.getDate();
+    if((m===3&&dd>=20)||m===4) return "haru"; if(m>=5&&m<=9) return "natsu"; if(m>=10&&m<=11) return "aki"; return "fuyu"; })();
+  document.body.classList.add("kt-"+KSEA); window.__kSea=KSEA;
+  const FF=(()=>{ if(location.hash==="#natsu") return true; const d=new Date(), md=(d.getMonth()+1)*100+d.getDate(); return md>=520&&md<=710; })();   /* ホタルは5月20日〜7月10日ごろだけ */
+  const AKI_C=["#d9452a","#e8622c","#f08a2e","#f3b23a","#c9362a","#e9c24a"], NATSU_C=["#7fb069","#94c27a","#6a9f5a"];
   /* ver.2.46：夕方18時30分〜朝6時は、月の出た夜桜ライトアップに切り替える */
   const nightNow=()=>{ const d=new Date(), m=d.getHours()*60+d.getMinutes(); return m>=18*60+30||m<6*60; };
   function applyNight(){ const on=document.body.classList.contains("kotbg")&&nightNow(); document.body.classList.toggle("kotnight",on); night=on; window.gbNightSync(); }   /* 夜は画面の字を夜用の明るい色に（魚偏の夜の海と共通） */
   function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); }
   function mkP(top){ const s=6+R()*6, z=-260+R()*1500, r=(700/(700+Math.max(-525,z)))/(700/880); return { z, x0:W/2+(R()-.5)*W*1.15/r, x:0, y:top?H/2-(H/2+20)/r-R()*H*.4/r:H/2+(R()-.5)*H/r, s, vy:8.5+R()*8.5+s*.5, sw:20+R()*30, sp:.25+R()*.4, ph:R()*6.28,
-    rot:R()*6.28, vr:(R()-.5)*.6, fl:R()*6.28, vf:.6+R()*1.1, c:["#f6c3d1","#f3b2c5","#f9d3dd"][R()*3|0], a:.5+R()*.3, g:0 }; }
+    rot:R()*6.28, vr:(R()-.5)*.6, fl:R()*6.28, vf:.6+R()*1.1, c:["#f6c3d1","#f3b2c5","#f9d3dd"][R()*3|0], a:.5+R()*.3, g:0, k:"p" }; }
+  function mkP2(top){ const p=mkP(top);   /* ver.4.6：季節の舞う物 */
+    if(KSEA==="aki"){ p.k="leaf"; p.s=7+R()*6; p.c=AKI_C[R()*AKI_C.length|0]; p.a=.6+R()*.3; p.vy*=.9; p.vr*=1.6; }
+    else if(KSEA==="natsu"){ p.k="leaf"; p.s=6+R()*5; p.c=NATSU_C[R()*3|0]; p.a=.45+R()*.25; }
+    else if(KSEA==="fuyu"){ p.k="snow"; p.s=1.4+R()*2.6; p.c="#ffffff"; p.a=.75+R()*.25; p.vy=5+R()*7+p.s*1.2; p.sw=12+R()*22; p.sp=.2+R()*.35; }
+    return p; }
   function mkL(any){ return { x:R()*W, y:any?R()*H:H+10, r:1.4+R()*1.8, vy:4+R()*7, vx:(R()-.5)*4, ph:R()*6.28, tw:.4+R()*.8, gold:R()<.55 }; }
   function mkM(i){ return { x:R()*W, y:H*(.15+i*.22+R()*.08), rx:W*(.55+R()*.4), ry:40+R()*50, vx:(4+R()*5)*(R()<.5?-1:1), a:.18+R()*.12 }; }
   function init(){ size(); ps=[]; lt=[]; mi=[];
-    const n=Math.round(Math.min(30,Math.max(16,W*H/12000)));   /* ver.2.45：花びらを少し増やす。ver.3.0：奥行きに散らすので、もう少し増やす */ for(let i=0;i<n;i++) ps.push(mkP(false));
+    const n=Math.round(Math.min(30,Math.max(16,W*H/12000)));   /* ver.2.45：花びらを少し増やす。ver.3.0：奥行きに散らすので、もう少し増やす */ for(let i=0;i<(KSEA==='natsu'?Math.max(4,n*.25|0):KSEA==='fuyu'?n*2:n);i++) ps.push(mkP2(false));
     for(let i=0;i<22;i++) lt.push(mkL(true)); for(let i=0;i<4;i++) mi.push(mkM(i));
     st=[]; for(let i=0;i<120;i++){ const big=R()<.12; st.push({ x:R()*W, y:Math.pow(R(),1.4)*H*.62, r:big?1+R()*.9:.3+R()*.7, ph:R()*6.28, tw:.5+R()*1.5 }); } }   /* ver.2.54：星を増やす（上ほど多い） */
   let mc=null,mr=0;
@@ -12160,9 +12183,12 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     if(!front){ /* 枝：木の方は太く、先へいくほど細い。木の側のはしは花の中へ消えていく（ぶつっと切れない） */
       g.lineCap="round"; const N=14; for(let k=0;k<N;k++){ const t0=k/N, t1=(k+1)/N, qx=t=>x0+(x1-x0)*t, qy=t=>y0+(y1-y0)*t+Math.sin(t*3.14)*2.2;
         g.globalAlpha=.7*Math.min(1,t0*3.5)*Math.min(1,(1-t0)*4+.2); g.strokeStyle="#b49ea3"; g.lineWidth=3.2-2.2*t0; g.beginPath(); g.moveTo(qx(t0),qy(t0)); g.lineTo(qx(t1),qy(t1)); g.stroke(); }
-      g.globalAlpha=.5; g.lineWidth=1.1; g.beginPath(); g.moveTo(ca*tw.L*.5,sa*tw.L*.5+1.8); g.quadraticCurveTo(ca*tw.L*.6,-3,ca*tw.L*.72,-10); g.stroke(); }   // 小枝
+      g.globalAlpha=.5; g.lineWidth=1.1; g.beginPath(); g.moveTo(ca*tw.L*.5,sa*tw.L*.5+1.8); g.quadraticCurveTo(ca*tw.L*.6,-3,ca*tw.L*.72,-10); g.stroke();   // 小枝
+      if(KSEA==="fuyu"){ g.globalAlpha=.95; g.strokeStyle="#ffffff"; for(let k=1;k<N-2;k++){ const t0=k/N, t1=(k+1)/N, qx=t=>x0+(x1-x0)*t, qy=t=>y0+(y1-y0)*t+Math.sin(t*3.14)*2.2; g.lineWidth=2.2-1.4*t0; g.beginPath(); g.moveTo(qx(t0),qy(t0)-1.6+.8*t0); g.lineTo(qx(t1),qy(t1)-1.6+.8*t1); g.stroke(); } } }   // ver.4.6：冬は枝の上に雪
     for(const q of tw.bl){ if(q.front!==front) continue; const t=q.u, bx=x1+(x0-x1)*t-sa*q.off, by=y1+(y0-y1)*t+q.dy+ca*q.off*.3;
-      if(q.bud){ g.globalAlpha=.8; g.fillStyle="#e58aa6"; g.beginPath(); g.ellipse(bx,by,q.rad*.32,q.rad*.42,.4,0,6.283); g.fill(); continue; }   // つぼみ
+      if(q.bud&&KSEA==="haru"){ g.globalAlpha=.8; g.fillStyle="#e58aa6"; g.beginPath(); g.ellipse(bx,by,q.rad*.32,q.rad*.42,.4,0,6.283); g.fill(); continue; }   // つぼみ
+      if(KSEA!=="haru"){ if(q.bud||KSEA==="fuyu") continue; g.globalAlpha=.9; g.fillStyle=KSEA==="aki"?AKI_C[(q.rad*7|0)%AKI_C.length]:NATSU_C[(q.rad*7|0)%3];   /* ver.4.6：夏は青葉、秋は紅葉、冬は花なし */
+        const an=(q.off*.3+q.dy*.2); g.save(); g.translate(bx,by); g.rotate(an); g.beginPath(); g.ellipse(0,0,q.rad*.45,q.rad*.95,0,0,6.283); g.fill(); g.restore(); continue; }
       g.globalAlpha=front?.88:.9; g.fillStyle=q.c; for(let k=0;k<5;k++){ const an=k*1.2566; g.beginPath(); g.ellipse(bx+Math.cos(an)*q.rad*.55,by+Math.sin(an)*q.rad*.55,q.rad*.5,q.rad*.38,an,0,6.283); g.fill(); }
       g.fillStyle="#e07a98"; g.beginPath(); g.arc(bx,by,q.rad*.16,0,6.283); g.fill(); }
     tw[key]={c,M}; return tw[key]; }
@@ -12257,7 +12283,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
       cx.moveTo(-u*.08,u*.96); cx.lineTo(u*.16,u*.96); cx.moveTo(u*.22,u*.96); cx.lineTo(u*.46,u*.96); cx.stroke(); cx.lineCap="butt"; }   /* 青灰色の足 */
     cx.restore(); }
   function stepBirds(dt){
-    if(!birds.length&&!night&&clk>nextBird){ startBirds(); }
+    if(!birds.length&&!night&&clk>nextBird&&KSEA!=="fuyu"){ startBirds(); }   /* ver.4.6：冬の裸の木にはメジロは来ない */
     birds=birds.filter(b=>{ b.t+=dt; if(b.t<0) return true; let x,y,fly=true,face=b.face,peck=0;
       if(b.g&&b.g.hop&&!b.hopped&&b.t>=b.tin+b.tstay){ if(!b.g.next) b.g.next=findPair()||"none"; if(b.g.next!=="none"){ const q=b.g.next[b.i]; hopTo(b,[q[0],q[1]-u0],4+R()*3+b.i*.5); } }   /* つがいで別の枝へ移る */
       if(b.t<b.tin){ const k=b.t/b.tin, e=1-Math.pow(1-k,3); [x,y]=bez(b.a,b.c,b.p,e); y+=Math.sin(b.t*9)*2.5*(1-k)*(1-k); }   /* ver.3.0：止まる時は、羽を広げたまま す〜っと速さを落として枝へ */
@@ -12333,15 +12359,19 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
       bird3(b,x,y,b.hopped&&b.t<b.tin?ZT:zz,face,fly,glide?.305:b.t*24,peck,tail,"tit",b.t<b.tin&&kin>.78); return true; }); }
   function stars(dt){ for(const t of st){ t.ph+=t.tw*dt; const a=.25+.6*Math.max(0,Math.sin(t.ph)); cx.fillStyle=`rgba(255,250,235,${a})`; cx.beginPath(); cx.arc(t.x,t.y,t.r,0,6.283); cx.fill(); } }
   function mist(m){ const g=cx.createRadialGradient(0,0,0,0,0,1); if(night){ g.addColorStop(0,`rgba(200,190,235,${m.a*.45})`); g.addColorStop(.5,`rgba(170,160,220,${m.a*.25})`); g.addColorStop(1,"rgba(170,160,220,0)"); }
-    else { g.addColorStop(0,`rgba(255,255,255,${m.a*1.6})`); g.addColorStop(.5,`rgba(236,218,236,${m.a*.9})`); g.addColorStop(1,"rgba(236,218,236,0)"); }
+    else { const mc=KSEA==="fuyu"?"226,234,246":KSEA==="natsu"?"226,238,222":KSEA==="aki"?"244,226,212":"236,218,236"; g.addColorStop(0,`rgba(255,255,255,${m.a*1.6})`); g.addColorStop(.5,`rgba(${mc},${m.a*.9})`); g.addColorStop(1,`rgba(${mc},0)`); }
     cx.save(); cx.translate(m.x,m.y); cx.scale(m.rx,m.ry); cx.fillStyle=g; cx.beginPath(); cx.arc(0,0,1,0,6.283); cx.fill(); cx.restore(); }
-  function light(l){ const a=.25+.75*Math.max(0,Math.sin(l.ph)); const r=l.r*6; const g=cx.createRadialGradient(l.x,l.y,0,l.x,l.y,r);
-    const c=l.gold?"214,170,80":"226,150,175"; g.addColorStop(0,`rgba(255,252,240,${.95*a})`); g.addColorStop(.18,`rgba(${c},${.75*a})`); g.addColorStop(.45,`rgba(${c},${.22*a})`); g.addColorStop(1,`rgba(${c},0)`);
+  function light(l){ const ff=FF&&night;   /* ver.4.6：夏の夜はホタル（ゆっくり明滅） */
+    const a=ff?Math.pow(Math.max(0,Math.sin(l.ph*.55)),3):.25+.75*Math.max(0,Math.sin(l.ph)); const r=l.r*(ff?5:6); const g=cx.createRadialGradient(l.x,l.y,0,l.x,l.y,r);
+    const c=ff?"170,235,80":KSEA==="fuyu"?(l.gold?"200,215,245":"225,232,250"):KSEA==="aki"?(l.gold?"230,160,70":"220,120,80"):KSEA==="natsu"?(l.gold?"200,220,120":"170,210,150"):l.gold?"214,170,80":"226,150,175"; g.addColorStop(0,`rgba(255,252,240,${.95*a})`); g.addColorStop(.18,`rgba(${c},${.75*a})`); g.addColorStop(.45,`rgba(${c},${.22*a})`); g.addColorStop(1,`rgba(${c},0)`);
     cx.fillStyle=g; cx.beginPath(); cx.arc(l.x,l.y,r,0,6.283); cx.fill(); }
   function petal(p){ const [X,Y,r]=KP(p.x,p.y,p.z); if(r>5) return; cx.save();
     cx.translate(X,Y); cx.scale(r,r); cx.rotate(p.rot); cx.scale(1,Math.max(.18,Math.abs(Math.cos(p.fl))));   /* ver.3.0：奥行き（近いほど大きくぼやけ、遠いほど小さくかすむ） */
     const s=p.s; if(p.g>0){ cx.shadowColor=`rgba(255,250,240,${p.g})`; cx.shadowBlur=14*p.g; } else if(night){ cx.shadowColor="rgba(255,175,205,.7)"; cx.shadowBlur=7; }
     cx.globalAlpha=Math.min(1,p.a+p.g*.35+(night?.15:0))*KFOG(p.z)*(p.z<-90?.55:1); cx.fillStyle=p.c; cx.beginPath();   /* ver.3.2：ぼかしの代わりに、近い花びらは薄く */
+    if(p.k==="snow"){ cx.shadowColor=night?"rgba(210,225,255,.9)":"rgba(150,170,205,.55)"; cx.shadowBlur=night?6:3; cx.arc(0,0,s,0,6.283); cx.fill(); cx.restore(); return; }   /* ver.4.6：雪 */
+    if(p.k==="leaf"){ if(night) cx.shadowBlur=0; cx.moveTo(0,-s*1.25); cx.bezierCurveTo(s*.62,-s*.7,s*.6,s*.55,0,s); cx.bezierCurveTo(-s*.6,s*.55,-s*.62,-s*.7,0,-s*1.25); cx.fill();   /* ver.4.6：桜の葉（青葉・紅葉） */
+      cx.globalAlpha*=.55; cx.strokeStyle="rgba(90,40,20,.6)"; cx.lineWidth=.7; cx.beginPath(); cx.moveTo(0,-s*1.1); cx.lineTo(0,s*1.35); cx.stroke(); cx.restore(); return; }
     cx.moveTo(0,s); cx.bezierCurveTo(-s*.95,s*.35,-s*.75,-s*.85,-s*.18,-s); cx.lineTo(0,-s*.72); cx.lineTo(s*.18,-s); cx.bezierCurveTo(s*.75,-s*.85,s*.95,s*.35,0,s); cx.fill();
     if(p.g>0){ cx.shadowBlur=0; cx.globalAlpha=p.g*.6; cx.fillStyle="#fff"; cx.beginPath(); cx.ellipse(-s*.15,-s*.1,s*.25,s*.5,0,0,6.283); cx.fill(); }
     cx.restore(); }
@@ -12741,7 +12771,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     if(perch||R()<.6){ const b=bats[0]; const p=owlSpot(); if(p){ b.perch=p; b.pt=4+R()*5; } }
     batEnd=clk+30+R()*10; }
   function stepBats(dt){
-    if(!bats.length){ if(night&&clk>nextBat&&!window.__deerOn&&!window.__owlOn) startBats(); return; }
+    if(!bats.length){ if(night&&clk>nextBat&&!window.__deerOn&&!window.__owlOn&&KSEA!=="fuyu") startBats();   /* ver.4.6：冬は冬眠 */ return; }
     const leaving=clk>batEnd||!night||window.__deerOn||window.__owlOn;
     for(const b of bats){ b.t+=dt; b.life=(b.life||0)+dt; b.ph+=dt*2*Math.PI*(b.st==="fly"?9.5:12);
       if(b.st==="hang"){ b.ht+=dt; const sw=Math.sin(b.ht*1.3)*.08+Math.sin(b.ht*3.1)*.02;
@@ -12772,13 +12802,13 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     if(night){ stars(dt); meteor(dt); moon(); }
     for(const m of mi){ m.x+=m.vx*dt; if(m.x-m.rx>W) m.x=-m.rx; if(m.x+m.rx<0) m.x=W+m.rx; mist(m); }
     if(night) cx.globalCompositeOperation="lighter";
-    for(const l of lt){ l.y-=l.vy*dt; l.x+=l.vx*dt+Math.sin(l.ph*.5)*.15; l.ph+=l.tw*dt; if(l.y<-10) Object.assign(l,mkL(false)); light(l); }
+    for(const l of lt){ const ff=FF&&night; l.y-=l.vy*dt*(ff?.25:1); l.x+=l.vx*dt*(ff?.6:1)+Math.sin(l.ph*.5)*(ff?.5:.15); l.ph+=l.tw*dt; if(l.y<-10) Object.assign(l,mkL(false)); light(l); }
     cx.globalCompositeOperation="source-over";
     stepBirds(dt); stepTits(dt); if(night||owl){ cx.save(); cx.translate(-kcam*KS(ZT),-kcamY*KS(ZT)); stepOwl(dt); cx.restore(); }   /* フクロウは木と一緒にずれる */
     if(night||bats.length){ cx.save(); cx.translate(-kcam*KS(ZT),-kcamY*KS(ZT)); stepBats(dt); cx.restore(); }   /* ver.3.38：コウモリ */
     for(const p of ps){ p.ph+=p.sp*dt; p.y+=p.vy*dt; p.x=p.x0+Math.sin(p.ph)*p.sw; p.rot+=p.vr*dt; p.fl+=p.vf*dt;
       if(p.g>0) p.g=Math.max(0,p.g-dt*.8); else if(R()<dt*.06) p.g=1;
-      if(p.y>H/2+(H/2+20)/(KS(p.z)/KS(ZT))) Object.assign(p,mkP(true)); }
+      if(p.y>H/2+(H/2+20)/(KS(p.z)/KS(ZT))) Object.assign(p,mkP2(true)); }
     if(window.__deerDraw) window.__deerDraw(cx,{W,H,dt,clk,kcam,kcamY,night,dpr});   /* ver.3.31：鹿と地面（字が消えた時だけ） */
     for(const p of ps.slice().sort((a,b)=>b.z-a.z)) petal(p);   /* ver.3.0：奥の花びらから順に */
     raf=requestAnimationFrame(step); }
@@ -12821,8 +12851,9 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     for(let i=0;i<n;i++){ const row=i%3, x=-.52+R()*1.0; let ph;
       if(row===0) ph=.42+R()*.08; else if(row===1) ph=.78+R()*.1; else ph=.9+R()*.55;
       spots.push({x:x+(row<2?0:0), ph, sd:i%2?1:-1, r:(fawn?.026:.022)*(.75+R()*.5)}); }
-    return { kind, fawn, stag, k, kl, spots, d:0, v:0, ph:R(), look:0, lookT:0, ear:0, blink:-1, nod:0, sniff:0,
-      base: fawn?[203,128,68]:stag?[160,98,54]:[176,110,60] };
+    const sea=window.__kSea||"natsu", summer=sea==="natsu";   /* ver.4.6：夏毛（赤茶に白い斑点）は夏だけ。ほかは灰色がかった茶色の冬毛で斑点なし。角は春に落ち、夏は袋角、秋冬は固い角 */
+    return { kind, fawn, stag, k, kl, spots:summer?spots:[], d:0, v:0, ph:R(), look:0, lookT:0, ear:0, blink:-1, nod:0, sniff:0, ant:stag&&sea!=="haru", velvet:sea==="natsu",
+      base: summer?(fawn?[203,128,68]:stag?[160,98,54]:[176,110,60]):(fawn?[134,108,86]:stag?[106,86,70]:[120,98,80]) };
   }
 
   /* 胴の だ円体（局所） */
@@ -12959,7 +12990,7 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
       const fc=dot(e.face,toCam(e.base)); if(fc>0&&day){ g.fillStyle=`rgba(232,214,200,${Math.min(.9,fc*1.4)})`; g.beginPath(); pp.forEach((p,i)=>{ const c=P(add(mul(add(e.base,mul(sub(e.tip,e.base),.45)),.35),mul(pts[i],.65))); i?g.lineTo(c[0],c[1]):g.moveTo(c[0],c[1]); }); g.closePath(); g.fill(); }
       if(day){ g.strokeStyle="rgba(40,28,22,.55)"; g.lineWidth=Math.max(.6,.008*k*pp[0][2]); g.beginPath(); pp.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); g.stroke(); } };
     const behind=ears.filter(e=>e.depth<0), front=ears.filter(e=>e.depth>=0);
-    const ANT=D.stag?[1,-1].map(sd=>antler(D,H,HP,sd)).sort((a,b)=>a.depth-b.depth):[];
+    const ANT=D.ant?[1,-1].map(sd=>antler(D,H,HP,sd)).sort((a,b)=>a.depth-b.depth):[];
     ANT.filter(a=>a.depth<0).forEach(a=>drawAntler(g,a,day));
     behind.forEach(drawEar);
     // 頭
@@ -12976,14 +13007,14 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
     front.forEach(drawEar); ANT.filter(a=>a.depth>=0).forEach(a=>drawAntler(g,a,day)); }
 
   /* オスの角：根元から上・後ろ・外へ伸びる太い幹が先で前へ曲がり、前に出る枝（額の上）、まん中の枝、先は二つに分かれる（片方4本の先） */
-  function antler(D,H,HP,sd){ const k=D.k, A=(f,u,l)=>add(HP.hc,add(add(mul(H.dir,f*k),mul(H.upv,u*k)),mul(H.lft,sd*l*k)));
+  function antler(D,H,HP,sd){ const k=D.k*(D.velvet?.62:1), A=(f,u,l)=>add(HP.hc,add(add(mul(H.dir,f*k),mul(H.upv,u*k)),mul(H.lft,sd*l*k)));
     // 化け物級（角の高さ1m以上）：幹は外へ大きく開いて後ろへ反り、先で前へ曲がる
     const beam=[A(-.05,.07,.04),A(-.1,.22,.12),A(-.18,.42,.24),A(-.22,.64,.33),A(-.19,.86,.38),A(-.12,1.02,.38),A(-.04,1.12,.35)];
     const tines=[ [A(-.08,.15,.08),A(.03,.27,.07),A(.11,.4,.04),A(.15,.5,.02)],   // 額の上へ前に出る枝
                   [A(-.2,.55,.29),A(-.12,.66,.25),A(-.05,.8,.21)],                 // まん中の枝
                   [A(-.16,.92,.38),A(-.24,1.04,.44),A(-.27,1.16,.47)] ];          // 先の分かれ
-    return { beam, tines, k, depth:dot(sub(beam[0],HP.hc),toCam(HP.hc)) }; }
-  function drawAntler(g,a,day){ const col=day?"#6a5644":"#000", tip=day?"#e4d8c4":"#000";
+    return { beam, tines, k:D.velvet?D.k*.95:k, velvet:D.velvet, depth:dot(sub(beam[0],HP.hc),toCam(HP.hc)) }; }
+  function drawAntler(g,a,day){ const col=day?(a.velvet?"#7a5a44":"#6a5644"):"#000", tip=day?(a.velvet?"#8e6c52":"#e4d8c4"):"#000";   /* ver.4.6：袋角は先まで毛におおわれて丸い */
     const stroke=(pts,w0,w1)=>{ const pp=pts.map(P); for(let i=0;i<pp.length-1;i++){ const t=i/(pp.length-1), t1=(i+1)/(pp.length-1), wa=lerp(w0,w1,t)*a.k*pp[i][2], wb=lerp(w0,w1,t1)*a.k*pp[i+1][2];
         const A=pp[i], B=pp[i+1], dx=B[0]-A[0], dy=B[1]-A[1], l=Math.hypot(dx,dy)||1, nx=-dy/l, ny=dx/l;
         const gr=g.createLinearGradient(pp[0][0],pp[0][1],pp[pp.length-1][0],pp[pp.length-1][1]); gr.addColorStop(0,col); gr.addColorStop(.75,col); gr.addColorStop(1,tip); g.fillStyle=gr;
@@ -13029,22 +13060,28 @@ window.gbNightSync=window.gbNightSync||function(){ const b=document.body.classLi
 
   /* 地面：字が消えている間（鹿が出る時）だけ、霞の中からうっすら現れる。春の草地に散った花びら */
   let GS=null, GK="", gA=0;
-  function groundSprite(W,H,dpr,night,hz){ const key=W+"x"+H+(night?"n":"d"); if(GS&&GK===key) return GS; GK=key;
+  function groundSprite(W,H,dpr,night,hz){ const sea=window.__kSea||"haru", key=W+"x"+H+(night?"n":"d")+sea;   /* ver.4.6：季節の地面（春＝花びら、夏＝青草、秋＝枯れ草と落ち葉、冬＝雪） */ if(GS&&GK===key) return GS; GK=key;
     const top=hz-H*.06, h=H-top, c=document.createElement("canvas"); c.width=Math.ceil((W+80)*dpr); c.height=Math.ceil(h*dpr); const g=c.getContext("2d"); g.scale(dpr,dpr);
     const W2=W+80, gr=g.createLinearGradient(0,0,0,h);
-    if(night){ gr.addColorStop(0,"rgba(70,56,92,0)"); gr.addColorStop(.25,"rgba(70,56,92,.7)"); gr.addColorStop(1,"rgba(60,48,78,.95)"); }
+    if(sea==="fuyu"){ if(night){ gr.addColorStop(0,"rgba(120,128,170,0)"); gr.addColorStop(.25,"rgba(120,128,170,.75)"); gr.addColorStop(1,"rgba(98,104,148,.97)"); }
+      else { gr.addColorStop(0,"rgba(236,240,246,0)"); gr.addColorStop(.22,"rgba(234,238,245,.8)"); gr.addColorStop(.6,"rgba(240,243,248,.97)"); gr.addColorStop(1,"rgba(246,248,252,1)"); } }
+    else if(night){ gr.addColorStop(0,"rgba(70,56,92,0)"); gr.addColorStop(.25,"rgba(70,56,92,.7)"); gr.addColorStop(1,"rgba(60,48,78,.95)"); }
+    else if(sea==="aki"){ gr.addColorStop(0,"rgba(226,214,190,0)"); gr.addColorStop(.22,"rgba(220,204,168,.7)"); gr.addColorStop(.6,"rgba(206,184,140,.95)"); gr.addColorStop(1,"rgba(192,168,124,1)"); }
+    else if(sea==="natsu"){ gr.addColorStop(0,"rgba(214,224,196,0)"); gr.addColorStop(.22,"rgba(196,214,170,.7)"); gr.addColorStop(.6,"rgba(170,196,140,.95)"); gr.addColorStop(1,"rgba(150,182,120,1)"); }
     else { gr.addColorStop(0,"rgba(222,222,200,0)"); gr.addColorStop(.22,"rgba(214,216,188,.7)"); gr.addColorStop(.6,"rgba(198,204,168,.95)"); gr.addColorStop(1,"rgba(184,192,152,1)"); }
     g.fillStyle=gr; g.fillRect(0,0,W2,h);
     const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(12345);
     // 土のむら（遠いほど細かく薄い）
     for(let i=0;i<260;i++){ const u=Math.pow(rnd(),1.6), y=h*.12+u*(h*.88), sc=.2+u*1.1, x=rnd()*W2;
-      g.fillStyle=night?`rgba(10,8,16,${.12*sc})`:`rgba(150,140,104,${.1*sc})`; g.beginPath(); g.ellipse(x,y,22*sc*(1+rnd()),3.5*sc,0,0,6.283); g.fill(); }
+      g.fillStyle=sea==="fuyu"?(night?`rgba(60,64,110,${.14*sc})`:`rgba(170,182,206,${.16*sc})`):night?`rgba(10,8,16,${.12*sc})`:`rgba(150,140,104,${.1*sc})`; g.beginPath(); g.ellipse(x,y,22*sc*(1+rnd()),3.5*sc,0,0,6.283); g.fill(); }
     // 草（手前ほど大きく）
-    for(let i=0;i<1400;i++){ const u=Math.pow(rnd(),1.4), y=h*.14+u*(h*.86), sc=.15+u*1.0, x=rnd()*W2, n=2+(rnd()*3|0);
-      for(let j=0;j<n;j++){ const L=(4+rnd()*7)*sc, an=-1.57+(rnd()-.5)*.9; g.strokeStyle=night?`rgba(14,12,22,${.5*Math.min(1,sc+.3)})`:`rgba(${96+rnd()*40|0},${122+rnd()*34|0},${70+rnd()*30|0},${.45*Math.min(1,sc+.25)})`;
+    for(let i=0;i<(sea==="fuyu"?160:1400);i++){ const u=Math.pow(rnd(),1.4), y=h*.14+u*(h*.86), sc=.15+u*1.0, x=rnd()*W2, n=sea==="fuyu"?1+(rnd()*2|0):2+(rnd()*3|0);
+      for(let j=0;j<n;j++){ const L=(4+rnd()*7)*sc, an=-1.57+(rnd()-.5)*.9; g.strokeStyle=night?`rgba(14,12,22,${.5*Math.min(1,sc+.3)})`:sea==="aki"?`rgba(${150+rnd()*40|0},${120+rnd()*30|0},${70+rnd()*20|0},${.5*Math.min(1,sc+.25)})`:sea==="fuyu"?`rgba(${130+rnd()*30|0},${125+rnd()*20|0},${100+rnd()*20|0},${.4*Math.min(1,sc+.25)})`:sea==="natsu"?`rgba(${70+rnd()*40|0},${120+rnd()*40|0},${50+rnd()*30|0},${.5*Math.min(1,sc+.25)})`:`rgba(${96+rnd()*40|0},${122+rnd()*34|0},${70+rnd()*30|0},${.45*Math.min(1,sc+.25)})`;
         g.lineWidth=Math.max(.4,.9*sc); g.beginPath(); g.moveTo(x+j*1.2*sc,y); g.quadraticCurveTo(x+j*1.2*sc+Math.cos(an)*L*.4,y+Math.sin(an)*L*.6,x+j*1.2*sc+Math.cos(an)*L,y+Math.sin(an)*L); g.stroke(); } }
     // 散った花びら
-    for(let i=0;i<420;i++){ const u=Math.pow(rnd(),1.3), y=h*.12+u*(h*.88), sc=.25+u*1.0, x=rnd()*W2;
+    for(let i=0;i<(sea==="natsu"?0:420);i++){ const u=Math.pow(rnd(),1.3), y=h*.12+u*(h*.88), sc=.25+u*1.0, x=rnd()*W2;
+      if(sea==="aki"){ const cs=["217,69,42","232,98,44","240,138,46","243,178,58","180,120,60"]; g.fillStyle=`rgba(${cs[rnd()*5|0]},${(night?.35:.7)*Math.min(1,sc)})`; g.beginPath(); g.ellipse(x,y,3.6*sc,1.8*sc*(.5+rnd()*.5),rnd()*3,0,6.283); g.fill(); continue; }   /* 落ち葉 */
+      if(sea==="fuyu"){ g.fillStyle=night?`rgba(210,220,255,${.35*sc})`:`rgba(255,255,255,${.8*Math.min(1,sc)})`; g.beginPath(); g.ellipse(x,y,5*sc,1.6*sc,0,0,6.283); g.fill(); continue; }   /* 雪のふくらみ */
       g.fillStyle=night?`rgba(230,150,190,${.28*sc})`:`rgba(${240+rnd()*12|0},${170+rnd()*30|0},${190+rnd()*20|0},${.55*Math.min(1,sc)})`; g.beginPath(); g.ellipse(x,y,2.6*sc,1.4*sc*(.5+rnd()*.5),rnd()*3,0,6.283); g.fill(); }
     GS={c,top,W2,h}; return GS; }
   function drawGround(cx,W,H,dpr,night,kcam,dt){ const zen=document.body.classList.contains("zen"); gA+=((zen||S?1:0)-gA)*Math.min(1,dt/1.2); if(gA<.01) return;

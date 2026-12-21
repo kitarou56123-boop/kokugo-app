@@ -746,7 +746,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.5.7（2026-12-21）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.5.8（2026-12-21）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）</p></details>
 
 </div>
@@ -1759,7 +1759,7 @@ function loadPlaces(){
 let CHIMEI=null, CHIREV=null, CHLOC=null, chimeiP=null;
 function loadChimei(){
   if(!chimeiP) chimeiP=(async()=>{
-    const b=await getData("chimei-1.bin");
+    const b=await getData("chimei-2.bin");
     const t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     const nl=t.indexOf("\n"); CHLOC=t.slice(1,nl).split("|");
     const m=new Map(), rv=new Map();
@@ -3760,8 +3760,10 @@ async function ltPlace(out){
       const w=seg.map(t=>t.surface_form).join(""), n=[...w].length; if(n<2||n>10) continue;
       const es=CHIMEI.get(w); if(!es) continue;
       let known=false; try{ known=!!dictReading(w); }catch(e){} if(!known){ try{ known=!!(YOMI&&YOMI.get(w)); }catch(e){} }
-      if(known) continue;
-      if(L===1&&seg[0].word_type!=="UNKNOWN") continue;   // 読みがなの辞書が1つの言葉として知っている時はそのまま
+      const ptag=/^(p|s|pn|sn)$/.test(YOMITAG.get(w)||"");   // ver.5.8：読みがなの辞書にも地名としてだけ入っている字（冬窓床＝ぶゆま）は、地名・駅名の辞書の読み（教わった読みが先＝ぶいま）にする
+      if(known&&!ptag) continue;
+      if(ptag&&seg.map(t=>toHira(t.reading||"")).join("")===es[0].r) continue;
+      if(L===1&&seg[0].word_type!=="UNKNOWN"&&!ptag) continue;   // 読みがなの辞書が1つの言葉として知っている時はそのまま
       if(L>1&&!seg.some(t=>([...t.surface_form].length===1&&!/^[都道府県市区町村郡駅線字]$/.test(t.surface_form))||t.word_type==="UNKNOWN")) continue;   // 福岡市＋博多＋区 のような、言葉＋市区町村はつながない
       out.splice(i,L,ltTok(w,es[0].r)); break; }
   }
@@ -4531,7 +4533,7 @@ async function prefetchAll(){
   if(!navigator.onLine) return;
   const grab=async u=>{ const r=await fetch(u); if(!r.ok && r.type!=="opaque") throw new Error(u); await r.arrayBuffer(); };
   const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
-    "chimei-1.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
+    "chimei-2.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
   try{
     for(const b of bins) await grab(b);
     try{ await loadHandModel(); }catch(e){}            // 手書き認識エンジン（とエンジンを動かす部品）

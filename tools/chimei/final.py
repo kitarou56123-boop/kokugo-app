@@ -26,11 +26,11 @@ for f,closedset in [('src/out_main_station.csv',False),('src/out_extra_station.c
     seen.add(key)
     closed = r['closed']=='1'
     e=W[K][R]; e[0]+= 4 if closed else 20; e[1].add('x' if closed else 's'); e[2].add(loc(order[int(r['prefecture'])-1],r['address']))
-for l in open('extra.txt'):
+for ln,l in enumerate(open('extra.txt')):
   p=l.rstrip('\n').split('\t')
   if len(p)<4: continue
   K,R,w,k=p
-  e=W[K][R]; e[0]+=30; e[1].update(k); 
+  e=W[K][R]; e[0]+=30+ln*.001; e[1].update(k); 
   if w: e[2].add(w)
 LOC=sorted({x for K in W for R in W[K] for x in W[K][R][2]})
 li={x:i for i,x in enumerate(LOC)}
@@ -44,5 +44,5 @@ for K in sorted(W):
 txt='#'+'|'.join(LOC)+'\n'+'\n'.join(lines)+'\n'
 open('chimei.txt','w').write(txt)
 gz=gzip.compress(txt.encode(),9,mtime=0)
-open('/home/claude/kokugo-app/chimei-1.bin','wb').write(gz)
+open('/home/claude/kokugo-app/chimei-2.bin','wb').write(gz)
 print(len(lines),len(LOC),len(txt)//1024,'KB',len(gz)//1024,'KB gz', len({l.split('\t')[0] for l in lines}),'words')

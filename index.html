@@ -746,7 +746,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.5.6（2026-12-21）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.5.7（2026-12-21）</p>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）</p></details>
 
 </div>
@@ -9687,11 +9687,14 @@ function sprite2(k,wag,S){
         k.x=dir>0?XL(k.z,k.L)-back:XR(k.z,k.L)+back;
         k.y=mode==="up"? H*(-.1+.85*Math.random())-vy/Math.abs(vx)*(k.x-W/2) : H*(.04+.62*Math.pow(Math.random(),1.15)); }   // 底（砂・サンゴ）の所には来ない
       list.push(k); }
-    HS={mode,dir,vx,vy,vz,list,t:0,k:0};
+    if(mode==="up") HS={mode,dir,vx,vy:vy*.25,vz,list,t:0,k:0}; else HS={mode,dir,vx,vy,vz,list,t:0,k:0};   // ver.5.5：見上げる群れも下へ降りてこない（海底を通らない）
+    for(const k of list){ if(mode==="up") k.y=Math.min(k.y,H*.5); schoolFloor(k); }
   }
+  /* ver.5.5（作り手：海底をシュモクザメの群れが通ったのは良くない）：群れは中層を泳ぐ。画面の上で、サメの体の下のはしが海底（砂・サンゴ）より上に来るように止める */
+  function schoolFloor(k){ const s3=S3(k.z), lim=(SB?SB.top-SB.hb*.35:H*.72)-k.L*s3*.45; if(PY(k.y,k.z)>lim) k.y=H/2+camY+(lim-H/2)/s3; }
   function stepSchool(dt){ const S=HS; S.t+=dt; let alive=0;
     for(const k of S.list){ if(k.gone) continue; const v=k.v*dt;
-      k.x+=S.vx*v; k.y+=S.vy*v+Math.sin(S.t*.012+k.wob)*.12*dt; k.z+=S.vz*v; k.ph+=.07*dt;
+      k.x+=S.vx*v; k.y+=S.vy*v+Math.sin(S.t*.012+k.wob)*.12*dt; k.z+=S.vz*v; k.ph+=.07*dt; schoolFloor(k);
       const s3=S3(k.z), X=PX(k.x,k.z), Y=PY(k.y,k.z), m=k.L*s3, on=X>-m&&X<W+m&&Y>-m&&Y<H+m;
       if(on) k.in=1; if(k.z<-330||(k.in&&!on)) k.gone=1; else if(on||S.t<3000) alive++; }
     // 海の色：横切る群れは変えない。見上げる群れは底の方を暗く。手前へ来る群れは近づくほど少しずつ濃く、抜けると戻る
@@ -11172,12 +11175,49 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
     // 谷にも少し
     for(let i=0;i<4;i++){ const x=W*(.1+i*.27+R()*.08); kinds[(i+2)%kinds.length](x,sandY(x)+hb*.08); }
     // ヒトデと貝
-    const star=(x,y,r,col)=>{ g.fillStyle=col; g.beginPath(); for(let k=0;k<10;k++){ const a=-1.57+k*Math.PI/5, rr=k%2?r*.42:r; g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } g.closePath(); g.fill(); g.fillStyle="rgba(255,255,255,.45)"; for(let k=0;k<5;k++){ const a=-1.57+k*1.2566; g.beginPath(); g.arc(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5,1.2,0,6.28); g.fill(); } };
-    star(W*.38,sandY(W*.38)+hb*.32,10,"#f2774f"); star(W*.83,sandY(W*.83)+hb*.42,8,"#e7558a");
+    /* ver.5.5：ヒトデ（作り手：海底にウニとヒトデが足りない）。長崎の磯にいる イトマキヒトデ（腕が短く幅広で五角形に近い。青緑に赤だいだいのまだら、細かい粒）と
+       マヒトデ（腕が長めで先が細い。黄土色〜だいだいに紫の差し、腕の背に白い小さなトゲの列）。少し上から見るので縦につぶし、腕は1本ずつ少し曲がる。下に影 */
+    const starfish=(x,y,RS,kind,rot)=>{
+      const S=Math.ceil(RS*2.6), cv=document.createElement("canvas"); cv.width=cv.height=S*2*dpr; const q=cv.getContext("2d"); q.setTransform(dpr,0,0,dpr,S*dpr,S*dpr);
+      const itomaki=kind==="itomaki", core=itomaki?.62:.30, tipW=itomaki?.16:.07, bend=[];
+      for(let a=0;a<5;a++) bend.push((R()-.5)*.35);
+      const outline=()=>{ q.beginPath();
+        for(let a=0;a<5;a++){ const an=rot+a*1.2566, b=bend[a], l=RS*(itomaki?1:1)*(.92+((a*37)%7)/40);
+          const tx=Math.cos(an+b)*l, ty=Math.sin(an+b)*l, nx=Math.cos(an-.6283), ny=Math.sin(an-.6283), px=Math.cos(an+.6283), py=Math.sin(an+.6283);
+          if(a===0) q.moveTo(nx*RS*core,ny*RS*core);
+          const sx=-Math.sin(an+b), sy=Math.cos(an+b), w=RS*tipW;
+          q.quadraticCurveTo(Math.cos(an-.22)*RS*(itomaki?.78:.55), Math.sin(an-.22)*RS*(itomaki?.78:.55), tx-sx*w, ty-sy*w);
+          q.quadraticCurveTo(tx+Math.cos(an+b)*w*1.4, ty+Math.sin(an+b)*w*1.4, tx+sx*w, ty+sy*w);
+          q.quadraticCurveTo(Math.cos(an+.22)*RS*(itomaki?.78:.55), Math.sin(an+.22)*RS*(itomaki?.78:.55), px*RS*core, py*RS*core); }
+        q.closePath(); };
+      // 下地の色（ふちは暗く、腕の背は明るい＝ふくらみ）
+      outline(); const base=q.createRadialGradient(-RS*.15,-RS*.2,RS*.05,0,0,RS*1.05);
+      if(itomaki){ base.addColorStop(0,"#5f97a8"); base.addColorStop(.6,"#3f7488"); base.addColorStop(1,"#244b5c"); } else { base.addColorStop(0,"#e0a24c"); base.addColorStop(.55,"#c47632"); base.addColorStop(1,"#7e3f22"); }
+      q.fillStyle=base; q.fill();
+      q.save(); outline(); q.clip();
+      if(itomaki){ for(let k=0;k<26;k++){ const a=R()*6.283, d=R()*RS*.85, r=RS*(.08+R()*.2); q.fillStyle=`rgba(${215+R()*30|0},${80+R()*50|0},${40+R()*30|0},${.55+R()*.35})`;   // 赤だいだいのまだら
+          q.beginPath(); for(let m=0;m<7;m++){ const aa=m/7*6.283, rr=r*(.6+R()*.6); q.lineTo(Math.cos(a)*d+Math.cos(aa)*rr,Math.sin(a)*d+Math.sin(aa)*rr); } q.closePath(); q.fill(); }
+        for(let k=0;k<520;k++){ const a=R()*6.283, d=Math.sqrt(R())*RS; q.fillStyle=R()<.5?"rgba(255,240,220,.28)":"rgba(20,40,50,.30)"; q.beginPath(); q.arc(Math.cos(a)*d,Math.sin(a)*d,.45+R()*.6,0,6.283); q.fill(); } }   // 細かい粒
+      else { q.fillStyle="rgba(120,60,140,.35)"; q.beginPath(); q.arc(0,0,RS*.32,0,6.283); q.fill();   // 真ん中の紫
+        for(let a=0;a<5;a++){ const an=rot+a*1.2566+bend[a]*.5; for(let m=2;m<16;m++){ const d=RS*m/16;   // 腕の背の白いトゲの列（3列）
+            for(const o of [-1,0,1]){ const w=RS*(.13-.09*m/16)*o*.8, xx=Math.cos(an)*d-Math.sin(an)*w, yy=Math.sin(an)*d+Math.cos(an)*w;
+              if(o&&m%2) continue; q.fillStyle="rgba(70,30,20,.3)"; q.beginPath(); q.arc(xx+.3,yy+.5,.8,0,6.283); q.fill(); q.fillStyle="rgba(255,236,200,.75)"; q.beginPath(); q.arc(xx,yy,o?0.55:.75,0,6.283); q.fill(); } } }
+        for(let k=0;k<260;k++){ const a=R()*6.283, d=Math.sqrt(R())*RS; q.fillStyle="rgba(90,45,20,.25)"; q.beginPath(); q.arc(Math.cos(a)*d,Math.sin(a)*d,.5,0,6.283); q.fill(); } }
+      // 腕の背すじの光とふちの陰
+      for(let a=0;a<5;a++){ const an=rot+a*1.2566+bend[a]*.5; q.strokeStyle="rgba(255,255,255,.16)"; q.lineWidth=RS*(itomaki?.22:.1); q.lineCap="round"; q.beginPath(); q.moveTo(0,0); q.lineTo(Math.cos(an)*RS*.8,Math.sin(an)*RS*.8); q.stroke(); }
+      q.restore(); outline(); q.strokeStyle=itomaki?"rgba(15,35,45,.55)":"rgba(90,45,15,.55)"; q.lineWidth=1; q.stroke();
+      // 砂の上に置く（少し上から見るので縦0.48）。影を先に
+      g.save(); g.fillStyle="rgba(120,85,40,.16)"; g.beginPath(); g.ellipse(x+2,y+2,RS*.85,RS*.32,0,0,6.283); g.fill(); g.restore();
+      g.drawImage(cv,x-S,y-S*.48,S*2,S*2*.48);
+    };
+    starfish(W*.37,sandY(W*.37)+hb*.36,Math.min(26,W*.068),"itomaki",-.3);
+    starfish(W*.80,sandY(W*.80)+hb*.27,Math.min(30,W*.078),"ma",.5);
     const shell=(x,y,r)=>{ g.fillStyle="#fff0dc"; g.beginPath(); g.arc(x,y,r,Math.PI,0); g.closePath(); g.fill(); g.strokeStyle="rgba(210,150,110,.75)"; g.lineWidth=.9; for(let k=1;k<5;k++){ g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(Math.PI+k*Math.PI/5)*r,y+Math.sin(Math.PI+k*Math.PI/5)*r); g.stroke(); } };
     shell(W*.14,sandY(W*.14)+hb*.4,7); shell(W*.64,sandY(W*.64)+hb*.46,6); shell(W*.92,sandY(W*.92)+hb*.3,5);
     const weeds=[]; for(let i=0;i<6;i++){ const x=W*(.06+i*.17+R()*.05); weeds.push({x,y:sandY(x)+5,h:hb*(.45+R()*.35),ph:R()*6,col:R()<.5?"rgba(60,170,120,.85)":"rgba(110,190,80,.85)"}); }
-    SB={c,hb,top,sandY,weeds,W,H,dpr,y0:H-hb*1.7};
+    /* ver.5.5：ウニ（ムラサキウニ）。とげは毎回描いてゆっくり動かす（drawUrchins）。置く所だけここで決める */
+    const urch=[{x:W*.57,r:Math.min(15,W*.04)},{x:W*.63,r:Math.min(10,W*.027)},{x:W*.13,r:Math.min(13,W*.034)}].map(u=>({x:u.x,y:sandY(u.x)+hb*.28,r:u.r,ph:R()*6.28,sp:Array.from({length:84},(_,k)=>{ const yy=1-(k+.5)/84*1.15, rr=Math.sqrt(Math.max(0,1-yy*yy)), a=k*2.39996; return {x:Math.cos(a)*rr,y:Math.max(-.15,yy),z:Math.sin(a)*rr,l:1.5+R()*1.1,ph:R()*6.28}; })}));
+    SB={c,hb,top,sandY,weeds,W,H,dpr,y0:H-hb*1.7,urch};
   }
   function drawSea(){
     if(!SB||SB.W!==W||SB.H!==H||SB.dpr!==dpr) seabedMake();
@@ -11194,10 +11234,29 @@ function mantaTopMake(SP,dpr){   // 後ろの上から見たマンタ（遠ざ�
         for(let j=1;j<=8;j++){ const u=j/8; ctx.lineTo(w.x+ox+Math.sin(t*1.6+w.ph+u*2.5+k)*u*u*w.h*.25, w.y-u*w.h*(1-.08*k)); } ctx.stroke(); }
     }
     if(nb) ctx.filter="none";
+    drawUrchins();
     if(AN) drawAna();
     for(const c of CR) (c.kind==="kani"?drawCrab:drawEbi)(c);
     if(MR) drawRockMr(); if(TK) drawTakoMr(); if(MR) drawMoray();   // ver.3.29：ウツボの岩とウツボ
   }
+  /* ver.5.5：ムラサキウニ。黒紫の丸い殻（少しつぶれた半球）から、長いとがったとげが四方に出る。とげは1本ずつゆっくり向きを変える（本物も波で揺れ、とげを動かす）。
+     少し上から見る：奥のとげ → 殻 → 手前のとげ の順に描く。とげは根元が太く先が細い。先は少し明るい紫 */
+  function drawUrchins(){ if(!SB||!SB.urch) return; const nb=document.body.classList.contains("fishnight"), ct=Math.cos(.35), st=Math.sin(.35);
+    for(const u of SB.urch){ const r=u.r, cx=u.x, cy=u.y-r*.45;
+      ctx.fillStyle="rgba(110,75,40,.22)"; ctx.beginPath(); ctx.ellipse(cx+2,u.y,r*1.6,r*.4,0,0,6.283); ctx.fill();   // 砂の影
+      const spine=(p,front)=>{ const sw=Math.sin(t*.55+p.ph+u.ph)*.13, sw2=Math.cos(t*.43+p.ph*1.3)*.1;
+        let dx=p.x+sw, dy=p.y+sw2*.5, dz=p.z+sw2; const n=Math.hypot(dx,dy,dz); dx/=n; dy/=n; dz/=n;
+        const z=dz; if((z>=0)!==front) return;
+        const sx=dx, sy=-dy*ct+dz*st*.6, L=r*(1+p.l);
+        const bx=cx+sx*r*.92, by=cy+sy*r*.62, tx=cx+sx*L, ty=cy+sy*L*.8, nx=-(ty-by), ny=tx-bx, nl=Math.hypot(nx,ny)||1, w=r*.075;
+        const dk=front?1:.6;
+        ctx.fillStyle=`rgb(${48*dk|0},${22*dk|0},${52*dk|0})`; ctx.beginPath(); ctx.moveTo(bx+nx/nl*w,by+ny/nl*w); ctx.lineTo(tx,ty); ctx.lineTo(bx-nx/nl*w,by-ny/nl*w); ctx.closePath(); ctx.fill();
+        if(front){ ctx.strokeStyle="rgba(170,120,190,.45)"; ctx.lineWidth=.6; ctx.beginPath(); ctx.moveTo(bx+(tx-bx)*.45,by+(ty-by)*.45); ctx.lineTo(tx,ty); ctx.stroke(); } };   // 先の明るい紫の光
+      for(const p of u.sp) spine(p,false);
+      const gr=ctx.createRadialGradient(cx-r*.35,cy-r*.3,r*.1,cx,cy,r*1.05); gr.addColorStop(0,nb?"#4a3a5a":"#5a3b66"); gr.addColorStop(.55,"#2c1733"); gr.addColorStop(1,"#14081a");
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.ellipse(cx,cy,r,r*.72,0,Math.PI,0); ctx.ellipse(cx,cy,r,r*.38,0,0,Math.PI); ctx.fill();
+      ctx.fillStyle="rgba(150,110,170,.35)"; for(let k=0;k<14;k++){ const a=-Math.PI+k/13*Math.PI, rr=r*.62; ctx.beginPath(); ctx.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.62,1,0,6.283); ctx.fill(); }   // 殻のいぼ
+      for(const p of u.sp) spine(p,true); } }
   function startCrab(kind){
     const dir=Math.random()<.5?1:-1, x=dir>0?-30:W+30;
     CR.push({kind:kind,dir:dir,x:x,t:0,ph:0,stop:0,v:kind==="kani"?.55+Math.random()*.3:.5,flick:0,col:kind==="kani"?(Math.random()<.5?"#e0573e":"#ef7d3a"):"#f29a86"});

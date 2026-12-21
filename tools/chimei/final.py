@@ -79,5 +79,5 @@ for K in sorted(W):
 txt='#'+'|'.join(LOC)+'\n'+'\n'.join(lines)+'\n'
 open('chimei.txt','w').write(txt)
 gz=gzip.compress(txt.encode(),9,mtime=0)
-open('/home/claude/kokugo-app/chimei-4.bin','wb').write(gz)
+open('/home/claude/kokugo-app/chimei-5.bin','wb').write(gz)
 print(len(lines),len(LOC),len(txt)//1024,'KB',len(gz)//1024,'KB gz', len({l.split('\t')[0] for l in lines}),'words')

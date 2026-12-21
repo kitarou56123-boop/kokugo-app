@@ -746,7 +746,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.2（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.3（2026-12-22）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -1760,7 +1760,7 @@ function loadPlaces(){
 let CHIMEI=null, CHIREV=null, CHLOC=null, chimeiP=null;
 function loadChimei(){
   if(!chimeiP) chimeiP=(async()=>{
-    const b=await getData("chimei-4.bin");
+    const b=await getData("chimei-5.bin");
     const t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     const nl=t.indexOf("\n"); CHLOC=t.slice(1,nl).split("|");
     /* ver.6.0：国土地理院の地名を足して語が多くなったので、スマホのメモリを食わないよう 1語＝1つの文字列で持ち、使う時に分ける */
@@ -3699,7 +3699,64 @@ function ltNewForm(t){ return [...t].map(c=>{ let b=LT_OLDX.get(c)||null; try{ i
    漢字だけなら 蹌踉＝そうろう・彷徨＝ほうこう だが、後ろに送りがなが続くと 蹌踉ける＝よろける・彷徨う＝さまよう */
 const LT_JUKU=[["蹌踉","ヨロ","け"],["揶揄","カラカ","うわいっえお"],["彷徨","サマヨ","うわいっえお"],["嘲笑","アザワラ","うわいっえお"],["微笑","ホホエ","むまみんめ"],["足掻","アガ","くかきけい"],["項垂","ウナダ","れ"],["蔓延","ハビコ","るらりっれろ"],["躊躇","タメラ","うわいっえお"],["草臥","クタビ","れ"],["微睡","マドロ","むまみんめ"],["戦慄","ワナナ","くかきけい"],["強請","ネダ","るらりっれろ"],["燥","ハシャ","ぐがぎげい"],["誑","タブラカ","すさしせそ"]];
 function ltJuku(tt){ for(let i=0;i<tt.length-1;i++){ const x=tt[i]; for(const [w,r,ok] of LT_JUKU) if(x.surface_form===w&&ok.includes((tt[i+1].surface_form||"")[0])){ tt[i]=Object.assign({},x,{reading:r}); break; } } return tt; }
-async function lineTokens(t,tk){ return ltJuku(await lineTokens1(t,tk)); }
+/* ver.6.3（作り手：文の意味で読みが変わる言葉）：同じ字で読みが変わる言葉を、前後の言葉で読み分ける。
+   [言葉, 読み, 前の字（P）と後ろの字（N）で決める]。上から順に見て、最初に合った物を使う。合わなければ今まで通り。
+   直す時は tools/furi/cases4.txt に文を足し、txt.py で前後を比べる */
+const LT_STAGE=/(舞台|役者|俳優|演者|客席|花道|幕|袖|劇|芝居)/;
+const LT_CTX=[
+ ["上手","カミテ",(P,N)=>LT_STAGE.test(P+N)&&/^(から|へ|に|側|寄り|の袖|袖)/.test(N)],
+ ["上手","ウワテ",(P,N)=>/(一枚|一枚が|一段|一枚も|の方が|が一枚)$/.test(P)||/^(を(行|い)く|に出|投げ|手)/.test(N)],
+ ["下手","シモテ",(P,N)=>LT_STAGE.test(P+N)&&/^(から|へ|に(下が|退|入|はけ|引)|側|寄り|の袖|袖)/.test(N)],
+ ["下手","シタテ",(P,N)=>/^(に出|投げ|に回)/.test(N)],
+ ["生物","ナマモノ",(P,N)=>/^(は(お)?早め|のため|につき|なので|ですので|ですから|の(お)?持ち込|持ち込|はお控|の(お)?取り?扱|は冷蔵|は要冷蔵|を(お)?持ち帰|はご遠慮|はお断)/.test(N)||/(要冷蔵|お土産の|刺身などの)$/.test(P)],
+ ["今日","コンニチ",(P,N)=>/^(の(日本|社会|世界|我が国|わが国|状況|医療|課題|情勢|経済|国際|時代|姿|繁栄|発展|技術|科学|教育)|に(至|おいて|あって|いたる)|的|では(一般|広く|当たり前|常識|多く|ほとんど|もう))/.test(N)||/(今日は|こんにちは)/.test(N)&&false],
+ ["人気","ヒトケ",(P,N)=>/^[のが]?(ない|無い|少ない|少な|なく|無く)(夜道|道|場所|所|公園|通り|森|山|部屋|廊下|家|屋敷|建物|路地|海岸|浜|駅|ホーム|街|町|夜|深夜|校舎|病棟|裏道|林|ビル|商店街|境内|神社|寺|墓地)/.test(N)||/^(が(絶え|途絶え|する|した|しない|感じ)|の(絶え|しない|する)|を感じ|もなく)/.test(N)],
+ ["一日","ツイタチ",(P,N)=>/([0-9０-９一二三四五六七八九十]月|毎月|毎月の|月の|翌月|来月|今月|先月)$/.test(P)&&!/^(中|じゅう|おき|に[一二三四五六七八九十0-9０-９]|分|当たり|あたり|平均|ずつ|がかり|かけ|で(終|済))/.test(N)],
+ ["大家","タイカ",(P,N)=>/(書道|画壇|茶道|華道|学界|文壇|日本画|洋画|俳句|俳壇|和歌|歌壇|囲碁|将棋|料理|音楽|美術|医学|法学|学問|その道|物理学|数学|哲学|経済学|仏教学|陶芸|彫刻|篆刻|書|画|史学|国文学)の$/.test(P)||/^(として(知|名|有)|と(呼ば|称|仰が|され)|の(作品|筆))/.test(N)],
+ ["最中","モナカ",(P,N)=>/^(と(緑茶|お茶|羊羹|ようかん|煎茶|日本茶|饅頭)|を(食べ|いただ|頂|買|贈|お土産)|の(皮|あん|餡)|アイス|が(好き|おいし|美味)|は(おいし|美味|甘))/.test(N)||/(和菓子の|お菓子の|栗|アイス|名物の|銘菓)$/.test(P)],
+ ["色紙","シキシ",(P,N)=>/^(に(寄せ書き|サイン|書|揮毫|一筆)|を(贈|渡|飾|書)|へ(寄せ書き|サイン))/.test(N)||/(寄せ書き|サイン|揮毫|記念)$/.test(P)],
+ ["風車","フウシャ",(P,N)=>/(オランダ|発電|風力|大きな|巨大な|丘の上の|洋上)の?$/.test(P)||/^(小屋|発電|が回る丘|群)/.test(N)],
+ ["市場","イチバ",(P,N)=>/(魚|朝|青果|築地|豊洲|旦過|蚤の|のみの|骨董|魚介|露天|朝の|フリー|黒|野菜|鮮魚|公設|朝一の)$/.test(P)||/^(で(野菜|魚|買|売|食)|の(おばちゃん|食堂|人|店|活気))/.test(N)],
+ ["目下","メシタ",(P,N)=>/^(の(人|者|相手|部下|後輩|方)|に(対|向|も|は)|を(見下|大切|かわい)|扱い|の者)/.test(N)],
+ ["分別","ブンベツ",(P,N)=>/(ごみ|ゴミ|ごみの|ゴミの|資源|ペットボトル|缶|ビン|瓶|プラ|ごみを|ゴミを)$/.test(P)||/^(収集|回収|して(捨|出)|ゴミ|ごみ|に(ご)?協力|の(仕方|方法|ルール|徹底)|ルール|方法|処理|排出)/.test(N)],
+ ["寒気","カンキ",(P,N)=>/^(が(流れ込|南下|入|強|居座|下り|張り出)|団|の(影響|流れ込|南下|入|吹き出)|が日本)/.test(N)||/(強い|上空の|北から|シベリア|冬型|大陸の|大陸から)の?$/.test(P)],
+ ["一行","イチギョウ",(P,N)=>/(最初の|最後の|次の|前の|この|一番上の|文章の|手紙の|上から|下から|冒頭の|ほんの|たった)$/.test(P)||/^(目|ずつ|あけ|空け|を(読|書|あけ|空け|消|削)|で(書|まとめ)|だけ(書|読)|日記|に(まとめ|書)|空き|分)/.test(N)],
+ ["金星","キンボシ",(P,N)=>/(横綱|大関|平幕|殊勲|初)/.test(P)||/^(を(挙げ|あげ|獲得|献上|配給)|獲得|配給|献上)/.test(N)],
+ ["金星","キンセイ",()=>true],
+ ["初日","ハツヒ",(P,N)=>/(元日|元旦|正月|お正月|新年|新春|年の初め)の?$/.test(P)||/^(の出|を(拝|おが))/.test(N)],
+ ["人事","ヒトゴト",(P,N)=>/(まるで|全くの|まったくの|他人事)$/.test(P)||/^(のよう|ではな|じゃな|とは思え|みたい|と思|に思)/.test(N)],
+ ["十分","ジュップン",(P,N)=>/(歩いて|車で|徒歩|徒歩で|あと|約|残り|わずか|バスで|電車で|ほんの|毎|から|で|自転車で|走って)$/.test(P)&&!/^(に|な|だ|で(す|あ|は)|です|すぎ)/.test(N)||/^(後|前|間|おき|ごと|ほど(で|か|待|遅|前|後)|かか|で(着|行|終)|以内|程度|遅れ|早く|待|経)/.test(N)],
+ ["何分","ナニブン",(P,N)=>/^(よろしく|宜しく|にも|の(ご|お)|ご|お|、|、よろしく)/.test(N)],
+ ["何分","ナンプン",()=>true],
+ ["大人気","オトナゲ",(P,N)=>/^(ない|無い|な(く|か|さ))/.test(N)],
+ ["心中","シンチュウ",(P,N)=>/^(を(察|お察|思|はか|推)|穏やか|お察し|は(複雑|察|穏|いかば)|ひそか|深く|に(秘|期))/.test(N)||/(ご|お|その)$/.test(P)],
+ ["名代","ミョウダイ",(P,N)=>/^(として|で(出|参))/.test(N)||/(社長|会長|殿|父|主人|藩主|当主|親|名主|主君|師匠|殿様|院長|理事長)の$/.test(P)],
+ ["上方","ジョウホウ",(P,N)=>/^(修正|に(修正|移動|ずれ|向|移|位置|上が)|へ(移|向|ずれ)|向き|視界|の(空|視野))/.test(N)],
+ ["一月","ヒトツキ",(P,N)=>!/[0-9０-９年]$/.test(P)&&/^(ほど|ぐらい|くらい|ばかり|余り|あまり|も(経|た|かか)|前|後|以上|以内|分|半|足らず|近く|ぶり|ごと|おき|かか)/.test(N)],
+ ["一目","ヒトメ",(P,N)=>/^(で|見|惚|ぼれ|会|見た|拝)/.test(N)],
+ ["一目","イチモク",(P,N)=>/^(置|瞭然|散|も二目)/.test(N)],
+ ["悪心","オシン",(P,N)=>/(嘔吐|嘔気|吐き気|おう吐)/.test(P+N)],
+ ["底","テイ",(P,N)=>/頭蓋$/.test(P)],
+ ["大","オオ",(P,N)=>/^(けが|怪我|ケガ|雨|風|声|喜び|騒ぎ|笑い|掃除|急ぎ|慌て|間違い|嘘|うそ|損|晦日|当たり|揺れ|波|雪|火事|仕事|荷物|股|喧嘩|げんか|げさ|げさな)/.test(N)]
+];
+function ltCtx(tt){
+  const sf=tt.map(x=>x.surface_form||"");
+  for(let i=0;i<tt.length;i++){ const x=tt[i], w=sf[i]; if(!w) continue;
+    const P=sf.slice(Math.max(0,i-4),i).join(""), N=sf.slice(i+1,i+6).join("");
+    let r=null;
+    const Pn=P.replace(/の$/,"");   // 「栗の最中」「ペットボトルの分別」：前の「の」を外しても見る
+    for(const [k,rd,f] of LT_CTX) if(k===w){ try{ if(f(P,N)||(Pn!==P&&f(Pn,N))){ r=rd; break; } }catch(e){} }
+    let m;
+    if(!r&&(m=/^(四|八|七|九|[一二三五六十]|十[一二]|[0-9０-９]+)月一日$/.exec(w))&&!/^(さん|様|さま|君|くん|氏|ちゃん|先生|家|殿)/.test(N)){
+      const MO={"一":"イチ","二":"ニ","三":"サン","四":"シ","五":"ゴ","六":"ロク","七":"シチ","八":"ハチ","九":"ク","十":"ジュウ","十一":"ジュウイチ","十二":"ジュウニ"};
+      if(MO[m[1]]) r=MO[m[1]]+"ガツツイタチ"; }
+    if(!r&&/^頭蓋/.test(w)&&/^トウガイ/.test(x.reading||"")) r="ズガイ"+x.reading.slice(4);   // 医学では 頭蓋＝ずがい
+    if(!r&&/^描/.test(w)&&/^エガ/.test(x.reading||"")&&/(絵|イラスト|漫画|マンガ|図|似顔絵|線|円|丸|地図|設計図|グラフ)を?$/.test(P)) r="カ"+x.reading.slice(2);   // 絵を描く＝かく
+    if(r&&r!==x.reading) tt[i]=Object.assign({},x,{reading:r});
+  }
+  return tt;
+}
+async function lineTokens(t,tk){ return ltCtx(ltJuku(await lineTokens1(t,tk))); }
 async function lineTokens1(t,tk){
   const n=t?ltNewForm(t):t; if(!t||n===t) return lineTokensO(t,tk);
   const t0=await lineTokensO(t,tk), tt=await lineTokensO(n,tk), cs=[...t]; let i=0;
@@ -3747,7 +3804,7 @@ async function lineTokensO(t,tk){
 const LT_CNT=(()=>{ const m=(h,p,b,P)=>[...Array(10)].map((_,u)=>P.includes(u)?p:(b&&b[0].includes(u)?b[1]:h));   // 1の位ごとの読み
   return {"分":m("フン","プン",null,[0,1,3,4,6,8]),"本":m("ホン","ポン",[[3],"ボン"],[0,1,6,8]),"杯":m("ハイ","パイ",[[3],"バイ"],[0,1,6,8]),"匹":m("ヒキ","ピキ",[[3],"ビキ"],[0,1,6,8]),
     "泊":m("ハク","パク",null,[0,1,3,6,8]),"階":m("カイ","カイ",[[3],"ガイ"],[]),"軒":m("ケン","ケン",[[3],"ゲン"],[]),"発":m("ハツ","パツ",null,[0,1,6,8])}; })();
-const LT_WFIX={"留置":["トメオキ","リュウチ"],"毎月":["マイゲツ","マイツキ"],"間質":["マシツ","カンシツ"],"浮腫":["*","フシュ"]};   // ver.5.5：浮腫は医療の現場では ふしゅ（作り手）
+const LT_WFIX={"小雨決行":["*","コサメケッコウ"],"留置":["トメオキ","リュウチ"],"毎月":["マイゲツ","マイツキ"],"間質":["マシツ","カンシツ"],"浮腫":["*","フシュ"]};   // ver.5.5：浮腫は医療の現場では ふしゅ（作り手）
 const LT_PHRASE=[["毎月","マイツキ"],["間質","カンシツ"],["朝夕食後","チョウセキショクゴ"]];
 const LT_SUFON={"証":"ショウ","票":"ヒョウ","状":"ジョウ","費":"ヒ","料":"リョウ","額":"ガク","率":"リツ","帳":"チョウ","簿":"ボ","剤":"ザイ","症":"ショウ","炎":"エン"};
 const LT_LOCAL={"田上":[/長崎市$/,"タガミ"]};
@@ -4542,13 +4599,13 @@ async function v5Photo(img){
 let camSelR=0;
 /* ver.1.81：初めて開いた時に、辞書・手書き・カメラの部品を裏で全部取り込んでおく（約80MB。2回目からは通信しない）。
    途中で閉じても、次に開いた時に続きから取り込む。電波がない所でも全部の機能が使えるように */
-const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="6";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
+const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="7";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
 async function prefetchAll(){
   try{ if(localStorage.getItem(PREFETCH_KEY)===PREFETCH_VER) return; }catch(e){ return; }
   if(!navigator.onLine) return;
   const grab=async u=>{ const r=await fetch(u); if(!r.ok && r.type!=="opaque") throw new Error(u); await r.arrayBuffer(); };
   const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
-    "chimei-4.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
+    "chimei-5.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
   try{
     for(const b of bins) await grab(b);
     try{ await loadHandModel(); }catch(e){}            // 手書き認識エンジン（とエンジンを動かす部品）

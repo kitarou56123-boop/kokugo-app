@@ -26,6 +26,11 @@ for f,closedset in [('src/out_main_station.csv',False),('src/out_extra_station.c
     seen.add(key)
     closed = r['closed']=='1'
     e=W[K][R]; e[0]+= 4 if closed else 20; e[1].add('x' if closed else 's'); e[2].add(loc(order[int(r['prefecture'])-1],r['address']))
+# 地名集日本（国土地理院、sorami/gazetter-of-japan）：山・川・湖・島・岬・海など約4,000
+for r in csv.DictReader(open('src/gaz.csv')):
+  K=r['kanji'].strip(); R=r['kana'].strip()
+  if not K or not re.fullmatch('[ぁ-ゖー]+',R) or r['class'] in ('Undersea feature',): continue
+  e=W[K][R]; e[0]+=8; e[1].add('p')
 for ln,l in enumerate(open('extra.txt')):
   p=l.rstrip('\n').split('\t')
   if len(p)<4: continue
@@ -44,5 +49,5 @@ for K in sorted(W):
 txt='#'+'|'.join(LOC)+'\n'+'\n'.join(lines)+'\n'
 open('chimei.txt','w').write(txt)
 gz=gzip.compress(txt.encode(),9,mtime=0)
-open('/home/claude/kokugo-app/chimei-2.bin','wb').write(gz)
+open('/home/claude/kokugo-app/chimei-3.bin','wb').write(gz)
 print(len(lines),len(LOC),len(txt)//1024,'KB',len(gz)//1024,'KB gz', len({l.split('\t')[0] for l in lines}),'words')

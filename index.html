@@ -746,7 +746,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.3（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.4（2026-12-22）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -1760,7 +1760,7 @@ function loadPlaces(){
 let CHIMEI=null, CHIREV=null, CHLOC=null, chimeiP=null;
 function loadChimei(){
   if(!chimeiP) chimeiP=(async()=>{
-    const b=await getData("chimei-5.bin");
+    const b=await getData("chimei-6.bin");
     const t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     const nl=t.indexOf("\n"); CHLOC=t.slice(1,nl).split("|");
     /* ver.6.0：国土地理院の地名を足して語が多くなったので、スマホのメモリを食わないよう 1語＝1つの文字列で持ち、使う時に分ける */
@@ -4599,13 +4599,13 @@ async function v5Photo(img){
 let camSelR=0;
 /* ver.1.81：初めて開いた時に、辞書・手書き・カメラの部品を裏で全部取り込んでおく（約80MB。2回目からは通信しない）。
    途中で閉じても、次に開いた時に続きから取り込む。電波がない所でも全部の機能が使えるように */
-const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="7";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
+const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="8";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
 async function prefetchAll(){
   try{ if(localStorage.getItem(PREFETCH_KEY)===PREFETCH_VER) return; }catch(e){ return; }
   if(!navigator.onLine) return;
   const grab=async u=>{ const r=await fetch(u); if(!r.ok && r.type!=="opaque") throw new Error(u); await r.arrayBuffer(); };
   const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
-    "chimei-5.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
+    "chimei-6.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
   try{
     for(const b of bins) await grab(b);
     try{ await loadHandModel(); }catch(e){}            // 手書き認識エンジン（とエンジンを動かす部品）

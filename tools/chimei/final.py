@@ -56,6 +56,36 @@ for fn,kind in [('/home/claude/gsi/experimental_nrpt.jsonl','r'),('/home/claude/
       if not K or not okR(R) or not re.search(r'[\u3400-\u9fff\uf900-\ufaff々]',K): continue
       e=W[K][R]; e[0]+=6; e[1].add('p')
       if loc: e[2].add(loc)
+# ver.6.4：住所データの小字で読みが無い物（青森市の天田内 など）は、近く（4km以内）の同じ名前の川・沢・山…（国土地理院の自然地名）の読みから
+import math
+_SUF=[('川','がわ','かわ'),('沢','ざわ','さわ'),('山','やま','さん','ざん'),('岳','だけ','たけ'),('森','もり'),('沼','ぬま'),('池','いけ'),('滝','たき','だき'),('峠','とうげ'),('岬','みさき'),('崎','ざき','さき'),('島','じま','しま'),('浜','はま','ばま'),('湾','わん'),('谷','たに','だに'),('湖','こ'),('平','たいら','だいら'),('鼻','はな','ばな'),('瀬','せ','ぜ')]
+_kz=collections.defaultdict(list)
+for x in csv.reader(open('src/geo.csv')):
+  try:
+    if x[11]: _kz[re.sub('^字','',x[11])].append((x[1]+x[5],float(x[13]),float(x[12])))
+  except: pass
+_nat=[json.loads(l) for l in open('/home/claude/gsi/experimental_nnfpt.jsonl')] if os.path.exists('/home/claude/gsi/experimental_nnfpt.jsonl') else []
+_der=collections.defaultdict(collections.Counter); _dloc={}
+for n in _nat:
+  nm=n.get('name',''); kn=n.get('kana','')
+  for sf in _SUF:
+    if nm.endswith(sf[0]) and len(nm)>len(sf[0]):
+      st=nm[:-len(sf[0])]
+      if st in _kz and re.search(r'[\u3400-\u9fff々]',st):
+        for sk in sf[1:]:
+          if kn.endswith(sk) and len(kn)>len(sk):
+            c=n['_c']; best=min(_kz[st],key=lambda k:math.hypot((c[0]-k[1])*84,(c[1]-k[2])*111))
+            if math.hypot((c[0]-best[1])*84,(c[1]-best[2])*111)<4 and okR(kn[:-len(sk)]):
+              _der[st][kn[:-len(sk)]]+=1; _dloc[(st,kn[:-len(sk)])]=best[0]
+            break
+      break
+nder=0
+for st,cn in _der.items():
+  if len(cn)!=1: continue
+  R=next(iter(cn)); e=W[st][R]
+  if not e[1]: nder+=1
+  e[0]+=6; e[1].add('p'); e[2].add(_dloc[(st,R)])
+print('小字の読み（自然地名から）',len(_der),'新しく',nder)
 # 地名集日本（国土地理院、sorami/gazetter-of-japan）：山・川・湖・島・岬・海など約4,000
 for r in csv.DictReader(open('src/gaz.csv')):
   K=r['kanji'].strip(); R=r['kana'].strip()
@@ -79,5 +109,5 @@ for K in sorted(W):
 txt='#'+'|'.join(LOC)+'\n'+'\n'.join(lines)+'\n'
 open('chimei.txt','w').write(txt)
 gz=gzip.compress(txt.encode(),9,mtime=0)
-open('/home/claude/kokugo-app/chimei-5.bin','wb').write(gz)
+open('/home/claude/kokugo-app/chimei-6.bin','wb').write(gz)
 print(len(lines),len(LOC),len(txt)//1024,'KB',len(gz)//1024,'KB gz', len({l.split('\t')[0] for l in lines}),'words')

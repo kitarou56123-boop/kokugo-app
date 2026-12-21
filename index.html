@@ -746,8 +746,8 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.5.4（2026-12-19）</p>
-  <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）</p></details>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.5.5（2026-12-21）</p>
+  <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）</p></details>
 
 </div>
 
@@ -1751,6 +1751,54 @@ function loadPlaces(){
     return PLACES;
   })().catch(()=>null);
   return placesP;
+}
+/* ver.5.5（作り手：地名・駅名が読めない。笑内・濃昼・重蘭窮・放出・十三・一口・祖谷・郷ノ浦町触）：全国の地名と駅名（chimei-1.bin）。
+   中身＝郵便番号と住所データ（アドレス・ベース・レジストリ）の町・大字・字を、同じ市町村の中で前と後ろの共通部分から1つずつに分けた物（厚田区濃昼→濃昼＝ごきびる）、
+   全国の駅（JR・私鉄・地下鉄・路面電車、廃止された駅も。駅データ CC BY 4.0）、市町村、使う人から教わった字（釧路町の重蘭窮など）。
+   1行＝字<TAB>読み<TAB>種類（s駅・x廃止の駅・p地名・n名字）<TAB>場所の番号。1行目は場所の一覧 */
+let CHIMEI=null, CHIREV=null, CHLOC=null, chimeiP=null;
+function loadChimei(){
+  if(!chimeiP) chimeiP=(async()=>{
+    const b=await getData("chimei-1.bin");
+    const t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    const nl=t.indexOf("\n"); CHLOC=t.slice(1,nl).split("|");
+    const m=new Map(), rv=new Map();
+    await eachLine(t.slice(nl+1),l=>{ const p=l.split("\t"); if(p.length<3) return; const e={r:p[1],k:p[2],l:p[3]||""};
+      let a=m.get(p[0]); if(!a){ a=[]; m.set(p[0],a); } a.push(e);
+      const key=p[1].replace(/ー/g,""); let v=rv.get(key); if(!v){ v=[]; rv.set(key,v); } if(!v.includes(p[0])) v.push(p[0]); });
+    CHIMEI=m; CHIREV=rv; return m;
+  })().catch(e=>{ chimeiP=null; throw e; });
+  return chimeiP;
+}
+function chLocs(e){ return {a:e.l.replace("+","").split(",").filter(Boolean).map(i=>CHLOC[+i]).filter(Boolean), more:e.l.endsWith("+")}; }
+const CH_KIND={s:"駅",x:"廃止された駅",p:"地名",n:"名字"};
+// 地名・駅名のカードの中身（読みごとに、駅か地名か・どこか）
+function chimeiCard(w,only){
+  const es=(CHIMEI&&CHIMEI.get(w))||[]; if(!es.length) return null;
+  const use=only?es.filter(e=>e.r.replace(/ー/g,"")===only).concat(es.filter(e=>e.r.replace(/ー/g,"")!==only)):es;
+  const kinds=new Set(); const lines=[];
+  for(const e of use.slice(0,8)){ const ks=[...e.k].map(c=>CH_KIND[c]).filter(Boolean); ks.forEach(k=>kinds.add(k)); const L=chLocs(e);
+    lines.push(`${e.r}：${ks.join("・")}${L.a.length?"（"+L.a.join("、")+(L.more?" ほか":"")+"）":""}`); }
+  const tag=[...kinds].filter(k=>k!=="廃止された駅"||!kinds.has("駅")).map(k=>k==="廃止された駅"?"駅名":k==="駅"?"駅名":k).filter((x,i,a)=>a.indexOf(x)===i).join("・");
+  return {word:w, reading:[...new Set(use.map(e=>e.r))].slice(0,4).join("・"), meaning:`【${tag}】`+lines.join("　")};
+}
+// 「壱岐市郷ノ浦町触」のように地名をつなげた言葉を、地名の区切りで読む（市町村から順に、同じ場所の読みを選ぶ）
+function chimeiParse(raw){
+  if(!CHIMEI) return null; const cs=[...raw.replace(/\s/g,"")], n=cs.length; if(n<2||n>40) return null;
+  const best=new Array(n+1).fill(null); best[0]={cost:0,parts:[]};
+  for(let i=0;i<n;i++){ if(!best[i]) continue;
+    if(/[0-9０-９\-－‐ー]/.test(cs[i])){ let j=i; while(j<n&&/[0-9０-９\-－‐ー]/.test(cs[j])) j++; const c=best[i].cost+.5; if(!best[j]||c<best[j].cost) best[j]={cost:c,parts:[...best[i].parts,{w:cs.slice(i,j).join(""),es:null}]}; continue; }
+    for(let j=Math.min(n,i+14);j>i;j--){ const w=cs.slice(i,j).join(""), es=CHIMEI.get(w); if(!es) continue;
+      const c=best[i].cost+1; if(!best[j]||c<best[j].cost) best[j]={cost:c,parts:[...best[i].parts,{w,es}]}; } }
+  const b=best[n]; if(!b||!b.parts.some(x=>x.es)) return null;
+  let ctx=[]; const out=[];
+  for(const p of b.parts){ if(!p.es){ out.push({w:p.w,r:p.w}); continue; }
+    let pick=p.es[0], sc=-1;
+    for(const e of p.es){ const L=chLocs(e).a; let s=0; for(const c of ctx) for(const x of L) if(x.startsWith(c)||c.startsWith(x)) s=Math.max(s,Math.min(x.length,c.length)); if(s>sc){ sc=s; pick=e; } }
+    const L=chLocs(pick).a; if(L.length) ctx=ctx.length?ctx.filter(c=>L.some(x=>x.startsWith(c)||c.startsWith(x))).concat(L.filter(x=>ctx.some(c=>x.startsWith(c)))):L.slice();
+    if(!ctx.length) ctx=L.slice();
+    out.push({w:p.w,r:pick.r,e:pick}); }
+  return {r:out.map(x=>x.r).join(""), parts:out, where:ctx.slice().sort((a,b)=>b.length-a.length)[0]||""};
 }
 const placeWrap=document.getElementById("placeWrap");
 function bigK(x){ return x.replace(/[ぁぃぅぇぉっゃゅょゎ]/g,c=>({"ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お","っ":"つ","ゃ":"や","ゅ":"ゆ","ょ":"よ","ゎ":"わ"})[c]); }
@@ -3670,6 +3718,7 @@ async function lineTokensO(t,tk){
      「多い方が良い」「飲んだ方がいい」「駅の方に向かう」（後ろが が・を・続く言葉）と、右の方・こちらの方 などの向きは ほう のまま */
   ltKata(out);
   await ltMore(out,tk);
+  await ltPlace(out);
   // 読みがなの辞書が知らない字は、漢字の辞書の読み
   return out.map(x=>{ if(x.reading) return x; const cs=[...x.surface_form]; if(cs.length&&cs.every(c=>DB.has(c))){ const r=cs.map(c=>{ const e=DB.get(c); return (e.on[0]||e.kun[0]||"").replace(/[.\-].*$/,""); }); if(r.every(Boolean)) return Object.assign({},x,{reading:toKata(r.join(""))}); } return x; });
 }
@@ -3682,11 +3731,31 @@ async function lineTokensO(t,tk){
 const LT_CNT=(()=>{ const m=(h,p,b,P)=>[...Array(10)].map((_,u)=>P.includes(u)?p:(b&&b[0].includes(u)?b[1]:h));   // 1の位ごとの読み
   return {"分":m("フン","プン",null,[0,1,3,4,6,8]),"本":m("ホン","ポン",[[3],"ボン"],[0,1,6,8]),"杯":m("ハイ","パイ",[[3],"バイ"],[0,1,6,8]),"匹":m("ヒキ","ピキ",[[3],"ビキ"],[0,1,6,8]),
     "泊":m("ハク","パク",null,[0,1,3,6,8]),"階":m("カイ","カイ",[[3],"ガイ"],[]),"軒":m("ケン","ケン",[[3],"ゲン"],[]),"発":m("ハツ","パツ",null,[0,1,6,8])}; })();
-const LT_WFIX={"留置":["トメオキ","リュウチ"],"毎月":["マイゲツ","マイツキ"],"間質":["マシツ","カンシツ"]};
+const LT_WFIX={"留置":["トメオキ","リュウチ"],"毎月":["マイゲツ","マイツキ"],"間質":["マシツ","カンシツ"],"浮腫":["*","フシュ"]};   // ver.5.5：浮腫は医療の現場では ふしゅ（作り手）
 const LT_PHRASE=[["毎月","マイツキ"],["間質","カンシツ"],["朝夕食後","チョウセキショクゴ"]];
 const LT_SUFON={"証":"ショウ","票":"ヒョウ","状":"ジョウ","費":"ヒ","料":"リョウ","額":"ガク","率":"リツ","帳":"チョウ","簿":"ボ","剤":"ザイ","症":"ショウ","炎":"エン"};
 const LT_LOCAL={"田上":[/長崎市$/,"タガミ"]};
 const LT_WDAY={"月":"ゲツ","火":"カ","水":"スイ","木":"モク","金":"キン","土":"ド","日":"ニチ","祝":"シュク"};
+/* ver.5.5：地名・駅名（chimei-1.bin）。
+   ①「〇〇駅」の〇〇は駅の読み（放出駅＝はなてんえき、十三駅＝じゅうそうえき）
+   ②読みがなの辞書が知らない漢字のつながり（1字ずつに分けた所）が地名・駅名なら、その読み（濃昼＝ごきびる、笑内＝おかしない） */
+async function ltPlace(out){
+  try{ await loadChimei(); }catch(e){ return; }
+  const isK=x=>/^[\p{Script=Han}々ヶノ]+$/u.test(x||"");
+  for(let i=0;i<out.length;i++){
+    const x=out[i], nx=out[i+1];
+    if(nx&&/^駅/.test(nx.surface_form)&&isK(x.surface_form)){ const es=CHIMEI.get(x.surface_form), st=es&&es.find(e=>/[sx]/.test(e.k));
+      if(st&&toHira(x.reading||"")!==st.r){ out[i]=Object.assign({},x,{reading:toKata(st.r),pos_detail_1:"固有名詞"}); continue; } }
+    for(let L=Math.min(6,out.length-i);L>=1;L--){ const seg=out.slice(i,i+L); if(!seg.every(t=>isK(t.surface_form))) continue;
+      const w=seg.map(t=>t.surface_form).join(""), n=[...w].length; if(n<2||n>10) continue;
+      const es=CHIMEI.get(w); if(!es) continue;
+      let known=false; try{ known=!!dictReading(w); }catch(e){} if(!known){ try{ known=!!(YOMI&&YOMI.get(w)); }catch(e){} }
+      if(known) continue;
+      if(L===1&&seg[0].word_type!=="UNKNOWN") continue;   // 読みがなの辞書が1つの言葉として知っている時はそのまま
+      if(L>1&&!seg.some(t=>([...t.surface_form].length===1&&!/^[都道府県市区町村郡駅線字]$/.test(t.surface_form))||t.word_type==="UNKNOWN")) continue;   // 福岡市＋博多＋区 のような、言葉＋市区町村はつながない
+      out.splice(i,L,ltTok(w,es[0].r)); break; }
+  }
+}
 async function ltMore(out,tk){
   for(const x of out) if(/^[0-9０-９.．,，]+$/.test(x.surface_form||"")) x.reading="";
   for(let i=0;i+1<out.length;i++){ const d=out[i].surface_form.normalize("NFKC"), c=out[i+1].surface_form; const c1=c[0], tail=c.slice(1); if(!/^[0-9]+$/.test(d)||!LT_CNT[c1]||(tail&&!/^(間|目)$/.test(tail))) continue; out[i+1]=Object.assign({},out[i+1],{reading:LT_CNT[c1][(+d)%10]+(tail==="間"?"カン":tail==="目"?"メ":"")}); }
@@ -3702,7 +3771,7 @@ async function ltMore(out,tk){
       const pre=out[i].surface_form.slice(0,k-si), suf=out[j].surface_form.slice(k+w.length-sj), nw=[];
       try{ if(pre) nw.push(...await tk.tok(pre)); nw.push(ltTok(w,r)); if(suf) nw.push(...await tk.tok(suf)); }catch(e){ break; }
       out.splice(i,j-i+1,...nw); txt=out.map(x=>x.surface_form).join(""); } }
-  for(let i=0;i<out.length;i++){ const x=out[i], r=LT_WFIX[x.surface_form]; if(r&&x.reading===r[0]) out[i]=Object.assign({},x,{reading:r[1]}); }
+  for(let i=0;i<out.length;i++){ const x=out[i], r=LT_WFIX[x.surface_form]; if(r&&(x.reading===r[0]||r[0]==="*")) out[i]=Object.assign({},x,{reading:r[1]}); }
   for(let i=0;i<out.length;i++){ const x=out[i]; if(!/町$/.test(x.surface_form)||!/チョウ$/.test(x.reading||"")) continue; const p=out[i-1];   // ⑧長崎市の町は まち（相生町＝あいおいまち）
     if((p&&/長崎市$/.test(p.surface_form))||/^長崎市./.test(x.surface_form)) out[i]=Object.assign({},x,{reading:x.reading.replace(/チョウ$/,"マチ")}); }
   for(let i=1;i<out.length;i++){ const x=out[i], p=out[i-1], r=LT_SUFON[x.surface_form]; if(!r||x.reading===r||[...x.surface_form].length!==1) continue;   // ⑨言葉のすぐ後ろの1字（受給者＋証＝しょう。あかし と読んでいた）
@@ -4446,13 +4515,13 @@ async function v5Photo(img){
 let camSelR=0;
 /* ver.1.81：初めて開いた時に、辞書・手書き・カメラの部品を裏で全部取り込んでおく（約80MB。2回目からは通信しない）。
    途中で閉じても、次に開いた時に続きから取り込む。電波がない所でも全部の機能が使えるように */
-const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="4";   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
+const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="5";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
 async function prefetchAll(){
   try{ if(localStorage.getItem(PREFETCH_KEY)===PREFETCH_VER) return; }catch(e){ return; }
   if(!navigator.onLine) return;
   const grab=async u=>{ const r=await fetch(u); if(!r.ok && r.type!=="opaque") throw new Error(u); await r.arrayBuffer(); };
   const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
-    "mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
+    "chimei-1.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
   try{
     for(const b of bins) await grab(b);
     try{ await loadHandModel(); }catch(e){}            // 手書き認識エンジン（とエンジンを動かす部品）
@@ -5250,10 +5319,25 @@ wordBtn.onclick=async()=>{
       }
     }catch(e){}
     if(!hasKanji) for(const [w,e] of ATEJI) if(e.a && norm(e.a)===n && !found.has(w)) found.set(w,{word:w,reading:e.a,meaning:atejiMeaning(w)});
+    /* ver.5.5：全国の地名・駅名。漢字で入れた時（十三・放出駅・壱岐市郷ノ浦町触）と、読みで入れた時（はなてん→放出） */
+    let chimeiHit=false;
+    try{ await loadChimei();
+      if(hasKanji){
+        const w0=raw.replace(/\s/g,""), cand=[w0,w0.replace(/駅$/,"")];
+        let w=cand.find(x=>x&&CHIMEI.has(x));
+        if(w){ const c=chimeiCard(w); if(c){ const tg=YOMITAG.get(w); if(found.has(w)&&/^(p|s|pn|sn)$/.test(tg||"")) found.delete(w);
+          if(tg){ const rest=[...found.entries()]; found.clear(); found.set(w+"\u0001",c); for(const [k,v] of rest) found.set(k,v); } else found.set(w+"\u0001",c);   // 名前・名字として入っていた言葉（笑内＝しょうない など）は、地名・駅名を先に
+          chimeiHit=true; } }
+        else if(!found.has(w0)){ const g=chimeiParse(w0); if(g&&g.parts.length>=2&&g.parts.every(x=>x.e||/^[0-9０-９\-－‐ー]+$/.test(x.w))){
+          found.set(w0+"\u0001",{word:w0,reading:g.r,meaning:"【地名】"+g.parts.map(x=>`${x.w}＝${x.r}`).join("、")+(g.where?`（${g.where}）`:"")}); chimeiHit=true; } }
+      } else {
+        for(const w of (CHIREV.get(n)||[]).slice(0,20)){ const c=chimeiCard(w,n); if(c&&!found.has(w+"\u0001")){ found.set(w+"\u0001",c); found.delete(w); chimeiHit=true; } }
+      }
+    }catch(e){}
     const arr=[...found.values()].slice(0,20);
     // 漢字で入力された言葉：一字ずつの意味と英語で説明する
     let own=null;
-    if(hasKanji && !found.has(raw) && !(Array.isArray(KOT)&&KOT.some(x=>x&&x.t===raw))){
+    if(hasKanji && !found.has(raw) && !chimeiHit && !(Array.isArray(KOT)&&KOT.some(x=>x&&x.t===raw))){
       const parts=[...raw].filter(c=>meaningOf(c)).map(c=>`${c}：${meaningOf(c).text}`);
       let en=[];
       try{ await loadEJ(); const rev=buildRev().get(toHira(raw))||[]; en=[...new Map(rev.sort((p,q)=>p.score-q.score).map(x=>[x.e.w.toLowerCase(),x.e.w])).values()].slice(0,5); }catch(e){}

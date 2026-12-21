@@ -746,8 +746,8 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 </style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.5.9（2026-12-21）</p>
-  <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）</p></details>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.0（2026-12-21）</p>
+  <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
 </div>
 
@@ -1759,14 +1759,19 @@ function loadPlaces(){
 let CHIMEI=null, CHIREV=null, CHLOC=null, chimeiP=null;
 function loadChimei(){
   if(!chimeiP) chimeiP=(async()=>{
-    const b=await getData("chimei-3.bin");
+    const b=await getData("chimei-4.bin");
     const t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     const nl=t.indexOf("\n"); CHLOC=t.slice(1,nl).split("|");
+    /* ver.6.0：国土地理院の地名を足して語が多くなったので、スマホのメモリを食わないよう 1語＝1つの文字列で持ち、使う時に分ける */
     const m=new Map(), rv=new Map();
-    await eachLine(t.slice(nl+1),l=>{ const p=l.split("\t"); if(p.length<3) return; const e={r:p[1],k:p[2],l:p[3]||""};
-      let a=m.get(p[0]); if(!a){ a=[]; m.set(p[0],a); } a.push(e);
-      const key=p[1].replace(/ー/g,""); let v=rv.get(key); if(!v){ v=[]; rv.set(key,v); } if(!v.includes(p[0])) v.push(p[0]); });
-    CHIMEI=m; CHIREV=rv; return m;
+    await eachLine(t.slice(nl+1),l=>{ const i=l.indexOf("\t"); if(i<1) return; const w=l.slice(0,i), rest=l.slice(i+1);
+      const o=m.get(w); m.set(w,o?o+"\n"+rest:rest);
+      const j=rest.indexOf("\t"); const key=rest.slice(0,j).replace(/ー/g,""); const v=rv.get(key); if(v===undefined) rv.set(key,w); else if(!("\u0001"+v+"\u0001").includes("\u0001"+w+"\u0001")) rv.set(key,v+"\u0001"+w); });
+    const cache=new Map();
+    const M=m, RV=rv;
+    const get=w=>{ let c=cache.get(w); if(c) return c; const s=M.get(w); if(s===undefined) return undefined; c=s.split("\n").map(x=>{ const p=x.split("\t"); return {r:p[0],k:p[1]||"",l:p[2]||""}; }); if(cache.size>2000) cache.clear(); cache.set(w,c); return c; };
+    const m2={get, has:w=>M.has(w)}, rv2={get:k=>{ const v=RV.get(k); return v===undefined?undefined:v.split("\u0001"); }};
+    CHIMEI=m2; CHIREV=rv2; return m2;
   })().catch(e=>{ chimeiP=null; throw e; });
   return chimeiP;
 }
@@ -3758,8 +3763,8 @@ async function ltPlace(out){
   { const skip=x=>/^[\s　0-9０-９.．,，、。:：・･()（）「」『』【】\[\]①-⑳⑴-⒇\-－#＃*＊]+$/.test(x.surface_form||"")||/^(第|問|Q|Ｑ)$/.test(x.surface_form||"");
     let a=0, b=out.length; while(a<b&&skip(out[a])) a++; while(b>a&&skip(out[b-1])) b--;
     if(b>a&&b-a<=4){ const seg=out.slice(a,b), w=seg.map(x=>x.surface_form).join("");
-      if(isK(w)&&[...w].length>=2&&[...w].length<=8){ const es=CHIMEI.get(w), st=es&&es.find(e=>/[sx]/.test(e.k)), cur=seg.map(x=>toHira(x.reading||"")).join("");
-        if(st&&st.r!==cur){ out.splice(a,b-a,ltTok(w,st.r)); return; } } } }
+      if(isK(w)&&[...w].length>=2&&[...w].length<=8){ const es=CHIMEI.get(w), st=es&&(es.find(e=>/s/.test(e.k))||es.find(e=>/x/.test(e.k))), cur=seg.map(x=>toHira(x.reading||"")).join("");
+        if(st&&st.r!==cur&&!es.some(e=>/[sx]/.test(e.k)&&e.r===cur)){ out.splice(a,b-a,ltTok(w,st.r)); return; } } } }
   for(let i=0;i<out.length;i++){
     const x=out[i], nx=out[i+1];
     if(nx&&/^駅/.test(nx.surface_form)&&isK(x.surface_form)){ const es=CHIMEI.get(x.surface_form), st=es&&es.find(e=>/[sx]/.test(e.k));
@@ -3769,7 +3774,7 @@ async function ltPlace(out){
       const es=CHIMEI.get(w); if(!es) continue;
       let known=false; try{ known=!!dictReading(w); }catch(e){} if(!known){ try{ known=!!(YOMI&&YOMI.get(w)); }catch(e){} }
       const ptag=/^(p|s|pn|sn)$/.test(YOMITAG.get(w)||"");   // ver.5.8：読みがなの辞書にも地名としてだけ入っている字（冬窓床＝ぶゆま）は、地名・駅名の辞書の読み（教わった読みが先＝ぶいま）にする
-      const nat=/(島|列島|諸島|山|岳|川|湖|池|沼|岬|崎|浜|湾|浦|峠|滝|峡|谷|高原|半島|海峡|灘|瀬戸)$/.test(w)&&[...w].length>=3&&(es||[]).some(e=>e.r===seg.map(t=>toHira(t.reading||"")).join(""));   // ver.5.9：九十九島（読みがなの辞書は つくもじま だけ）のような島・山・川などの名前は、地名の辞書の一番の読み（くじゅうくしま）に
+      const nat=/(島|列島|諸島|山|岳|川|湖|池|沼|岬|崎|浜|湾|浦|峠|滝|峡|谷|高原|半島|海峡|灘|瀬戸)$/.test(w)&&[...w].length>=3&&/e/.test(es[0].k)&&(es||[]).some(e=>e.r===seg.map(t=>toHira(t.reading||"")).join(""));   // ver.5.9：九十九島（読みがなの辞書は つくもじま だけ）のような島・山・川などの名前は、地名の辞書の一番の読み（くじゅうくしま）に
       if(known&&!ptag&&!nat) continue;
       if((ptag||nat)&&seg.map(t=>toHira(t.reading||"")).join("")===es[0].r) continue;
       if(L===1&&seg[0].word_type!=="UNKNOWN"&&!ptag&&!nat) continue;   // 読みがなの辞書が1つの言葉として知っている時はそのまま
@@ -4536,13 +4541,13 @@ async function v5Photo(img){
 let camSelR=0;
 /* ver.1.81：初めて開いた時に、辞書・手書き・カメラの部品を裏で全部取り込んでおく（約80MB。2回目からは通信しない）。
    途中で閉じても、次に開いた時に続きから取り込む。電波がない所でも全部の機能が使えるように */
-const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="5";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
+const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="6";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
 async function prefetchAll(){
   try{ if(localStorage.getItem(PREFETCH_KEY)===PREFETCH_VER) return; }catch(e){ return; }
   if(!navigator.onLine) return;
   const grab=async u=>{ const r=await fetch(u); if(!r.ok && r.type!=="opaque") throw new Error(u); await r.arrayBuffer(); };
   const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
-    "chimei-3.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
+    "chimei-4.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
   try{
     for(const b of bins) await grab(b);
     try{ await loadHandModel(); }catch(e){}            // 手書き認識エンジン（とエンジンを動かす部品）
@@ -5332,7 +5337,7 @@ wordBtn.onclick=async()=>{
     // v90：読みがなの辞書にしかない言葉（秋葵＝おくら など）も探す
     try{
       await predWords(); await loadYomi();
-      const addW=(w,r)=>{ if(w && !found.has(w)){ const tg=YOMITAG.get(w); const all=[r,...((YOMIALT&&YOMIALT.get(w))||[])].filter((x,i,a)=>x&&a.indexOf(x)===i); found.set(w,{word:w,reading:all.join("・"),meaning:(({p:"【地名】",s:"【駅名】",n:"【名字】",g:"【名前】",pn:"【地名・名字】",sn:"【駅名・名字】"}[tg]||""))+[...w].filter(c=>meaningOf(c)).map(c=>`${c}：${meaningOf(c).text}`).join("　")}); } };
+      const addW=(w,r)=>{ if(w && !found.has(w)){ const tg=YOMITAG.get(w); const all=[r,...((YOMIALT&&YOMIALT.get(w))||[])].filter((x,i,a)=>x&&a.indexOf(x)===i); found.set(w,{yo:1,word:w,reading:all.join("・"),meaning:(({p:"【地名】",s:"【駅名】",n:"【名字】",g:"【名前】",pn:"【地名・名字】",sn:"【駅名・名字】"}[tg]||""))+[...w].filter(c=>meaningOf(c)).map(c=>`${c}：${meaningOf(c).text}`).join("　")}); } };
       if(hasKanji){ const r=(PREDW.read.get(raw))||YOMI.get(raw); if(r) addW(raw,r); }
       else {
         await buildYomiRev();
@@ -5346,7 +5351,7 @@ wordBtn.onclick=async()=>{
       if(hasKanji){
         const w0=raw.replace(/\s/g,""), cand=[w0,w0.replace(/駅$/,"")];
         let w=cand.find(x=>x&&CHIMEI.has(x));
-        if(w){ const c=chimeiCard(w); if(c){ const tg=YOMITAG.get(w); if(found.has(w)&&(/^(p|s|pn|sn)$/.test(tg||"")||(CHIMEI.get(w)||[]).some(e=>(found.get(w).reading||"").split("・").includes(e.r)))) found.delete(w);   // ver.5.9：同じ読みの地名カードがあれば、ふつうのカード（九十九島＝つくもじま）は出さない
+        if(w){ const c=chimeiCard(w); if(c){ const tg=YOMITAG.get(w); if(found.has(w)&&(/^(p|s|pn|sn)$/.test(tg||"")||(found.get(w).yo&&(()=>{ const es=CHIMEI.get(w)||[], r0=(found.get(w).reading||"").split("・")[0]; return es.length&&es[0].r!==r0&&es.some(e=>e.r===r0); })()))) found.delete(w);   // ver.5.9：同じ読みの地名カードがあれば、ふつうのカード（九十九島＝つくもじま）は出さない
           if(tg){ const rest=[...found.entries()]; found.clear(); found.set(w+"\u0001",c); for(const [k,v] of rest) found.set(k,v); } else found.set(w+"\u0001",c);   // 名前・名字として入っていた言葉（笑内＝しょうない など）は、地名・駅名を先に
           chimeiHit=true; } }
         else if(!found.has(w0)){ const g=chimeiParse(w0); if(g&&g.parts.length>=2&&g.parts.every(x=>x.e||/^[0-9０-９\-－‐ー]+$/.test(x.w))){

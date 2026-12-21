@@ -26,6 +26,36 @@ for f,closedset in [('src/out_main_station.csv',False),('src/out_extra_station.c
     seen.add(key)
     closed = r['closed']=='1'
     e=W[K][R]; e[0]+= 4 if closed else 20; e[1].add('x' if closed else 's'); e[2].add(loc(order[int(r['prefecture'])-1],r['address']))
+# 国土地理院 電子国土基本図（地名情報）居住地名・自然地名（ver.6.0、/home/claude/gsi の jsonl）
+import os
+NUM='〇一二三四五六七八九十百'
+def okR(R): return re.fullmatch('[ぁ-ゖゔー]+',R) is not None
+grid=collections.defaultdict(collections.Counter)
+for x in csv.reader(open('src/geo.csv')):
+  try: grid[(int(float(x[12])*20),int(float(x[13])*20))][x[1]+x[5]]+=1
+  except: pass
+def near(lng,lat):
+  a,b=int(lat*20),int(lng*20)
+  for rr in range(0,4):
+    c=collections.Counter()
+    for da in range(-rr,rr+1):
+      for db in range(-rr,rr+1): c.update(grid.get((a+da,b+db),{}))
+    if c: return c.most_common(1)[0][0]
+  return ''
+for fn,kind in [('/home/claude/gsi/experimental_nrpt.jsonl','r'),('/home/claude/gsi/experimental_nnfpt.jsonl','n')]:
+  if not os.path.exists(fn): continue
+  for l in open(fn):
+    p=json.loads(l)
+    if p.get('gaijiFlg')=='1': continue
+    loc=(p.get('preName','')+p.get('citName','').replace('　','').replace(' ','')) if kind=='r' else near(*p['_c'])
+    for K,R in [(p.get('name',''),p.get('kana','')),(p.get('Aname',''),p.get('Akana',''))]:
+      K=K.strip(); R=R.strip()
+      if not K or not R: continue
+      K2=re.sub('['+NUM+']+丁目$','',K); 
+      if K2!=K: K=K2; R=re.sub('(いっ|に|さん|よん|ご|ろく|なな|はっ|きゅう|じゅう|じゅっ)+ちょうめ$','',R)
+      if not K or not okR(R) or not re.search(r'[\u3400-\u9fff\uf900-\ufaff々]',K): continue
+      e=W[K][R]; e[0]+=6; e[1].add('p')
+      if loc: e[2].add(loc)
 # 地名集日本（国土地理院、sorami/gazetter-of-japan）：山・川・湖・島・岬・海など約4,000
 for r in csv.DictReader(open('src/gaz.csv')):
   K=r['kanji'].strip(); R=r['kana'].strip()
@@ -35,7 +65,7 @@ for ln,l in enumerate(open('extra.txt')):
   p=l.rstrip('\n').split('\t')
   if len(p)<4: continue
   K,R,w,k=p
-  e=W[K][R]; e[0]+=30+ln*.001; e[1].update(k); 
+  e=W[K][R]; e[0]+=1000+ln*50; e[1].update(k); e[1].add('e'); 
   if w: e[2].add(w)
 LOC=sorted({x for K in W for R in W[K] for x in W[K][R][2]})
 li={x:i for i,x in enumerate(LOC)}
@@ -49,5 +79,5 @@ for K in sorted(W):
 txt='#'+'|'.join(LOC)+'\n'+'\n'.join(lines)+'\n'
 open('chimei.txt','w').write(txt)
 gz=gzip.compress(txt.encode(),9,mtime=0)
-open('/home/claude/kokugo-app/chimei-3.bin','wb').write(gz)
+open('/home/claude/kokugo-app/chimei-4.bin','wb').write(gz)
 print(len(lines),len(LOC),len(txt)//1024,'KB',len(gz)//1024,'KB gz', len({l.split('\t')[0] for l in lines}),'words')

@@ -752,7 +752,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.11（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.12（2026-12-22）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -2851,7 +2851,7 @@ function moreLink(w){ const a=document.createElement("a"); a.className="wmore"; 
 /* ver.6.6（作り手：四月一日・五月七日・一口・八月一日）：ふつうの読みは日付や「ひとくち」のままで正しいが、名字の時の読みもある。
    カードに「名字として：」で補う。さん・様や下の名前が続く時だけは、ふりがなも名字の読みにする（NAMESUR の1番目） */
 const NAMESUR=new Map([["四月一日",["わたぬき"]],["四月朔日",["わたぬき"]],["五月七日",["つゆり"]],["六月一日",["うりわり","うりはり"]],["八月一日",["ほづみ","ほずみ"]],["八月朔日",["ほづみ","ほずみ"]],
-  ["八月十五日",["なかあき","あきなか"]],["十二月一日",["しわすだ"]],["十二月晦日",["ひづめ"]],["一口",["いちぐち","いもあらい"]],["七五三",["しめ","なごみ"]],["春夏秋冬",["ひととせ"]],["勘解由小路",["かでのこうじ"]],["祝",["いわい","ほうり","はふり"]],["目",["さっか","さかん","さがん"]]]);   // ver.6.11：祝・目
+  ["八月十五日",["なかあき","あきなか"]],["十二月一日",["しわすだ"]],["十二月晦日",["ひづめ"]],["一口",["いちぐち","いもあらい"]],["七五三",["しめ","なごみ"]],["春夏秋冬",["ひととせ"]],["勘解由小路",["かでのこうじ"]],["祝",["いわい","ほうり","はふり"]],["目",["さっか","さかん","さがん"]],["鰻",["うなぎ"]]]);   // ver.6.11：祝・目、ver.6.12：鰻
 /* ver.6.9（作り手：小鳥遊は名字だけの言葉なのに説明の枠が出ない。「珍しい苗字」と書いたほうが親切）：名字の説明。由来は一般に言われている説 */
 const NAMENOTE=new Map([
   ["小鳥遊","珍しい名字。小鳥が遊べるのは、天敵の鷹（たか）がいないから「鷹無し」といわれる。"],
@@ -2874,6 +2874,7 @@ const NAMENOTE=new Map([
   ["采女","昔、宮中で天皇の食事などの世話をした女官。その役目の名からできた名字でもあり、岡山県に多い。"],
   ["安曇","名字・地名。海で活躍した古代の一族「安曇氏」の名。長野県の安曇野（あづみの）も、この一族にちなむといわれる。"],
   ["禰寝","珍しい名字。鹿児島県の大隅地方にあった土地の名「禰寝」からといわれる。"],
+  ["鰻","とても珍しい名字にもある（うなぎ）。鹿児島県指宿市の鰻池（うなぎいけ）のあたりの、土地の名からといわれる。"],
   ["祝","名字にもある（いわい・ほうり など）。「ほうり・はふり」は、昔、神社で神に仕えた人の呼び名。"],
   ["目","珍しい名字（さっか・さかん・さがん）。大阪府や山口県に多い。昔の国の役所の4番目の役「目（さかん）」からといわれる。"],
   ["左衛門三郎","とても珍しい名字。埼玉県に見られる。都の門を守る役所「左衛門府」に勤めた、武家の三男からといわれる。"]]);
@@ -3731,9 +3732,13 @@ function dayReading(n,afterMonth){ const SP={2:"ふつか",3:"みっか",4:"よ�
   const one=["","いち","に","さん","よん","ご","ろく","しち","はち","く"], ten=["","じゅう","にじゅう","さんじゅう"];
   return ten[Math.floor(n/10)]+one[n%10]+"にち"; }
 function ltTok(w,r,nm){ return {surface_form:w,reading:r?toKata(r):"",pos:"名詞",pos_detail_1:"固有名詞",basic_form:w,word_type:"KNOWN",nm:nm||0}; }
+/* ver.6.12（作り手の写真：鰻 が まん）：1字だけの時は音読みを付ける決まりで、鯛＝ちょう・鮭＝かい・鮪＝き になっていた。
+   魚へんの辞書（FISH）にある字は、その読み（鰻＝うなぎ・鯛＝たい）にする */
+let FISHRD=null; function fishRd(c){ if(!FISHRD){ try{ FISHRD=new Map([...FX.filter(x=>[...x.k].length===1),...FISH].map(x=>[x.k,x.r])); }catch(e){ return ""; } } return FISHRD.get(c)||""; }
 async function lineTokens0(t,tk){ if(!t) return [];
   if(LT_HONOR[t]) return [ltTok(t,LT_HONOR[t])];
   { const ex=EXTRA_WORDS.find(x=>x[0]===t); if(ex) return [ltTok(t,ex[1][0])]; }   // ガリ勉に足した言葉（海狗など）
+  if([...t].length===1&&fishRd(t)) return [ltTok(t,fishRd(t))];
   if([...t].length===1&&DB.has(t)){ const e=DB.get(t), r=(e.on[0]||e.kun[0]||"").replace(/[.\-].*$/,""); if(r) return [ltTok(t,toHira(r))]; }   // 1字だけの時は漢字の辞書の読み（灯→とう）
   try{ const nm=await nameSplit(t,tk); if(nm) return [ltTok(nm.a,nm.ra,1),ltTok(nm.b,nm.rb,2)]; }catch(e){}
   try{ const hp=await placeHome(t); if(hp) return [ltTok(t,hp.r)]; }catch(e){}
@@ -4015,7 +4020,7 @@ async function showWordResult(text,info,opt){
       // ver.1.25：読みがなの辞書が知らない字（魯・胥など）は、漢字の辞書の音読みをふりがなにする
       let rd=x.reading; if(!rd){ const cs=[...x.surface_form]; if(cs.length&&cs.every(c=>DB.has(c))){ const r=cs.map(c=>{ const e=DB.get(c); return (e.on[0]||e.kun[0]||"").replace(/[.\-].*$/,""); }); if(r.every(Boolean)) rd=r.join(""); } }
       /* ver.1.86：1字だけの時は、辞書の言葉の読み（灯→あか など）ではなく、漢字の辞書の読み（音読み、なければ訓読み）にする */
-      if([...line].length===1 && x.surface_form===line && DB.has(line)){ const e=DB.get(line), r=(e.on[0]||e.kun[0]||"").replace(/[.\-].*$/,""); if(r) rd=r; }
+      if([...line].length===1 && x.surface_form===line && DB.has(line)){ const e=DB.get(line), r=fishRd(line)||(e.on[0]||e.kun[0]||"").replace(/[.\-].*$/,""); if(r) rd=r; }
       p.appendChild(rd?rubyFor(x.surface_form,rd):document.createTextNode(x.surface_form)); } }
     else p.textContent=line;
     camRes.appendChild(p);
@@ -4071,7 +4076,7 @@ async function showWordResult(text,info,opt){
     if(m && nearUI.length && nearKeep.some(pp=>c.w.includes(pp))){ nearUI.forEach(e=>e.remove()); nearUI=[]; }
     /* ver.6.9：名字の説明。名字だけの言葉（小鳥遊）はその説明を、ふつうの意味もある言葉（一口）は意味の後ろに。
        由来を書いていない名字も、意味が見つからない時に枠ごと消さず「名字」と出す */
-    { const nt=([...c.w].length>=2||c.w===altOf)?NAMENOTE.get(c.w):""; if(nt) m=NAMESUR.has(c.w)&&m?m+"／"+nt:nt; else if(!m&&tk&&[...c.w].length>=2&&!x1Name.has(c.w)&&await isSurname(c.w,tk)) m="名字（苗字）。"; }
+    { const nt=([...c.w].length>=2||c.w===all.replace(/[^\u3400-\u9fff々]/g,""))?NAMENOTE.get(c.w):""; if(nt) m=NAMESUR.has(c.w)&&m?m+"／"+nt:nt; else if(!m&&tk&&[...c.w].length>=2&&!x1Name.has(c.w)&&await isSurname(c.w,tk)) m="名字（苗字）。"; }
     if(!m && !c.must) continue;            // 組み合わせた言葉は、意味が見つかった時だけ表示
     // 辞書・百科事典に読みが書いてあれば、そちらを正しい読みとして使う（例：伊右衛門→いえもん）
     const rr=readCache.get(c.w);

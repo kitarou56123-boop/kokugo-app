@@ -746,7 +746,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.4（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.5（2026-12-22）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -2442,6 +2442,7 @@ async function furiAll(){
     let best=null; const busy=()=>!!selStart||ocrWant!==null;   // なぞっている・読んでいる間は待つ（そちらを先に）
     for(let tr=0;tr<200;tr++){ if(my!==FU.gen) return ""; if(busy()){ await new Promise(r=>setTimeout(r,250)); continue; } best=await furiOCR(box,my); if(best||!busy()) break; }
     done++; let t=best&&best.text?best.text.replace(/\s+/g,""):""; if(q.vert) t=t.replace(/([ぁ-んァ-ン・])[一ー－](?![㐀-鿿々])/g,(m,c,o,all)=>{ const pre=all.slice(0,o); return (pre.split("（").length>pre.split("）").length)?c+"）":m; });   /* ver.4.0：（ がある時だけ。の一覧・は一日 の 一 を ） にしていた */
+    if(t){ try{ await loadChimei(); t=placeAltFix(t); }catch(e){} }   // ver.6.5：地名の辞書に合わせて、読み取りの2番目以下の候補へ（袰懸）
     if(t&&best&&!(best.camAgree||best.sure)){ try{ t=await fixLine(t,tk); }catch(e){} }   // ver.3.70：なぞった時と同じ直し（陽圧・心筋梗塞など）
     if(best&&best.xs&&!q.vert&&best.xs.length===[...t].length) XS.set(q,best.xs.map(f=>box.x+f*box.w-q.x0));
     TX.set(q,t); return t; };
@@ -3289,7 +3290,25 @@ for(const g of LOOKALIKE) for(const ch of g) LOOK.set(ch,[...g].filter(x=>x!==ch
 // 似た字に置きかえると辞書にある熟語になる時だけ直す（例：仏減→仏滅）
 /* ver.3.70：読み取った字を辞書に合わせて直す仕組みを1つにまとめた（写真のふりがな・なぞった所・タップで同じ字になるように）。
    順番：形の似た字（fixLookalike）→ 当て字（atejiFix）→ 1字違いの熟語（fuzzyFix）。フルネームは直さない。字の数が変わる直しはしない */
+/* ver.6.5：辞書にも地名の辞書にもない漢字のつながり（2〜6字）の1字を、読み取りエンジンの2番目以下の候補（V5ALT）に替えると
+   地名・駅名の辞書の言葉になる時はそれにする（袰懸 → 襄懸・環懸 と読んでいた。袰 は候補には出ていた） */
+function v5AltFor(k){ let A=V5ALT.get(k); if(A) return A; const cs=[...k];
+  for(const [k2,A2] of [...V5ALT].reverse()){ const c2=[...k2]; if(c2.length!==cs.length) continue; let d=0; for(let i=0;i<cs.length;i++) if(cs[i]!==c2[i]) d++; if(d<=1) return A2; }   // 辞書で1字直した後の字でも
+  return null; }
+function placeAltFix(t){
+  try{ if(!CHIMEI||!t) return t; const k=t.replace(/\s+/g,""), A=v5AltFor(k); if(!A) return t;
+    const cs=[...k], H=c=>/[\u3400-\u9fff\uf900-\ufaff々]/.test(c); let ch=false;
+    for(let a=0;a<cs.length;a++){ if(!H(cs[a])) continue;
+      for(let L=Math.min(6,cs.length-a);L>=2;L--){ const sub=cs.slice(a,a+L); if(!sub.every(H)) continue; const w=sub.join("");
+        if(dictReading(w)||CHIMEI.has(w)) continue;
+        let best=null, bp=0, n=0;
+        for(let i=0;i<L;i++) for(const [c,p] of (A[a+i]||[])){ if(!c||c===sub[i]||[...c].length!==1||!H(c)||p<0.02) continue;
+          const w2=sub.slice(0,i).join("")+c+sub.slice(i+1).join(""); if(CHIMEI.has(w2)){ n++; if(p>bp){ bp=p; best=[i,c]; } } }
+        if(best){ cs[a+best[0]]=best[1]; ch=true; a+=L-1; break; } } }
+    if(!ch) return t; let j=0; return [...t].map(c=>/\s/.test(c)?c:cs[j++]).join("");
+  }catch(e){ return t; } }
 async function fixLine(t,tk){ if(!tk||!t) return t;
+  try{ await loadChimei(); }catch(e){} t=placeAltFix(t);
   try{ if(await nameSplit(t,tk)) return t; }catch(e){}
   let s=await fixLookalike(t,tk); s=await atejiFix(s,tk); s=await fuzzyFix(s,tk);
   return [...s].length===[...t].length?s:t; }
@@ -4191,6 +4210,11 @@ function loadV5(){
   return v5P;
 }
 /* 1行分の絵を読む。{t:文字, p:一番自信のない字の自信度} */
+/* ver.6.5（作り手：袰懸 を 襄懸・環懸 と読んだ）：読み取りエンジンの、字ごとの上位の候補（2番目以下）を取っておく。
+   めったに使わない字（袰 など）は1番に出にくいので、地名の辞書の言葉になる候補があればそれを使う（placeAltFix） */
+const V5ALT=new Map();
+function v5Top(o,b,C,bi){ const top=[]; for(let k=1;k<C;k++){ const v=o[b+k]; if(top.length<16||v>top[top.length-1][1]){ top.push([k,v]); top.sort((x,y)=>y[1]-x[1]); if(top.length>16) top.pop(); } }
+  return top.map(([k,v])=>[ (V5_SJ.get(v5Dict[k])||v5Dict[k]||""), v ]); }
 async function v5Line(src){
   const H=48, W=Math.max(16,Math.min(2400,Math.ceil(H*src.width/src.height)));
   const c=document.createElement("canvas"); c.width=W; c.height=H;
@@ -4199,13 +4223,16 @@ async function v5Line(src){
   for(let i=0;i<n;i++){ x[i]=d[i*4+2]/127.5-1; x[n+i]=d[i*4+1]/127.5-1; x[2*n+i]=d[i*4]/127.5-1; }   // BGRの順
   const feeds={}; feeds[v5Sess.inputNames[0]]=new ort.Tensor("float32",x,[1,3,H,W]);
   const out=(await v5Sess.run(feeds))[v5Sess.outputNames[0]], [,T,C]=out.dims, o=out.data;
-  let s="", pmin=1, prev=-1, psum=0, pn=0; const fr=[], pr=[];   // ver.3.59：字ごとの位置（読み取りの時間の区切り）も取っておく（ふりがなの位置合わせ用）
+  let s="", pmin=1, prev=-1, psum=0, pn=0; const fr=[], pr=[], al=[];   // ver.3.59：字ごとの位置（読み取りの時間の区切り）も取っておく（ふりがなの位置合わせ用）
   for(let t=0;t<T;t++){ let bi=0,bv=-1; for(let k=0;k<C;k++){ const v=o[t*C+k]; if(v>bv){ bv=v; bi=k; } }
-    if(bi!==prev && bi!==0){ const ch=v5Dict[bi]||""; s+=ch; for(const _ of ch){ fr.push([t,t]); pr.push(bv); } if(bv<pmin) pmin=bv; psum+=bv; pn++; } else if(bi===prev&&bi!==0&&fr.length) fr[fr.length-1][1]=t; prev=bi; }
+    if(bi!==prev && bi!==0){ const ch=v5Dict[bi]||""; s+=ch; for(const _ of ch){ fr.push([t,t]); pr.push(bv); al.push(v5Top(o,t*C,C,bi)); } if(bv<pmin) pmin=bv; psum+=bv; pn++; } else if(bi===prev&&bi!==0&&fr.length) fr[fr.length-1][1]=t; prev=bi; }
   let xs=null, ps=null; { const cs=[...s], keep=[], kp=[]; cs.forEach((c,i)=>{ if(!/\s/.test(c)&&fr[i]){ keep.push((fr[i][0]+fr[i][1]+1)/2/T); kp.push(pr[i]); } }); if(keep.length===[...s.replace(/\s+/g,"")].length){ xs=keep; ps=kp; } }
+  const s0=s;
   s=[...s.trim()].map(c=>V5_SJ.get(c)||({"·":"・","•":"・"})[c]||c).join("");
   if(/\p{Script=Han}/u.test(s)) s=s.replace(/[□◻▢]/g,"口");   // 漢字といっしょの「□」は、たいてい「口」   // 中国で使う形（変→变 など）で読んだ時は、日本の形に直す
   if(xs&&xs.length!==[...s.replace(/\s+/g,"")].length){ xs=null; ps=null; }
+  { const k=s.replace(/\s+/g,""), A=al.filter((x,i)=>!/\s/.test([...(s0)][i]||""));   // ver.6.5：字ごとの2番目以下の候補（地名に合わせて直す時に使う）
+    if(A.length===[...k].length){ V5ALT.set(k,A); if(V5ALT.size>300) V5ALT.delete(V5ALT.keys().next().value); } }
   return {t:s, p:s?pmin:0, pa:pn?psum/pn:0, xs, ps};
 }
 /* 囲んだ所が何行かある時は、字のない すき間で1行ずつに分ける（縦書きは右の列から） */

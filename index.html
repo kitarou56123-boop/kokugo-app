@@ -752,7 +752,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.17（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.18（2026-12-22）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -2517,10 +2517,25 @@ async function furiAll(){
 const FU_OWN=/^(読み取っています|細かい点々|字のまわりだけ|写真を見やすく)/;
 function furiMute(){ let last=null; Object.defineProperty(cstat,"textContent",{configurable:true,get(){ return Object.getOwnPropertyDescriptor(Node.prototype,"textContent").get.call(cstat); },set(v){ if(!FU_OWN.test(String(v))&&!/通り目/.test(String(v))) last=v; }});
   return ()=>{ delete cstat.textContent; if(last!==null) cstat.textContent=last; }; }
+/* ver.6.18（作り手の写真：鮑子 を「5.子」と読み、鮑 を丸ごと読み飛ばしていた。写真がほんの少しずれるだけで起きる）：
+   読んだ字の位置（xs）と絵の墨を見比べ、となりの字との間（はしも）に字1つ分（字の高さの6割以上）の墨が残っていたら、読み飛ばしとみなす。
+   返り値＝残っている墨の幅のいちばん大きい所（字の高さを1として）。横書きだけ */
+function v5Skip(c,t,xs){ try{
+  const cs=[...String(t||"").replace(/\s+/g,"")], W=c.width, H=c.height; if(!xs||xs.length!==cs.length||!cs.length) return 0;
+  const d=c.getContext("2d",{willReadFrequently:true}).getImageData(0,0,W,H).data, g=new Uint8Array(W*H), hs=new Uint32Array(256);
+  for(let i=0;i<W*H;i++){ const v=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10|0; g[i]=v; hs[v]++; }
+  let bg=0; for(let v=1;v<256;v++) if(hs[v]>hs[bg]) bg=v;   // 地の明るさ（いちばん多い色）
+  const col=new Uint16Array(W); let y0=H, y1=-1;
+  for(let y=0;y<H;y++){ let n=0; for(let x=0;x<W;x++) if(Math.abs(g[y*W+x]-bg)>70){ n++; col[x]++; } if(n>1&&n<W*0.9){ if(y<y0) y0=y; y1=y; } }
+  const em=y1-y0+1; if(em<H*0.3) return 0;
+  const hw=k=>em*(/[\u3400-\u9fff\uf900-\ufaff々]/.test(k)?0.52:/[ぁ-ゖァ-ヺー]/.test(k)?0.48:0.3);
+  let mx=0; for(let i=0;i<=cs.length;i++){ const a=i?xs[i-1]*W+hw(cs[i-1]):0, b=i<cs.length?xs[i]*W-hw(cs[i]):W; let n=0; for(let x=Math.max(0,Math.ceil(a));x<Math.min(W,b);x++) if(col[x]>=2&&col[x]<em*0.97) n++; if(n>mx) mx=n; }
+  return mx/em; }catch(e){ return 0; } }
+const V5_SKIP=0.6;
 function furiOCR(box,gen){ const ph=photo, pid=photoId, alive=()=>photo===ph&&photoId===pid&&FU.gen===gen&&ocrWant===null&&!selStart;
   return ocrSerial(async()=>{ if(!alive()) return null; const un=furiMute(); try{
     /* ver.3.55：まず軽い読み方（切り出してそのまま1回読む）。自信がある時はこれで決める */
-    let lx=null;   // ver.3.61：軽い読み方の字の位置は、くわしく読み直した時も（字の数が同じなら）使う
+    let lx=null, lt=null;   // ver.3.61：軽い読み方の字の位置は、くわしく読み直した時も（字の数が同じなら）使う
     { try{ await loadV5(); const vt=box.h>box.w*1.3, T=vt?box.w:box.h, ms=Math.min(2400,Math.max(box.w,box.h)*64/T);
       const {c}=await cropHi(box.x,box.y,box.w,box.h,ms); if(!alive()) return null; let x=vt?await v5ReadColumn(c):await v5Line(c); if(!alive()) return null; if(!vt&&x&&x.xs) lx=x.xs;
       /* ver.6.17：日本の辞書にない字（龅 など）が入っていたら読み違い。候補から選ぶ → だめなら切り出しの大きさを少し変えて読み直す → それでもだめなら下のくわしい読み方 */
@@ -2528,8 +2543,21 @@ function furiOCR(box,gen){ const ph=photo, pid=photoId, alive=()=>photo===ph&&ph
         for(const f of [0.8,1.25,0.6]){ if(!hasNoRead(t2)) break; const pd=T*0.06*f, r=await cropHi(Math.max(0,box.x-pd),Math.max(0,box.y-pd),box.w+pd*2,box.h+pd*2,ms*f); if(!alive()) return null;
           const y=vt?await v5ReadColumn(r.c):await v5Line(r.c); if(!alive()) return null; if(y&&y.t&&y.p>=0.5){ const t3=placeAltFix(y.t); if(!hasNoRead(t3)&&[...t3.replace(/\s+/g,"")].length===[...x.t.replace(/\s+/g,"")].length){ t2=t3; x=Object.assign({},x,{p:Math.max(0.85,Math.min(x.p,y.p))}); } } }
         x=hasNoRead(t2)?Object.assign({},x,{p:0}):Object.assign({},x,{t:t2}); }
+      /* ver.6.18：字を読み飛ばしていたら、切り出しの大きさを変えて読み直す。字が増えて、飛ばした所がなくなった物だけ使う。だめなら下のくわしい読み方（字が増えた時だけ） */
+      if(!vt&&x&&x.t&&x.xs&&v5Skip(c,x.t,x.xs)>=V5_SKIP){ const n0=[...x.t.replace(/\s+/g,"")].length; let ok=null; try{ await loadChimei(); await loadYomi(); }catch(e){}
+        for(const f of [0.8,1.25,0.65,1.5]){ const pd=T*0.05*f, bx={x:Math.max(0,box.x-pd),y:Math.max(0,box.y-pd)}, r=await cropHi(bx.x,bx.y,box.w+pd*2,box.h+pd*2,ms*f); if(!alive()) return null; const y=await v5Line(r.c); if(!alive()) return null;
+          if(!y||!y.t||!y.xs||y.p<0.4) continue; const t2=placeAltFix(y.t), n=[...t2.replace(/\s+/g,"")].length; if(n<=n0||hasNoRead(t2)||v5Skip(r.c,t2,y.xs)>=V5_SKIP) continue;
+          { const db=v=>(v.match(/([\u3400-\u9fff])\1/g)||[]).length; if(db(t2)>db(x.t)) continue; }   // 四月一日 → 四月月一日 のように同じ字が重なった物は使わない
+          if(!ok||y.p>ok.p) ok={t:t2,p:y.p,xs:y.xs.map(v=>(bx.x+v*(box.w+pd*2)-box.x)/box.w)}; if(ok.p>=0.9) break; }
+        if(window.__skLog) window.__skLog.push([x.t,ok&&ok.t,ok&&ok.p]);
+        if(ok){ x={t:ok.t,p:Math.max(0.85,ok.p),xs:ok.xs}; lx=x.xs; }
+        else { const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; const b=await ocrBest(P.img,P.plan,alive,null); if(!alive()) return null; if(b&&b.text&&[...b.text.replace(/\s+/g,"")].length>n0&&!hasNoRead(b.text)) return b; } }
+      if(!vt&&x&&x.t&&x.xs&&x.p>=0.2&&!hasNoRead(x.t)&&v5Skip(c,x.t,x.xs)<V5_SKIP) lt=x;   // ver.6.18：読み飛ばしのない軽い読み（下で使う）
       if(x&&x.t&&x.p>=0.85){ let b={xs:vt?null:x.xs,text:x.t,lines:[{t:x.t,c:x.p*100,sc:null}],score:x.p*100,conf:x.p*100,lang:vt?"jpn_vert":"jpn",psm:0,v5:true,sure:x.p>=0.9}; const xs0=b.xs; try{ b=await v5DictFix(b); }catch(e){} b.xs=xs0; return alive()?b:null; } }catch(e){} }
-    const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; const b=await ocrBest(P.img,P.plan,alive,null); if(b&&lx&&b.text&&[...b.text.replace(/\s+/g,"")].length===lx.length) b.xs=lx; return alive()?b:null; } finally{ un(); } }).catch(()=>null); }
+    const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; let b=await ocrBest(P.img,P.plan,alive,null);
+    /* ver.6.18：くわしい読み方の方が字を読み飛ばして短くなった時（5.鮑子 → 5.子）は、軽い読み方の答えを使う */
+    if(lt&&alive()){ const L=t=>[...String(t||"").replace(/\s+/g,"")], a=L(lt.t), h=L(b&&b.text); let i=0; for(const k of a) if(i<h.length&&k===h[i]) i++; if(h.length<a.length&&i===h.length){ b={xs:lt.xs,text:lt.t,lines:[{t:lt.t,c:lt.p*100,sc:null}],score:lt.p*100,conf:lt.p*100,lang:"jpn",psm:0,v5:true,sure:false}; try{ b=await v5DictFix(b); }catch(e){} b.xs=lt.xs; return alive()?b:null; } }
+    if(b&&lx&&b.text&&[...b.text.replace(/\s+/g,"")].length===lx.length) b.xs=lx; return alive()?b:null; } finally{ un(); } }).catch(()=>null); }
 /* ver.3.67：行をまたぐ言葉の読みの分け方。字の音読み・訓読みで切れ目をさがす（予防＝よ｜ぼう。今までは字の数で等分して よぼ｜う になっていた） */
 function furiSplitAt(ch,k,r){ const prop=Math.max(1,Math.min(r.length-1,Math.round(r.length*k/ch.length)));
   try{ const rs=c=>{ const e=DB.get(c); const a=new Set(onList(c)); if(e) for(const x of (e.kun||[])){ const t=toHira(String(x).split(".")[0].replace(/-/g,"")); if(t) a.add(t); } return [...a]; };

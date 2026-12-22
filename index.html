@@ -752,7 +752,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.15（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.16（2026-12-22）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -2450,7 +2450,7 @@ async function furiAll(){
     let best=null; const busy=()=>!!selStart||ocrWant!==null;   // なぞっている・読んでいる間は待つ（そちらを先に）
     for(let tr=0;tr<200;tr++){ if(my!==FU.gen) return ""; if(busy()){ await new Promise(r=>setTimeout(r,250)); continue; } best=await furiOCR(box,my); if(best||!busy()) break; }
     done++; let t=best&&best.text?best.text.replace(/\s+/g,""):""; if(q.vert) t=t.replace(/([ぁ-んァ-ン・])[一ー－](?![㐀-鿿々])/g,(m,c,o,all)=>{ const pre=all.slice(0,o); return (pre.split("（").length>pre.split("）").length)?c+"）":m; });   /* ver.4.0：（ がある時だけ。の一覧・は一日 の 一 を ） にしていた */
-    if(t){ try{ await loadChimei(); t=placeAltFix(t); }catch(e){} }   // ver.6.5：地名の辞書に合わせて、読み取りの2番目以下の候補へ（袰懸）
+    if(t){ try{ await loadChimei(); await loadYomi(); t=placeAltFix(t); }catch(e){} }   // ver.6.5：地名の辞書に合わせて、読み取りの2番目以下の候補へ（袰懸）
     if(t&&best&&!(best.camAgree||best.sure)){ try{ t=await fixLine(t,tk); }catch(e){} }   // ver.3.70：なぞった時と同じ直し（陽圧・心筋梗塞など）
     if(best&&best.xs&&!q.vert&&best.xs.length===[...t].length) XS.set(q,best.xs.map(f=>box.x+f*box.w-q.x0));
     TX.set(q,t); return t; };
@@ -2858,7 +2858,7 @@ function moreLink(w){ const a=document.createElement("a"); a.className="wmore"; 
 /* ver.6.6（作り手：四月一日・五月七日・一口・八月一日）：ふつうの読みは日付や「ひとくち」のままで正しいが、名字の時の読みもある。
    カードに「名字として：」で補う。さん・様や下の名前が続く時だけは、ふりがなも名字の読みにする（NAMESUR の1番目） */
 const NAMESUR=new Map([["四月一日",["わたぬき"]],["四月朔日",["わたぬき"]],["五月七日",["つゆり"]],["六月一日",["うりわり","うりはり"]],["八月一日",["ほづみ","ほずみ"]],["八月朔日",["ほづみ","ほずみ"]],
-  ["八月十五日",["なかあき","あきなか"]],["十二月一日",["しわすだ"]],["十二月晦日",["ひづめ"]],["一口",["いちぐち","いもあらい"]],["七五三",["しめ","なごみ"]],["春夏秋冬",["ひととせ"]],["勘解由小路",["かでのこうじ"]],["祝",["いわい","ほうり","はふり"]],["目",["さっか","さかん","さがん"]],["鰻",["うなぎ"]],["我妻",["わがつま","あがつま","あづま"]],["百目鬼",["どうめき","どめき"]],["蚊爪",["かづめ"]],["甕",["もたい"]],["薄",["うすき","すすき"]]]);   // ver.6.11：祝・目、ver.6.12：鰻
+  ["八月十五日",["なかあき","あきなか"]],["十二月一日",["しわすだ"]],["十二月晦日",["ひづめ"]],["一口",["いちぐち","いもあらい"]],["七五三",["しめ","なごみ"]],["春夏秋冬",["ひととせ"]],["勘解由小路",["かでのこうじ"]],["祝",["いわい","ほうり","はふり"]],["目",["さっか","さかん","さがん"]],["鰻",["うなぎ"]],["我妻",["わがつま","あがつま","あづま"]],["百目鬼",["どうめき","どめき"]],["蚊爪",["かづめ"]],["甕",["もたい"]],["薄",["うすき","すすき"]],["天官",["あまくらい"]],["垤",["ありづか"]],["生明",["あざみ","あさみ"]],["纐纈",["こうけつ","こうけち"]],["獺ヶ口",["おそがぐち"]],["獺ケ口",["おそがぐち"]]]);   // ver.6.11：祝・目、ver.6.12：鰻
 /* ver.6.9（作り手：小鳥遊は名字だけの言葉なのに説明の枠が出ない。「珍しい苗字」と書いたほうが親切）：名字の説明。由来は一般に言われている説 */
 const NAMENOTE=new Map([
   ["小鳥遊","珍しい名字。小鳥が遊べるのは、天敵の鷹（たか）がいないから「鷹無し」といわれる。"],
@@ -2884,6 +2884,7 @@ const NAMENOTE=new Map([
   ["鰻","とても珍しい名字にもある（うなぎ）。鹿児島県指宿市の鰻池（うなぎいけ）のあたりの、土地の名からといわれる。"],
   ["祝","名字にもある（いわい・ほうり など）。「ほうり・はふり」は、昔、神社で神に仕えた人の呼び名。"],
   ["目","珍しい名字（さっか・さかん・さがん）。大阪府や山口県に多い。昔の国の役所の4番目の役「目（さかん）」からといわれる。"],
+  ["垤","とても珍しい名字にもある（ありづか）。奈良県などに見られる。「垤」は、アリが巣を作る時に土を積み上げた塚のこと。"],
   ["左衛門三郎","とても珍しい名字。埼玉県に見られる。都の門を守る役所「左衛門府」に勤めた、武家の三男からといわれる。"]]);
 async function isSurname(w,tk){ if(/n/i.test(String(YOMITAG.get(w)||""))||NAMESUR.has(w)) return true; try{ const t=await tk.tok(w); return t.length===1&&t[0].pos_detail_3==="姓"; }catch(e){ return false; } }
 async function wordCard(w,r,m,noAlt){
@@ -3352,6 +3353,11 @@ function placeAltFix(t){
         for(let i=0;i<L;i++) for(const [c,p] of (A[a+i]||[])){ if(!c||c===sub[i]||[...c].length!==1||!H(c)||p<0.02) continue;
           const w2=sub.slice(0,i).join("")+c+sub.slice(i+1).join(""); if(CHIMEI.has(w2)){ n++; if(p>bp){ bp=p; best=[i,c]; } } }
         if(best){ cs[a+best[0]]=best[1]; ch=true; a+=L-1; break; } } }
+    /* ver.6.16（青艸 を 青燭＝あお・しょく と読んだ）：番号などを除いた全体が2〜4字の漢字で、辞書に無い時は、名字の辞書の言葉になる候補も見る */
+    if(!ch){ const m=k.match(/^([0-9０-９]{1,3}[.．、)）]?)?([\u3400-\u9fff々]{2,4})$/); if(m&&YOMI&&!YOMI.has(m[2])&&!dictReading(m[2])&&!CHIMEI.has(m[2])){ const a=[...(m[1]||"")].length, sub=[...m[2]]; let best=null,bp=0;
+        for(let i=0;i<sub.length;i++) for(const [c,p] of (A[a+i]||[])){ if(!c||c===sub[i]||[...c].length!==1||!H(c)||p<0.05) continue; const w2=sub.slice(0,i).join("")+c+sub.slice(i+1).join(""); if(/n/.test(String(YOMITAG.get(w2)||""))&&p>bp){ bp=p; best=[i,c]; } }
+        if(window.__altLog) window.__altLog.push([k,best,bp]);
+        if(best){ cs[a+best[0]]=best[1]; ch=true; } } }
     if(!ch) return t; let j=0; return [...t].map(c=>/\s/.test(c)?c:cs[j++]).join("");
   }catch(e){ return t; } }
 async function fixLine(t,tk){ if(!tk||!t) return t;
@@ -3743,7 +3749,7 @@ function ltTok(w,r,nm){ return {surface_form:w,reading:r?toKata(r):"",pos:"名�
    魚へんの辞書（FISH）にある字は、その読み（鰻＝うなぎ・鯛＝たい）にする */
 /* ver.6.13（作り手：1字だけの時は、犬＝いぬ・桜＝さくら のように普段の言葉の読みを先に）：1字ずつ選んだ一覧。
    ここにない字（肉・茶・愛、年・月・日・曜日、大・中・小、号・名・証・灯 など）は今まで通り 音読み。盲・聾 などは入れない */
-const ONEKUN=new Map("轟とどろき 甕かめ 薄すすき 人ひと 力ちから 上うえ 下した 口くち 女おんな 山やま 川かわ 刀かたな 手て 犬いぬ 右みぎ 左ひだり 玉たま 目め 石いし 内うち 友とも 心こころ 戸と 牛うし 父ちち 兄あに 冬ふゆ 北きた 外そと 母はは 氷こおり 皮かわ 皿さら 先さき 竹たけ 糸いと 耳みみ 虫むし 男おとこ 町まち 花はな 貝かい 赤あか 足あし 車くるま 光ひかり 羽はね 色いろ 西にし 体からだ 声こえ 弟おとうと 形かたち 谷たに 里さと 麦むぎ 空そら 雨あめ 青あお 草くさ 音おと 次つぎ 羊ひつじ 血ち 国くに 妹いもうと 姉あね 店みせ 東ひがし 南みなみ 星ほし 海うみ 首くび 夏なつ 家いえ 紙かみ 組くみ 船ふね 雪ゆき 鳥とり 黄き 黒くろ 身み 馬うま 道みち 雲くも 数かず 屋や 酒さけ 葉は 歌うた 横よこ 親おや 頭あたま 顔かお 波なみ 指ゆび 神かみ 味あじ 庭にわ 根ね 島しま 童わらべ 歯は 湯ゆ 泉いずみ 風かぜ 宿やど 橋はし 緑みどり 器うつわ 輪わ 鏡かがみ 松まつ 技わざ 骨ほね 寺てら 岩いわ 春はる 秋あき 坂さか 夫おっと 猫ねこ 箱はこ 荷に 薬くすり 鼻はな 塩しお 梅うめ 底そこ 恋こい 幻まぼろし 弓ゆみ 種たね 胸むね 煙けむり 布ぬの 舌した 尻しり 尾お 夢ゆめ 妻つま 罪つみ 穴あな 笛ふえ 藤ふじ 姿すがた 鬼おに 幹みき 城しろ 肩かた 腕うで 腰こし 型かた 影かげ 筆ふで 鉛なまり 針はり 汗あせ 豚ぶた 腹はら 暇ひま 靴くつ 傘かさ 浜はま 板いた 街まち 娘むすめ 宴うたげ 旗はた 枕まくら 背せ 泥どろ 孫まご 巣す 帯おび 粉こな 墓はか 志こころざし 桜さくら 傷きず 卵たまご 机つくえ 訳わけ 窓まど 筋すじ 灰はい 砂すな 蔵くら 裏うら 丼どんぶり 芋いも 縦たて 枝えだ 爪つめ 豆まめ 亀かめ 寿ことぶき 恥はじ 杉すぎ 汁しる 炎ほのお 熊くま 酢す 鍋なべ 湖みずうみ 油あぶら 幅はば 沖おき 縄なわ 舞まい 鹿しか 牙きば 跡あと 鈴すず 壁かべ 稲いね 鋼はがね 柱はしら 隣となり 虎とら 蛍ほたる 蜂はち 拳こぶし 炭すみ 畑はたけ 衣ころも 偽にせ 床ゆか 綱つな 網あみ 袋ふくろ 垣かき 筒つつ 沼ぬま 翼つばさ 刃は 桃もも 謎なぞ 侍さむらい 丘おか 梨なし 髪かみ 嵐あらし 涙なみだ 姫ひめ 棚たな 粒つぶ 雷かみなり 芽め 肌はだ 舟ふね 鐘かね 塊かたまり 魂たましい 嫁よめ 溝みぞ 滝たき 墨すみ 猿さる 瞳ひとみ 鍵かぎ 泡あわ 癖くせ 穂ほ 俵たわら 霧きり 柳やなぎ 唇くちびる 婆ばば 崖がけ 扇おうぎ 扉とびら 畳たたみ 箸はし 虹にじ 蚊か 蛇へび 闇やみ 霜しも 踊おどり 麻あさ 脇わき 盾たて 駒こま 紫むらさき 鶴つる 尼あま 桑くわ 峰みね 洞ほら 膚はだ 苗なえ 渦うず 襟えり 塚つか 鎖くさり 錦にしき 鎌かま 茎くき 弦つる 鼓つづみ 坪つぼ 殻から 鶏にわとり 絹きぬ 暁あかつき 漆うるし 岬みさき 藍あい 唄うた 臼うす 餌えさ 蓋ふた 柿かき 顎あご 釜かま 瓦かわら 串くし 蚕かいこ 薪たきぎ 裾すそ 袖そで 眉まゆ 膝ひざ 肘ひじ 繭まゆ 餅もち 窯かま 麓ふもと 籠かご 池いけ 林はやし 森もり 夜よる 前まえ 朝あさ 昔むかし 旅たび 祭まつり 港みなと 皆みな 私わたし 昼ひる 岡おか 宮みや 沢さわ 倉くら 宝たから 俺おれ 堀ほり 芝しば 誰だれ 頃ころ 浦うら 堤つつみ 宵よい 答こたえ 願ねがい 届とどけ 釣つり 憩いこい 胆きも 笠かさ 鳩はと 鯉こい 瓜うり 葵あおい 杏あんず 茜あかね 栞しおり 柴しば 烏からす 楓かえで 梓あずさ 狐きつね 旭あさひ 葦あし 芦あし 虻あぶ 飴あめ 粟あわ 袷あわせ 鞍くら 磯いそ 丑うし 嘘うそ 姥うば 噂うわさ 榎えのき 燕つばめ 甥おい 襖ふすま 鴎かもめ 荻おぎ 桶おけ 牡おす 茄なす 霞かすみ 鎧よろい 蛙かえる 鈎かぎ 梶かじ 樺かば 鞄かばん 兜かぶと 鴨かも 粥かゆ 竿さお 雁かり 蟻あり 鞠まり 橘たちばな 杵きね 黍きび 桐きり 芹せり 櫛くし 屑くず 沓くつ 栗くり 鍬くわ 硯すずり 諺ことわざ 糊のり 袴はかま 垢あか 杭くい 糠ぬか 肱ひじ 麹こうじ 砦とりで 肴さかな 鷺さぎ 匙さじ 錆さび 屍かばね 汐しお 雫しずく 篠しの 縞しま 錫すず 渚なぎさ 鋤すき 梢こずえ 杖つえ 塵ちり 雛ひな 雀すずめ 蝉せみ 槍やり 舵かじ 腿もも 苔こけ 鷹たか 瀧たき 凧たこ 辰たつ 狸たぬき 樽たる 猪いのしし 槌つち 蔦つた 鍔つば 椿つばき 壷つぼ 紬つむぎ 碇いかり 釘くぎ 轍わだち 兎うさぎ 嶋しま 鳶とび 寅とら 酉とり 灘なだ 楠くすのき 韮にら 葱ねぎ 膿うみ 蚤のみ 盃さかずき 煤すす 蝿はえ 秤はかり 萩はぎ 柏かしわ 粕かす 樋とい 柊ひいらぎ 髭ひげ 菱ひし 桧ひのき 紐ひも 瓢ひさご 錨いかり 蛭ひる 斧おの 蕪かぶら 蕗ふき 淵ふち 糞くそ 箆へら 鞭むち 蓬よもぎ 頬ほほ 槙まき 蔓つる 巳み 蓑みの 椋むく 姪めい 綿わた 爺じじ 薮やぶ 柚ゆず 鱗うろこ 簾すだれ 狼おおかみ 篭かご 藁わら 蕨わらび 俎まないた 倅せがれ 厠かわや 嘴くちばし 囮おとり 埃ほこり 壺つぼ 屁へ 嶽たけ 巌いわお 幟のぼり 枷かせ 檜ひのき 梟ふくろう 棘とげ 棗なつめ 棹さお 楔くさび 橙だいだい 檻おり 櫂かい 櫻さくら 欅けやき 毬まり 涎よだれ 澤さわ 濱はま 狢むじな 瑕きず 瓠ひさご 甍いらか 鋸のこぎり 姑しゅうとめ 茸きのこ 蓮はす 獺かわうそ 蒜にんにく 絵え 葛くず 隙すき".split(" ").map(x=>{ const a=[...x]; return [a[0],a.slice(1).join("")]; }));
+const ONEKUN=new Map("垤ありづか 轟とどろき 甕かめ 薄すすき 人ひと 力ちから 上うえ 下した 口くち 女おんな 山やま 川かわ 刀かたな 手て 犬いぬ 右みぎ 左ひだり 玉たま 目め 石いし 内うち 友とも 心こころ 戸と 牛うし 父ちち 兄あに 冬ふゆ 北きた 外そと 母はは 氷こおり 皮かわ 皿さら 先さき 竹たけ 糸いと 耳みみ 虫むし 男おとこ 町まち 花はな 貝かい 赤あか 足あし 車くるま 光ひかり 羽はね 色いろ 西にし 体からだ 声こえ 弟おとうと 形かたち 谷たに 里さと 麦むぎ 空そら 雨あめ 青あお 草くさ 音おと 次つぎ 羊ひつじ 血ち 国くに 妹いもうと 姉あね 店みせ 東ひがし 南みなみ 星ほし 海うみ 首くび 夏なつ 家いえ 紙かみ 組くみ 船ふね 雪ゆき 鳥とり 黄き 黒くろ 身み 馬うま 道みち 雲くも 数かず 屋や 酒さけ 葉は 歌うた 横よこ 親おや 頭あたま 顔かお 波なみ 指ゆび 神かみ 味あじ 庭にわ 根ね 島しま 童わらべ 歯は 湯ゆ 泉いずみ 風かぜ 宿やど 橋はし 緑みどり 器うつわ 輪わ 鏡かがみ 松まつ 技わざ 骨ほね 寺てら 岩いわ 春はる 秋あき 坂さか 夫おっと 猫ねこ 箱はこ 荷に 薬くすり 鼻はな 塩しお 梅うめ 底そこ 恋こい 幻まぼろし 弓ゆみ 種たね 胸むね 煙けむり 布ぬの 舌した 尻しり 尾お 夢ゆめ 妻つま 罪つみ 穴あな 笛ふえ 藤ふじ 姿すがた 鬼おに 幹みき 城しろ 肩かた 腕うで 腰こし 型かた 影かげ 筆ふで 鉛なまり 針はり 汗あせ 豚ぶた 腹はら 暇ひま 靴くつ 傘かさ 浜はま 板いた 街まち 娘むすめ 宴うたげ 旗はた 枕まくら 背せ 泥どろ 孫まご 巣す 帯おび 粉こな 墓はか 志こころざし 桜さくら 傷きず 卵たまご 机つくえ 訳わけ 窓まど 筋すじ 灰はい 砂すな 蔵くら 裏うら 丼どんぶり 芋いも 縦たて 枝えだ 爪つめ 豆まめ 亀かめ 寿ことぶき 恥はじ 杉すぎ 汁しる 炎ほのお 熊くま 酢す 鍋なべ 湖みずうみ 油あぶら 幅はば 沖おき 縄なわ 舞まい 鹿しか 牙きば 跡あと 鈴すず 壁かべ 稲いね 鋼はがね 柱はしら 隣となり 虎とら 蛍ほたる 蜂はち 拳こぶし 炭すみ 畑はたけ 衣ころも 偽にせ 床ゆか 綱つな 網あみ 袋ふくろ 垣かき 筒つつ 沼ぬま 翼つばさ 刃は 桃もも 謎なぞ 侍さむらい 丘おか 梨なし 髪かみ 嵐あらし 涙なみだ 姫ひめ 棚たな 粒つぶ 雷かみなり 芽め 肌はだ 舟ふね 鐘かね 塊かたまり 魂たましい 嫁よめ 溝みぞ 滝たき 墨すみ 猿さる 瞳ひとみ 鍵かぎ 泡あわ 癖くせ 穂ほ 俵たわら 霧きり 柳やなぎ 唇くちびる 婆ばば 崖がけ 扇おうぎ 扉とびら 畳たたみ 箸はし 虹にじ 蚊か 蛇へび 闇やみ 霜しも 踊おどり 麻あさ 脇わき 盾たて 駒こま 紫むらさき 鶴つる 尼あま 桑くわ 峰みね 洞ほら 膚はだ 苗なえ 渦うず 襟えり 塚つか 鎖くさり 錦にしき 鎌かま 茎くき 弦つる 鼓つづみ 坪つぼ 殻から 鶏にわとり 絹きぬ 暁あかつき 漆うるし 岬みさき 藍あい 唄うた 臼うす 餌えさ 蓋ふた 柿かき 顎あご 釜かま 瓦かわら 串くし 蚕かいこ 薪たきぎ 裾すそ 袖そで 眉まゆ 膝ひざ 肘ひじ 繭まゆ 餅もち 窯かま 麓ふもと 籠かご 池いけ 林はやし 森もり 夜よる 前まえ 朝あさ 昔むかし 旅たび 祭まつり 港みなと 皆みな 私わたし 昼ひる 岡おか 宮みや 沢さわ 倉くら 宝たから 俺おれ 堀ほり 芝しば 誰だれ 頃ころ 浦うら 堤つつみ 宵よい 答こたえ 願ねがい 届とどけ 釣つり 憩いこい 胆きも 笠かさ 鳩はと 鯉こい 瓜うり 葵あおい 杏あんず 茜あかね 栞しおり 柴しば 烏からす 楓かえで 梓あずさ 狐きつね 旭あさひ 葦あし 芦あし 虻あぶ 飴あめ 粟あわ 袷あわせ 鞍くら 磯いそ 丑うし 嘘うそ 姥うば 噂うわさ 榎えのき 燕つばめ 甥おい 襖ふすま 鴎かもめ 荻おぎ 桶おけ 牡おす 茄なす 霞かすみ 鎧よろい 蛙かえる 鈎かぎ 梶かじ 樺かば 鞄かばん 兜かぶと 鴨かも 粥かゆ 竿さお 雁かり 蟻あり 鞠まり 橘たちばな 杵きね 黍きび 桐きり 芹せり 櫛くし 屑くず 沓くつ 栗くり 鍬くわ 硯すずり 諺ことわざ 糊のり 袴はかま 垢あか 杭くい 糠ぬか 肱ひじ 麹こうじ 砦とりで 肴さかな 鷺さぎ 匙さじ 錆さび 屍かばね 汐しお 雫しずく 篠しの 縞しま 錫すず 渚なぎさ 鋤すき 梢こずえ 杖つえ 塵ちり 雛ひな 雀すずめ 蝉せみ 槍やり 舵かじ 腿もも 苔こけ 鷹たか 瀧たき 凧たこ 辰たつ 狸たぬき 樽たる 猪いのしし 槌つち 蔦つた 鍔つば 椿つばき 壷つぼ 紬つむぎ 碇いかり 釘くぎ 轍わだち 兎うさぎ 嶋しま 鳶とび 寅とら 酉とり 灘なだ 楠くすのき 韮にら 葱ねぎ 膿うみ 蚤のみ 盃さかずき 煤すす 蝿はえ 秤はかり 萩はぎ 柏かしわ 粕かす 樋とい 柊ひいらぎ 髭ひげ 菱ひし 桧ひのき 紐ひも 瓢ひさご 錨いかり 蛭ひる 斧おの 蕪かぶら 蕗ふき 淵ふち 糞くそ 箆へら 鞭むち 蓬よもぎ 頬ほほ 槙まき 蔓つる 巳み 蓑みの 椋むく 姪めい 綿わた 爺じじ 薮やぶ 柚ゆず 鱗うろこ 簾すだれ 狼おおかみ 篭かご 藁わら 蕨わらび 俎まないた 倅せがれ 厠かわや 嘴くちばし 囮おとり 埃ほこり 壺つぼ 屁へ 嶽たけ 巌いわお 幟のぼり 枷かせ 檜ひのき 梟ふくろう 棘とげ 棗なつめ 棹さお 楔くさび 橙だいだい 檻おり 櫂かい 櫻さくら 欅けやき 毬まり 涎よだれ 澤さわ 濱はま 狢むじな 瑕きず 瓠ひさご 甍いらか 鋸のこぎり 姑しゅうとめ 茸きのこ 蓮はす 獺かわうそ 蒜にんにく 絵え 葛くず 隙すき".split(" ").map(x=>{ const a=[...x]; return [a[0],a.slice(1).join("")]; }));
 let FISHRD=null; function fishRd(c){ if(!FISHRD){ try{ FISHRD=new Map([...FX.filter(x=>[...x.k].length===1),...FISH].map(x=>[x.k,x.r])); }catch(e){ return ""; } } return FISHRD.get(c)||ONEKUN.get(c)||""; }
 async function lineTokens0(t,tk){ if(!t) return [];
   if(LT_HONOR[t]) return [ltTok(t,LT_HONOR[t])];
@@ -3832,7 +3838,15 @@ function ltCtx(tt){
 async function lineTokens(t,tk){
   /* ver.6.14：「10.薄」のように番号の後ろが1字だけの時も、1字だけの時と同じ読みに */
   const nm=String(t||"").match(/^([0-9０-９]{1,3}[.．、)）]\s*)([㐀-鿿])$/u); if(nm&&fishRd(nm[2])) return [{surface_form:nm[1],reading:"",pos:"記号",basic_form:nm[1]},ltTok(nm[2],fishRd(nm[2]))];
-  return ltParen(ltCtx(ltJuku(await lineTokens1(t,tk)))); }
+  const out=ltParen(ltCtx(ltJuku(await lineTokens1(t,tk))));
+  for(let i=0;i<out.length;i++) if(/^三[ヶケヵカか箇]月$/.test(out[i].surface_form)) out[i]=Object.assign({},out[i],{reading:"サンカゲツ"});   // ver.6.16：生後三ヶ月 が みかづき になっていた（三日月は別の字）
+  /* ver.6.16：番号などを除いた全体が 獺ヶ口 のような「漢字＋ヶ＋漢字」で辞書にある時は、まとめて1つの読みに（獺＝うそ だけになっていた） */
+  { const m=String(t||"").match(/^([0-9０-９]{1,3}[.．、)）]?\s*)?([\u3400-\u9fff々]{1,3}[ヶケ][\u3400-\u9fff々]{1,3})$/); if(m&&!/^[一二三四五六七八九十百千数何]/.test(m[2])){ try{ await loadChimei(); await loadYomi(); }catch(e){}
+      const w=m[2], all=[...new Set([/^n?$/.test(String(YOMITAG.get(w)||""))&&YOMITAG.has(w)?"":YOMI&&YOMI.get(w),...(chGet(w)||[]).map(e=>e.r),YOMI&&YOMI.get(w)].filter(Boolean).map(x=>kata2hira(x)))], cur=out.map(x=>kata2hira(x.reading||"")).join("");
+      if(all.length&&!all.includes(cur)) return [...(m[1]?[{surface_form:m[1],reading:"",pos:"記号",basic_form:m[1]}]:[]),ltTok(w,all[0])]; } }
+  return out; }
+/* ver.6.16：地名の辞書は「獺ケ口」のように大きい ケ の物が多い。ヶ・ケ どちらでも引く */
+function chGet(w){ if(!CHIMEI) return null; return CHIMEI.get(w)||(/ヶ/.test(w)?CHIMEI.get(w.replace(/ヶ/g,"ケ")):/ケ/.test(w)?CHIMEI.get(w.replace(/ケ/g,"ヶ")):null)||null; }
 /* ver.6.14（作り手の写真：我妻（わがつま）・甕（もたい）なのに、上のふりがなが あづま・う）：すぐ後ろの（ ）に読みが書いてあれば、それをふりがなにする。
    （ ）の中が読みではない時（病院（かかりつけ）など）に付けないよう、辞書にある読みか、最初と最後の字の読みに合う時だけ */
 function parenOK(w,r){ const c=[...w], n=c.length; if(!r||[...r].length<n) return false;
@@ -3917,15 +3931,15 @@ async function ltPlace(out){
   { const skip=x=>/^[\s　0-9０-９.．,，、。:：・･()（）「」『』【】\[\]①-⑳⑴-⒇\-－#＃*＊]+$/.test(x.surface_form||"")||/^(第|問|Q|Ｑ)$/.test(x.surface_form||"");
     let a=0, b=out.length; while(a<b&&skip(out[a])) a++; while(b>a&&skip(out[b-1])) b--;
     if(b>a&&b-a<=4){ const seg=out.slice(a,b), w=seg.map(x=>x.surface_form).join("");
-      if(isK(w)&&[...w].length>=2&&[...w].length<=8&&!NAME_FIRST.some(x=>x[0]===w)){ const es=CHIMEI.get(w), st=es&&(es.find(e=>/s/.test(e.k))||es.find(e=>/x/.test(e.k))), cur=seg.map(x=>toHira(x.reading||"")).join("");
+      if(isK(w)&&[...w].length>=2&&[...w].length<=8&&!NAME_FIRST.some(x=>x[0]===w)){ const es=chGet(w), st=es&&(es.find(e=>/s/.test(e.k))||es.find(e=>/x/.test(e.k))), cur=seg.map(x=>toHira(x.reading||"")).join("");
         if(st&&st.r!==cur&&!es.some(e=>/[sx]/.test(e.k)&&e.r===cur)){ out.splice(a,b-a,ltTok(w,st.r)); return; } } } }
   for(let i=0;i<out.length;i++){
     const x=out[i], nx=out[i+1];
-    if(nx&&/^駅/.test(nx.surface_form)&&isK(x.surface_form)){ const es=CHIMEI.get(x.surface_form), st=es&&es.find(e=>/[sx]/.test(e.k));
+    if(nx&&/^駅/.test(nx.surface_form)&&isK(x.surface_form)){ const es=chGet(x.surface_form), st=es&&es.find(e=>/[sx]/.test(e.k));
       if(st&&toHira(x.reading||"")!==st.r){ out[i]=Object.assign({},x,{reading:toKata(st.r),pos_detail_1:"固有名詞"}); continue; } }
     for(let L=Math.min(6,out.length-i);L>=1;L--){ const seg=out.slice(i,i+L); if(!seg.every(t=>isK(t.surface_form))) continue;
       const w=seg.map(t=>t.surface_form).join(""), n=[...w].length; if(n<2||n>10) continue;
-      const es=CHIMEI.get(w); if(!es||NAME_FIRST.some(x=>x[0]===w)) continue;
+      const es=chGet(w); if(!es||NAME_FIRST.some(x=>x[0]===w)) continue;
       let known=false; try{ known=!!dictReading(w); }catch(e){} if(!known){ try{ known=!!(YOMI&&YOMI.get(w)); }catch(e){} }
       const ptag=/^(p|s|pn|sn)$/.test(YOMITAG.get(w)||"");   // ver.5.8：読みがなの辞書にも地名としてだけ入っている字（冬窓床＝ぶゆま）は、地名・駅名の辞書の読み（教わった読みが先＝ぶいま）にする
       const nat=/(島|列島|諸島|山|岳|川|湖|池|沼|岬|崎|浜|湾|浦|峠|滝|峡|谷|高原|半島|海峡|灘|瀬戸)$/.test(w)&&[...w].length>=3&&/e/.test(es[0].k)&&(es||[]).some(e=>e.r===seg.map(t=>toHira(t.reading||"")).join(""));   // ver.5.9：九十九島（読みがなの辞書は つくもじま だけ）のような島・山・川などの名前は、地名の辞書の一番の読み（くじゅうくしま）に
@@ -4062,7 +4076,7 @@ async function showWordResult(text,info,opt){
   try{ const k=all.replace(/^[^\u3400-\u9fff々]+|[^\u3400-\u9fff々]+$/g,""), cur=toks.filter(x=>hasKanji(x.surface_form)).map(x=>kata2hira(x.reading||"")).join("");
     if(tk&&([...k].length>=2||NAMESUR.has(k))&&!nameLine.size){ try{ await loadChimei(); }catch(e){} if(myGen!==camGen) return; const rows=[];
       const ns=(NAMESUR.get(k)||[]).filter(r=>r!==cur); if(ns.length) rows.push(["名字",ns.join("・"),""]);
-      const es0=([...k].length>=2&&CHIMEI&&CHIMEI.get(k))||[], es=es0.some(e=>e.r===cur)?[]:es0.slice(), kd=e=>/s/.test(e.k)?"駅名":/x/.test(e.k)?"昔の駅名":"地名";
+      const es0=([...k].length>=2&&chGet(k))||[], es=es0.some(e=>e.r===cur)?[]:es0.slice(), kd=e=>/s/.test(e.k)?"駅名":/x/.test(e.k)?"昔の駅名":"地名";
       es.sort((a,b)=>/s/.test(b.k)-/s/.test(a.k));
       for(const e of es.slice(0,2)){ const L=chLocs(e); rows.push([kd(e),e.r,L.a.length?L.a[0]+(L.a.length>1||L.more?" ほか":""):""]); }
       if(rows.length){ const d=document.createElement("div"); d.className="altyomi"; for(const [t,r,c] of rows){ const q=document.createElement("div"), i=document.createElement("i"), b=document.createElement("b"); i.textContent=t; b.textContent=r; q.append(i,b); if(c){ const m=document.createElement("small"); m.textContent=c; q.append(m); } d.append(q); } if(furiPs.length) furiPs[furiPs.length-1].classList.add("hasalt"); camRes.appendChild(d); altOf=k; } } }catch(e){}
@@ -4633,12 +4647,15 @@ const KATA_AMB=new Map([..."工エ口ロ力カ夕タ卜ト八ハ二ニ才オ千�
 const KATA_REV=new Set(["エ","ロ","カ","タ","ト","ハ","ニ","オ","チ"]);
 const isKataC=c=>!!c&&/[ァ-ヺー]/.test(c), isKanjiC=c=>!!c&&/[㐀-鿿豈-﫿々]/.test(c);
 async function kataFix(text){
+  /* ver.6.16（作り手の写真：獺ヶ口 の 口 を片仮名の ロ と読み、うそ しか付かない）：漢字＋ヶ（ケ）の後ろの1つだけの ロ は 口 */
+  text=String(text||"").replace(/([\u3400-\u9fff々])([ヶケ])ロ(?![ァ-ヺー])/g,(m,a,b)=>a+(b==="ケ"?"ヶ":b)+"口");
   const cs=[...String(text||"")]; if(!cs.some(c=>KATA_AMB.has(c)||KATA_REV.has(c))) return text;
   try{ await loadYomi(); }catch(e){ return text; }
   let ch=false;
   for(let i=0;i<cs.length;i++){ const k=KATA_AMB.get(cs[i]); if(!k) continue;
     const p=cs[i-1], n=cs[i+1], pK=isKataC(p), nK=isKataC(n), last=i===cs.length-1;
     if(wordLenAt(cs,i)) continue;   // 辞書の漢字の言葉の一部（加工・人口・工場 など）
+    if(cs[i]==="口"&&/[ヶケ]/.test(p||"")&&isKanjiC(cs[i-2])&&!nK) continue;   // ver.6.16：獺ヶ口
     let ok=false;
     if(cs[i]==="一") ok=pK&&!isKanjiC(n);   // コ一ヒ一 → コーヒー
     else if(nK) ok=true;

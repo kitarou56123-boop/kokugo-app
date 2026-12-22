@@ -752,7 +752,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.14（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.15（2026-12-22）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -9284,6 +9284,41 @@ const KRAD_SRC="𱁬一雨二厶月立竜田乙\n䨺一雨二厶\n䨻雨田\n�
 })();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}</script>
+<script>
+/* ver.6.15（作り手：開いたままだと古い版のまま。使う人みんなも）：新しい版が出ていたら自動で開き直す。
+   調べる時：開いて20秒後・ほかのアプリから戻った時・30分ごと。性能表（spec.html、小さい）の版を見て、新しければアプリ本体を裏で受け取り、
+   受け取り終わってから、何もしていない時（手で書く・よみで探す・カメラの画面で、書いた字・入れた字・写真・開いた画面が無く、4秒さわっていない）だけ開き直す。
+   開き直す時はオープニングを出さず、見ていた画面に戻す（gbResume）。同じ版で何度も開き直さないように gariben-upd に回数を残す（2回まで、10分あける） */
+(function(){
+  const num=t=>{ const m=String(t||"").match(/ver\.(\d+)\.(\d+)（\d{4}-/); return m?+m[1]*1000+ +m[2]:0; };
+  const mine=num([...document.querySelectorAll("p.meta")].map(x=>x.textContent).find(x=>num(x))); if(!mine) return;
+  let last=0, checking=false, ready=0, touch=Date.now(), hold=0;
+  const tried=()=>{ try{ return JSON.parse(localStorage.getItem("gariben-upd")||"null")||{}; }catch(e){ return {}; } };
+  const blocked=v=>{ const u=tried(); return u.v===v&&(u.n>=2||Date.now()-u.t<600000); };
+  const get=async u=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),60000); try{ const r=await fetch(u,{cache:"no-cache",signal:c.signal}); return r.ok?await r.text():""; }finally{ clearTimeout(t); } };
+  async function check(){ if(checking||ready||document.hidden||navigator.onLine===false||Date.now()-last<60000) return; checking=true; last=Date.now();
+    try{ const v=num(await get("spec.html")); if(v>mine&&!blocked(v)){ const got=num(await get(location.pathname)); if(got>mine){ await new Promise(r=>setTimeout(r,1500)); ready=got; } } }catch(e){} checking=false; }
+  function idle(){ try{
+    if(document.hidden||Date.now()-touch<4000||Date.now()<hold) return false;
+    if(!["write","read","cam"].includes(curTabN)||strokes.length||cur||wordChars.length) return false;
+    if([...document.querySelectorAll("input[type=search],input[type=text]")].some(x=>x.value)) return false;
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")) return false;
+    if(!document.getElementById("camView").hidden||document.querySelector("#wres>*")||/起動|開いて|読み込/.test(document.getElementById("cstat").textContent)) return false;
+    if(document.querySelector(".sheet.open,.zoom.open,#so.open,#hs.open,#liveCam.open,#wz.open")||document.body.classList.contains("nap")) return false;
+    const sp=document.getElementById("splash"); if(sp&&!sp.classList.contains("hide")&&getComputedStyle(sp).display!=="none") return false;
+    return true; }catch(e){ return false; } }
+  function go(){ if(!ready||!idle()) return; const v=ready; ready=0; if(blocked(v)) return;
+    try{ const u=tried(); localStorage.setItem("gariben-upd",JSON.stringify({v,n:u.v===v?u.n+1:1,t:Date.now()})); if(tried().v!==v) return;
+      localStorage.setItem("gbResume",JSON.stringify({t:Date.now(),tab:curTabN,y:window.scrollY})); }catch(e){ return; }   // 記録できない時は開き直さない（くり返しを防ぐ）
+    location.reload(); }
+  for(const n of ["pointerdown","touchstart","touchmove","keydown","scroll"]) addEventListener(n,()=>{ touch=Date.now(); },{capture:true,passive:true});
+  addEventListener("click",e=>{ if(e.target&&e.target.type==="file") hold=Date.now()+600000; },true);   // 写真を撮る・選ぶ間は待つ
+  addEventListener("change",e=>{ if(e.target&&e.target.type==="file") hold=Date.now()+8000; },true);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ touch=Date.now(); if(hold>Date.now()) hold=Date.now()+8000; setTimeout(check,800); } });
+  setTimeout(check,20000); setInterval(check,1800000); setInterval(go,1000);
+  window._gbUpd=()=>({mine,ready,idle:idle(),checking}); window._gbUpdNow=()=>{ last=0; return check(); };   // 試験用
+})();
+</script>
 <style>
 /* v77：「ガリ勉」の題字と説明を、アイコンの右側の真ん中に置く */
 h1.logo .name{flex:1;align-items:center;text-align:center}

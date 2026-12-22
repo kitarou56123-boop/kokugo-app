@@ -752,7 +752,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.12（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.13（2026-12-22）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -2502,7 +2502,11 @@ async function furiAll(){
         if(nm&&nm.a===ta){ place(qa,ta,nm.pre?[...nm.pre,[nm.sur,nm.ra]]:[[ta,nm.ra]]); place(qb,nm.b,[[nm.b,nm.rb]]); const a=FU.words[FU.words.length-2], b2=FU.words[FU.words.length-1]; if(a&&b2){ a.t=ta+"　"+nm.b; b2.t=a.t; }
           placed.add(qa); placed.add(qb); left.delete(nb); done2=true; break; } }
       if(done2) continue; }
-    place(q,t,await reads(t)); placed.add(q); }
+    let rsQ=await reads(t);
+    /* ver.6.13：「外　科」「目　次」のように字の間が空いた言葉は1字ずつのかたまりになる。隣も漢字1字なら、普段の読み（そと）ではなく音読み（がい）に */
+    if(ONEKUN.has(t)&&DB.has(t)&&DB.get(t).on[0]){ for(const nb of [L[k-1],L[k+1]]){ if(!nb||nb.z-nb.a>nb.T*1.6) continue; const pos=x=>(x.vert?x.y0:x.x0), g=pos(nb)>pos(q)||(pos(nb)===pos(q)&&nb.a>q.a)?pos(nb)+nb.a-(pos(q)+q.z):pos(q)+q.a-(pos(nb)+nb.z); if(g>q.T*3) continue;
+      const tn=await ocrSeg(nb); if(my!==FU.gen) return; if(/^[㐀-鿿]$/.test(tn)){ rsQ=[[t,DB.get(t).on[0].replace(/[.\-].*$/,""),0]]; break; } } }
+    place(q,t,rsQ); placed.add(q); }
   say(FU.words.length?"ふりがなを付けました。":"ふりがなを付ける字が見つかりませんでした。");
 }
 // 読み取り：なぞった時と同じ。なぞる・押すが来たら、そちらを先にする（ocrWant）
@@ -3734,7 +3738,10 @@ function dayReading(n,afterMonth){ const SP={2:"ふつか",3:"みっか",4:"よ�
 function ltTok(w,r,nm){ return {surface_form:w,reading:r?toKata(r):"",pos:"名詞",pos_detail_1:"固有名詞",basic_form:w,word_type:"KNOWN",nm:nm||0}; }
 /* ver.6.12（作り手の写真：鰻 が まん）：1字だけの時は音読みを付ける決まりで、鯛＝ちょう・鮭＝かい・鮪＝き になっていた。
    魚へんの辞書（FISH）にある字は、その読み（鰻＝うなぎ・鯛＝たい）にする */
-let FISHRD=null; function fishRd(c){ if(!FISHRD){ try{ FISHRD=new Map([...FX.filter(x=>[...x.k].length===1),...FISH].map(x=>[x.k,x.r])); }catch(e){ return ""; } } return FISHRD.get(c)||""; }
+/* ver.6.13（作り手：1字だけの時は、犬＝いぬ・桜＝さくら のように普段の言葉の読みを先に）：1字ずつ選んだ一覧。
+   ここにない字（肉・茶・愛、年・月・日・曜日、大・中・小、号・名・証・灯 など）は今まで通り 音読み。盲・聾 などは入れない */
+const ONEKUN=new Map("人ひと 力ちから 上うえ 下した 口くち 女おんな 山やま 川かわ 刀かたな 手て 犬いぬ 右みぎ 左ひだり 玉たま 目め 石いし 内うち 友とも 心こころ 戸と 牛うし 父ちち 兄あに 冬ふゆ 北きた 外そと 母はは 氷こおり 皮かわ 皿さら 先さき 竹たけ 糸いと 耳みみ 虫むし 男おとこ 町まち 花はな 貝かい 赤あか 足あし 車くるま 光ひかり 羽はね 色いろ 西にし 体からだ 声こえ 弟おとうと 形かたち 谷たに 里さと 麦むぎ 空そら 雨あめ 青あお 草くさ 音おと 次つぎ 羊ひつじ 血ち 国くに 妹いもうと 姉あね 店みせ 東ひがし 南みなみ 星ほし 海うみ 首くび 夏なつ 家いえ 紙かみ 組くみ 船ふね 雪ゆき 鳥とり 黄き 黒くろ 身み 馬うま 道みち 雲くも 数かず 屋や 酒さけ 葉は 歌うた 横よこ 親おや 頭あたま 顔かお 波なみ 指ゆび 神かみ 味あじ 庭にわ 根ね 島しま 童わらべ 歯は 湯ゆ 泉いずみ 風かぜ 宿やど 橋はし 緑みどり 器うつわ 輪わ 鏡かがみ 松まつ 技わざ 骨ほね 寺てら 岩いわ 春はる 秋あき 坂さか 夫おっと 猫ねこ 箱はこ 荷に 薬くすり 鼻はな 塩しお 梅うめ 底そこ 恋こい 幻まぼろし 弓ゆみ 種たね 胸むね 煙けむり 布ぬの 舌した 尻しり 尾お 夢ゆめ 妻つま 罪つみ 穴あな 笛ふえ 藤ふじ 姿すがた 鬼おに 幹みき 城しろ 肩かた 腕うで 腰こし 型かた 影かげ 筆ふで 鉛なまり 針はり 汗あせ 豚ぶた 腹はら 暇ひま 靴くつ 傘かさ 浜はま 板いた 街まち 娘むすめ 宴うたげ 旗はた 枕まくら 背せ 泥どろ 孫まご 巣す 帯おび 粉こな 墓はか 志こころざし 桜さくら 傷きず 卵たまご 机つくえ 訳わけ 窓まど 筋すじ 灰はい 砂すな 蔵くら 裏うら 丼どんぶり 芋いも 縦たて 枝えだ 爪つめ 豆まめ 亀かめ 寿ことぶき 恥はじ 杉すぎ 汁しる 炎ほのお 熊くま 酢す 鍋なべ 湖みずうみ 油あぶら 幅はば 沖おき 縄なわ 舞まい 鹿しか 牙きば 跡あと 鈴すず 壁かべ 稲いね 鋼はがね 柱はしら 隣となり 虎とら 蛍ほたる 蜂はち 拳こぶし 炭すみ 畑はたけ 衣ころも 偽にせ 床ゆか 綱つな 網あみ 袋ふくろ 垣かき 筒つつ 沼ぬま 翼つばさ 刃は 桃もも 謎なぞ 侍さむらい 丘おか 梨なし 髪かみ 嵐あらし 涙なみだ 姫ひめ 棚たな 粒つぶ 雷かみなり 芽め 肌はだ 舟ふね 鐘かね 塊かたまり 魂たましい 嫁よめ 溝みぞ 滝たき 墨すみ 猿さる 瞳ひとみ 鍵かぎ 泡あわ 癖くせ 穂ほ 俵たわら 霧きり 柳やなぎ 唇くちびる 婆ばば 崖がけ 扇おうぎ 扉とびら 畳たたみ 箸はし 虹にじ 蚊か 蛇へび 闇やみ 霜しも 踊おどり 麻あさ 脇わき 盾たて 駒こま 紫むらさき 鶴つる 尼あま 桑くわ 峰みね 洞ほら 膚はだ 苗なえ 渦うず 襟えり 塚つか 鎖くさり 錦にしき 鎌かま 茎くき 弦つる 鼓つづみ 坪つぼ 殻から 鶏にわとり 絹きぬ 暁あかつき 漆うるし 岬みさき 藍あい 唄うた 臼うす 餌えさ 蓋ふた 柿かき 顎あご 釜かま 瓦かわら 串くし 蚕かいこ 薪たきぎ 裾すそ 袖そで 眉まゆ 膝ひざ 肘ひじ 繭まゆ 餅もち 窯かま 麓ふもと 籠かご 池いけ 林はやし 森もり 夜よる 前まえ 朝あさ 昔むかし 旅たび 祭まつり 港みなと 皆みな 私わたし 昼ひる 岡おか 宮みや 沢さわ 倉くら 宝たから 俺おれ 堀ほり 芝しば 誰だれ 頃ころ 浦うら 堤つつみ 宵よい 答こたえ 願ねがい 届とどけ 釣つり 憩いこい 胆きも 笠かさ 鳩はと 鯉こい 瓜うり 葵あおい 杏あんず 茜あかね 栞しおり 柴しば 烏からす 楓かえで 梓あずさ 狐きつね 旭あさひ 葦あし 芦あし 虻あぶ 飴あめ 粟あわ 袷あわせ 鞍くら 磯いそ 丑うし 嘘うそ 姥うば 噂うわさ 榎えのき 燕つばめ 甥おい 襖ふすま 鴎かもめ 荻おぎ 桶おけ 牡おす 茄なす 霞かすみ 鎧よろい 蛙かえる 鈎かぎ 梶かじ 樺かば 鞄かばん 兜かぶと 鴨かも 粥かゆ 竿さお 雁かり 蟻あり 鞠まり 橘たちばな 杵きね 黍きび 桐きり 芹せり 櫛くし 屑くず 沓くつ 栗くり 鍬くわ 硯すずり 諺ことわざ 糊のり 袴はかま 垢あか 杭くい 糠ぬか 肱ひじ 麹こうじ 砦とりで 肴さかな 鷺さぎ 匙さじ 錆さび 屍かばね 汐しお 雫しずく 篠しの 縞しま 錫すず 渚なぎさ 鋤すき 梢こずえ 杖つえ 塵ちり 雛ひな 雀すずめ 蝉せみ 槍やり 舵かじ 腿もも 苔こけ 鷹たか 瀧たき 凧たこ 辰たつ 狸たぬき 樽たる 猪いのしし 槌つち 蔦つた 鍔つば 椿つばき 壷つぼ 紬つむぎ 碇いかり 釘くぎ 轍わだち 兎うさぎ 嶋しま 鳶とび 寅とら 酉とり 灘なだ 楠くすのき 韮にら 葱ねぎ 膿うみ 蚤のみ 盃さかずき 煤すす 蝿はえ 秤はかり 萩はぎ 柏かしわ 粕かす 樋とい 柊ひいらぎ 髭ひげ 菱ひし 桧ひのき 紐ひも 瓢ひさご 錨いかり 蛭ひる 斧おの 蕪かぶら 蕗ふき 淵ふち 糞くそ 箆へら 鞭むち 蓬よもぎ 頬ほほ 槙まき 蔓つる 巳み 蓑みの 椋むく 姪めい 綿わた 爺じじ 薮やぶ 柚ゆず 鱗うろこ 簾すだれ 狼おおかみ 篭かご 藁わら 蕨わらび 俎まないた 倅せがれ 厠かわや 嘴くちばし 囮おとり 埃ほこり 壺つぼ 屁へ 嶽たけ 巌いわお 幟のぼり 枷かせ 檜ひのき 梟ふくろう 棘とげ 棗なつめ 棹さお 楔くさび 橙だいだい 檻おり 櫂かい 櫻さくら 欅けやき 毬まり 涎よだれ 澤さわ 濱はま 狢むじな 瑕きず 瓠ひさご 甍いらか 鋸のこぎり 姑しゅうとめ 茸きのこ 蓮はす 獺かわうそ 蒜にんにく 絵え 葛くず 隙すき".split(" ").map(x=>{ const a=[...x]; return [a[0],a.slice(1).join("")]; }));
+let FISHRD=null; function fishRd(c){ if(!FISHRD){ try{ FISHRD=new Map([...FX.filter(x=>[...x.k].length===1),...FISH].map(x=>[x.k,x.r])); }catch(e){ return ""; } } return FISHRD.get(c)||ONEKUN.get(c)||""; }
 async function lineTokens0(t,tk){ if(!t) return [];
   if(LT_HONOR[t]) return [ltTok(t,LT_HONOR[t])];
   { const ex=EXTRA_WORDS.find(x=>x[0]===t); if(ex) return [ltTok(t,ex[1][0])]; }   // ガリ勉に足した言葉（海狗など）

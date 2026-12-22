@@ -752,7 +752,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.9（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.10（2026-12-22）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -2163,7 +2163,7 @@ async function lcShot(){
   if(!blob){ fadeOut(); cstat.textContent="写真を撮れませんでした。もう一度お試しください。"; return; }
   cstat.textContent="写真を読み込んでいます…"; camRes.innerHTML=""; wordInfo.innerHTML="";
   await new Promise(r=>setTimeout(r,20));
-  try{ await loadPhoto(blob); cstat.textContent=""; photoEl.scrollIntoView({behavior:"instant",block:"start"}); }
+  try{ await loadPhoto(blob); cstat.textContent=""; photoShow("instant"); }
   catch(e){ cstat.textContent="写真を開けませんでした。もう一度お試しください。"; }
   fadeOut();
 }
@@ -2183,11 +2183,13 @@ document.getElementById("camGo").onclick=async()=>{ cstat.textContent="カメラ
   camIn.click(); };
 document.getElementById("picGo").onclick=()=>{ cstat.textContent="写真の一覧を開いています…"; picIn.click(); };
 window.addEventListener("focus",()=>setTimeout(()=>{ if(/起動しています|開いています/.test(cstat.textContent)) cstat.textContent=""; },1200));
+/* ver.6.10（作り手：写真を選んだら上にズレて写真の上が隠れる）：上に貼り付いている「写真を撮る・選ぶ」の高さを測り、写真の上はしをそのすぐ下に合わせる */
+function photoShow(bh){ const bar=document.querySelector("#p-cam>.row"); photoEl.style.scrollMarginTop=((bar?bar.offsetHeight:0)+8)+"px"; photoEl.scrollIntoView({behavior:bh,block:"start"}); }
 async function pickPhoto(inp){
   const f=inp.files[0]; inp.value=""; if(!f) return;
   cstat.textContent="写真を読み込んでいます…"; camRes.innerHTML=""; wordInfo.innerHTML="";
   await new Promise(r=>setTimeout(r,20));
-  try{ await loadPhoto(f); cstat.textContent=""; photoEl.scrollIntoView({behavior:"smooth",block:"start"}); }   // ver.2.2：写真の上の案内まで見えるように
+  try{ await loadPhoto(f); cstat.textContent=""; photoShow("smooth"); }   // ver.2.2：写真の上の案内まで見えるように
   catch(e){ cstat.textContent="写真を開けませんでした。別の写真でお試しください。"; }
 }
 camIn.onchange=()=>pickPhoto(camIn);

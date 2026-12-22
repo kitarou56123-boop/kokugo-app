@@ -746,7 +746,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.5（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.6（2026-12-22）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -2480,7 +2480,7 @@ async function furiAll(){
     if(k===L.length-1){ const nx=nextLine(id); if(nx!=null) await tryJoin(id,nx); }
     if(my!==FU.gen) return; if(used.has(q)) continue;
     const t=await ocrSeg(q); if(my!==FU.gen) return;
-    if(!t||(!HAN.test(t)&&!/[A-Za-zＡ-Ｚａ-ｚ]{3,}/.test(t))) continue;
+    if(!t||t==="个"||(!HAN.test(t)&&!/[A-Za-zＡ-Ｚａ-ｚ]{3,}/.test(t))) continue;   // ver.6.6：画面写真の「←」を 个（か）と読んでいた
     // 名字と名前が別のかたまり（重橋　周）：つなげて名前として読む（前のかたまり → 後ろのかたまりの順に試す）
     if(KN2.test(t)){ let done2=false;
       for(const j of [k-1,k+1]){ const nb=L[j]; if(!nb||used.has(nb)||placed.has(nb)) continue; { const pos=x=>(x.vert?x.y0:x.x0), A=j<k?nb:q, B=j<k?q:nb; if(pos(B)+B.a-(pos(A)+A.z)>q.T*3) continue; }   /* 離れたかたまり（表の別の欄）は名前にしない */ const tn=await ocrSeg(nb); if(my!==FU.gen) return; if(!tn) continue;
@@ -2840,6 +2840,10 @@ function charBtns(w){ const c=document.createElement("div"); c.className="w-char
 function wzBtn(w,c){ if([...w].length<2||[...w].length>12||!/[\u3400-\u9fff\uf900-\ufaff々\u{20000}-\u{3134f}]/u.test(w)) return; const x=document.createElement("button"); x.className="wzb"; x.textContent="🔍 大きく"; x.setAttribute("aria-label",w+"を大きく見る"); x.onclick=()=>openWordZoom(w); c.appendChild(x); }
 
 function moreLink(w){ const a=document.createElement("a"); a.className="wmore"; a.href="https://www.google.com/search?q="+encodeURIComponent(w+" とは"); a.target="_blank"; a.rel="noopener"; a.textContent="詳しく見る ›"; return a; }
+/* ver.6.6（作り手：四月一日・五月七日・一口・八月一日）：ふつうの読みは日付や「ひとくち」のままで正しいが、名字の時の読みもある。
+   カードに「名字として：」で補う。さん・様や下の名前が続く時だけは、ふりがなも名字の読みにする（NAMESUR の1番目） */
+const NAMESUR=new Map([["四月一日",["わたぬき"]],["四月朔日",["わたぬき"]],["五月七日",["つゆり"]],["六月一日",["うりわり"]],["八月一日",["ほづみ","ほずみ"]],["八月朔日",["ほづみ","ほずみ"]],
+  ["八月十五日",["なかあき"]],["十二月一日",["しわすだ"]],["十二月晦日",["ひづめ"]],["一口",["いもあらい"]],["七五三",["しめ"]],["春夏秋冬",["ひととせ"]],["勘解由小路",["かでのこうじ"]]]);
 async function wordCard(w,r,m){
   const d=document.createElement("div"); d.className="word"; d.style.flexWrap="wrap";
   const b=document.createElement("b"); b.textContent=w;
@@ -2847,6 +2851,7 @@ async function wordCard(w,r,m){
   d.append(b,sp,charBtns(w),moreLink(w));
   /* ver.5.6：ふつうの言葉と同じ字の駅名・地名（放出＝ほうしゅつ／はなてん）は、カードにその読みも出す */
   try{ if(CHIMEI&&CHIMEI.has(w)&&!/^【[^】]*(地名|駅名)/.test(m||"")){ const c=chimeiCard(w); if(c&&!c.reading.split("・").every(x=>x===r)){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%"; pl.textContent="地名・駅名として："+c.meaning.replace(/^【[^】]*】/,""); d.appendChild(pl); } } }catch(e){}
+  if(NAMESUR.has(w)){ const ns=NAMESUR.get(w).filter(x=>x!==r); if(ns.length){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%"; pl.textContent="名字として："+ns.join("・"); d.appendChild(pl); } }
   const pi=await placeInfo(w);
   if(pi){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%";
     pl.textContent=pi.list?pi.list.map(x=>`地名データ：${pi.k}（${x.r}）${x.c}`).join("\n"):`地名データ：${pi.k}（${pi.r}）${pi.c}`; pl.style.whiteSpace="pre-line"; d.appendChild(pl); }
@@ -3766,7 +3771,7 @@ function ltCtx(tt){
     const Pn=P.replace(/の$/,"");   // 「栗の最中」「ペットボトルの分別」：前の「の」を外しても見る
     for(const [k,rd,f] of LT_CTX) if(k===w){ try{ if(f(P,N)||(Pn!==P&&f(Pn,N))){ r=rd; break; } }catch(e){} }
     let m;
-    if(!r&&(m=/^(四|八|七|九|[一二三五六十]|十[一二]|[0-9０-９]+)月一日$/.exec(w))&&!/^(さん|様|さま|君|くん|氏|ちゃん|先生|家|殿)/.test(N)){
+    if(!r&&x.nm!==1&&(m=/^(四|八|七|九|[一二三五六十]|十[一二]|[0-9０-９]+)月一日$/.exec(w))&&!/^(さん|様|さま|君|くん|氏|ちゃん|先生|家|殿)/.test(N)){
       const MO={"一":"イチ","二":"ニ","三":"サン","四":"シ","五":"ゴ","六":"ロク","七":"シチ","八":"ハチ","九":"ク","十":"ジュウ","十一":"ジュウイチ","十二":"ジュウニ"};
       if(MO[m[1]]) r=MO[m[1]]+"ガツツイタチ"; }
     if(!r&&/^頭蓋/.test(w)&&/^トウガイ/.test(x.reading||"")) r="ズガイ"+x.reading.slice(4);   // 医学では 頭蓋＝ずがい
@@ -3792,6 +3797,7 @@ async function lineTokensO(t,tk){
       if(kin) out.push(...await lineTokens0(kin,tk));
       let nm=null;
       if(kin){ const g=await tanakaGiv(nmT); if(g) nm={a:nmT,b:"",ra:g,rb:""}; }
+      else if(NAMESUR.has(nmT)) nm={a:nmT,b:"",ra:NAMESUR.get(nmT)[0],rb:""};   // ver.6.6：五月七日様＝つゆり さま
       else { try{ nm=await nameSplit(nmT,tk); }catch(e){} }
       if(m[5]&&nm&&nm.b){ nm.ra=m[5]; nm.rb=m[6]; } else if(m[5]){ nm={a:nmT,b:"",ra:m[5]+m[6],rb:""}; }
       if(nm){ out.push(ltTok(nm.a,nm.ra,nm.b?1:0)); if(nm.b) out.push(ltTok(nm.b,nm.rb,2)); } else out.push(...await lineTokens0(nmT,tk));
@@ -3900,6 +3906,8 @@ async function nameSplit(t,tk){
     const tt=await tk.tok(b); if(tt.length===1&&tt[0].pos_detail_2==="人名"&&tt[0].reading) return H(tt[0].reading);
     { const z=await tanakaGiv(b); if(z) return z; }   // ver.3.53：「田中＋名前」として読む（勝＝まさる。名字が地名あつかいの時 かち になっていた）
     if(YOMI&&/g/.test(String(YOMITAG.get(b)||""))) return P(b)||YOMI.get(b); return (await rd(b))||(YOMI&&YOMI.get(b))||""; };
+  // ver.6.6：日付と同じ字の名字（四月一日太郎）。後ろが下の名前の時だけ
+  { const w0=s.replace(/ /g,""); for(const [k,rs] of NAMESUR) if(/日$/.test(k)&&w0.startsWith(k)&&L(w0)-L(k)>=2&&L(w0)-L(k)<=4&&HAN.test(w0)){ const b=w0.slice(k.length), rb=await tanakaGiv(b); if(rb) return {a:k,b,ra:rs[0],rb}; } }
   // 1) 名字と名前の間が空いている
   const sp=s.split(" ");
   if(sp.length===2&&HAN.test(sp[0])&&HAN.test(sp[1])&&L(sp[0])<=4&&L(sp[1])<=4){ const t0=await tk.tok(sp[0]), t1=await tk.tok(sp[1]);
@@ -4003,6 +4011,8 @@ async function showWordResult(text,info,opt){
     for(const x of toks){ if(x.pos==="名詞") run.push(x); else flush(); } flush();
     for(const x of toks) if(content(x)){ const base=x.basic_form&&x.basic_form!=="*"?x.basic_form:x.surface_form; const rd=base===x.surface_form?x.reading:((await tk.tok(base)).map(y=>y.reading||y.surface_form).join("")); push(base,rd,true); }
   } else push(all,"",true);
+  { const k=all.replace(/^[^\u3400-\u9fff々]+|[^\u3400-\u9fff々]+$/g,"");   // ver.6.6：五月｜七日 のように分かれる名字も、つなげたカードを必ず出す
+    if(NAMESUR.has(k)){ const c=cands.find(x=>x.w===k); if(c) c.must=true; else { push(k,toks.filter(x=>hasKanji(x.surface_form)).map(x=>x.reading||x.surface_form).join(""),true); cands.unshift(cands.pop()); } } }
   const engShown=await addEnglishCards(all);
   if(!cands.length){ if(tk) cstat.textContent=engShown?"読み取りが終わりました。英単語の意味を下に表示しています。":"読み取りが終わりました。"; return; }
   // 3) 意味を調べてカード表示
@@ -4029,7 +4039,7 @@ async function showWordResult(text,info,opt){
       });
     }
     { const hp=await placeHome(c.w); if(hp) c.r=hp.r; }   // ver.2.5：地元の読みを先に
-    box.appendChild(await wordCard(c.w,c.r||"",m||"（意味は見つかりませんでした。「詳しく見る」で調べられます）"));
+    box.appendChild(await wordCard(c.w,c.r||"",m||(NAMESUR.has(c.w)?"":"（意味は見つかりませんでした。「詳しく見る」で調べられます）")));
     shown++;
   }
   /* ver.3.18：人の名前（下の名前）は読み方が人によって違うので、考えられる読みを全部並べる。押すとふりがなが変わる */

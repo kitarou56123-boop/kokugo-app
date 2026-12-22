@@ -752,7 +752,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.20（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.21（2026-12-23）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -3441,7 +3441,7 @@ function placeAltFix(t){
       const HK=c=>/[\u3400-\u9fff々ァ-ヺーぁ-ゖ]/.test(c||""), KK=c=>/[ァ-ヺー]/.test(c||""), MD=/[ヶケヵノツッガ]/; let done=false;
       for(let L=Math.min(16,cs.length);L>=3&&!done;L--) for(let i=0;i+L<=cs.length&&!done;i++){ const w=cs.slice(i,i+L), ws=w.join(""); if(!w.every(HK)||!MKATA.test(ws)||cov.slice(i,i+L).some(n=>n>=L)) continue;
           if((KK(w[0])&&KK(cs[i-1]))||(KK(w[L-1])&&(KK(cs[i+L])||MD.test(w[L-1])))) continue;
-          const nf=[...ltNewForm(ws)]; if(nf.length===L&&nf.join("")!==ws&&chGet(nf.join(""))){ for(let j=0;j<L;j++) cs[i+j]=nf[j]; ch=done=true; break; }
+          const nf=[...ltNewForm(ws)]; if(nf.length===L&&!nf.some((c,j)=>c!==w[j]&&"澤嶋嶌濱濵瀧邉邊嶽國眞薗冨藏檜龍齋廣櫻藪籔穗曾豐榮壽條".includes(w[j]))&&nf.join("")!==ws&&chGet(nf.join(""))){ for(let j=0;j<L;j++) cs[i+j]=nf[j]; ch=done=true; break; }
           let best=null,bp=0; for(let j=0;j<L;j++) for(const [c,p] of (A[i+j]||[])){ if(!c||c===w[j]||[...c].length!==1||!HK(c)||p<0.02||p<=bp||/[ぁ-ゖ]/.test(c)) continue; const w2=w.slice(); w2[j]=c; const q=w2.join(""); if(MKATA.test(q)&&MKAN.test(q)&&chGet(q)){ bp=p; best=[j,c]; } }
           if(best){ cs[i+best[0]]=best[1]; ch=done=true; continue; }
           const U=chRare(); if(U&&U.size) for(let j=0;j<L&&!done;j++){ if(!H(w[j])||!A[i+j]||!A[i+j][0]||A[i+j][0][1]>0.9) continue; const h=U.get(w.slice(0,j).join("")+"?"+w.slice(j+1).join("")); if(h){ cs[i+j]=[...h][j]; ch=done=true; } } } }
@@ -3457,6 +3457,9 @@ async function fixLine(t,tk){ if(!tk||!t) return t;
   try{ if(await nameSplit(t,tk)) return t; }catch(e){}
   let s=await fixLookalike(t,tk); s=await atejiFix(s,tk); s=await fuzzyFix(s,tk);
   if([...s].length!==[...t].length) return t;
+  if(s!==t){ const c=[...s], c0=[...t], m=t.match(/(先生|様|殿|さん|君|くん|氏)$/); /* ver.6.21：カタカナ入りの名字＋先生・様（山ノ丸先生→山ノ節先生、上ノ向様→上ノ同様 と書き換えていた）は直さない */
+    if(m&&MKATA.test(t)){ const b=t.slice(0,-m[1].length).trim(); if(midName(b)||chGet(b)) return t; }
+    for(let i=0;i<c.length;i++){ const y=c0.slice(i,i+2).join(""), z=c0.slice(i,i+3).join(""); if(c[i]!==c0[i]&&/^[\u3400-\u9fff々](先生|様|殿)/.test(z)&&MKATA.test(c0[i-1]||"")) c[i]=c0[i]; } s=c.join(""); }
   if(s!==t&&MKATA.test(t)){ try{ let u=s; for(const [k,w] of midSpans(t)) u=u.slice(0,k)+w+u.slice(k+w.length); if(u.length===t.length) s=u; }catch(e){} }   // ver.6.20：門ヶ鼻→関ヶ鼻、桃ノ本町→桃ノ木町 のように、もともと正しい地名は直さない
   return s; }
 /* ver.3.70：その字が、まわりの字と辞書の言葉（陽圧・侵襲など）になっている時は読み違いではない（名前・地名だけの言葉は数えない）。
@@ -4026,14 +4029,14 @@ function midVar(k){ if(!CHIMEI||!/^[\u3400-\u9fff々].*[\u3400-\u9fff々]$/.test
   return r; }
 /* 読みを1つ選ぶ順：教わった読み → 同じ行に書いてある県・市町村の読み → 駅の読み → 読みがなの辞書とも同じ読み → 写真のとおりの書き方の一番の読み。[読み, 全部の読み, 場所つきの全部] */
 function midGet(w,ctx){ const k=w.replace(/[ケヵ]/g,"ヶ"), f=MID_FIRST[k]; let ex=CHIMEI&&CHIMEI.get(w)||[]; const V=[...new Set([w,k,k.replace(/ヶ/g,"ケ")].flatMap(x=>/[ツッ]/.test(x)?[x,x.replace(/ッ/g,"ツ"),x.replace(/ツ/g,"ッ")]:[x]))], a=V.flatMap(x=>CHIMEI&&CHIMEI.get(x)||[]), es=a.length?a:midVar(k), rs=[...new Set(es.map(e=>e.r))];
-  if(!rs.length) return f?[f,[f],[]]:null;
+  if(!rs.length){ if(f) return [f,[f],[]]; for(const x of V) if(midName(x)){ const y=dictReading(x)||YOMI.get(x); if(y) return [toHira(y),[toHira(y)],[]]; } return null; }
   if(rs.length>1&&ctx&&ctx.length>w.length){ let b=null,bs=0; for(const e of es) for(const L of chLocs(e).a){ const m=L.match(/^(北海道|東京都|京都府|大阪府|.{2,3}県)(.*)$/); if(!m) continue; const c=m[2].split(/(?<=郡)/).pop().replace(/^(.+市)(.+区)$/,"$1"); const sc=(c&&ctx.includes(c)&&c!==w?2:0)+(ctx.includes(m[1])?1:0); if(sc>bs){ bs=sc; b=e.r; } } if(b) return [b,rs,es]; }
   if(f) return [f,[f,...rs.filter(r=>r!==f)],es];
   if(!ex.length) ex=es; let y=null; try{ y=YOMI&&(YOMI.get(w)||YOMI.get(k)); }catch(e){} y=y&&toHira(y);
   const st=es.find(e=>/e/.test(e.k))||es.find(e=>/s/.test(e.k)); return [st?st.r:y&&ex.some(e=>e.r===y)?y:ex[0].r,rs,es]; }
 const MKATA=/[ァ-ヺ]/, MKAN=/[\u3400-\u9fff\uf900-\ufaff々]/;
 /* 形の同じ字・似た字（工エ 口ロ 力カ 夕タ 卜ト 八ハ 才オ 千チ、プブ、內内、/ノ）を1つにそろえた字で引く表。写真で 下夕・五郎左工門・オクダプリ沢 と読んでも、辞書の地名の字に戻す（字の数は同じ） */
-const FOLDC=new Map([..."工エ口ロ力カ夕タ卜ト八ハ才オ千チ二ニ一ー內内/ノ／ノプブパバピビペベポボケヶヵヶッツへヘべベぺベ丫Ｙ方ガユエヱエりリ七セxメXメ×メvツVツ7ア７ア奧奥溫温巢巣劔剱藪薮藏蔵榮栄澤沢瀧滝落碆磬碆薯碆著碆姥蛯蜷蛯橙榿愷榿築簗范萢仨侭枇椛鍵鑓鎚鑓単鼡揄掵轉轌榕樒嘗鴬虹虻萌萠蔭萠埗垰鍛鍜鰺鯵癩癪駱狢氈魹護枦"].reduce((a,c,i,A)=>(i%2?a:[...a,[c,A[i+1]]]),[])), foldS=t=>[...t].map(c=>FOLDC.get(c)||c).join("");
+const FOLDC=new Map([..."工エ口ロ力カ夕タ卜ト八ハ才オ千チ二ニ一ー內内/ノ／ノプブパバピビペベポボケヶヵヶッツへヘべベぺベ丫Ｙ方ガユエヱエりリ七セxメXメ×メvツVツ7ア７ア奧奥溫温巢巣劔剱落碆磬碆薯碆著碆姥蛯蜷蛯橙榿愷榿築簗范萢仨侭枇椛鍵鑓鎚鑓単鼡揄掵轉轌榕樒嘗鴬虹虻萌萠蔭萠埗垰鍛鍜鰺鯵癩癪駱狢氈魹護枦"].reduce((a,c,i,A)=>(i%2?a:[...a,[c,A[i+1]]]),[])), foldS=t=>[...t].map(c=>FOLDC.get(c)||c).join("");
 const FOLDV=new Set(FOLDC.values()); let CHFOLD=null;
 function chFold(){ if(CHFOLD||!CHIMEI) return CHFOLD; CHFOLD=new Map(); for(const w of CHIMEI.kana){ if(!MKATA.test(w)||!MKAN.test(w)||w.length<3||/(^|[^ァ-ヺー])ニ(?![ァ-ヺー])/.test(w)||/[ヶケヵノツッガ]$/.test(w)) continue; const k=foldS(w); if(!CHFOLD.has(k)) CHFOLD.set(k,w); } return CHFOLD; }
 /* 読み取りエンジンが持っていない字（碆・乢・逧 など）の入った地名：ほかの字が全部合い、当てはまる地名が1つだけの時は、その字にする（ウノ落→ウノ碆） */
@@ -4478,29 +4481,37 @@ function hyFix(t){ const cs=[...String(t||"")]; if(!cs.some(c=>HYB.test(c))) ret
     for(let i=2;i<cs.length;i++) if(HYB.test(cs[i])&&HYB.test(cs[i-1])&&KT(cs[i-2])&&!HYB.test(cs[i-2])&&/[\u3400-\u9fff]/.test(cs[i+1]||"")){ cs[i-1]="ー"; cs[i]="一"; } }   // スーパーー階 → スーパー一階
   for(let i=0;i<cs.length;i++){ if(!HYB.test(cs[i])) continue; const p=cs[i-1], n=cs[i+1], long=/[ーｰ]/.test(cs[i]);
     if(HYB.test(n||"")||(p&&HYB.test(p)&&!KT(p))) continue;   // ―― のような線
+    if(/[ヶケノ]/.test(p||"")&&/[\u3400-\u9fff々]/.test(cs[i-2]||"")&&!KT(n)){ cs[i]="一"; continue; }   // 井ノ一
     if(KT(p)||(long&&/[力口工夕卜二八才千]/.test(p||"")&&(KT(cs[i-2])||KT(n)))||(long&&HR(p)&&!(n&&/[\u3400-\u9fff]/.test(n)))){ cs[i]="ー"; continue; }   // コ-ヒ- → コーヒー、らーめん。ハガキー枚 は次の kataFix が 一枚 に
     if(AN(p)||AN(n)) { if(long&&J(n)&&!p) cs[i]="一"; continue; }
     if(/\s/.test(n||"")&&!J(p)) continue;
+    if(!long&&(/[\/／]/.test(p||"")||/[\/／]/.test(n||""))){ cs[i]="一"; continue; }   // 一/二
     if(/[月火水木金土日]/.test(p||"")&&/[月火水木金土日]/.test(n||"")&&!long&&cs.length<=5) continue;   // 月-金
     if(J(p)||J(n)||cs.length===1) cs[i]="一"; }
   return cs.join(""); }
 /* ver.6.20（作り手：霞ヶ関 の ヶ・郷ノ浦 の ノ は大丈夫？）：漢字の間の ノ を「/」と読む（郷/浦）、ヶ・ノ を読み飛ばす（光丘・御茶水）ことが多かった（印刷を小さく写した試験で3〜4割）。
    ・漢字にはさまれた「/」「,」「1」で、2番目以下の候補に ノ がある → ノ（本物の「男/女」は ノ の候補がほぼ0）
    ・漢字と漢字の間で、エンジンが何も出さなかった所に ヶ・ノ・ツ の候補が少しでもあり、足すと地名の辞書の言葉になる → 足す（坂上・木本 のようにもともと無い時は候補が0なので足さない） */
-const MIDK=["ヶ","ケ","ノ","ツ","ッ","エ","ヱ"], MSLASH=/^(上[/／]下|下[/／]上|山[/／]川|川[/／]山|山[/／]海|海[/／]山|東[/／]西|西[/／]東|南[/／]北|北[/／]南|男[/／]女|左[/／]右|前[/／]後|内[/／]外|中[/／]外|大[/／]小|大[/／]中|中[/／]小|中[/／]下|上[/／]中|田[/／]畑|新[/／]旧|寺[/／]社|天[/／]地|水[/／]火|木[/／]金|[月火水木金土日][/／][月火水木金土日]|[一二三四五六七八九十][/／][一二三四五六七八九十]|[町市村区県国都府][/／][町市村区県国都府]|朝[/／]夕|朝[/／]昼|昼[/／]夜|坂[/／]下|松[/／]竹|竹[/／]梅|花[/／]鳥|森[/／]林|沢[/／]川|海[/／]川|川[/／]海|木[/／]竹|門[/／]扉|[東西南北]口?[/／][東西南北]口?)$/;
+const MIDK=["ヶ","ケ","ノ","ツ","ッ","エ","ヱ"], MSLASH=/^(上[/／]下|下[/／]上|山[/／]川|川[/／]山|山[/／]海|海[/／]山|東[/／]西|西[/／]東|南[/／]北|北[/／]南|男[/／]女|左[/／]右|前[/／]後|内[/／]外|中[/／]外|大[/／]小|大[/／]中|中[/／]小|中[/／]下|上[/／]中|田[/／]畑|新[/／]旧|寺[/／]社|天[/／]地|水[/／]火|木[/／]金|[月火水木金土日][/／][月火水木金土日]|[一二三四五六七八九十][/／][一二三四五六七八九十]|[町市村区県国都府][/／][町市村区県国都府]|朝[/／]夕|朝[/／]昼|昼[/／]夜|坂[/／]下|松[/／]竹|竹[/／]梅|花[/／]鳥|森[/／]林|沢[/／]川|海[/／]川|川[/／]海|木[/／]竹|門[/／]扉|谷[/／]川|川[/／]谷|山[/／]谷|谷[/／]山|目[/／]耳|口[/／]鼻|鼻[/／]口|島[/／]岬|浜[/／]磯|磯[/／]浜|浜[/／]港|浜[/／]海|海[/／]浜|池[/／]沼|沼[/／]池|道[/／]橋|橋[/／]道|石[/／]木|木[/／]石|花[/／]木|木[/／]花|草[/／]花|犬[/／]猫|父[/／]母|手[/／]足|足[/／]手|[東西南北]口?[/／][東西南北]口?)$/;
+/* ver.6.21（作り手の案：漢字の間の / は字にする → 本物の 男/女・内科/外科 が多いので、ノ にすると地名か名字になる時だけ）。
+   両側とも2字以上の辞書の言葉（田中/山本・川口/川上）は本物のスラッシュ */
+function midName(w){ try{ return !!YOMI&&[w,w.replace(/[ケヵ]/g,"ヶ"),w.replace(/[ヶヵ]/g,"ケ")].some(x=>/n/.test(String(YOMITAG.get(x)||""))); }catch(e){ return false; } }
+function realSlash(cs,i){ const H=x=>/^[\u3400-\u9fff々]$/.test(x||""); if(MSLASH.test(cs.slice(i-1,i+2).join(""))&&!H(cs[i-2])&&!H(cs[i+2])) return true;
+  let a=i,b=i; while(a>0&&H(cs[a-1])) a--; while(b<cs.length-1&&H(cs[b+1])) b++; const L=cs.slice(a,i).join(""), R=cs.slice(i+1,b+1).join("").replace(/(先生|様|殿|氏)$/,"")||cs[i+1];
+  const kn=w=>w.length>=2&&!!((YOMI&&YOMI.has(w))||(CHIMEI&&CHIMEI.has(w))); if(/^[\/／]$/.test(cs[i-2]||"")||/^[\/／]$/.test(cs[i+2]||"")) return true; return kn(L)&&kn(R)&&!chGet(L+"ノ"+R)&&!midName(L+"ノ"+R); }
 function midHit(cs,i,c){ const H=x=>/^[\u3400-\u9fff々ヶケヵノツッ]$/.test(x||""); if(!CHIMEI) return 0;   // cs の i の所に c を入れた時、それを含む地名（一番長い物の字数）
   const t=cs.slice(); t[i]=c; let a0=i, b0=i; while(a0>0&&H(t[a0-1])&&i-a0<5) a0--; while(b0<t.length-1&&H(t[b0+1])&&b0-i<5) b0++;
-  let m=0; for(let a=a0;a<i;a++) for(let b=b0;b>i;b--) if(b-a+1>m&&chGet(t.slice(a,b+1).join(""))) m=b-a+1; return m; }
+  let m=0; for(let a=a0;a<i;a++) for(let b=b0;b>i;b--) if(b-a+1>m){ const x=t.slice(a,b+1).join(""); if(chGet(x)||midName(x)) m=b-a+1; } return m; }
 async function v5Mid(s,o,T,C,fr,pr,al){ try{
   const cs=[...s], H=c=>/^[\u3400-\u9fff々]$/.test(c||""), id=MIDK.map(c=>v5Dict.indexOf(c)); if(cs.length!==fr.length) return s;
   const mx=(a,b)=>id.map(k=>{ let m=0,t0=a; if(k>0) for(let t=a;t<=b;t++){ const v=o[t*C+k]; if(v>m){ m=v; t0=t; } } return [m,t0]; });
   const todo=[]; for(let i=1;i<cs.length;i++){
     if(/^[\/／,1]$/.test(cs[i])&&H(cs[i-1])&&H(cs[i+1])){ const m=mx(fr[i][0],fr[i][1]); if(m[2][0]>=0.00005) todo.push([i,1,m]); }
     else if(H(cs[i-1])&&H(cs[i])&&fr[i][0]-fr[i-1][1]>1){ const m=mx(fr[i-1][1]+1,fr[i][0]-1); if(Math.max(...m.map(x=>x[0]))>=0.001) todo.push([i,0,m]); } }
-  if(!todo.length) return s; try{ await loadChimei(); }catch(e){}
+  if(!todo.length) return s; try{ await loadChimei(); await loadYomi(); }catch(e){}
   for(const [i,sub,m] of todo.reverse()){
     let k=0; for(let j=1;j<m.length;j++) if(m[j][0]>m[k][0]) k=j; const c=MIDK[k]==="ケ"?"ヶ":MIDK[k], p=m[k][0];
-    if(sub){ const n=midHit(cs,i,"ノ"), q=m[2][0]; const st=n===3&&chGet(cs[i-1]+"ノ"+cs[i+1]).some(e=>/s/.test(e.k)); if(q>=0.03||(n&&q>=0.005)||((n>=4||st)&&q>=0.0018)||(n&&q>=0.00005&&!MSLASH.test(cs.slice(i-1,i+2).join(""))&&!/[\/／]/.test(cs.slice(0,i).join("")+cs.slice(i+1).join("").replace(/ノ/g,"")))) cs[i]="ノ"; continue; }
+    if(sub){ const q=m[2][0]; if(q<0.3&&/[\/／]/.test(cs[i])&&realSlash(cs,i)) continue; const n=midHit(cs,i,"ノ"); const st=n===3&&(chGet(cs[i-1]+"ノ"+cs[i+1])||[]).some(e=>/s/.test(e.k)); if(q>=0.03||(n&&q>=0.005)||((n>=4||st)&&q>=0.0018)||(n&&q>=0.00005&&!MSLASH.test(cs.slice(i-1,i+2).join(""))&&!/[\/／]/.test(cs.slice(0,i).join("")+cs.slice(i+1).join("").replace(/ノ/g,"")))) cs[i]="ノ"; continue; }
     const t=cs.slice(); t.splice(i,0,c); if(!((p>=0.1&&k<4)||(midHit(t,i,c)&&p>=(c==="ノ"?0.005:0.001)))) continue;
     cs.splice(i,0,c); fr.splice(i,0,[m[k][1],m[k][1]]); pr.splice(i,0,0.9); al.splice(i,0,[[c,p]]); }
   return cs.join(""); }catch(e){ return s; } }

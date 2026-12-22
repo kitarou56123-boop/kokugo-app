@@ -129,6 +129,12 @@ label.btn{display:flex;align-items:center;justify-content:center;text-align:cent
 .furi ruby:hover,.furi ruby.on{background:var(--soft)}
 .furi rt{font-family:var(--sans,inherit);font-size:.62rem;color:var(--accent);font-weight:600}
 .ctx{margin-top:10px;padding:10px 12px;background:var(--soft);border-radius:10px;font-size:.95rem;line-height:1.7}
+#camRes .furi.hasalt{border-bottom:0;margin:0;padding-bottom:0}
+.altyomi{margin:-6px 0 2px;display:flex;flex-direction:column;gap:3px}
+.altyomi>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.altyomi i{font-style:normal;font-size:.75rem;font-weight:700;color:var(--accentInk);background:var(--accent);border-radius:5px;padding:1px 7px}
+.altyomi b{font-family:var(--serif);font-size:1.1rem;line-height:1.3}
+.altyomi small{font-size:.8rem;color:var(--sub)}
 .place{font-size:.85rem;color:var(--accent);font-weight:600;margin-top:4px}
 .pushmark{display:block;width:max-content;margin:10px 0 0 auto;padding:10px 18px;background:#d93025;color:#fff;border-radius:999px;font-weight:700;font-size:1rem;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 @keyframes pushpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(217,48,37,.55)}50%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(217,48,37,0)}}
@@ -746,7 +752,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.6（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.7（2026-12-22）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -2844,14 +2850,14 @@ function moreLink(w){ const a=document.createElement("a"); a.className="wmore"; 
    カードに「名字として：」で補う。さん・様や下の名前が続く時だけは、ふりがなも名字の読みにする（NAMESUR の1番目） */
 const NAMESUR=new Map([["四月一日",["わたぬき"]],["四月朔日",["わたぬき"]],["五月七日",["つゆり"]],["六月一日",["うりわり"]],["八月一日",["ほづみ","ほずみ"]],["八月朔日",["ほづみ","ほずみ"]],
   ["八月十五日",["なかあき"]],["十二月一日",["しわすだ"]],["十二月晦日",["ひづめ"]],["一口",["いもあらい"]],["七五三",["しめ"]],["春夏秋冬",["ひととせ"]],["勘解由小路",["かでのこうじ"]]]);
-async function wordCard(w,r,m){
+async function wordCard(w,r,m,noAlt){
   const d=document.createElement("div"); d.className="word"; d.style.flexWrap="wrap";
   const b=document.createElement("b"); b.textContent=w;
   const sp=document.createElement("span"); sp.textContent=r+(m?"　"+m:"");
   d.append(b,sp,charBtns(w),moreLink(w));
   /* ver.5.6：ふつうの言葉と同じ字の駅名・地名（放出＝ほうしゅつ／はなてん）は、カードにその読みも出す */
-  try{ if(CHIMEI&&CHIMEI.has(w)&&!/^【[^】]*(地名|駅名)/.test(m||"")){ const c=chimeiCard(w); if(c&&!c.reading.split("・").every(x=>x===r)){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%"; pl.textContent="地名・駅名として："+c.meaning.replace(/^【[^】]*】/,""); d.appendChild(pl); } } }catch(e){}
-  if(NAMESUR.has(w)){ const ns=NAMESUR.get(w).filter(x=>x!==r); if(ns.length){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%"; pl.textContent="名字として："+ns.join("・"); d.appendChild(pl); } }
+  try{ if(!noAlt&&CHIMEI&&CHIMEI.has(w)&&!/^【[^】]*(地名|駅名)/.test(m||"")){ const c=chimeiCard(w); if(c&&!c.reading.split("・").every(x=>x===r)){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%"; pl.textContent="地名・駅名として："+c.meaning.replace(/^【[^】]*】/,""); d.appendChild(pl); } } }catch(e){}
+  if(!noAlt&&NAMESUR.has(w)){ const ns=NAMESUR.get(w).filter(x=>x!==r); if(ns.length){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%"; pl.textContent="名字として："+ns.join("・"); d.appendChild(pl); } }
   const pi=await placeInfo(w);
   if(pi){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%";
     pl.textContent=pi.list?pi.list.map(x=>`地名データ：${pi.k}（${x.r}）${x.c}`).join("\n"):`地名データ：${pi.k}（${pi.r}）${pi.c}`; pl.style.whiteSpace="pre-line"; d.appendChild(pl); }
@@ -3974,7 +3980,7 @@ async function showWordResult(text,info,opt){
     lineToks[li]=[T(nm.a,nm.ra),{surface_form:"　",reading:"",pos:"記号",pos_detail_1:"空白",basic_form:"　",word_type:"KNOWN"},T(nm.b,nm.rb)]; lines[li]=nm.a+"　"+nm.b; }
   all=lines.join("");
   /* ver.2.5 の地元の地名・ver.2.67〜2.68 の住所の読みは lineTokens の中へ（ver.3.69） */
-  const furiPs=[];
+  const furiPs=[]; let altOf="";   // altOf：名字・地名の読みを上に出した言葉（カードでは同じ行をくり返さない）
   lines.forEach((line,li)=>{
     const p=document.createElement("p"); p.className="furi"; furiPs[li]=p;
     if(tk){ for(const x of lineToks[li]){ toks.push(x);
@@ -3986,6 +3992,15 @@ async function showWordResult(text,info,opt){
     else p.textContent=line;
     camRes.appendChild(p);
   });
+  /* ver.6.7（作り手：名前・地名の読みもある字は、その読みを分かりやすいところに）：選んだ言葉のふりがなのすぐ下に、名字・地名・駅名としての読みを出す。
+     言葉の全体が名字・地名の時だけ（文の中の言葉では出さない）。上のふりがなが地名の読みでもある時（京都・長崎）は、ほかの珍しい地名の読みは出さない */
+  try{ const k=all.replace(/^[^\u3400-\u9fff々]+|[^\u3400-\u9fff々]+$/g,""), cur=toks.filter(x=>hasKanji(x.surface_form)).map(x=>kata2hira(x.reading||"")).join("");
+    if(tk&&[...k].length>=2&&!nameLine.size){ try{ await loadChimei(); }catch(e){} if(myGen!==camGen) return; const rows=[];
+      const ns=(NAMESUR.get(k)||[]).filter(r=>r!==cur); if(ns.length) rows.push(["名字",ns.join("・"),""]);
+      const es0=(CHIMEI&&CHIMEI.get(k))||[], es=es0.some(e=>e.r===cur)?[]:es0.slice(), kd=e=>/s/.test(e.k)?"駅名":/x/.test(e.k)?"昔の駅名":"地名";
+      es.sort((a,b)=>/s/.test(b.k)-/s/.test(a.k));
+      for(const e of es.slice(0,2)){ const L=chLocs(e); rows.push([kd(e),e.r,L.a.length?L.a[0]+(L.a.length>1||L.more?" ほか":""):""]); }
+      if(rows.length){ const d=document.createElement("div"); d.className="altyomi"; for(const [t,r,c] of rows){ const q=document.createElement("div"), i=document.createElement("i"), b=document.createElement("b"); i.textContent=t; b.textContent=r; q.append(i,b); if(c){ const m=document.createElement("small"); m.textContent=c; q.append(m); } d.append(q); } if(furiPs.length) furiPs[furiPs.length-1].classList.add("hasalt"); camRes.appendChild(d); altOf=k; } } }catch(e){}
   /* ver.1.87：1字だけの時は、ふりがなの下に音読み・訓読みを全部出す（芳 → 音読み ほう／訓読み かんばしい・かおる） */
   { const cs=[...all.replace(/\s+/g,"")];
     if(cs.length===1 && DB.has(cs[0])){ const e=DB.get(cs[0]), clean=a=>[...new Set(a.filter(x=>x&&!/^-|-$/.test(x)).map(x=>x.replace(/[.\-]/g,"")))];
@@ -4039,7 +4054,7 @@ async function showWordResult(text,info,opt){
       });
     }
     { const hp=await placeHome(c.w); if(hp) c.r=hp.r; }   // ver.2.5：地元の読みを先に
-    box.appendChild(await wordCard(c.w,c.r||"",m||(NAMESUR.has(c.w)?"":"（意味は見つかりませんでした。「詳しく見る」で調べられます）")));
+    box.appendChild(await wordCard(c.w,c.r||"",m||(NAMESUR.has(c.w)?"":"（意味は見つかりませんでした。「詳しく見る」で調べられます）"),c.w===altOf));
     shown++;
   }
   /* ver.3.18：人の名前（下の名前）は読み方が人によって違うので、考えられる読みを全部並べる。押すとふりがなが変わる */

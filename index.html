@@ -752,7 +752,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.18（2026-12-22）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.19（2026-12-22）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
 
@@ -2891,7 +2891,7 @@ function moreLink(w){ const a=document.createElement("a"); a.className="wmore"; 
 /* ver.6.6（作り手：四月一日・五月七日・一口・八月一日）：ふつうの読みは日付や「ひとくち」のままで正しいが、名字の時の読みもある。
    カードに「名字として：」で補う。さん・様や下の名前が続く時だけは、ふりがなも名字の読みにする（NAMESUR の1番目） */
 const NAMESUR=new Map([["四月一日",["わたぬき"]],["四月朔日",["わたぬき"]],["五月七日",["つゆり"]],["六月一日",["うりわり","うりはり"]],["八月一日",["ほづみ","ほずみ"]],["八月朔日",["ほづみ","ほずみ"]],
-  ["八月十五日",["なかあき","あきなか"]],["十二月一日",["しわすだ"]],["十二月晦日",["ひづめ"]],["一口",["いちぐち","いもあらい"]],["七五三",["しめ","なごみ"]],["春夏秋冬",["ひととせ"]],["勘解由小路",["かでのこうじ"]],["祝",["いわい","ほうり","はふり"]],["目",["さっか","さかん","さがん"]],["鰻",["うなぎ"]],["我妻",["わがつま","あがつま","あづま"]],["百目鬼",["どうめき","どめき"]],["蚊爪",["かづめ"]],["甕",["もたい"]],["薄",["うすき","すすき"]],["天官",["あまくらい"]],["垤",["ありづか"]],["生明",["あざみ","あさみ"]],["纐纈",["こうけつ","こうけち"]],["獺ヶ口",["おそがぐち"]],["獺ケ口",["おそがぐち"]]]);   // ver.6.11：祝・目、ver.6.12：鰻
+  ["八月十五日",["なかあき","あきなか"]],["十二月一日",["しわすだ"]],["十二月晦日",["ひづめ"]],["一口",["いちぐち","いもあらい"]],["七五三",["しめ","なごみ"]],["春夏秋冬",["ひととせ"]],["勘解由小路",["かでのこうじ"]],["祝",["いわい","ほうり","はふり"]],["目",["さっか","さかん","さがん"]],["鰻",["うなぎ"]],["我妻",["わがつま","あがつま","あづま"]],["百目鬼",["どうめき","どめき"]],["蚊爪",["かづめ"]],["甕",["もたい"]],["薄",["うすき","すすき"]],["天官",["あまくらい"]],["垤",["ありづか"]],["赤刎",["あかばね"]],["生明",["あざみ","あさみ"]],["纐纈",["こうけつ","こうけち"]],["獺ヶ口",["おそがぐち"]],["獺ケ口",["おそがぐち"]]]);   // ver.6.11：祝・目、ver.6.12：鰻
 /* ver.6.9（作り手：小鳥遊は名字だけの言葉なのに説明の枠が出ない。「珍しい苗字」と書いたほうが親切）：名字の説明。由来は一般に言われている説 */
 const NAMENOTE=new Map([
   ["小鳥遊","珍しい名字。小鳥が遊べるのは、天敵の鷹（たか）がいないから「鷹無し」といわれる。"],
@@ -3207,7 +3207,42 @@ function build(i){ kuromoji.builder({dicPath:paths[i]}).build((e,t)=>{ if(e){ if
 try{ importScripts("https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js"); build(0); }
 catch(e){ try{ importScripts("https://unpkg.com/kuromoji@0.1.2/build/kuromoji.js"); build(1); }catch(e2){ postMessage({type:"err",msg:String(e2)}); } }
 let KCH=null;
+// ガリ勉に入れる本体（裏方で動く）：keep＝変えてはいけない字の番号
+function kataBest(tk,t,keep){ const P="工エ口ロ力カ夕タ卜ト八ハ二ニ才オ千チ一ーへヘべベぺペ", PR={}; for(let i=0;i<P.length;i+=2){ PR[P[i]]=P[i+1]; PR[P[i+1]]=P[i]; }
+  const isK=c=>!!c&&/[ァ-ヴヷ-ヺー]/.test(c), isH=c=>!!c&&/[㐀-鿿々]/.test(c), K=new Set(keep||[]);
+  const cost=s=>{ const l=tk.getLattice(s); tk.viterbi_searcher.search(l); return l.nodes_end_at[l.nodes_end_at.length-1][0].shortest_cost; };
+  const cs=[...t], s0=t;
+  // いつも決まる物：数字＋力＋所・月・年など → カ。まわりが片仮名でない1つだけの ロ → 口（ロの中・ロに入れる）
+  for(let i=0;i<cs.length;i++){ const p=cs[i-1], n=cs[i+1];
+    if(cs[i]==="ー"&&isK(p)&&/^[個枚本回台覧杯缶袋箱錠]$/.test(n||"")) cs[i]="一";   // ハガキ一枚・ラーメン一個・リスト一覧
+    else if(/[一ー]/.test(cs[i])&&/[ロ口]/.test(n||"")&&cs[i+2]==="サ"&&cs[i+3]==="イ"&&!isK(p)){ cs[i]="一"; cs[i+1]="口"; }   // 一口サイズ
+    else if(cs[i]==="卜"&&n==="書"&&cs[i+2]==="き") cs[i]="ト";
+    else if(cs[i]==="二"&&/[短長]/.test(n||"")&&cs[i+2]==="調") cs[i]="ニ";
+    else if(/[才夕卜工]/.test(cs[i])&&isK(n)&&!isH(p)&&!K.has(i)) cs[i]=PR[cs[i]];   // の才ペ → オペ（漢字のすぐ後ろでない時）
+    else if(cs[i]==="ニ"&&/[カヶケ]/.test(n||"")&&/[月所年国]/.test(cs[i+2]||"")&&!isK(p)) cs[i]="二";
+    else if(cs[i]==="ハ"&&n==="グ"&&cs[i+2]==="ラ"&&cs[i+3]==="ム"&&!isK(p)) cs[i]="八";
+    else if(cs[i]==="力"&&/^[0-9０-９一二三四五六七八九十数何]$/.test(p||"")&&/^[所月年国条村]$/.test(n||"")) cs[i]="カ";
+    else if(cs[i]==="ロ"&&!K.has(i)&&!isK(p)&&!isK(n)&&!(n==="の"&&cs[i+2]==="字")&&(isH(p)||isH(n)||/[ヶぁ-ゖ]/.test(n||p||""))) cs[i]="口"; }
+  const s1=cs.join("");
+  { const re=/一口サイズ|[ァ-ヺー]一[個枚本回台覧杯缶袋箱錠]|ト書き|ハエとカ|カとハエ|カに刺|口コミ|[イロハニホヘト][長短]調|[^ァ-ヺー][ァ-ヺ](?=の字)|^[ァ-ヺ](?=の字)|[0-9０-９一二三四五六七八九十数何][カヵケヶ][所国月年条村町]|^カ(?=所|国|月|年|条)|[ァ-ヺー]ー|ガニ股|筋トレ|脳トレ|[一二三四五]リン酸/g; let m; while((m=re.exec(s1))){ const a=[...s1.slice(0,m.index)].length, n=[...m[0]].length; for(let i=a;i<a+n;i++) if(/[ァ-ヺー口一二三]/.test(cs[i])) K.add(i); if(!m[0].length) re.lastIndex++; } }
+  const ok=(a,i)=>{ const b=PR[a[i]]; if(!b||K.has(i)) return false; const p=a[i-1], n=a[i+1];
+    if(/[へヘべベぺペ]/.test(a[i])) return isK(b)?(isK(p)||isK(n)):!isK(p)&&!isK(n);
+    if(a[i]==="一") return isK(p);                       // コ一ヒ一・カロリ一表示
+    if(a[i]==="ー") return !isK(p);                       // ー人・第ー回
+    if(isH(a[i])) return isK(p)||isK(n)||PR[p]!==undefined||PR[n]!==undefined;   // 漢字→片仮名は、となりが片仮名の時だけ
+    if(isK(n)&&p!==undefined&&!isH(p)&&PR[p]===undefined) return false;   // のオペ・はトローチ：片仮名の言葉の始めの字は変えない
+    if(isK(n)&&p===undefined) return false;
+    return true; };
+  let c0=cost(cs.join("")), it=0;
+  while(it++<6){ let best=null; for(let i=0;i<cs.length;i++){ if(!ok(cs,i)) continue; const u=cs.slice(); u[i]=PR[cs[i]]; const c=cost(u.join("")); if(c<c0-1500&&(!best||c<best[0])) best=[c,u];
+      for(let j=i+1;j<cs.length&&j<i+6;j++){ if(!PR[cs[j]]||K.has(j)||!(ok(u,j)||ok(cs,j))) continue; const v=u.slice(); v[j]=PR[cs[j]]; const d=cost(v.join("")); if(d<c0-3000&&(!best||d<best[0])) best=[d,v]; } }
+    if(!best) break; c0=best[0]; for(let i=0;i<cs.length;i++) cs[i]=best[1][i]; }
+  // となりが片仮名でなくなった 漢字→片仮名 は戻す（口 だけ など）
+  const o=[...s1]; for(let i=0;i<cs.length;i++) if(cs[i]!==o[i]&&isH(o[i])&&!isK(cs[i-1])&&!isK(cs[i+1])) cs[i]=o[i];
+  return cs.join(""); }
+
 onmessage=(ev)=>{ const d=ev.data; let out;
+  if(d.op==="kata"){ try{ out=kataBest(tk,d.text,d.keep); }catch(e){ out=d.text; } postMessage({type:"res",id:d.id,out}); return; }
   if(d.op==="chars"){ KCH=d.chars; return; }
   if(d.op==="near"){
     const res=[]; const cs=[...d.text];
@@ -3289,6 +3324,8 @@ function loadKuromoji(){
           // 何回も同じ言葉を調べるので、結果を覚えておく
           async toks(texts){ const need=[...new Set(texts.filter(t=>!cache.has(t)))]; if(need.length){ const out=await ask(need); need.forEach((t,i)=>{ if(cache.size>3000) cache.clear(); cache.set(t,out[i]); }); } return texts.map(t=>cache.get(t)||[]); },
           async tok(text){ return (await this.toks([text]))[0]; },
+          // ver.6.19：片仮名と漢字の見分け（力⇄カ・口⇄ロ…）。文として自然な方を返す
+          kata(text,keep){ return new Promise((res,rej)=>{ const id=++seq; pend.set(id,{res,rej}); w.postMessage({id,op:"kata",text,keep}); }); },
           // 1字だけ違う、辞書にある言葉（よく使う順）
           near(text){ if(!this._ch){ this._ch=true; w.postMessage({op:"chars",chars:KANJI_LIST()}); } return new Promise((res,rej)=>{ const id=++seq; pend.set(id,{res,rej}); w.postMessage({id,op:"near",text}); }); }
         });
@@ -4692,7 +4729,28 @@ const V5_SJ2=(()=>{ const m=new Map(); for(const p of "瘘瘻 產産 查査 无�
 const KATA_AMB=new Map([..."工エ口ロ力カ夕タ卜ト八ハ二ニ才オ千チ一ー"].reduce((a,c,i,arr)=>{ if(i%2===0) a.push([c,arr[i+1]]); return a; },[]));
 const KATA_REV=new Set(["エ","ロ","カ","タ","ト","ハ","ニ","オ","チ"]);
 const isKataC=c=>!!c&&/[ァ-ヺー]/.test(c), isKanjiC=c=>!!c&&/[㐀-鿿豈-﫿々]/.test(c);
+/* ver.6.19（作り手：片仮名なのか漢字なのかの間違いがよく出る。前後の字で判断できないか）：
+   形が同じ字（工エ・口ロ・力カ・夕タ・卜ト・八ハ・二ニ・才オ・千チ・一ー・へヘ）は、入れ替えた文と今の文の「言葉のつながりの自然さ」を
+   読みがなの辞書（kuromoji）の点数で比べ、はっきり自然な方にする（kataBest、裏方で動く）。協カ会社→協力会社、ス一パ一→スーパー、千ョコレート→チョコレート。
+   辞書・地名にある言葉の字は変えない（kataKeep）。試験：tools/furi/kata.txt */
+// 辞書にある言葉の字は変えない。has(w)＝2：ふつうの言葉、3：地名の辞書だけ（3字以上か行全体の時だけ守る）、1：名前だけ、0：なし
+function kataKeep(t,has){ const cs=[...String(t||"")], A=/[工エ口ロ力カ夕タ卜ト八ハ二ニ才オ千チ一ー]/, out=new Set(), body=t.replace(/^[0-9０-９]{1,3}[.．、)）]?/,""), off=cs.length-[...body].length;
+  const M=w=>/[㐀-鿿々]/.test(w)&&!/^[^㐀-鿿々]$/.test(w);
+  if(M(body)&&cs.length-off>=2&&cs.length-off<=8&&has(body)) for(let i=off;i<cs.length;i++) out.add(i);
+  for(let L=6;L>=2;L--) for(let a=0;a+L<=cs.length;a++){ const w=cs.slice(a,a+L).join(""); if(!A.test(w)||!M(w)||/[^㐀-鿿々ァ-ヺーぁ-ゖ]/.test(w)) continue; const h=has(w); if(h!==2&&!(h===3&&L>=3)) continue;
+    if(L<3&&/[ァ-ヺー]/.test(w)) continue;   // エ美・カ江 など短い混ざりは、行全体の時だけ
+    for(let i=a;i<a+L;i++) out.add(i); }
+  return [...out]; }
 async function kataFix(text){
+  const t0=String(text||""), base=t0.replace(/([\u3400-\u9fff々])([ヶケ])ロ(?![ァ-ヺー])/g,(m,a,b)=>a+(b==="ケ"?"ヶ":b)+"口");
+  if(!/[工エ口ロ力カ夕タ卜ト八ハ二ニ才オ千チ一ーへヘべベぺペ]/.test(base)||[...base.replace(/\s/g,"")].length<2) return base;
+  if(!kuroReady) return kataFix0(base);
+  try{ const tk=await loadKuromoji(); if(!tk.kata) return kataFix0(base); await loadYomi(); try{ await loadChimei(); }catch(e){}
+    const has=w=>YOMI&&YOMI.has(w)?(/^[nN]+$/.test(String(YOMITAG.get(w)||""))?1:2):(CHIMEI&&chGet(w)?3:0);
+    const out=[]; for(const part of base.split(/(\s+)/)){ if(!part||/^\s+$/.test(part)||[...part].length>120){ out.push(part); continue; } out.push(await tk.kata(part,kataKeep(part,has))); }
+    return out.join("");
+  }catch(e){ return kataFix0(base); } }
+async function kataFix0(text){   // 読みがなの辞書がまだ読み込めていない時は、今までの決まり
   /* ver.6.16（作り手の写真：獺ヶ口 の 口 を片仮名の ロ と読み、うそ しか付かない）：漢字＋ヶ（ケ）の後ろの1つだけの ロ は 口 */
   text=String(text||"").replace(/([\u3400-\u9fff々])([ヶケ])ロ(?![ァ-ヺー])/g,(m,a,b)=>a+(b==="ケ"?"ヶ":b)+"口");
   const cs=[...String(text||"")]; if(!cs.some(c=>KATA_AMB.has(c)||KATA_REV.has(c))) return text;

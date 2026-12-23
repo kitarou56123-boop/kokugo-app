@@ -752,7 +752,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.29（2026-12-23）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.30（2026-12-23）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -2106,10 +2106,10 @@ function hiBitmap(){
   return hiP;
 }
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) hiDrop(); });
-async function loadPhoto(f){
+async function loadPhoto(f,bm0){   // bm0＝もう開いてある絵（ver.6.30）
   if(!f) return;
-  let src;
-  try{ src=await createImageBitmap(f,{imageOrientation:"from-image"}); }
+  let src=bm0;
+  if(!src) try{ src=await createImageBitmap(f,{imageOrientation:"from-image"}); }
   catch(e){ src=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ URL.revokeObjectURL(im.src); res(im); }; im.onerror=rej; im.src=URL.createObjectURL(f); }); }
   if(photo){ photo.width=0; photo.height=0; }
   const W0=src.width, H0=src.height, k=Math.min(1,1800/Math.max(W0,H0));
@@ -2179,29 +2179,68 @@ function lcSharp(src,w,h){ const S=lcSharp.c||(lcSharp.c=document.createElement(
   const d=g.getImageData(0,0,cw,ch).data; let s=0,n=0;
   for(let y=1;y<ch-1;y++) for(let x=1;x<cw-1;x++){ const i=(y*cw+x)*4, c=d[i+1]*4-d[i-3]-d[i+5]-d[i+1-cw*4]-d[i+1+cw*4]; s+=c*c; n++; }
   return n?s/n:0; }
+/* ver.6.30（作り手：小さい字を名刺のように読みたい）：シャッターで、動画のコマと一緒に「細かい写真」（takePhoto、縦横が約2倍細かい）も撮り、
+   同じ物が写っていて、コマよりぼけていない時だけ写真を使う。遅い（3秒）・ブレた・別の物が写った・撮れない時は今まで通りコマ。
+   写真のせいで Chrome に閉じられた機種（gariben-shot が残っている）は、30日間コマだけにする */
+const LCHI={ok:true};
+try{ if(localStorage.getItem("gariben-shot")){ localStorage.removeItem("gariben-shot"); localStorage.setItem("gariben-nohi",String(Date.now())); }
+  const t=+localStorage.getItem("gariben-nohi")||0; if(t&&Date.now()-t<30*864e5) LCHI.ok=false; }catch(e){}
+function lcShotMark(on){ try{ if(on) localStorage.setItem("gariben-shot","1"); else localStorage.removeItem("gariben-shot"); }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) lcShotMark(false); });
+addEventListener("pagehide",()=>lcShotMark(false));
+async function lcPhoto(ic){
+  const o={}; try{ const c=await ic.getPhotoCapabilities(); if(c&&c.imageWidth&&c.imageWidth.max>4200) o.imageWidth=4200; }catch(e){}   // 細かすぎる写真はメモリを食うので抑える
+  try{ return await ic.takePhoto(o); }catch(e){ return Object.keys(o).length?ic.takePhoto():null; } }
+function lcGray(src,sx,sy,sw,sh,cw,ch){ const c=document.createElement("canvas"); c.width=cw; c.height=ch; const g=c.getContext("2d",{willReadFrequently:true}); g.imageSmoothingQuality="high"; g.drawImage(src,sx,sy,sw,sh,0,0,cw,ch);
+  const d=g.getImageData(0,0,cw,ch).data, a=new Float32Array(cw*ch); let m=0; for(let i=0;i<a.length;i++) m+=a[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11; m/=a.length; let v=0; for(let i=0;i<a.length;i++){ a[i]-=m; v+=a[i]*a[i]; }
+  c.width=0; return {a,v:v/a.length||1}; }
+/* 写真 b を使ってよいか：動画のコマ f と同じ所を同じ大きさにして、①同じ物が写っているか（少しのずれは許す） ②くっきりさ（明暗の差でそろえる）を比べる */
+function lcSame(f,b){ const w=f.width,h=f.height,W=b.width,H=b.height; if((w>h)!==(W>H)) return null;
+  if(Math.max(W,H)<Math.max(w,h)*1.15) return null;
+  const k=Math.min(W/w,H/h), X=(W-w*k)/2, Y=(H-h*k)/2;
+  const n=64, m=Math.max(8,Math.round(n*h/w)), A=lcGray(f,0,0,w,h,n,m).a, B=lcGray(b,X,Y,w*k,h*k,n,m).a, q=8; let nc=-1;
+  for(let dy=-q;dy<=q;dy++) for(let dx=-q;dx<=q;dx++){ let p=0,u=0,v=0; for(let y=Math.max(0,dy);y<Math.min(m,m+dy);y++) for(let x=Math.max(0,dx);x<Math.min(n,n+dx);x++){ const i=A[y*n+x], j=B[(y-dy)*n+x-dx]; p+=i*j; u+=i*i; v+=j*j; } nc=Math.max(nc,p/Math.sqrt(u*v||1)); }
+  /* くっきりさ：3×3でならして（ざらつきを数えない）、となりとの差の強い方1%の平均。横ブレ・縦ブレを見落とさないよう縦横別々に比べ、悪い方を取る */
+  const sw=Math.min(w,h)*.7|0, edge=o=>{ const a=o.a, b=new Float32Array(a.length), hx=new Uint32Array(1024), hy=new Uint32Array(1024); let c=0;
+    for(let y=1;y<sw-1;y++) for(let x=1;x<sw-1;x++){ const i=y*sw+x; b[i]=(a[i-sw-1]+a[i-sw]+a[i-sw+1]+a[i-1]+a[i]+a[i+1]+a[i+sw-1]+a[i+sw]+a[i+sw+1])/9; }
+    for(let y=2;y<sw-2;y++) for(let x=2;x<sw-2;x++){ const i=y*sw+x; hx[Math.min(1023,Math.abs(b[i+1]-b[i-1])*4|0)]++; hy[Math.min(1023,Math.abs(b[i+sw]-b[i-sw])*4|0)]++; c++; }
+    const top=H=>{ let n=c*.01, m=n, t=0; for(let k=1023;k>=0&&n>0;k--){ const u=Math.min(n,H[k]); t+=u*k; n-=u; } return t/m/Math.sqrt(o.v); };
+    return [top(hx),top(hy)]; };
+  const x=(w-sw)/2, y=(h-sw)/2, P=edge(lcGray(b,X+x*k,Y+y*k,sw*k,sw*k,sw,sw)), Q=edge(lcGray(f,x,y,sw,sw,sw,sw)); return {nc,sh:Math.min(P[0]/(Q[0]||1),P[1]/(Q[1]||1))}; }
 async function lcShot(){
   if(!LC.st) return; lcS.disabled=true;
   /* ver.3.93（作り手の案）：光ったまま読み取りの画面へ移る。押したら白くなり、白いまま写真の画面に変わって、そこから白がすっと消える */
   const fd=lcFadeEl(); fd.style.transition="opacity .08s"; fd.style.opacity="1"; fd.style.display="block";
-  const w=lcV.videoWidth, h=lcV.videoHeight; let best=null, bs=-1;
+  const w=lcV.videoWidth, h=lcV.videoHeight; let best=null, bs=-1, ph=null;
   if(w&&h){ const t0=performance.now();
     while(performance.now()-t0<300){   // 0.3秒（作り手の希望。ブレが多ければ 400〜500 に）
-      await new Promise(r=>lcV.requestVideoFrameCallback?lcV.requestVideoFrameCallback(()=>r()):setTimeout(r,33));
+      await new Promise(r=>{ setTimeout(r,lcV.requestVideoFrameCallback?150:33); if(lcV.requestVideoFrameCallback) lcV.requestVideoFrameCallback(()=>r()); });   // 写真を撮る間は映像が止まる機種がある
       let bm=null; try{ bm=await createImageBitmap(lcV); }catch(e){ break; }
-      const sc=lcSharp(bm,w,h); if(sc>bs){ if(best) best.close(); best=bm; bs=sc; } else bm.close(); } }
-  let blob=null;
-  if(best){ const zz=LC.hw?1:LC.z, cw=Math.round(w/zz), ch=Math.round(h/zz), c=document.createElement("canvas"); c.width=cw; c.height=ch;
-    c.getContext("2d").drawImage(best,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch); best.close();
+      const sc=lcSharp(bm,w,h); if(sc>bs){ if(best) best.close(); best=bm; bs=sc; } else bm.close();
+      if(!ph&&LCHI.ok&&LC.ic){ lcShotMark(true); ph=lcPhoto(LC.ic).catch(()=>null); } } }   // 1コマ取れたらすぐ写真も撮り始める
+  let blob=null, bm0=null; const zz0=LC.hw?1:LC.z;
+  if(ph&&best){ const f=await Promise.race([ph,new Promise(r=>setTimeout(()=>r(null),3000))]);
+    if(f&&f.size){ lcStop(); let b=null;   // カメラを止めてメモリを空けてから開く
+      try{ b=await createImageBitmap(f,{imageOrientation:"from-image"}); const r=lcSame(best,b); LCHI.last=r&&{...r,W:b.width,H:b.height};
+        if(r&&r.nc>.6&&r.sh>.9){
+          if(zz0>1.001){ const k=Math.min(b.width/w,b.height/h), cw=Math.round(w*k/zz0), ch=Math.round(h*k/zz0), c=document.createElement("canvas"); c.width=cw; c.height=ch;
+            c.getContext("2d").drawImage(b,(b.width-cw)/2,(b.height-ch)/2,cw,ch,0,0,cw,ch); blob=await new Promise(z=>c.toBlob(z,"image/jpeg",.95)); c.width=0; }
+          else { blob=f; bm0=b; b=null; } } }catch(e){ blob=null; }
+      if(b) b.close(); } }
+  if(blob&&blob.size){ best.close(); best=null; }
+  if(best){ const zz=zz0, cw=Math.round(w/zz), ch=Math.round(h/zz), c=document.createElement("canvas"); c.width=cw; c.height=ch;
+    c.getContext("2d").drawImage(best,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch); best.close(); bm0=null;
     blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.95)); }
   if(!blob||!blob.size){ try{ if(LC.ic) blob=await Promise.race([LC.ic.takePhoto(),new Promise((_,j)=>setTimeout(()=>j(0),5000))]); }catch(e){ blob=null; } }
-  lcStop();
+  if(LC.st) lcStop();
   let faded=false; const fadeOut=()=>{ if(faded) return; faded=true; fd.style.transition="opacity .45s ease-out"; fd.style.opacity="0"; setTimeout(()=>{ if(fd.style.opacity==="0") fd.style.display="none"; },500); };
   setTimeout(fadeOut,1200);   // 読み込みが遅くても白いままにしない
-  if(!blob){ fadeOut(); cstat.textContent="写真を撮れませんでした。もう一度お試しください。"; return; }
+  if(!blob){ lcShotMark(false); fadeOut(); cstat.textContent="写真を撮れませんでした。もう一度お試しください。"; return; }
   cstat.textContent="写真を読み込んでいます…"; camRes.innerHTML=""; wordInfo.innerHTML="";
   await new Promise(r=>setTimeout(r,20));
-  try{ await loadPhoto(blob); cstat.textContent=""; photoShow("instant"); }
+  try{ await loadPhoto(blob,bm0); cstat.textContent=""; photoShow("instant"); }
   catch(e){ cstat.textContent="写真を開けませんでした。もう一度お試しください。"; }
+  setTimeout(()=>lcShotMark(false),6000);
   fadeOut();
 }
 function lcFadeEl(){ let d=document.getElementById("lcFade"); if(!d){ d=document.createElement("div"); d.id="lcFade"; d.style.cssText="position:fixed;inset:0;background:#fff;z-index:9500;opacity:0;display:none;pointer-events:none"; document.body.appendChild(d); } return d; }

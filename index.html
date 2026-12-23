@@ -19,6 +19,8 @@ dd.nari .nbox{margin-top:.5em;padding:.5em .7em;border-radius:10px;background:rg
 #liveCam .lcBtn.on{background:#f5c518;color:#222;border-color:#f5c518}
 #liveCam .lcGuide{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 74px);text-align:center;font-size:16px;font-weight:700;line-height:1.5;text-shadow:0 1px 4px #000,0 0 2px #000}
 #liveCam .lcBot{position:absolute;left:0;right:0;bottom:0;padding:18px 0 calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6))}
+#liveCam .lcBig{max-width:92vw;margin-bottom:4px;padding:9px 16px;border-radius:12px;background:rgba(0,0,0,.62);font-size:1.02rem;font-weight:700;text-align:center;transition:opacity .25s;pointer-events:none} /* ver.6.31：拡大の案内。拡大したら消える */
+#liveCam .lcBig.off{opacity:0}
 #liveCam .lcNote{font-size:14px;opacity:.9;text-shadow:0 1px 3px #000}
 #lcS{width:84px;height:84px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.15);padding:6px;display:flex}
 #lcS span{flex:1;border-radius:50%;background:#fff;transition:transform .12s}
@@ -676,7 +678,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
     <!-- ver.3.85：ガリ勉の中のカメラ（撮った写真は写真アプリに残らない） -->
     <div id="liveCam" aria-hidden="true"><video id="lcV" playsinline muted autoplay></video>
       <div class="lcTop"><div class="lcXw"><button type="button" id="lcX" class="lcBtn">✕ 閉じる</button><span class="lcXh">撮らずに前の画面へ戻ります</span></div><button type="button" id="lcL" class="lcBtn" hidden style="display:none">💡 ライト</button></div>
-      <div class="lcBot"><button type="button" id="lcS" aria-label="撮る"><span></span></button><div class="lcNote">撮った写真はスマホに残りません</div></div>
+      <div class="lcBot"><div class="lcBig" id="lcBig">字が小さい時は、指2本で拡大してください</div><button type="button" id="lcS" aria-label="撮る"><span></span></button><div class="lcNote">撮った写真はスマホに残りません</div></div>
       <div class="lcZoom" id="lcZ"></div><div class="lcFlash" id="lcF"></div></div>
     <div class="lang2" hidden style="display:none"><button type="button" class="btn" id="mJa" aria-pressed="true">日本語を読む</button><button type="button" class="btn" id="mEn" aria-pressed="false">英語を読む</button></div>
     <div class="row">
@@ -752,7 +754,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.30（2026-12-23）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.31（2026-12-23）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -2154,7 +2156,8 @@ async function lcOpen(){
 }
 /* ver.3.89：指2本でズーム（ボタンや画面は大きくならない） */
 const lcZ=document.getElementById("lcZ"); let lcZT=0, lcZBusy=false, lcZWant=0;
-function lcZoomShow(on){ if(!lcZ) return; lcZ.textContent=(Math.round((LC.hw?LC.z/(LC.hw.min||1):LC.z)*10)/10).toFixed(1)+"倍"; lcZ.classList.toggle("on",!!on); clearTimeout(lcZT); if(on) lcZT=setTimeout(()=>lcZ.classList.remove("on"),1200); }
+function lcZoomShow(on){ if(!lcZ) return; lcZ.textContent=(Math.round((LC.hw?LC.z/(LC.hw.min||1):LC.z)*10)/10).toFixed(1)+"倍"; { const b=document.getElementById("lcBig"); if(b) b.classList.toggle("off",(LC.hw?LC.z/(LC.hw.min||1):LC.z)>1.05); }   /* ver.6.31：拡大したら案内を消す（字に重なるため）。元の大きさに戻したらまた出す */
+  lcZ.classList.toggle("on",!!on); clearTimeout(lcZT); if(on) lcZT=setTimeout(()=>lcZ.classList.remove("on"),1200); }
 async function lcSetZoom(z){ const lo=LC.hw?(LC.hw.min||1):1; LC.z=Math.max(lo,Math.min(LC.zMax,z)); lcZoomShow(true);
   if(LC.hw){ lcZWant=LC.z; if(lcZBusy) return; lcZBusy=true; const tr=LC.st&&LC.st.getVideoTracks()[0];
     while(tr&&lcZWant){ const v=lcZWant; lcZWant=0; try{ await tr.applyConstraints({advanced:[{zoom:v}]}); }catch(e){ LC.hw=null; LC.zMax=4; lcV.style.transform=`scale(${LC.z})`; break; } }

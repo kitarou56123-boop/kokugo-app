@@ -752,7 +752,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.26（2026-12-23）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.27（2026-12-23）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -2930,15 +2930,18 @@ const NAMENOTE=new Map([
   ["垤","とても珍しい名字にもある（ありづか）。奈良県などに見られる。「垤」は、アリが巣を作る時に土を積み上げた塚のこと。"],
   ["左衛門三郎","とても珍しい名字。埼玉県に見られる。都の門を守る役所「左衛門府」に勤めた、武家の三男からといわれる。"]]);
 async function isSurname(w,tk){ if(/n/i.test(String(YOMITAG.get(w)||""))||NAMESUR.has(w)) return true; try{ const t=await tk.tok(w); return t.length===1&&t[0].pos_detail_3==="姓"; }catch(e){ return false; } }
+/* ver.6.27（作り手：蛍茶屋で同じ説明が2つ）：「じ・ぢ」「ず・づ」「お・を」の書き方だけが違う読みは同じ読みとみなす */
+const kanaKey=r=>String(r||"").replace(/ぢ/g,"じ").replace(/づ/g,"ず").replace(/を/g,"お");
+/* noAlt：true＝名字・地名の行を出さない。"p"＝地名のカードが別に出ている（地名の行・地名データの行を出さない）、"n"＝名字の行は別のカードにある */
 async function wordCard(w,r,m,noAlt){
   const d=document.createElement("div"); d.className="word"; d.style.flexWrap="wrap";
   const b=document.createElement("b"); b.textContent=w;
   const sp=document.createElement("span"); sp.textContent=r+(m?"　"+m:"");
   d.append(b,sp,charBtns(w),moreLink(w));
   /* ver.5.6：ふつうの言葉と同じ字の駅名・地名（放出＝ほうしゅつ／はなてん）は、カードにその読みも出す */
-  try{ if(!noAlt&&CHIMEI&&CHIMEI.has(w)&&!/^【[^】]*(地名|駅名)/.test(m||"")){ const c=chimeiCard(w); if(c&&!c.reading.split("・").every(x=>x===r)){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%"; pl.textContent="地名・駅名として："+c.meaning.replace(/^【[^】]*】/,""); d.appendChild(pl); } } }catch(e){}
-  if(!noAlt&&[...w].length>=2&&NAMESUR.has(w)){ const ns=NAMESUR.get(w).filter(x=>x!==r); if(ns.length){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%"; pl.textContent="名字として："+ns.join("・"); d.appendChild(pl); } }
-  const pi=await placeInfo(w);
+  try{ if((!noAlt||noAlt==="n")&&CHIMEI&&CHIMEI.has(w)&&!/^【[^】]*(地名|駅名)/.test(m||"")){ const c=chimeiCard(w); if(c&&!c.reading.split("・").every(x=>x===r)){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%"; pl.textContent="地名・駅名として："+c.meaning.replace(/^【[^】]*】/,""); d.appendChild(pl); } } }catch(e){}
+  if((!noAlt||noAlt==="p")&&[...w].length>=2&&NAMESUR.has(w)){ const ns=NAMESUR.get(w).filter(x=>x!==r); if(ns.length){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%"; pl.textContent="名字として："+ns.join("・"); d.appendChild(pl); } }
+  const pi=noAlt==="p"?null:await placeInfo(w);
   if(pi){ const pl=document.createElement("div"); pl.className="place"; pl.style.flexBasis="100%";
     pl.textContent=pi.list?pi.list.map(x=>`地名データ：${pi.k}（${x.r}）${x.c}`).join("\n"):`地名データ：${pi.k}（${pi.r}）${pi.c}`; pl.style.whiteSpace="pre-line"; d.appendChild(pl); }
   return d;
@@ -5814,6 +5817,9 @@ wordBtn.onclick=async()=>{
         for(const w of (CHIREV.get(n)||[]).slice(0,20)){ const c=chimeiCard(w,n); if(c&&!found.has(w+"\u0001")){ found.set(w+"\u0001",c); found.delete(w); chimeiHit=true; } }
       }
     }catch(e){}
+    /* ver.6.27：駅の名前で、辞書の読みが書き方だけ違う物（蛍茶屋＝ほたるじゃや／ほたるぢゃや）は、駅のカード1つにする */
+    try{ if(CHIMEI) for(const [k,v] of [...found]){ if(!v.yo||YOMITAG.get(v.word)) continue; const es=CHIMEI.get(v.word)||[], r0=v.reading.split("・")[0];
+      if(es.some(e=>/s/.test(e.k)&&kanaKey(e.r)===kanaKey(r0))&&!es.some(e=>e.r===r0)){ const c=found.get(v.word+"\u0001")||chimeiCard(v.word); if(c){ found.delete(k); found.set(v.word+"\u0001",c); chimeiHit=true; } } } }catch(e){}
     const arr=[...found.values()].slice(0,20);
     // 漢字で入力された言葉：一字ずつの意味と英語で説明する
     let own=null;
@@ -5840,7 +5846,8 @@ wordBtn.onclick=async()=>{
       const note=document.createElement("div"); note.style.fontSize=".85em"; note.style.color="var(--sub)"; note.textContent="※この言葉そのものの国語辞典の説明は入っていません。くわしくは「詳しく見る」で調べられます。"; info.appendChild(note);
       d.append(info,charBtns(raw),moreLink(raw)); box.appendChild(d);
     }
-    if(arr.length){ const t=document.createElement("p"); t.className="section-t"; t.textContent=`「${raw}」の言葉`; wordsWrap.appendChild(t); const box=document.createElement("div"); box.className="words"; wordsWrap.appendChild(box); for(const x of arr) box.appendChild(await wordCard(x.word,x.reading,x.meaning)); }
+    if(arr.length){ const t=document.createElement("p"); t.className="section-t"; t.textContent=`「${raw}」の言葉`; wordsWrap.appendChild(t); const box=document.createElement("div"); box.className="words"; wordsWrap.appendChild(box); for(const x of arr){ const pc=found.get(x.word+"\u0001"), two=pc&&found.has(x.word);   // ver.6.27：地名のカードとふつうのカードで、同じ行をくり返さない
+      box.appendChild(await wordCard(x.word,x.reading,x.meaning,two?(x===pc?"n":"p"):false)); } }
     if(kots.length){ const t=document.createElement("p"); t.className="section-t"; t.textContent="ことわざ・四字熟語"; wordsWrap.appendChild(t); const box=document.createElement("div"); box.className="words"; wordsWrap.appendChild(box); for(const x of kots.slice(0,8)) box.appendChild(await wordCard(x.t,x.r||"",x.m||"")); }
   }catch(e){ rmeta.textContent="辞書検索でエラーが発生しました。"; }
   finally{ wordBtn.disabled=false; showUsage(raw); }

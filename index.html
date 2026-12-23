@@ -752,7 +752,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.23（2026-12-23）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.24（2026-12-23）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -991,6 +991,8 @@ function cpyMenu(el){
 }
 document.addEventListener("click",e=>{ const el=e.target.closest&&e.target.closest("#sinfo .cpy"); if(el) cpyMenu(el); });
 function altSvg(x){ const vb=x.s==="n"?"0 -880 1000 1000":"0 -450 512 512"; return '<svg class="oldsvg" xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'"><g transform="scale(1,-1)"><path d="'+x.d+'"/></g></svg>'; }
+/* ver.6.24：使う人・作り手が見つけた、手元の字の一覧に無い形。文字コードが無いので絵だけ（教わったらここに足す。帯＝下の横棒の真ん中が離れた形） */
+const FOUNDFORM={"帯":[{s:"j",n:"下の横棒の真ん中が離れた形です。ガリ勉が調べた戸籍の字の一覧には見つからず、正式な字かどうかは確かめられていません。",d:"M366 260L366 245L396 245L396 341L477 341L483 351Q468 370 450 386L428 354L396 354L396 384Q416 391 416 397Q416 408 366 409L366 354L310 354L310 396Q332 405 332 411Q332 422 281 424L281 354L225 354L225 396Q246 405 246 411Q246 422 196 424L196 354L141 354L141 384Q160 392 160 398Q160 408 112 409L112 354L30 354L35 341L112 341L112 242L141 242L141 260L225 260L225 341L281 341L281 260ZM236 206L236 148L144 148Q126 157 106 165L106 -3L136 -3L136 136L236 136L236 -37L266 -37L266 136L373 136L373 57Q373 42 353 42Q329 42 296 46L296 32Q329 28 340 22Q354 17 354 2Q382 1 394 15Q403 25 403 44L403 127L414 136Q418 139 418 143Q418 150 388 170L368 148L266 148L266 206L437 206Q432 183 422 162L432 156Q452 173 468 194L486 198Q490 200 490 203Q490 212 454 244L434 218L76 218Q75 230 74 236L61 238Q58 183 34 162Q22 152 22 144Q22 138 28 132Q34 126 42 126Q58 126 67 146Q78 168 77 206ZM310 272L310 341L366 341L366 272ZM141 272L141 341L196 341L196 272Z"}]};
 setTimeout(async()=>{ try{ const b=await getData("mjv-1.bin"); const t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
   for(const l of t.split("\n")){ const [k,v,f,s,d]=l.split("\t"); if(!k||!d) continue; if(!ALTFORM.has(k)) ALTFORM.set(k,[]); ALTFORM.get(k).push({v,f,s,d}); } }catch(e){}
   /* ver.1.69：役所の追加の字（行政事務標準文字の追加分・デジタル庁）のうち、元の字がはっきり分かった約1,600形 */
@@ -9884,6 +9886,8 @@ function radicalOf(k){
       h+='<div class="oldnote">戸籍・保険証などで使われる形です（戸籍の字の一覧より）。絵を押すとコピーできます。</div>';
       d.innerHTML=h; const mb=d.querySelector(".altmore"); if(mb) mb.onclick=()=>{ mb.nextElementSibling.hidden=false; mb.remove(); };
       dl.append(t,d); } }catch(e){}
+    try{ const F=FOUNDFORM[k]; if(F){ const dl=document.getElementById("sinfo"); let d=[...dl.querySelectorAll("dt")].find(x=>x.textContent==="ほかの形"); d=d&&d.nextElementSibling; if(!d){ const t=document.createElement("dt"); t.textContent="ほかの形"; d=document.createElement("dd"); dl.append(t,d); }
+      for(const x of F) d.insertAdjacentHTML("beforeend",'<div class="altrow" style="margin-top:.8em">'+cpyWrap(altSvg(x),k,"")+'</div><div class="oldnote">'+x.n+'絵を押すとコピーできます。</div>'); } }catch(e){}
     // ver.1.73：形が近い役所の字（元の字は未確認）。押すと番号と「読みを知らせる」が出る
     try{ const g=GJU.get(k); if(g&&g.length){ const dl=document.getElementById("sinfo"); const t=document.createElement("dt"); t.textContent="形が近い戸籍の字"; const d=document.createElement("dd");
       const sv=x=>'<svg class="oldsvg" viewBox="0 -450 512 512"><g transform="scale(1,-1)"><path d="'+x.d+'"/></g></svg>';

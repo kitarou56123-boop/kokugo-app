@@ -761,7 +761,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.33（2026-12-23）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.34（2026-12-24）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -975,7 +975,7 @@ const KAN_CL={}; for(const g of ["朮術ポボホ木","蔯陳","姜薑","黄黃�
 const KANPO=IRYOL.filter(x=>x[2]==="漢方薬の名前").map(x=>x[0]).filter(w=>[...w].length>=3&&!/竹茹|逍遥/.test(w)).sort((a,b)=>b.length-a.length), KANSET=new Set(IRYOL.map(x=>x[0]));
 const KANRE=KANPO.map(w=>[w,new RegExp([...w].map(c=>c==="筎"?"[筎茹]?":KAN_CL[c]?"["+KAN_CL[c]+"]":c).join(""),"g")]).filter(x=>x[1].source!==x[0]);
 function kanpoFix(t){ if(!/[湯場揚散丸飲膏]/.test(t)||t.length<3) return t; let s=t; for(const [w,re] of KANRE) s=s.replace(re,m=>KANSET.has(m)?m:w); return s; }
-function kusuriFix(t,src){ t=t.replace(/每/g,"毎").replace(/(^|[^0-9０-９.．A-Za-z])[0０][DＤ](?=錠)/g,"$1OD").replace(/([0-9０-９])[％%]{2}/g,"$1％"); t=kanpoFix(t); if(!/[ァ-ヺ]{2}/.test(t)) return t; let s=t;
+function kusuriFix(t,src){ t=t.replace(/每/g,"毎").replace(/增/g,"増").replace(/燕下(?![町市村区])/g,"嚥下").replace(/(^|[^0-9０-９.．A-Za-z])[0０][DＤ](?=錠)/g,"$1OD").replace(/([0-9０-９])[％%]{2}/g,"$1％"); t=kanpoFix(t); if(!/[ァ-ヺ]{2}/.test(t)) return t; let s=t;
   for(const [w,re] of KUSRE) if(s.length>=w.length){ s=s.replace(re,w); }
   /* 一覧に無い薬でも、読み取りが「〜ー錠」なら ー のまま（ロキソニンー錠 のように、ー を取ると薬の名前になる時は 一錠） */
   if(src&&src.length===s.length) s=s.replace(/([ァ-ヺー]{2,})一(?=[錠散剤包])/g,(m,a,i)=>src[i+a.length]==="ー"&&!KUSURI.some(w=>a.endsWith(w))?a+"ー":m);
@@ -2560,6 +2560,8 @@ async function furiAll(){
   // 行の終わりと次の行の始めが漢字なら、つなげて読んでみる。言葉が境目をまたいだら、つなげた読みを使う
   const tryJoin=async(idA,idB,first)=>{ const A=LG.get(idA).segs, B=LG.get(idB).segs, qA=A[A.length-1], qB=B[0];
     if(used.has(qA)||used.has(qB)) return;
+    /* ver.6.34（作り手の写真：右の列の「嗄声」と次の段の左の列「嚥下」をつなげて えんか と読んだ）：行の最後のかたまりが、前のかたまりと字3個分より離れている（表の別の列）時は、次の行へ続けない */
+    if(A.length>1){ const pA=A[A.length-2], ps=x=>(x.vert?x.y0:x.x0); if(ps(qA)+qA.a-(ps(pA)+pA.z)>qA.T*3&&!(B.length>1&&ps(B[1])+B[1].a-(ps(qB)+qB.z)<=qB.T*3)&&(qA.z-qA.a)<qA.T*6) return; }
     let tA,tB; if(first==="B"){ tB=await ocrSeg(qB); if(!/^[㐀-鿿々]/.test(tB)) return; tA=await ocrSeg(qA); if(!/[㐀-鿿々]$/.test(tA)) return; }   // ver.3.97：見ている側から先に読む
     else { tA=await ocrSeg(qA); if(!/[㐀-鿿々]$/.test(tA)) return; tB=await ocrSeg(qB); if(!/^[㐀-鿿々]/.test(tB)) return; }
     if(my!==FU.gen) return; const nA=[...tA].length; let rs=null; try{ rs=await reads(tA+tB); }catch(e){} if(!rs) return;
@@ -3521,7 +3523,7 @@ function v5AltFor(k){ let A=V5ALT.get(k); if(A) return A; const cs=[...k];
   return null; }
 /* ver.6.17（作り手の写真：鮑子 の 鮑 にふりがなが付かない）：読み取りエンジンは日本の辞書にない中国の字（龅・鲃 など約440字）も返す。
    その字が入っていたら必ず読み違いなので、確率が低くても、辞書の言葉になる候補に替える */
-const NAMEALT_P=0.01;
+const NAMEALT_P=0.01, HARD_P=[0.0005,0.002];
 const HAN1=/^[\u3400-\u9fff\uf900-\ufaff]$/;
 function noRead(c){ return HAN1.test(c)&&!DB.has(c)&&!NANORI.has(c); }
 function hasNoRead(t){ return [...String(t||"")].some(noRead); }
@@ -3556,6 +3558,16 @@ function placeAltFix(t){
         for(let i=0;i<sub.length;i++) for(const [c,p] of (A[a+i]||[])){ if(!c||c===sub[i]||[...c].length!==1||!H(c)||p<NAMEALT_P) continue; const w2=sub.slice(0,i).join("")+c+sub.slice(i+1).join(""); if(/n/.test(String(YOMITAG.get(w2)||""))&&p>bp){ bp=p; best=[i,c]; } }
         if(window.__altLog) window.__altLog.push([k,best,bp]);
         if(best){ cs[a+best[0]]=best[1]; ch=true; } } }
+    /* ver.6.34（作り手の写真：眩暈 を 眩量、嚥下 を 燕下、譫妄 を 襜妄 と読んだ）：漢字のつながり（2〜4字）がどの辞書にも無く、
+       読み取りの2番目以下の候補に替えると、難しい漢字（常用外）の入った辞書の言葉か医療の言葉になる時は、それにする */
+    if(!ch&&YOMI) for(let a=0;a<cs.length;a++){ if(!H(cs[a])) continue; let z=a; while(z<cs.length&&H(cs[z])) z++; const sub=cs.slice(a,z), w=sub.join(""), known=x=>!!(dictReading(x)||YOMI.has(x)||CHIMEI.has(x));
+        const nameOnly=!dictReading(w)&&(!YOMI.has(w)||YOMITAG.has(w));   // 名字・地名としてだけある字（燕下）は、医療の言葉の候補が強い時だけ
+        if(sub.length>=2&&sub.length<=4&&(!known(w)||nameOnly)){ const kn=known(w); let best=null,bp=0;
+          for(let i=0;i<sub.length;i++) for(const [c,p] of (A[a+i]||[])){ if(!c||c===sub[i]||[...c].length!==1||!H(c)||p<=bp) continue; const w2=sub.slice(0,i).join("")+c+sub.slice(i+1).join("");
+            const med=LT_IKI.has(w2), g=(DB.get(c)||{}).gr, hard=!(g>=1&&g<=8)&&DB.has(c); if(med?p<(kn?0.05:HARD_P[0]):kn||!(hard&&p>=HARD_P[1]&&YOMI.has(w2)&&!YOMITAG.has(w2))) continue; bp=p; best=[i,c]; }
+          if(window.__hardLog) window.__hardLog.push([w,best,bp]);
+          if(best){ cs[a+best[0]]=best[1]; ch=true; } }
+        a=z; }
     if(!ch) return t; let j=0; return [...t].map(c=>/\s/.test(c)?c:cs[j++]).join("");
   }catch(e){ return t; } }
 async function fixLine(t,tk){ if(t) t=kusuriFix(t,t); const s=await fixLine0(t,tk); if(s===t||!s||s.length!==t.length) return s;
@@ -4149,9 +4161,11 @@ const LT_IKI=new Map([...IRYOL.filter(x=>x[0]!=="悪心").sort((a,b)=>b[0].lengt
 const LT_IKI_RE=new RegExp([...LT_IKI.keys()].join("|"));
 async function ltSosho(out,tk){ const s0=out.map(x=>x.surface_form).join(""); if(LT_IKI_RE.test(s0)) await ltWords(LT_IKI,out,tk); for(let i=0;i<out.length;i++){ const x=out[i], y=/発寒/.test(x.surface_form)?(x.reading||"").replace("ハツサム","ハッサム"):x.surface_form==="厚別"?"アツベツ":x.reading; if(y!==x.reading) out[i]=Object.assign({},x,{reading:y}); }
   if(!/[㐀-鿿]{2}/.test(out.map(x=>x.surface_form).join(""))) return; await ltWords(LT_SOSHO,out,tk); }
+const LT_MED2=new Set(IRYOL.filter(x=>x[0].length===2).map(x=>x[0]));
 async function ltWords(M,out,tk){
   for(const [w,r] of M){ let txt=out.map(x=>x.surface_form).join(""), from=0, k; const two=w.length<=2;
     while((k=txt.indexOf(w,from))>=0){ from=k+w.length; const p=txt[k-1]||"", nx=txt.slice(k+w.length);
+      if(two&&M===LT_IKI&&LT_MED2.has(w)){ let q=0; const i=out.findIndex(x=>{ const h=q===k&&x.surface_form===w; q+=x.surface_form.length; return h; }); if(i>=0){ if(toHira(out[i].reading||"")!==r) out[i]=ltTok(w,r); continue; } }   // ver.6.34：摂食嚥下・嗄声嚥下
       if(/[㐀-鿿々ァ-ヺー]/.test(p)&&!/[県都府道市町村]/.test(two?"":p)) continue; if(two?/^([㐀-鿿々ァ-ヺー]|さん|さま|くん|ちゃん|[しさすれ][^、。]?)/.test(nx)&&!/^(地方|地区|地域|平野|国|一円)/.test(nx):/^[々ァ-ヺー]/.test(nx)) continue;
       let pos=0,i=-1,j=-1,si=0,sj=0; for(let t=0;t<out.length;t++){ const L=out[t].surface_form.length; if(i<0&&k<pos+L){ i=t; si=pos; } if(k+w.length<=pos+L){ j=t; sj=pos; break; } pos+=L; }
       if(i<0||j<0) break; const cur=out.slice(i,j+1).map(x=>toHira(x.reading||"")).join(""), pre=out[i].surface_form.slice(0,k-si), suf=out[j].surface_form.slice(k+w.length-sj); if(!pre&&!suf&&cur===r) continue;

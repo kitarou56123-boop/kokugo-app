@@ -752,9 +752,9 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.22（2026-12-23）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.23（2026-12-23）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
-  <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成</p></details>
+  <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
 </div>
 
@@ -1766,7 +1766,7 @@ function loadPlaces(){
 let CHIMEI=null, CHIREV=null, CHLOC=null, chimeiP=null;
 function loadChimei(){
   if(!chimeiP) chimeiP=(async()=>{
-    const b=await getData("chimei-8.bin");
+    const b=await getData("chimei-9.bin");
     const t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     const nl=t.indexOf("\n"); CHLOC=t.slice(1,nl).split("|");
     /* ver.6.0：国土地理院の地名を足して語が多くなったので、スマホのメモリを食わないよう 1語＝1つの文字列で持ち、使う時に分ける */
@@ -1783,7 +1783,7 @@ function loadChimei(){
   return chimeiP;
 }
 function chLocs(e){ return {a:e.l.replace("+","").split(",").filter(Boolean).map(i=>CHLOC[+i]).filter(Boolean), more:e.l.endsWith("+")}; }
-const CH_KIND={s:"駅",x:"廃止された駅",p:"地名",n:"名字",g:"小さな字（読みは推定）"};
+const CH_KIND={s:"駅",x:"廃止された駅",p:"地名",n:"名字",g:"小さな字（読みは推定）",b:"バス停などの呼び名"};
 // 地名・駅名のカードの中身（読みごとに、駅か地名か・どこか）
 function chimeiCard(w,only){
   const es=(CHIMEI&&CHIMEI.get(w))||[]; if(!es.length) return null;
@@ -3460,6 +3460,7 @@ async function fixLine(t,tk){ if(!tk||!t) return t;
   if(s!==t){ const c=[...s], c0=[...t], m=t.match(/(先生|様|殿|さん|君|くん|氏)$/); /* ver.6.21：カタカナ入りの名字＋先生・様（山ノ丸先生→山ノ節先生、上ノ向様→上ノ同様 と書き換えていた）は直さない */
     if(m&&MKATA.test(t)){ const b=t.slice(0,-m[1].length).trim(); if(midName(b)||chGet(b)) return t; }
     for(let i=0;i<c.length;i++){ const y=c0.slice(i,i+2).join(""), z=c0.slice(i,i+3).join(""); if(c[i]!==c0[i]&&/^[\u3400-\u9fff々](先生|様|殿)/.test(z)&&MKATA.test(c0[i-1]||"")) c[i]=c0[i]; } s=c.join(""); }
+  if(s!==t){ try{ let u=s; for(const [k,w] of busSpans(t)) if(w.length>=3) u=u.slice(0,k)+w+u.slice(k+w.length); if(u.length===t.length) s=u; }catch(e){} }   // ver.6.23：花の窟→花の顔、蟻の首→蟻の巣 のように、呼び名を書き換えない
   if(s!==t&&MKATA.test(t)){ try{ let u=s; for(const [k,w] of midSpans(t)) u=u.slice(0,k)+w+u.slice(k+w.length); if(u.length===t.length) s=u; }catch(e){} }   // ver.6.20：門ヶ鼻→関ヶ鼻、桃ノ本町→桃ノ木町 のように、もともと正しい地名は直さない
   return s; }
 /* ver.3.70：その字が、まわりの字と辞書の言葉（陽圧・侵襲など）になっている時は読み違いではない（名前・地名だけの言葉は数えない）。
@@ -4001,7 +4002,7 @@ async function lineTokensO(t,tk){
      「多い方が良い」「飲んだ方がいい」「駅の方に向かう」（後ろが が・を・続く言葉）と、右の方・こちらの方 などの向きは ほう のまま */
   ltKata(out);
   await ltMore(out,tk);
-  await ltPlace(out); await ltMid(out,tk); await ltSosho(out,tk);
+  await ltPlace(out); await ltMid(out,tk); await ltBus(out,tk); await ltSosho(out,tk);
   // 読みがなの辞書が知らない字は、漢字の辞書の読み
   return out.map(x=>{ if(x.reading) return x; const cs=[...x.surface_form]; if(cs.length&&cs.every(c=>DB.has(c))){ const r=cs.map(c=>{ const e=DB.get(c); return (e.on[0]||e.kun[0]||"").replace(/[.\-].*$/,""); }); if(r.every(Boolean)) return Object.assign({},x,{reading:toKata(r.join(""))}); } return x; });
 }
@@ -4018,6 +4019,19 @@ const LT_WFIX={"小雨決行":["*","コサメケッコウ"],"留置":["トメオ
 /* ver.6.22（作り手：九十九島のように取りこぼしている地名は？）：住所にも地図のデータにも無い、まとめて呼ぶ名前（山地・平野・半島・昔の国の名前など）で、読みを間違えていた物。
    前後が漢字・カタカナの時と、2字で 〜さん・様・先生 の前（名字）は使わない。教わったらここと tools/chimei/sosho.txt に足す */
 const LT_SOSHO=new Map("西彼杵半島=にしそのぎはんとう 千々石湾=ちぢわわん 佐賀平野=さがへいや 防予諸島=ぼうよしょとう 日生諸島=ひなせしょとう 金沢平野=かなざわへいや 徳島平野=とくしまへいや 北上高地=きたかみこうち 中国山地=ちゅうごくさんち 九重連山=くじゅうれんざん 丹波篠山=たんばささやま 渡島半島=おしまはんとう 甑島列島=こしきしまれっとう 高千穂郷=たかちほごう 赤石山脈=あかいしさんみゃく 宇土半島=うとはんとう 五島灘=ごとうなだ 展海峰=てんかいほう 伊那谷=いなだに 木曽谷=きそだに 五箇山=ごかやま 大和路=やまとじ 上野国=こうずけのくに 祖谷渓=いやけい 東三河=ひがしみかわ 西三河=にしみかわ 南河内=みなみかわち 中河内=なかかわち 北河内=きたかわち 道北=どうほく 三州=さんしゅう 中信=ちゅうしん 上総=かずさ 下野=しもつけ 陸奥=むつ 河内=かわち 美作=みまさか 両毛=りょうもう 常磐=じょうばん 中越=ちゅうえつ 下越=かえつ 西播=せいばん 相双=そうそう 置賜=おきたま 後志=しりべし 渡島=おしま 上毛=じょうもう 豊前=ぶぜん 留萌=るもい 山陰=さんいん".split(" ").map(x=>x.split("=")));
+/* ver.6.23（作り手：百合野のように、駅でも住所でもない地元の呼び名は全国に山ほどある）：バス停の名前から足した呼び名（CHIMEI の種類 b）。
+   行の中の、前後が漢字・カタカナでない所で一番長い物。「の」の入った名前（上の門・先の谷）はふつうの文にもなるので、読みを使うのは行全体がその名前の時だけ */
+function busSpans(t){ const R=[]; if(!CHIMEI||!/[㐀-鿿々]/.test(t)) return R; const w=[...t], K=c=>/[㐀-鿿々ァ-ヺー]/.test(c||""), pos=[0]; for(const c of w) pos.push(pos[pos.length-1]+c.length); if(w.length>80) return R;
+  const b0=t.replace(/^[\s　0-9０-９.．,、・:：①-⑳(（]+/,""), body=b0.replace(/[\s　)）]+$/,"").replace(/(行き|行|方面|経由|ゆき)$/,"");
+  for(let i=0;i<w.length;i++){ if(!/[㐀-鿿々ぁ-ゖァ-ヺ]/.test(w[i])||(i&&K(w[i-1])&&K(w[i]))) continue;
+    for(let L=Math.min(12,w.length-i);L>=2;L--){ const nx=w[i+L]; if(K(nx)&&K(w[i+L-1])&&!/^(行|方|経|駅|前|線)$/.test(nx)) continue; const x=w.slice(i,i+L).join(""), all=x===body||x===b0; if(L<3&&!all) continue; const es=CHIMEI.get(x); if(!es||!/b/.test(es[0].k)) continue;
+      R.push([pos[i],x,es[0].r,all]); i+=L-1; break; } }
+  return R; }
+async function ltBus(out,tk){ const txt=out.map(x=>x.surface_form).join(""); if(txt.length<2) return; try{ await loadChimei(); }catch(e){ return; }
+  for(const [k,w,r,all] of busSpans(txt)){ if(!all&&/[ぁ-ゖ]/.test(w)) continue; let pos=0,i=-1,j=-1,si=0,sj=0; for(let t=0;t<out.length;t++){ const L=out[t].surface_form.length; if(i<0&&k<pos+L){ i=t; si=pos; } if(k+w.length<=pos+L){ j=t; sj=pos; break; } pos+=L; }
+    if(i<0||j<0||out[i].nm===1) continue; const pre=out[i].surface_form.slice(0,k-si), suf=out[j].surface_form.slice(k+w.length-sj); if(out.slice(i,j+1).map(x=>toHira(x.reading||x.surface_form)).join("")===r&&!pre&&!suf) continue;
+    const nx=txt.slice(k+w.length); if(!all&&/^(さん|さま|くん|ちゃん)/.test(nx)) continue; if(!all&&i===j&&!pre&&!suf&&out[i].word_type==="KNOWN") continue;   // 文の中で辞書が1つの言葉として知っている物はそのまま
+    const nw=[]; try{ if(pre) nw.push(...await tk.tok(pre)); nw.push(ltTok(w,r)); if(suf) nw.push(...await tk.tok(suf)); }catch(e){ continue; } out.splice(i,j-i+1,...nw); } }
 async function ltSosho(out,tk){ for(let i=0;i<out.length;i++){ const x=out[i], y=/発寒/.test(x.surface_form)?(x.reading||"").replace("ハツサム","ハッサム"):x.surface_form==="厚別"?"アツベツ":x.reading; if(y!==x.reading) out[i]=Object.assign({},x,{reading:y}); }
   if(!/[㐀-鿿]{2}/.test(out.map(x=>x.surface_form).join(""))) return;
   for(const [w,r] of LT_SOSHO){ let txt=out.map(x=>x.surface_form).join(""), from=0, k; const two=w.length===2;
@@ -4971,13 +4985,13 @@ async function v5Photo(img){
 let camSelR=0;
 /* ver.1.81：初めて開いた時に、辞書・手書き・カメラの部品を裏で全部取り込んでおく（約80MB。2回目からは通信しない）。
    途中で閉じても、次に開いた時に続きから取り込む。電波がない所でも全部の機能が使えるように */
-const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="10";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
+const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="11";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
 async function prefetchAll(){
   try{ if(localStorage.getItem(PREFETCH_KEY)===PREFETCH_VER) return; }catch(e){ return; }
   if(!navigator.onLine) return;
   const grab=async u=>{ const r=await fetch(u); if(!r.ok && r.type!=="opaque") throw new Error(u); await r.arrayBuffer(); };
   const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
-    "chimei-8.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
+    "chimei-9.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
   try{
     for(const b of bins) await grab(b);
     try{ await loadHandModel(); }catch(e){}            // 手書き認識エンジン（とエンジンを動かす部品）

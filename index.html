@@ -761,7 +761,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.32（2026-12-23）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.6.33（2026-12-23）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -4088,6 +4088,7 @@ async function lineTokensO(t,tk){
   const RE=new RegExp(LT_NAMERE.source,"g");   // 毎回新しく作る（写真のふりがなと なぞった所を同時に読んでも混ざらないように）
   if(RE.test(t)){ RE.lastIndex=0; let last=0, m;
     while((m=RE.exec(t))){ const kin=m[1]||"", nmT=m[2];
+      if(/^様/.test(m[0].slice(kin.length+nmT.length))&&/[同仕模多異一左両]$/.test(nmT)) continue;   // ver.6.33：特別仕様（つかまつ さま）・薄羽同様・多種多様 は敬称の 様 ではない
       if(!kin&&[...nmT].length<2&&!(NAMESUR.has(nmT)&&(m.index===0||/[\s　、。，．・:：0-9０-９]/.test(t[m.index-1])))) continue;   // ver.6.11：祝さん・目さん（行の始めだけ。お目さん などは名字にしない）
       if(m.index>last) out.push(...await lineTokens0(t.slice(last,m.index),tk));
       if(kin) out.push(...await lineTokens0(kin,tk));
@@ -4112,7 +4113,9 @@ async function lineTokensO(t,tk){
      「多い方が良い」「飲んだ方がいい」「駅の方に向かう」（後ろが が・を・続く言葉）と、右の方・こちらの方 などの向きは ほう のまま */
   ltKata(out);
   await ltMore(out,tk);
-  await ltPlace(out); await ltMid(out,tk); await ltBus(out,tk); await ltSosho(out,tk);
+  await ltPlace(out); await ltMid(out,tk); await ltBus(out,tk);
+  try{ ltNum(out); ltTail(out); await ltYofix(out); }catch(e){}   // ver.6.33（医療・生き物・総称の読みは次の ltSosho がいつも優先）
+  await ltSosho(out,tk);
   // 読みがなの辞書が知らない字は、漢字の辞書の読み
   return out.map(x=>{ if(x.reading) return x; const cs=[...x.surface_form]; if(cs.length&&cs.every(c=>DB.has(c))){ const r=cs.map(c=>{ const e=DB.get(c); return (e.on[0]||e.kun[0]||"").replace(/[.\-].*$/,""); }); if(r.every(Boolean)) return Object.assign({},x,{reading:toKata(r.join(""))}); } return x; });
 }
@@ -4240,6 +4243,107 @@ async function ltPlace(out){
       out.splice(i,L,ltTok(w,es[0].r)); break; }
   }
 }
+
+/* ver.6.33（人がふりがなを付けた約5,000文・国語辞典の約17万語で総点検した）：読みの直しを種類ごとにまとめた物。
+   ①ltNum：漢数字・数字＋数える言葉（三個＝さんこ、百通＝ひゃくつう、十個＝じゅっこ、六百件、三日後、1人＝ひとり）
+   ②ltTail：送りがな・かたかなの後ろの1字（漬け物＝もの、送り手＝て、バラ色＝いろ、爆睡中＝ちゅう）、行っ＝いっ、他の＝ほかの、何で＝なんで など
+   ③ltYofix：yofix-1.bin（読みがなの辞書が読み間違える言葉 → 正しい読み。長い物から、言葉の区切りが合う時だけ） */
+const NUMK={"〇":0,"零":0,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
+const NC_K=new Map([["個","コ"],["箇","カ"],["回","カイ"],["回目","カイメ"],["回分","カイブン"],["件","ケン"],["軒","ケン"],["階","カイ"],["曲","キョク"],["球","キュウ"],["巻","カン"],["機","キ"],["桁","ケタ"],["校","コウ"],["区","ク"],["光年","コウネン"],["脚","キャク"],["行","ギョウ"],["か月","カゲツ"],["ヶ月","カゲツ"],["ケ月","カゲツ"],["カ月","カゲツ"],["箇月","カゲツ"],["か所","カショ"],["ヶ所","カショ"],["ケ所","カショ"],["カ所","カショ"],["箇所","カショ"],["カ国","カコク"],["ヶ国","カコク"],["か国","カコク"],["キロ","キロ"],["キログラム","キログラム"],["カロリー","カロリー"]]);
+const NC_S=new Map([["歳","サイ"],["才","サイ"],["冊","サツ"],["週","シュウ"],["週間","シュウカン"],["周","シュウ"],["周年","シュウネン"],["体","タイ"],["頭","トウ"],["点","テン"],["着","チャク"],["足","ソク"],["隻","セキ"],["席","セキ"],["種類","シュルイ"],["世帯","セタイ"],["丁目","チョウメ"],["通","ツウ"],["通り","トオリ"],["滴","テキ"],["切れ","キレ"],["センチ","センチ"],["トン","トン"],["パーセント","パーセント"],["ページ","ページ"],["ポイント","ポイント"],["ポンド","ポンド"]]);
+const NC_H=new Map([["分","フン"],["分間","フンカン"],["本","ホン"],["杯","ハイ"],["匹","ヒキ"],["泊","ハク"],["発","ハツ"],["俵","ヒョウ"],["票","ヒョウ"],["品","ヒン"],["遍","ヘン"],["拍","ハク"],["班","ハン"]]);
+const NC_P=new Map([["円","エン"],["年","ネン"],["年間","ネンカン"],["年前","ネンマエ"],["年後","ネンゴ"],["人","ニン"],["名","メイ"],["枚","マイ"],["台","ダイ"],["番","バン"],["番目","バンメ"],["倍","バイ"],["度","ド"],["度目","ドメ"],["時","ジ"],["時間","ジカン"],["秒","ビョウ"],["秒間","ビョウカン"],["畳","ジョウ"],["錠","ジョウ"],["包","ホウ"],["割","ワリ"],["問","モン"],["文字","モジ"],["箱","ハコ"],["袋","フクロ"],["メートル","メートル"],["リットル","リットル"],["ミリ","ミリ"],["グラム","グラム"],["ドル","ドル"]]);
+const NCRE=new RegExp("^("+[...NC_K.keys(),...NC_S.keys(),...NC_H.keys(),...NC_P.keys()].sort((a,b)=>b.length-a.length).join("|")+")");
+/* 漢数字（位取り）→ [読み, 最後の字の種類（1〜9・10・100・1000・10000）]。読めない形は null */
+function kanNum(w){ const D=["","イチ","ニ","サン","ヨン","ゴ","ロク","ナナ","ハチ","キュウ"]; let r="", d=0, last=0, big=0;
+  if(/^[〇零一二三四五六七八九]{2,}$/.test(w)) return null;
+  for(const c of w){ if(c in NUMK){ if(d||!NUMK[c]) return null; d=NUMK[c]; continue; }
+    if(c==="十"){ r+=(d>1?D[d]:"")+"ジュウ"; last=10; } else if(c==="百"){ r+=d===3?"サンビャク":d===6?"ロッピャク":d===8?"ハッピャク":(d>1?D[d]:"")+"ヒャク"; last=100; }
+    else if(c==="千"){ r+=d===3?"サンゼン":d===8?"ハッセン":(d>1?D[d]:"")+"セン"; last=1000; } else if(c==="万"||c==="億"){ if(!d&&!r) return null; r+=D[d]+(c==="万"?"マン":"オク"); last=10000; } else return null; d=0; }
+  if(d){ r+=D[d]; last=d; } return [r,last]; }
+/* 数の最後の種類 L と数える言葉 c → [数の終わりの直し（正規表現の置きかえ）, 数える言葉の読み] */
+function numCnt(num,L,c){ const cut=(a,b)=>num.replace(new RegExp(a+"$"),b); let r;
+  if((r=NC_K.get(c))!==undefined){ if(c==="階"&&L===3) return [num,"ガイ"]; if(c==="軒"&&L===3) return [num,"ゲン"]; if(c==="行") return [num,r];
+    if(L===1) return [cut("イチ","イッ"),r]; if(L===6) return [cut("ロク","ロッ"),r]; if(L===8) return [cut("ハチ","ハッ"),r]; if(L===10) return [cut("ジュウ","ジュッ"),r]; if(L===100) return [cut("ク","ッ"),r]; return [num,r]; }
+  if((r=NC_S.get(c))!==undefined){ if(c==="通り"){ return L===1&&num==="イチ"?["ヒト","トオリ"]:L===2&&num==="ニ"?["フタ","トオリ"]:[num,r]; } if(c==="切れ") return L<=3&&num.length<=2?[["","ヒト","フタ","ミ"][L],"キレ"]:[num,r]; if(c==="足"&&L===3) return [num,"ゾク"];
+    if(L===1) return [cut("イチ","イッ"),r]; if(L===8) return [cut("ハチ","ハッ"),r]; if(L===10) return [cut("ジュウ","ジュッ"),r]; if(/^[パポペ]/.test(r)&&(L===6||L===100)) return [cut("ク","ッ"),r]; return [num,r]; }
+  if((r=NC_H.get(c))!==undefined){ const P=r.replace(/^[ハヒフヘホ]/,x=>"パピプペポ"["ハヒフヘホ".indexOf(x)]), B=r.replace(/^[ハヒフヘホ]/,x=>"バビブベボ"["ハヒフヘホ".indexOf(x)]);
+    if(L===1) return [cut("イチ","イッ"),P]; if(L===6) return [cut("ロク","ロッ"),P]; if(L===8) return [cut("ハチ","ハッ"),P]; if(L===10) return [cut("ジュウ","ジュッ"),P]; if(L===100) return [cut("ク","ッ"),P];
+    if(L===3||L===1000||(L===10000&&/^(本|匹|杯|俵|票)$/.test(c))) return [num,/^(本|匹|杯|俵|票)$/.test(c)?B:P]; if(L===4&&/^(分|分間|泊|発|班)$/.test(c)) return [num,P]; return [num,r]; }
+  r=NC_P.get(c); if(r===undefined) return null;
+  if(/^(円|年|年間|年前|年後|人|時|時間)$/.test(c)&&L===4) return [cut("ヨン","ヨ"),r]; if(/^(時|時間)$/.test(c)){ if(L===9) return [cut("キュウ","ク"),r]; if(L===7) return [cut("ナナ","シチ"),r]; } if(c==="人"&&L===7) return [cut("ナナ","シチ"),r]; if(c==="割"&&num==="ヨン") return [num,r]; return [num,r]; }
+const NUMKEEP=/^(十分|千歳|一人|二人|一時|十時|一時間|一行|一回り|一品|一発|一点|一体|一方|一行目|二十歳|十八番|一円|一着|千秋|一曲|一席|一巻|一杯|一通り|千円|三枚目|二枚目|十人|千人|百人|七回忌|一度|一番|三度|万年|一年|二年|三年|一名|二分|三分|四分|五分|六分|七分|八分|九分)$/;
+function ltNum(out){
+  for(let i=0;i<out.length;i++){ let m;
+    /* 1人＝ひとり・2人＝ふたり（11人・1人前 などは除く） */
+    { const d=(out[i].surface_form||"").normalize("NFKC"), n=out[i+1], p=out[i-1]; if(/^[12]$/.test(d)&&n&&/^人/.test(n.surface_form)&&!/[0-9０-９.,．，~〜～第\-]$/.test(p?p.surface_form:"")&&!/^人(前|制|称)/.test(n.surface_form+(out[i+2]?out[i+2].surface_form:""))){
+        const rest=n.surface_form.slice(1); out.splice(i,2,ltTok(out[i].surface_form+"人",d==="1"?"ひとり":"ふたり"),...(rest?[Object.assign({},n,{surface_form:rest,reading:(n.reading||"").replace(/^(ニン|ジン|ヒト)/,"")})]:[])); continue; }
+      /* 数字＋数える言葉：数える言葉の読みだけ（数字には付けない） */
+      if(/^[0-9,]+$/.test(d)&&n&&(m=n.surface_form.match(NCRE))&&m[1]===n.surface_form&&!LT_CNT[n.surface_form]&&/[㐀-鿿ヶ]/.test(m[1])){ const v=+d.replace(/,/g,""), L=v%10||(v%100?10:v%1000?100:v%10000?1000:10000), z=numCnt("",L,m[1]); if(z&&z[1]&&m[1]!=="時"&&m[1]!=="年"){ out[i+1]=Object.assign({},n,{reading:z[1]}); } continue; } }
+    if(!/^[一二三四五六七八九十百千]/.test(out[i].surface_form)||(i&&/[㐀-鿿々0-9０-９]$/.test(out[i-1].surface_form)&&!/[約第計全各毎約満月年日時分]$/.test(out[i-1].surface_form))) continue;
+    let txt="", ends=[]; for(let j=i;j<out.length&&txt.length<14;j++){ txt+=out[j].surface_form; ends.push(txt.length); }
+    m=txt.match(/^[一二三四五六七八九十百千万億]+/); const n=m[0], c=(txt.slice(n.length).match(NCRE)||[])[1];
+    /* 三日後・十日間 など */
+    const dd=txt.slice(n.length).match(/^日(後|前|間|目|分)/); if(dd&&ends.includes(n.length+2)){ const v=[...n].every(x=>"一二三四五六七八九十".includes(x))&&kanNum(n), k=v&&(()=>{ const T=n.match(/^([二三])?(十)?([一二三四五六七八九])?$/)||n.match(/^()(十)([一二三四五六七八九])$/); if(!T) return n.length===1&&n in NUMK?NUMK[n]:0; return (T[2]?(T[1]?NUMK[T[1]]:1)*10+(T[3]?NUMK[T[3]]:0):NUMK[n]||0); })();
+      const r=k?(k===1?"いちにち":dayReading(k,false)):null; if(r){ const e=ends.indexOf(n.length+2); out.splice(i,e+1,ltTok(n+"日"+dd[1],r+({後:"ご",前:"まえ",間:"かん",目:"め",分:"ぶん"})[dd[1]])); } continue; }
+    if(!c) continue; const w=n+c, e=ends.indexOf(w.length); if(e<0||NUMKEEP.test(w)) continue; const k=kanNum(n); if(!k) continue;
+    if(e===0&&[...n].length===1&&!/^(個|冊|匹|箱|件|通)$/.test(c)) continue;   // 辞書に1語としてある物（三階・六本 など）は、数が1字ならそのまま
+    const z=numCnt(k[0],k[1],c); if(!z) continue; const cur=out.slice(i,i+e+1).map(x=>x.reading||x.surface_form).join(""); if(cur===z[0]+z[1]) continue;
+    if(e===0) out.splice(i,1,ltTok(w,z[0]+z[1])); else out.splice(i,e+1,ltTok(n,z[0]),ltTok(c,z[1])); } }
+/* ひとりだけで人の名前の読みになる字（全＝あきら・等＝ひとし） */
+const ONEFIX={全:["アキラ","ゼン"],実:["ミノル","ジツ"],正:["タダシ","セイ"],等:["ヒトシ","ナド"],美:["ヨシ","ビ"],章:["アキラ","ショウ"],学:["マナブ","ガク"],仁:["ヒトシ","ジン"],博:["ヒロシ","ハク"],義:["ヨシ","ギ"],史:["フミ","シ"],勇:["イサム","ユウ"],達:["イタル","タチ"],流:["ナガレ","リュウ"],歩:["アユミ","ホ"],疑:["ウタグ","ギ"],語:["カタリ","ゴ"],汎:["ヒロシ","ハン"],雹:["ハク","ヒョウ"],隙:["ヒマ","スキ"],柵:["シガラミ","サク"],儲:["チョ","モウケ"],琴:["キン","コト"],稍:["ソウ","ヤヤ"],獣:["シシ","ケモノ"],由:["ユカリ","ヨシ"],甕:["ウ","カメ"]};
+const K1=/[㐀-鿿々]/, DNX={年:"ネン",年頃:"ネンゴロ",年春:"ネンハル",年夏:"ネンナツ",年秋:"ネンアキ",年冬:"ネンフユ",月末:"ガツマツ",月初:"ガツショ",月頃:"ガツゴロ",日頃:"ニチゴロ",日朝:"ニチアサ",日夜:"ニチヨル",日付:"ニチヅケ",勝目:"ショウメ",人目:"ニンメ"};
+function ltTail(out){ const set=(i,r)=>{ if(out[i].reading!==r) out[i]=Object.assign({},out[i],{reading:r}); };
+  for(let i=0;i<out.length;i++){ const x=out[i], w=x.surface_form, p=out[i-1], n=out[i+1], P=p?p.surface_form:"", N=n?n.surface_form:"", rd=x.reading||"";
+    const f=ONEFIX[w]; if(f&&rd===f[0]&&!/^(さん|君|くん|ちゃん|様|さま|氏|先生|は|が|も|と)/.test(N)&&!(p&&(p.pos_detail_3==="姓"||p.nm===1||/[\s　]$/.test(P)))){ set(i,f[1]); continue; }
+    if(/^行っ/.test(w)&&/^オコナッ/.test(rd)&&(!p||/(に|へ|まで|て|「|って)$/.test(P)||/(に|へ|まで)(は|も)?$/.test((out[i-2]?out[i-2].surface_form:"")+P))) set(i,rd.replace(/^オコナッ/,"イッ"));
+    else if(w==="他"&&rd==="タ"&&/^[のにはとでをがへ、。]/.test(N)&&!/([其そ]の|自|㐀-鿿)$/.test(P)&&!/[㐀-鿿]$/.test(P)) set(i,"ホカ");
+    else if(w==="何"&&/^(ナニ|ナン)$/.test(rd)&&/^(て|で|の|と|だ|でも|という|なの|です)/.test(N)&&!/^(とも|とか$)/.test(N)) set(i,"ナン");
+    else if(w==="後"&&rd==="ノチ"&&/^[のにはでをも、。]/.test(N)&&/[たの]$/.test(P)) set(i,"アト");
+    else if(w==="辺"&&/^(アタリ|ヘ|ベ)$/.test(rd)&&/^(この|その|あの|どの|ここら|そこら|あそこら)$/.test(P)) set(i,"ヘン");
+    else if(w==="中"&&/^(ナカ)$/.test(rd)&&p&&p.pos==="名詞"&&[...P].length>=2&&/[㐀-鿿ァ-ヶー]$/.test(P)&&!/^(世|家|心|町|村|街|国|水|海)$/.test(P)) set(i,"チュウ");
+    else if(w==="物"&&/^(ブツ|モツ)$/.test(rd)&&/[ぁ-ん]$/.test(P)&&p&&p.pos!=="助詞") set(i,"モノ");
+    else if(w==="手"&&rd==="シュ"&&/[ぁ-ん]$/.test(P)) set(i,"テ");
+    else if(w==="者"&&/^(シャ|ジャ)$/.test(rd)&&/[ぁ-ん]$/.test(P)&&p&&p.pos!=="助詞"&&!/な$/.test(P)) set(i,"モノ");
+    else if(w==="水"&&rd==="スイ"&&/[ぁ-ん]$/.test(P)) set(i,"ミズ");
+    else if(w==="板"&&rd==="バン"&&/[ぁ-ん]$/.test(P)) set(i,"イタ");
+    else if(w==="網"&&rd==="モウ"&&/[ぁ-ん]$/.test(P)) set(i,"アミ");
+    else if(w==="色"&&/^(ショク|シキ)$/.test(rd)&&/[ぁ-んァ-ヶー]$/.test(P)) set(i,"イロ");
+    else if(w==="紀"&&rd==="オサム"&&/[ァ-ヶー]$/.test(P)) set(i,"キ");
+    else if(w==="朝"&&rd==="アサ"&&/[ァ-ヶー]$/.test(P)) set(i,"チョウ");
+    else if(w==="目"&&rd==="モク"&&/[ぁ-ん]$/.test(P)) set(i,"メ");
+    else if(w==="側"&&/^(ガワ|カワ|ソク)$/.test(rd)&&/^(すぐ|お)$/.test(P)&&/^[にで]/.test(N)) set(i,"ソバ");
+    else if(/^(等|達)$/.test(w)&&/^(トウ|ナド|ヒトシ|イタル|タツ)$/.test(rd)&&/^(これ|それ|あれ|我|彼|僕|俺|あいつ|こいつ|そいつ|お前|奴|此|其)$/.test(P)) set(i,w==="等"?"ラ":"タチ");
+    else if(w==="百"&&/^ヒャク$/.test(rd)&&/^(キロ|個|回|件|曲|球|票|発|本|匹|パー|ポイント|ページ)/.test(N)) set(i,"ヒャッ");
+    else if(w==="一生"&&rd==="カズオ"){ if(!/^(さん|君|くん|様|氏)/.test(N)&&!(p&&p.pos_detail_3==="姓")) set(i,"イッショウ"); }
+    else if(w==="夜中"&&rd==="ヤチュウ") set(i,"ヨナカ");
+    else if(w==="間"&&rd==="マ"&&/(の|た|る|い|その|この|あの)$/.test(P)&&/^[にはでも、。]/.test(N)&&!/(いつ|束|あっ|茶|床|居|寝|次|控え|合)$/.test(i>1?out[i-2].surface_form:"")&&!/^あっという/.test(P)) set(i,"アイダ");
+    else if(w==="後"&&rd==="ゴ"&&(!p||/[、。，．「『]$/.test(P))&&/^に/.test(N)) set(i,"ノチ");
+    else if(w==="大勢"&&rd==="タイセイ"&&!/^(を|に影響|は決)/.test(N)) set(i,"オオゼイ");
+    else if(w==="神"&&rd==="シン"&&!K1.test(P.slice(-1))&&/^[のがはをにともへ、。」]/.test(N)) set(i,"カミ");
+    else if(w==="今"&&rd==="コン"&&!K1.test(N[0]||"")) set(i,"イマ");
+    else if(w==="味"&&rd==="ミ"&&!K1.test(P.slice(-1))&&/^[のがはをにもで]/.test(N)) set(i,"アジ");
+    else if(w==="体"&&rd==="タイ"&&/^[ぁ-ん]+$/.test(P)&&/^[のがはをにも]/.test(N)) set(i,"カラダ");
+    else if(w==="湖"&&rd==="ミズウミ"&&/[ァ-ヶー]$/.test(P)) set(i,"コ");
+    else if(w==="奴"&&rd==="ヤッコ"&&/[ないたるの]$/.test(P)) set(i,"ヤツ");
+    else if(w==="行"&&rd==="クダリ"&&/[のがはをに1-9]$/.test(P)) set(i,"ギョウ");
+    else if(/^降[りっる]$/.test(w)&&/^オ/.test(rd)&&/(雨|雪|雹|霰)$/.test(/^[がのもは]$/.test(P)&&i>1?out[i-2].surface_form:P)) set(i,"フ"+rd.replace(/^オ/,""));
+    else if(/^弾[きくけい]$/.test(w)&&/^ハジ/.test(rd)&&/(ピアノ|オルガン|ギター|リン|琴|三味線|ベース|チェロ|曲|楽器|ウクレレ|ハープ)$/.test(P==="を"&&i>1?out[i-2].surface_form:P)) set(i,rd.replace(/^ハジ/,"ヒ"));
+    else if(/^通[っうりいわ]$/.test(w)&&/^トオ/.test(rd)&&/^(へ|に)$/.test(P)&&/(学校|病院|塾|教室|屋|店|ジム|道場|大学|高校|中学|会社|院|園|センター)$/.test(i>1?out[i-2].surface_form:"")) set(i,rd.replace(/^トオ/,"カヨ"));
+    else if(/^[0-9０-９]+$/.test(P)&&DNX[w]) set(i,DNX[w]);
+    else if(w==="様"&&rd==="サマ"&&/^(に|な|だ|です|で)/.test(N)&&/[たいうるのな]$/.test(P)&&p&&/^(助動詞|動詞|形容詞|助詞|連体詞)$/.test(p.pos)) set(i,"ヨウ");
+  } }
+let YOFIX=null, YOFIXP=null, YOFIXN=0;
+function loadYofix(){ if(!YOFIXP) YOFIXP=(async()=>{ const b=await getData("yofix-1.bin"), t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); const m=new Map(); await eachLine(t,l=>{ const i=l.indexOf("\t"); if(i>0){ m.set(l.slice(0,i),l.slice(i+1)); if(i>YOFIXN) YOFIXN=i; } }); YOFIX=m; })().catch(e=>{ YOFIXP=null; }); return YOFIXP; }
+async function ltYofix(out){ if(!YOFIX) await loadYofix(); if(!YOFIX) return; const K=/[㐀-鿿々]/;
+  /* 盗撮し＝とううつし、完治し＝かんなおし：2字の漢字語＋する を、1字ずつに分けて読んでいた */
+  for(let i=0;i+1<out.length;i++){ const T=out[i].surface_form+out[i+1].surface_form, m=T.match(/^([㐀-鿿]{2})([さしすせ])?$/); if(!m||[...out[i].surface_form].length!==1||(!m[2]&&!/^[さしすせ]/.test(out[i+2]?out[i+2].surface_form:""))||(i&&K.test((out[i-1].surface_form||"").slice(-1)))||out[i].nm) continue;
+    const r=YOMI&&!YOMITAG.has(m[1])&&YOMI.get(m[1]); if(r) out.splice(i,2,ltTok(m[1],r),...(m[2]?[Object.assign({},out[i+1],{surface_form:m[2],reading:toKata(m[2])})]:[])); }
+  for(let i=0;i<out.length;i++){ if(out[i].nm) continue; let w="", hit=-1; for(let j=i;j<out.length&&w.length<=YOFIXN;j++){ if(out[j].nm) break; w+=out[j].surface_form; if(YOFIX.has(w)) hit=j; }
+    if(hit<0) continue; w=out.slice(i,hit+1).map(x=>x.surface_form).join(""); const r=YOFIX.get(w); if(out.slice(i,hit+1).map(x=>toHira(K.test(x.surface_form)?x.reading||"":x.surface_form)).join("")===r) continue;
+    if([...w].length<=2&&K.test(w[0])&&i&&K.test((out[i-1].surface_form||"").slice(-1))) continue;   // 短い言葉が長い漢字の言葉の途中にある時はそのまま
+    if([...w].length<=2&&K.test(w[w.length-1])&&out[hit+1]&&K.test(out[hit+1].surface_form[0]||"")) continue;
+    out.splice(i,hit-i+1,ltTok(w,r)); } }
 async function ltMore(out,tk){
   for(const x of out) if(/^[0-9０-９.．,，]+$/.test(x.surface_form||"")) x.reading="";
   for(let i=0;i+1<out.length;i++){ const d=out[i].surface_form.normalize("NFKC"), c=out[i+1].surface_form; const c1=c[0], tail=c.slice(1); if(!/^[0-9]+$/.test(d)||!LT_CNT[c1]||(tail&&!/^(間|目)$/.test(tail))) continue; out[i+1]=Object.assign({},out[i+1],{reading:LT_CNT[c1][(+d)%10]+(tail==="間"?"カン":tail==="目"?"メ":"")}); }
@@ -5099,13 +5203,13 @@ async function v5Photo(img){
 let camSelR=0;
 /* ver.1.81：初めて開いた時に、辞書・手書き・カメラの部品を裏で全部取り込んでおく（約80MB。2回目からは通信しない）。
    途中で閉じても、次に開いた時に続きから取り込む。電波がない所でも全部の機能が使えるように */
-const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="11";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
+const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="12";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
 async function prefetchAll(){
   try{ if(localStorage.getItem(PREFETCH_KEY)===PREFETCH_VER) return; }catch(e){ return; }
   if(!navigator.onLine) return;
   const grab=async u=>{ const r=await fetch(u); if(!r.ok && r.type!=="opaque") throw new Error(u); await r.arrayBuffer(); };
   const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
-    "chimei-9.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
+    "chimei-9.bin","yofix-1.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin"];
   try{
     for(const b of bins) await grab(b);
     try{ await loadHandModel(); }catch(e){}            // 手書き認識エンジン（とエンジンを動かす部品）

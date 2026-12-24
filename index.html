@@ -759,7 +759,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.2（2026-12-24）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.3（2026-12-24）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -2279,6 +2279,8 @@ document.getElementById("camGo").onclick=async()=>{ cstat.textContent="カメラ
 const PICKC="gariben-pick"; let pickT=0;
 function pickMark(v){ clearTimeout(pickT); try{ if(v) localStorage.setItem("gariben-pick",JSON.stringify({s:v,t:Date.now()})); else localStorage.removeItem("gariben-pick"); }catch(e){} }
 function pickDone(){ pickMark(0); try{ caches.delete(PICKC).catch(()=>{}); }catch(e){} }
+/* ver.7.3（作り手：ふりがなを付けている途中で閉じられた）：控えは、写真を開いて8秒ではなく、ふりがなを付け終わるまで（長くても3分）取っておく。途中で閉じられたら、開き直した時に同じ写真から続ける */
+function pickWatch(){ clearTimeout(pickT); const id=photoId, t0=Date.now(); const chk=()=>{ if(photoId!==id) return; if(/^ふりがなを付け(ました|る字が)/.test(FU.msg||"")||Date.now()-t0>180000||curTabN!=="cam"){ pickDone(); return; } pickT=setTimeout(chk,1000); }; pickT=setTimeout(chk,3000); }
 async function pickKeep(f){ try{ const c=await caches.open(PICKC); await c.put("./_pick",new Response(f)); return true; }catch(e){ return false; } }
 async function pickBack(st){   // 閉じられて開き直した時
   const say=t=>{ cstat.textContent=t; };
@@ -2286,7 +2288,7 @@ async function pickBack(st){   // 閉じられて開き直した時
   if(!b||!b.size){ pickDone(); say("スマホのメモリが足りず、ガリ勉がいったん閉じられました。もう一度写真を選んでください。"); return; }
   pickMark(3); say("写真を読み込んでいます…");
   try{ await loadPhoto(b); cstat.textContent=""; photoShow("instant"); }catch(e){ say("写真を開けませんでした。もう一度写真を選んでください。"); }
-  pickT=setTimeout(pickDone,8000); }
+  pickWatch(); }
 addEventListener("pagehide",()=>pickDone());   // 自分で閉じた・開き直した時は「閉じられた」に数えない
 addEventListener("focus",()=>{ let p=null; try{ p=JSON.parse(localStorage.getItem("gariben-pick")||"null"); }catch(e){} if(p&&p.s===1){ clearTimeout(pickT); pickT=setTimeout(()=>pickMark(0),4000); } });   // 選ばずに戻った時
 document.getElementById("picGo").onclick=()=>{ hiDrop(); pickMark(1); cstat.textContent="写真の一覧を開いています…"; picIn.click(); };
@@ -2299,9 +2301,8 @@ async function pickPhoto(inp){
   cstat.textContent="写真を読み込んでいます…"; camRes.innerHTML=""; wordInfo.innerHTML="";
   await new Promise(r=>setTimeout(r,20));
   await Promise.race([pickKeep(f).then(ok=>{ if(ok) pickMark(2); }),new Promise(r=>setTimeout(r,1500))]);   // ver.6.32：開く前に控える
-  pickT=setTimeout(pickDone,8000);
-  try{ await loadPhoto(f); cstat.textContent=""; photoShow("smooth"); }   // ver.2.2：写真の上の案内まで見えるように
-  catch(e){ cstat.textContent="写真を開けませんでした。別の写真でお試しください。"; }
+  try{ await loadPhoto(f); pickWatch(); cstat.textContent=""; photoShow("smooth"); }   // ver.2.2：写真の上の案内まで見えるように
+  catch(e){ pickDone(); cstat.textContent="写真を開けませんでした。別の写真でお試しください。"; }
 }
 camIn.onchange=()=>pickPhoto(camIn);
 picIn.onchange=()=>pickPhoto(picIn);
@@ -3329,9 +3330,25 @@ let kuroP=null, kuroReady=false, kuroW=null;
 const KURO_SRC=`
 let tk=null;
 const paths=["https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/","https://unpkg.com/kuromoji@0.1.2/dict/"];
-function build(i){ kuromoji.builder({dicPath:paths[i]}).build((e,t)=>{ if(e){ if(i+1<paths.length) build(i+1); else postMessage({type:"err",msg:String(e)}); return; } tk=t; postMessage({type:"ready"}); }); }
-try{ importScripts("https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js"); build(0); }
-catch(e){ try{ importScripts("https://unpkg.com/kuromoji@0.1.2/build/kuromoji.js"); build(1); }catch(e2){ postMessage({type:"err",msg:String(e2)}); } }
+function build(i){ kuromoji.builder({dicPath:paths[i]}).build((e,t)=>{ if(e&&self.__kload&&!plained){ plain(); return; } if(e){ if(i+1<paths.length) build(i+1); else postMessage({type:"err",msg:String(e)}); return; } tk=t; postMessage({type:"ready"}); }); }
+/* ver.7.3（読み取り中にスマホに閉じられた）：読みがなの辞書は中身の後ろに空き（0）が約36MBあり、開く時にも余分なメモリを使っていた。
+   1つずつ順に、ちょうどの大きさの入れ物へ直接開き、後ろの空きは持たない（中身は同じ。数の合わない時は後ろに足す） */
+const KSZ={"base.dat.gz":8388608,"check.dat.gz":8388608,"cc.dat.gz":3463716,"tid.dat.gz":3921280,"tid_map.dat.gz":4175480,"tid_pos.dat.gz":36028040,"unk.dat.gz":416,"unk_char.dat.gz":65536,"unk_compat.dat.gz":262144,"unk_invoke.dat.gz":160,"unk_map.dat.gz":256,"unk_pos.dat.gz":1616};
+let kq=Promise.resolve();
+self.__kload=(url,cb)=>{ kq=kq.then(async()=>{ const r=await fetch(url); if(!r.ok) throw new Error(url); let b=new Uint8Array(KSZ[url.split("/").pop()]||1048576), n=0;
+    const rd=r.body.pipeThrough(new DecompressionStream("gzip")).getReader();
+    for(;;){ const {done,value:v}=await rd.read(); if(done) break; if(n+v.length<=b.length) b.set(v,n); else { let e=v.length; while(e>0&&!v[e-1]) e--; if(e>0&&n+e>b.length){ const nb=new Uint8Array(Math.max(n+e+16,b.length+4194304)&~3); nb.set(b); b=nb; } if(e>0) b.set(v.subarray(0,e),n); } n+=v.length; }
+    return b.buffer; }).then(b=>{ try{ cb(null,b); }catch(e){ plain(); } },e=>{ try{ cb(e,null); }catch(_){} }); };
+let plained=false; function plain(){ if(plained||tk) return; plained=true; self.__tm=null; self.__kload=null; try{ importScripts("https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js"); build(0); }catch(e){ postMessage({type:"err",msg:String(e)}); } }   // うまく開けない時は今まで通りに
+// 字のつながり→言葉の番号の表（約33万）は、1つずつの配列（約50MB）ではなく、2本の数の列（約3MB）で持つ
+self.__tmset=b=>{ const dv=new DataView(b.buffer,b.byteOffset,b.byteLength), L=b.length-7, I=p=>dv.getInt32(p,true); let p=4, mx=0, c=0; while(p<L){ const k=I(p), m=I(p+4); if(m>0){ if(k>mx) mx=k; c+=m; } p+=8+4*Math.max(0,m); }
+  if(!c||mx>5e6) return false; const at=new Int32Array(mx+2).fill(-1), v=new Int32Array(c*2); let j=0; p=4; while(p<L){ const k=I(p), m=I(p+4); p+=8; if(m>0){ if(at[k]>=0) return false; at[k]=j; v[j++]=m; for(let i=0;i<m;i++,p+=4){ if(j>=v.length) return false; v[j++]=I(p); } } }
+  self.__tm=k=>{ const a=at[k]; return a>=0?v.subarray(a+1,a+1+v[a]):[]; }; return true; };
+async function start(){ if(typeof DecompressionStream!=="undefined"&&typeof ReadableStream!=="undefined"){ const src=["https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js","https://unpkg.com/kuromoji@0.1.2/build/kuromoji.js"], k="BrowserDictionaryLoader.prototype.loadArrayBuffer = function (url, callback) {";
+    for(let i=0;i<2;i++) try{ const r=await fetch(src[i]); if(!r.ok) continue; const t=await r.text(); if(!t.includes(k)) break; const u=URL.createObjectURL(new Blob([t.replace(k,k+" return self.__kload(url,callback);").replace("TokenInfoDictionary.prototype.loadTargetMap = function (array_buffer) {",m=>m+" if(array_buffer.length>1e6&&self.__kload&&self.__tmset(array_buffer)){ this.target_map={}; return this; }").replace("this.token_info_dictionary.target_map[trie_id]","(self.__tm?self.__tm(trie_id):this.token_info_dictionary.target_map[trie_id])")],{type:"text/javascript"})); importScripts(u); URL.revokeObjectURL(u); build(i); return; }catch(e){} }
+  try{ importScripts("https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js"); build(0); }
+  catch(e){ try{ importScripts("https://unpkg.com/kuromoji@0.1.2/build/kuromoji.js"); build(1); }catch(e2){ postMessage({type:"err",msg:String(e2)}); } } }
+start();
 let KCH=null;
 // ガリ勉に入れる本体（裏方で動く）：keep＝変えてはいけない字の番号
 function kataBest(tk,t,keep){ const P="工エ口ロ力カ夕タ卜ト八ハ二ニ才オ千チ一ーへヘべベぺペ", PR={}; for(let i=0;i<P.length;i+=2){ PR[P[i]]=P[i+1]; PR[P[i+1]]=P[i]; }
@@ -4788,6 +4805,8 @@ async function v5Mid(s,o,T,C,fr,pr,al){ try{
     const t=cs.slice(); t.splice(i,0,c); if(!((p>=0.1&&k<4)||(midHit(t,i,c)&&p>=(c==="ノ"?0.005:0.001)))) continue;
     cs.splice(i,0,c); fr.splice(i,0,[m[k][1],m[k][1]]); pr.splice(i,0,0.9); al.splice(i,0,[[c,p]]); }
   return cs.join(""); }catch(e){ return s; } }
+/* ver.7.3：エンジンの答え（1行で約3〜6MB）は、使い終わったらすぐ空ける。片付けを待つ間に何百MBもたまっていた */
+function abFree(a){ try{ const b=a&&a.buffer; if(b&&b.transfer) b.transfer(0); }catch(e){} }
 async function v5Line(src){
   const H=48, W=Math.max(16,Math.min(2400,Math.ceil(H*src.width/src.height)));
   const c=document.createElement("canvas"); c.width=W; c.height=H;
@@ -4799,7 +4818,7 @@ async function v5Line(src){
   let s="", pmin=1, prev=-1, psum=0, pn=0; const fr=[], pr=[], al=[];   // ver.3.59：字ごとの位置（読み取りの時間の区切り）も取っておく（ふりがなの位置合わせ用）
   for(let t=0;t<T;t++){ let bi=0,bv=-1; for(let k=0;k<C;k++){ const v=o[t*C+k]; if(v>bv){ bv=v; bi=k; } }
     if(bi!==prev && bi!==0){ const ch=v5Dict[bi]||""; s+=ch; for(const _ of ch){ fr.push([t,t]); pr.push(bv); al.push(v5Top(o,t*C,C,bi)); } if(bv<pmin) pmin=bv; psum+=bv; pn++; } else if(bi===prev&&bi!==0&&fr.length) fr[fr.length-1][1]=t; prev=bi; }
-  s=await v5Mid(s,o,T,C,fr,pr,al); s=hyFix(s);
+  s=await v5Mid(s,o,T,C,fr,pr,al); abFree(o); s=hyFix(s);
   let xs=null, ps=null; { const cs=[...s], keep=[], kp=[]; cs.forEach((c,i)=>{ if(!/\s/.test(c)&&fr[i]){ keep.push((fr[i][0]+fr[i][1]+1)/2/T); kp.push(pr[i]); } }); if(keep.length===[...s.replace(/\s+/g,"")].length){ xs=keep; ps=kp; } }
   const s0=s;
   s=[...s.trim()].map(c=>V5_SJ.get(c)||({"·":"・","•":"・"})[c]||c).join("");
@@ -5207,6 +5226,7 @@ async function v5Boxes(img,MX){
     if(area<12 || sc/area<0.6) continue;
     const dd=area*1.5/(2*((x1-x0+1)+(y1-y0+1)));   // 少し広げる
     boxes.push({x0:Math.max(0,(x0-dd)*sx), y0:Math.max(0,(y0-dd)*sy), x1:Math.min(img.width,(x1+1+dd)*sx), y1:Math.min(img.height,(y1+1+dd)*sy)}); }
+  abFree(out); c.width=0;
   return boxes;
 }
 async function v5Photo(img){

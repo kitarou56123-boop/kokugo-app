@@ -1,11 +1,14 @@
 // ガリ勉：インストールアプリ用。
 // アプリ自身のファイルは毎回新しい版を確かめる。辞書データ（*.bin）と、手書き・カメラの読み取り部品（外部）は一度取ったら保存して使う
-const CACHE = "gariben-v421";
+const CACHE = "gariben-v422";
 const DATA = "gariben-data";   // 辞書データ（*.bin）は名前ごとに中身が変わらないので、別の箱に取っておく
 const EXT = "gariben-ext";     // ver.1.24：手書き・カメラの読み取り部品（電波のない所でも使えるように保存）
 const EXT_HOSTS = ["huggingface.co", "cdn.jsdelivr.net", "tessdata.projectnaptha.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 const isExt = u => EXT_HOSTS.includes(u.hostname) || u.hostname.endsWith(".hf.co") || u.hostname.endsWith(".huggingface.co");
-self.addEventListener("install", e => self.skipWaiting());
+// ver.7.0：更新した直後に電波がなくなっても開けるように、アプリのページは先に取っておく
+const SHELL = ["./", "index.html", "spec.html", "bus-credits.html", "manifest.json", "icon-192.png", "icon-512.png"];
+self.addEventListener("install", e => { self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => fetch(u, { cache: "no-cache" }).then(r => r.ok ? c.put(u, r) : null).catch(() => {})))).catch(() => {})); });
 const OLD_DATA = ["kvg-1.bin","nari-1.bin","nari-2.bin","nari-3.bin","nari-4.bin","chimei-1.bin","chimei-2.bin","chimei-3.bin","chimei-4.bin","chimei-5.bin","chimei-6.bin","chimei-7.bin","chimei-8.bin"];   // 新しくした辞書データの古い方（スマホの容量を空けるため消す）
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("gariben-v") && k !== CACHE).map(k => caches.delete(k))))   // ver.2.63：同じ場所の他のアプリ（名刺など）の箱は消さない
@@ -33,7 +36,7 @@ self.addEventListener("fetch", e => {
     })));
     return;
   }
-  if (url.pathname.endsWith(".bin")) {               // 辞書データ：保存してあればそれを使う（通信しない）
+  if (/\.(bin|webp)$/.test(url.pathname)) {               // 辞書データと季節の木の絵（ver.7.0。絵を直す時は名前を変える）：保存してあればそれを使う（通信しない）
     e.respondWith(caches.open(DATA).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(res => {
       if (res.ok) c.put(e.request, res.clone());
       return res;

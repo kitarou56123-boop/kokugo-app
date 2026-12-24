@@ -1,6 +1,6 @@
 // ガリ勉：インストールアプリ用。
 // アプリ自身のファイルは保存してある版ですぐ開き、新しい版は開いた時に1回だけ確かめる（ver.7.1）。辞書データ（*.bin）と、手書き・カメラの読み取り部品（外部）は一度取ったら保存して使う
-const CACHE = "gariben-v426";
+const CACHE = "gariben-v427";
 const DATA = "gariben-data";   // 辞書データ（*.bin）は名前ごとに中身が変わらないので、別の箱に取っておく
 const EXT = "gariben-ext";     // ver.1.24：手書き・カメラの読み取り部品（電波のない所でも使えるように保存）
 const EXT_HOSTS = ["huggingface.co", "cdn.jsdelivr.net", "tessdata.projectnaptha.com", "fonts.googleapis.com", "fonts.gstatic.com"];

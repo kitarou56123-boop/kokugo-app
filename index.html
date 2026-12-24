@@ -129,7 +129,8 @@ label.btn{display:flex;align-items:center;justify-content:center;text-align:cent
 .zbar2{display:flex;gap:6px;margin-top:6px}
 .zbar2 .btn{padding:6px 0;font-size:.95rem}
 .zbar2 .btn[aria-pressed="true"]{background:var(--accent);color:var(--accentInk);border-color:var(--accent)}
-.selbox{position:absolute;border:3px solid #e0403a;background:rgba(224,64,58,.12);pointer-events:none;border-radius:3px}
+/* ver.7.7：赤い枠がふりがなと字のはしを隠さないように、枠はふりがな（#fc）より後ろに置き、線を細く、中の色を薄く */
+.selbox{position:absolute;border:2px solid #e0403a;background:rgba(224,64,58,.07);pointer-events:none;border-radius:4px}
 .furi{font-family:var(--serif);font-size:1.25rem;line-height:2.4;margin:0 0 6px;padding:2px 0;border-bottom:1px dashed var(--line)}
 .furi ruby{cursor:pointer;border-radius:4px;padding:0 1px}
 .furi ruby:hover,.furi ruby.on{background:var(--soft)}
@@ -695,7 +696,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
     <div class="langhelp" id="langHelp"><div>日本語も英語も、そのまま読めます。英語の文をなぞると、単語ごとに意味と発音が出ます。</div></div>
     <div class="meta" id="cmeta"></div>
     <div id="camView" hidden>
-      <div class="photo" id="photo"><canvas id="pc"></canvas><canvas id="fc" hidden></canvas><div class="selbox" id="selbox" hidden></div></div>
+      <div class="photo" id="photo"><canvas id="pc"></canvas><div class="selbox" id="selbox" hidden></div><canvas id="fc" hidden></canvas></div>
       <div class="zrow"><span class="zhint">指2本で 拡大・縮小・移動</span><button id="allFuri" class="furitog">ふりがなを隠す</button></div><div class="zbar2" style="display:none"><button class="btn" id="zOut">－ 縮小</button><button class="btn" id="zFit">全体</button><button class="btn" id="zIn">＋ 拡大</button><button class="btn" id="panBtn" aria-pressed="false">✋ 動かす</button></div>
             <div class="row camrow" style="display:none"><button class="btn primary" id="furiBtn">囲んだ所を読む</button><button class="btn" id="hereBtn" hidden disabled></button></div>
     </div>
@@ -759,7 +760,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.6（2026-12-24）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.7（2026-12-24）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -2329,7 +2330,8 @@ function showSel(){
   if(typeof showTrace==="function" && trPath) showTrace();
   if(!sel){ selbox.hidden=true; return; }
   const s=pc.clientWidth/pc.width;
-  Object.assign(selbox.style,{left:(pc.offsetLeft+sel.x*s)+"px",top:(pc.offsetTop+sel.y*s)+"px",width:(sel.w*s)+"px",height:(sel.h*s)+"px"}); selbox.hidden=false;
+  const m=4, u=sel.h>sel.w*1.3?4:1;   // ver.7.7：見せる枠だけ左右（縦書きは上下も）に少し広げる（読み取る範囲 sel は変えない）
+  Object.assign(selbox.style,{left:(pc.offsetLeft+sel.x*s-m)+"px",top:(pc.offsetTop+sel.y*s-u)+"px",width:(sel.w*s+m*2)+"px",height:(sel.h*s+u+3)+"px"}); selbox.hidden=false;
 }
 const ptrs=new Map(); let pinch=null, panMode=false, pan=null;
 const panBtn=document.getElementById("panBtn");

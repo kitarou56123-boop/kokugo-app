@@ -1,7 +1,7 @@
 import asyncio,subprocess,time,shutil,os,sys
 from playwright.async_api import async_playwright
 EV={k:v for k,v in os.environ.items() if 'proxy' not in k.lower()}; UD='/tmp/udoff'; shutil.rmtree(UD,ignore_errors=True); open('/tmp/miss.log','w').close()
-sv=[subprocess.Popen(['python3','/home/claude/wik/cdn/srv.py']),subprocess.Popen(['python3','-m','http.server','8766','-d','/home/claude/kokugo-app'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)]
+sv=[subprocess.Popen(['python3','/home/claude/kokugo-app/tools/offline/srv.py']),subprocess.Popen(['python3','-m','http.server','8766','-d','/home/claude/kokugo-app'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)]
 A=['--no-sandbox','--no-proxy-server','--ignore-certificate-errors','--host-resolver-rules=MAP cdn.jsdelivr.net 127.0.0.1:8443,MAP huggingface.co 127.0.0.1:8443,MAP unpkg.com 127.0.0.1:8443,MAP * ~NOTFOUND , EXCLUDE localhost,EXCLUDE 127.0.0.1']
 async def go():
   async with async_playwright() as p:

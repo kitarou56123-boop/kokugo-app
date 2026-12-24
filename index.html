@@ -43,8 +43,6 @@ dd.nari .nbox{margin-top:.5em;padding:.5em .7em;border-radius:10px;background:rg
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ガリ勉</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700;900&family=Yuji+Syuku&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
@@ -761,7 +759,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.0（2026-12-24）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.1（2026-12-24）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -3468,36 +3466,8 @@ function rubyFor(surface,reading){
   if(tail) frag.append(tail);
   return frag;
 }
-const meanCache=new Map();
-async function fetchJSON(u,ms){   // ver.3.46：電波が悪い時にいつまでも待たないよう、時間を区切る（ms を渡した時だけ）
-  const ac=ms&&typeof AbortController!=="undefined"?new AbortController():null, tm=ac?setTimeout(()=>ac.abort(),ms):0;
-  try{ const r=await fetch(u,ac?{signal:ac.signal}:undefined); if(!r.ok) throw new Error(r.status); return await r.json(); } finally{ if(tm) clearTimeout(tm); } }
-// ウィクショナリーの説明文から、日本語の最初の意味を取り出す
-function pickWiktMeaning(txt,word){
-  if(!txt) return "";
-  const lines=txt.split("\n"); let inJa=false, inPos=false;
-  const posRe=/^=+\s*(名詞|動詞|形容詞|形容動詞|副詞|成句|慣用句|四字熟語|故事成語|ことわざ|接尾辞|接頭辞|連体詞|感動詞|固有名詞|略語|熟語)/;
-  for(let l of lines){
-    l=l.trim(); if(!l) continue;
-    if(/^==[^=]/.test(l)){ inJa=/日本語/.test(l); inPos=false; continue; }
-    if(!inJa) continue;
-    if(/^=+/.test(l)){ inPos=posRe.test(l); continue; }
-    if(!inPos) continue;
-    if(l.length<40 && l.replace(/\s/g,"").includes(word) && /[（(【]/.test(l)) continue;  // 見出し行
-    if(/^(語源|発音|IPA|アクセント|活用|表記|対訳|類義語|対義語|関連語|派生語|翻訳|用例|参照)/.test(l)) continue;
-    if(l.length<3) continue;
-    return l.replace(/^[#*\d.\s]+/,"").slice(0,140);
-  }
-  return "";
-}
 // 辞書や百科事典の文に書かれている読み（例：「伊右衛門（いえもん）は…」）を覚えておく
 const readCache=new Map();
-function grabReading(word,text){
-  if(!text||readCache.has(word)) return;
-  const esc=word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  const m=String(text).match(new RegExp(esc+"\\s*[（(]\\s*([ぁ-ゖー・ 　]{2,30}?)\\s*[、，,）)／/]"));
-  if(m){ const r=m[1].replace(/[・ 　]/g,""); if(r.length>=2) readCache.set(word,r); }
-}
 /* ver.7.0（作り手：オフラインでも全部見られるように）：言葉の意味をスマホの中に持つ（imi-1.bin。ウィクショナリー日本語版・ウィキペディア日本語版から。作り方は tools/imi/README.md）。
    大きいので丸ごと開かず、言葉から番号を決めて、その束だけを開く（メモリを食わない）。形：束の数 n（4バイト）、束の始まり×(n+1)、束ごとの gzip（「言葉<TAB>意味」、「言葉<TAB>=ほかの書き方」） */
 let IMIF=null; const IMIB=new Map();
@@ -3515,30 +3485,9 @@ async function lookupMeaning(word){
   if(ATEJI.has(word)) return atejiMeaning(word);
   let cat=""; { const ex=EXTRA_WORDS.find(x=>x[0]===word); if(ex&&CATONLY.has(ex[2])) cat=ex[2]; else if(ex) return MEDMEAN.has(word)?ex[2]:ex[1].length>1?ex[2]+"（読み："+ex[1].join("・")+"）":ex[2]; }   // ver.1.30：ガリ勉に足した言葉（海狗・孫子の地名など）
   const im=await imiGet(word); if(im){ return im; }
-  if(cat){ const o=await lookupOnline(word); return o||cat; }   // ver.6.35：「医療の言葉。」「鳥の名前。」とだけ出ていた言葉も、辞書・百科事典の意味を出す（無い時・電波がない時は分類名）
+  if(cat) return cat;   // ver.7.1：トップ画面からは通信しない（調べた言葉を外に出さない）。前はここでウィクショナリー・ウィキペディアに聞いていた
   if([...word].length===1){ const c=charMeans(word); if(c) return c; }
-  const on=await lookupOnline(word); if(on) return on;
   return (YOMI&&YOMITAG.get(word))||NAMENOTE.has(word)?"":charMeans(word); }
-async function lookupOnline(word){
-  if(navigator.onLine===false) return "";
-  if(meanCache.has(word)) return meanCache.get(word);
-  if(meanWait.has(word)) return meanWait.get(word);
-  /* ver.3.46：ウィクショナリーとウィキペディアに同時に聞く（今までは1つ目の返事を待ってから2つ目）。使う順は今までと同じ */
-  const p=(async()=>{
-    const wk=fetchJSON("https://ja.wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&origin=*&titles="+encodeURIComponent(word),6000).catch(()=>null);
-    const wp=fetchJSON("https://ja.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(word),6000).catch(()=>null);
-    let m="", ok=false;
-    const j=await wk; if(j) ok=true;
-    const pg=j&&Object.values(j.query&&j.query.pages||{})[0];
-    if(pg && !("missing" in pg)){ grabReading(word,pg.extract||""); m=pickWiktMeaning(pg.extract||"",word); }
-    if(!m){ const j2=await wp; if(j2) ok=true;
-      if(j2 && j2.type!=="disambiguation" && j2.extract){ grabReading(word,j2.extract); m=j2.extract.split("。")[0]; if(m) m+="。"; m=m.slice(0,140); } }
-    if(ok||m) meanCache.set(word,m);   // 電波がなくて聞けなかった時は覚えない（あとで聞き直せるように）
-    meanWait.delete(word); return m;
-  })();
-  meanWait.set(word,p); return p;
-}
-const meanWait=new Map();
 // 形の似た漢字（写真の読み取りで取り違えやすい組）
 const LOOKALIKE=["減滅","未末","士土","己已巳","日曰","人入","千干","大犬太","王玉主","本木","休体","微徴","侯候","鳥烏","栗粟","問間同向閣関開閉門","侍待持特","綱網鋼","経径軽","陪倍培","揚場湯陽","低底抵","復複腹","祭際察","侮悔梅海","境鏡","識織職","健建鍵","検険験剣","診珍疹","療寮僚","看着","護穫獲","科料","薬楽","熱熟勢","症証","晴睛清","輸愉諭","院浣","列例","衛衡","失矢","牛午","刃刀","右石","戌戍戊","績積","策築","援緩","析折","状伏","貸貨","祝税","拾捨"];
 const LOOK=new Map();
@@ -5248,11 +5197,17 @@ let camSelR=0;
 /* ver.1.81：初めて開いた時に、辞書・手書き・カメラの部品を裏で全部取り込んでおく（約80MB。2回目からは通信しない）。
    途中で閉じても、次に開いた時に続きから取り込む。電波がない所でも全部の機能が使えるように */
 const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="13";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
+/* ver.7.1：かざりの書体も全部取っておく（今までは、画面に出た字の分だけ その場で取りに行っていた＝トップ画面の後も通信していた） */
+async function fontGrab(grab){ try{ const l=document.querySelector('link[href^="https://fonts.googleapis.com/"]'); if(!l) return;
+    const r=await fetch(l.href); if(!r.ok) return; const us=[...new Set([...(await r.text()).matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))]; if(!us.length) return;
+    for(const u of us) await grab(u);
+    localStorage.setItem("gariben-fonts","1"); }catch(e){} }
 async function prefetchAll(){
-  try{ if(localStorage.getItem(PREFETCH_KEY)===PREFETCH_VER) return; }catch(e){ return; }
-  if(!navigator.onLine) return;
+  let done=false, fdone=false; try{ done=localStorage.getItem(PREFETCH_KEY)===PREFETCH_VER; fdone=localStorage.getItem("gariben-fonts")==="1"; }catch(e){ return; }
+  if(done&&fdone||!navigator.onLine) return;
   try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}   // ver.7.0：スマホの容量が足りない時に、保存した辞書を勝手に消されないように頼む
   const grab=async u=>{ const r=await fetch(u); if(!r.ok && r.type!=="opaque") throw new Error(u); await r.arrayBuffer(); };
+  if(done) return fontGrab(grab);
   const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
     "chimei-9.bin","yofix-1.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin","nari-5.bin","imi-1.bin",
     ...["","-natsu","-aki","-fuyu"].flatMap(k=>["sakura-tree"+k+".webp","sakura-tree"+k+"-night.webp"])];   // ver.7.0：季節の木の絵も
@@ -5271,6 +5226,7 @@ async function prefetchAll(){
       if(!camBusy) stopOcrWorkers();                   // 取り込むだけなので、すぐ片付けてメモリを空ける
     }
     try{ localStorage.setItem(PREFETCH_KEY,PREFETCH_VER); }catch(e){}
+    if(!fdone) await fontGrab(grab);
   }catch(e){}   // 失敗しても、次に開いた時にもう一度
 }
 window.addEventListener("load",()=>setTimeout(()=>{ prefetchAll(); },8000));
@@ -9826,7 +9782,7 @@ document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closes
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}</script>
 <script>
 /* ver.6.15（作り手：開いたままだと古い版のまま。使う人みんなも）：新しい版が出ていたら自動で開き直す。
-   調べる時：開いて20秒後・ほかのアプリから戻った時・30分ごと。性能表（spec.html、小さい）の版を見て、新しければアプリ本体を裏で受け取り、
+   調べる時：開いた時（オープニングの間）に1回だけ。その後は通信しない（ver.7.1、作り手の案）。性能表（spec.html、小さい）の版を見て、新しければアプリ本体を裏で受け取り、
    受け取り終わってから、何もしていない時（手で書く・よみで探す・カメラの画面で、書いた字・入れた字・写真・開いた画面が無く、4秒さわっていない）だけ開き直す。
    開き直す時はオープニングを出さず、見ていた画面に戻す（gbResume）。同じ版で何度も開き直さないように gariben-upd に回数を残す（2回まで、10分あける） */
 (function(){
@@ -9854,8 +9810,8 @@ document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closes
   for(const n of ["pointerdown","touchstart","touchmove","keydown","scroll"]) addEventListener(n,()=>{ touch=Date.now(); },{capture:true,passive:true});
   addEventListener("click",e=>{ if(e.target&&e.target.type==="file") hold=Date.now()+600000; },true);   // 写真を撮る・選ぶ間は待つ
   addEventListener("change",e=>{ if(e.target&&e.target.type==="file") hold=Date.now()+8000; },true);
-  document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ touch=Date.now(); if(hold>Date.now()) hold=Date.now()+8000; setTimeout(check,800); } });
-  setTimeout(check,20000); setInterval(check,1800000); setInterval(go,1000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ touch=Date.now(); if(hold>Date.now()) hold=Date.now()+8000; } });
+  check(); setInterval(go,1000);   // ver.7.1：確かめるのは開いた時（オープニングの間）の1回だけ
   window._gbUpd=()=>({mine,ready,idle:idle(),checking}); window._gbUpdNow=()=>{ last=0; return check(); };   // 試験用
 })();
 </script>

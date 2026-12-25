@@ -761,7 +761,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.10（2026-12-25）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.11（2026-12-25）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -2776,15 +2776,16 @@ function furiOCR(box,gen){ const ph=photo, pid=photoId, alive=()=>photo===ph&&ph
           const y=vt?await v5ReadColumn(r.c):await v5Line(r.c); if(!alive()) return null; if(y&&y.t&&y.p>=0.5){ const t3=placeAltFix(y.t); if(!hasNoRead(t3)&&[...t3.replace(/\s+/g,"")].length===[...x.t.replace(/\s+/g,"")].length){ t2=t3; x=Object.assign({},x,{p:Math.max(0.85,Math.min(x.p,y.p))}); } } }
         x=hasNoRead(t2)?Object.assign({},x,{p:0}):Object.assign({},x,{t:t2}); }
       /* ver.6.18：字を読み飛ばしていたら、切り出しの大きさを変えて読み直す。字が増えて、飛ばした所がなくなった物だけ使う。だめなら下のくわしい読み方（字が増えた時だけ） */
-      if(!vt&&x&&x.t&&x.xs&&v5Skip(c,x.t,x.xs)>=V5_SKIP){ const n0=[...x.t.replace(/\s+/g,"")].length; let ok=null; try{ await loadChimei(); await loadYomi(); }catch(e){}
+      const skp=(c,x)=>Math.max(v5Skip(c,x.t,x.xs),x.raw?v5Skip(c,x.raw[0],x.raw[1]):0);
+      if(!vt&&x&&x.t&&x.xs&&skp(c,x)>=V5_SKIP){ const n0=[...x.t.replace(/\s+/g,"")].length; let ok=null; try{ await loadChimei(); await loadYomi(); }catch(e){}
         for(const f of [0.8,1.25,0.65,1.5]){ const pd=T*0.05*f, bx={x:Math.max(0,box.x-pd),y:Math.max(0,box.y-pd)}, r=await cropHi(bx.x,bx.y,box.w+pd*2,box.h+pd*2,ms*f); if(!alive()) return null; const y=await v5Line(r.c); if(!alive()) return null;
-          if(!y||!y.t||!y.xs||y.p<0.4) continue; const t2=placeAltFix(y.t), n=[...t2.replace(/\s+/g,"")].length; if(n<=n0||hasNoRead(t2)||v5Skip(r.c,t2,y.xs)>=V5_SKIP) continue;
+          if(!y||!y.t||!y.xs||y.p<0.4) continue; const t2=placeAltFix(y.t), n=[...t2.replace(/\s+/g,"")].length; if(n<=n0||hasNoRead(t2)||Math.max(v5Skip(r.c,t2,y.xs),y.raw?v5Skip(r.c,y.raw[0],y.raw[1]):0)>=V5_SKIP) continue;
           { const db=v=>(v.match(/([\u3400-\u9fff])\1/g)||[]).length; if(db(t2)>db(x.t)) continue; }   // 四月一日 → 四月月一日 のように同じ字が重なった物は使わない
           if(!ok||y.p>ok.p) ok={t:t2,p:y.p,xs:y.xs.map(v=>(bx.x+v*(box.w+pd*2)-box.x)/box.w)}; if(ok.p>=0.9) break; }
         if(window.__skLog) window.__skLog.push([x.t,ok&&ok.t,ok&&ok.p]);
         if(ok){ x={t:ok.t,p:Math.max(0.85,ok.p),xs:ok.xs}; lx=x.xs; }
         else { const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; const b=await ocrBest(P.img,P.plan,alive,null); if(!alive()) return null; if(b&&b.text&&[...b.text.replace(/\s+/g,"")].length>n0&&!hasNoRead(b.text)) return b; } }
-      if(!vt&&x&&x.t&&x.xs&&x.p>=0.2&&!hasNoRead(x.t)&&v5Skip(c,x.t,x.xs)<V5_SKIP) lt=x;   // ver.6.18：読み飛ばしのない軽い読み（下で使う）
+      if(!vt&&x&&x.t&&x.xs&&x.p>=0.2&&!hasNoRead(x.t)&&skp(c,x)<V5_SKIP) lt=x;   // ver.6.18：読み飛ばしのない軽い読み（下で使う）
       if(x&&x.t&&x.p>=0.85){ let b={xs:vt?null:x.xs,text:x.t,lines:[{t:x.t,c:x.p*100,sc:null}],score:x.p*100,conf:x.p*100,lang:vt?"jpn_vert":"jpn",psm:0,v5:true,sure:x.p>=0.9}; const xs0=b.xs; try{ b=await v5DictFix(b); }catch(e){} b.xs=xs0; return alive()?b:null; } }catch(e){} }
     const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; let b=await ocrBest(P.img,P.plan,alive,null);
     /* ver.6.18：くわしい読み方の方が字を読み飛ばして短くなった時（5.鮑子 → 5.子）は、軽い読み方の答えを使う */
@@ -3501,7 +3502,21 @@ function kataBest(tk,t,keep){ const P="工エ口ロ力カ夕タ卜ト八ハ二�
   const o=[...s1]; for(let i=0;i<cs.length;i++) if(cs[i]!==o[i]&&isH(o[i])&&!isK(cs[i-1])&&!isK(cs[i+1])) cs[i]=o[i];
   return cs.join(""); }
 
+/* ver.7.11：文としての自然さで、迷っている字を選ぶ（下の v5Ctx から）。cs＝字の並び、R＝迷い所[{i,n,al:[[字,確からしさ(log)]]}]。文の自然さ（cost）＋λ×確からしさ がいちばん小さくなる組み合わせへ、1か所ずつ替えていく */
+function ctxBest(cost,s,R,P){ const RA=new Map(); R.forEach(r=>r.al.forEach((x,i)=>{ if(r.ra&&r.ra[i]) RA.set(x[0],1); })); const rare=x=>RA.has(x); const cs=[...s], cur=R.map(r=>cs.slice(r.i,r.i+r.n).join("")), org=cur.slice();
+  const lp=(r,c)=>{ const x=r.al.find(y=>y[0]===c); return x?x[1]:-9; };
+  const build=C=>{ let o="", p=0; R.forEach((r,j)=>{ o+=cs.slice(p,r.i).join("")+C[j]; p=r.i+r.n; }); return o+cs.slice(p).join(""); };
+  const memo=new Map(), K=t=>{ let v=memo.get(t); if(v===undefined) memo.set(t,v=cost(t)); return v; };
+  const L=x=>[...x].length;
+  const pen=C=>{ let z=0; for(let j=0;j<R.length;j++){ const o=org[j], c=C[j], q=lp(R[j],c); z-=P.l*q; if(c!==o){ z+=P.m; const d=L(o)-L(c); if(d>0){ const p0=R[j].i, dup=d===1&&(cs[p0-1]===o||cs[p0+R[j].n]===o||/^(.)\\1/u.test(o)); if(!dup) z+=P.d*d; } else if(d<0) z-=P.b*d; if(P.r&&rare(o)&&!rare(c)) z-=P.r*q; const wi=R[j].al.findIndex(y=>y[0]===c); if(R[j].wb&&R[j].wb[wi]) z-=P.w; } } return z; };
+  let e=K(build(cur))+pen(cur);
+  for(let it=0;it<10;it++){ let b=null; for(let j=0;j<R.length;j++) for(const [c,q] of R[j].al){ if(c===cur[j]||q<R[j].al[0][1]-P.c) continue; const D=cur.slice(); D[j]=c; const t=build(D); if(!t) continue; const v=K(t)+pen(D); if(v<e-1&&(!b||v<b[0])) b=[v,D]; }
+    if(!b) break; e=b[0]; cur.splice(0,cur.length,...b[1]); }
+  return cur; }
+
 onmessage=(ev)=>{ const d=ev.data; let out;
+  if(d.op==="cost"){ try{ out=d.texts.map(s=>{ const l=tk.getLattice(s); tk.viterbi_searcher.search(l); return l.nodes_end_at[l.nodes_end_at.length-1][0].shortest_cost; }); }catch(e){ out=null; } postMessage({type:"res",id:d.id,out}); return; }
+  if(d.op==="ctx"){ try{ const cost=s=>{ const l=tk.getLattice(s); tk.viterbi_searcher.search(l); return l.nodes_end_at[l.nodes_end_at.length-1][0].shortest_cost; }; out=ctxBest(cost,d.text,d.R,d.P); }catch(e){ out=null; } postMessage({type:"res",id:d.id,out}); return; }
   if(d.op==="kata"){ try{ out=kataBest(tk,d.text,d.keep); }catch(e){ out=d.text; } postMessage({type:"res",id:d.id,out}); return; }
   if(d.op==="chars"){ KCH=d.chars; return; }
   if(d.op==="near"){
@@ -3585,6 +3600,8 @@ function loadKuromoji(){
           async toks(texts){ const need=[...new Set(texts.filter(t=>!cache.has(t)))]; if(need.length){ const out=await ask(need); need.forEach((t,i)=>{ if(cache.size>3000) cache.clear(); cache.set(t,out[i]); }); } return texts.map(t=>cache.get(t)||[]); },
           async tok(text){ return (await this.toks([text]))[0]; },
           // ver.6.19：片仮名と漢字の見分け（力⇄カ・口⇄ロ…）。文として自然な方を返す
+          cost(texts){ return new Promise((res,rej)=>{ const id=++seq; pend.set(id,{res,rej}); w.postMessage({id,op:"cost",texts}); }); },
+          ctx(text,R,P){ return new Promise((res,rej)=>{ const id=++seq; pend.set(id,{res,rej}); w.postMessage({id,op:"ctx",text,R,P}); }); },
           kata(text,keep){ return new Promise((res,rej)=>{ const id=++seq; pend.set(id,{res,rej}); w.postMessage({id,op:"kata",text,keep}); }); },
           // 1字だけ違う、辞書にある言葉（よく使う順）
           near(text){ if(!this._ch){ this._ch=true; w.postMessage({op:"chars",chars:KANJI_LIST()}); } return new Promise((res,rej)=>{ const id=++seq; pend.set(id,{res,rej}); w.postMessage({id,op:"near",text}); }); }
@@ -3734,6 +3751,12 @@ async function fixLine0(t,tk){ if(!tk||!t) return t;
     for(let i=0;i<c.length;i++){ const y=c0.slice(i,i+2).join(""), z=c0.slice(i,i+3).join(""); if(c[i]!==c0[i]&&/^[\u3400-\u9fff々](先生|様|殿)/.test(z)&&MKATA.test(c0[i-1]||"")) c[i]=c0[i]; } s=c.join(""); }
   if(s!==t){ try{ let u=s; for(const [k,w] of busSpans(t)) if(w.length>=3) u=u.slice(0,k)+w+u.slice(k+w.length); if(u.length===t.length) s=u; }catch(e){} }   // ver.6.23：花の窟→花の顔、蟻の首→蟻の巣 のように、呼び名を書き換えない
   if(s!==t&&MKATA.test(t)){ try{ let u=s; for(const [k,w] of midSpans(t)) u=u.slice(0,k)+w+u.slice(k+w.length); if(u.length===t.length) s=u; }catch(e){} }   // ver.6.20：門ヶ鼻→関ヶ鼻、桃ノ本町→桃ノ木町 のように、もともと正しい地名は直さない
+  /* ver.7.11：この直しは、エンジンが正しく読んだ文も書き換えていた（お持ちの方→お待ちの方、手の届かない所に→乳に、机の上→掌の上）。
+     文（ひらがなが2つ以上）の中では、読み取りエンジンも候補に挙げていて、文としても不自然にならない字だけ直す */
+  if(s!==t&&((t.replace(/(さん|くん|ちゃん)$/,"").match(/[ぁ-ゖ]/g)||[]).length>=2||/先生$/.test(t))){ const a=[...t], b=[...s]; let A=null; try{ A=v5AltFor(t.replace(/\s+/g,"")); }catch(e){} const pos=[]; let n=0; a.forEach(c=>pos.push(/\s/.test(c)?-1:n++));
+    for(let i=0;i<a.length;i++){ if(a[i]===b[i]) continue; const k=A&&A[pos[i]]&&A[pos[i]].find(x=>x[0]===b[i]); let ok=!!k&&k[1]>=0.0008;
+      if(ok&&tk.cost){ try{ const o=b.slice(); o[i]=a[i]; const c=await tk.cost([o.join(""),b.join("")]); if(c&&c[1]>c[0]+500) ok=false; }catch(e){} }
+      if(!ok) b[i]=a[i]; } s=b.join(""); }
   return s; }
 /* ver.3.70：その字が、まわりの字と辞書の言葉（陽圧・侵襲など）になっている時は読み違いではない（名前・地名だけの言葉は数えない）。
    陽圧 → 的場圧（名字の的場）、非侵襲 →「非侵 は辞書にありません」と直していた */
@@ -4377,7 +4400,7 @@ let CHRARE=null; function chRare(){ if(CHRARE||!CHIMEI||!v5Dict) return CHRARE; 
 function foldFix(t){ if(!CHIMEI||!/[㐀-鿿々]/.test(t)||![...t].some(c=>FOLDC.has(c)||FOLDV.has(c))) return t; const F=chFold(), w=[...t], K=c=>/[ァ-ヺー]/.test(c||""); if(w.length<3||w.length>60) return t; const cov=midSpans(t), used=new Array(w.length).fill(false); for(const [k,x] of cov){ const a=[...t.slice(0,k)].length; for(let i=0;i<[...x].length;i++) used[a+i]=[...x].length; }
   for(let i=0;i<w.length;i++) for(let L=Math.min(22,w.length-i);L>=3;L--){ const x=w.slice(i,i+L), xs=x.join(""), k=foldS(xs); const h=F.get(k); if(!h||h===xs||[...h].length!==L||(L<5&&/[\/／]/.test(xs))) continue; const h1=[...h];
       let d=0; for(let j=0;j<L;j++) if(h1[j]!==x[j]&&!/[ヶケヵツッ]/.test(x[j])){ d++; } if(!d||used.slice(i,i+L).some(u=>u>=L)) continue;
-      if((K(h1[0])&&K(w[i-1]))||(K(h1[L-1])&&K(w[i+L]))) continue; try{ if(CHIMEI.has(xs)||(YOMI&&YOMI.has(xs))) continue; }catch(e){}
+      if((K(h1[0])&&K(w[i-1]))||(K(h1[L-1])&&K(w[i+L]))) continue; try{ if(CHIMEI.has(xs)||(YOMI&&YOMI.has(xs))) continue; }catch(e){} if(x.some((c,j)=>c==="り"&&h1[j]==="リ")&&/[ぁ-ゖ]/.test(w[i+L]||"")) continue;   /* 山登りなんて→山登リなんて */
       for(let j=0;j<L;j++) if(!/[ヶケヵツッ]/.test(x[j])) w[i+j]=h1[j]; i+=L-1; break; }
   return w.join(""); }
 /* 文の中の、カタカナの入った地名（漢字も入っている物）を、長い物から順に全部探す。カタカナの言葉の途中では切らない */
@@ -4936,6 +4959,47 @@ function realSlash(cs,i){ const H=x=>/^[\u3400-\u9fff々]$/.test(x||""); if(MSLA
 function midHit(cs,i,c){ const H=x=>/^[\u3400-\u9fff々ヶケヵノツッ]$/.test(x||""); if(!CHIMEI) return 0;   // cs の i の所に c を入れた時、それを含む地名（一番長い物の字数）
   const t=cs.slice(); t[i]=c; let a0=i, b0=i; while(a0>0&&H(t[a0-1])&&i-a0<5) a0--; while(b0<t.length-1&&H(t[b0+1])&&b0-i<5) b0++;
   let m=0; for(let a=a0;a<i;a++) for(let b=b0;b>i;b--) if(b-a+1>m){ const x=t.slice(a,b+1).join(""); if(chGet(x)||midName(x)) m=b-a+1; } return m; }
+/* ver.7.11（作り手：認識精度を上げる余地は？ 所→乳・剤→削・っ→つ・ご→こ の間違いが残っていた）：**前後の文から自然な字を選ぶ**。
+   v5Reg：エンジンが迷った所ごとに、読み方の候補（読み飛ばした字を足した形も）を確からしさ付きで出す（CTC の道をたどる） */
+function v5Reg(o,T,C,fr,mx,mi){
+  const un=t=>mx[t]<(mi[t]?0.97:0.99), R=[]; let t=0;
+  while(t<T){ if(!un(t)){ t++; continue; } let a=t, b=t; for(let u=t+1;u<T&&u<=b+2;u++) if(un(u)) b=u; t=b+1;
+    let n=0; while(a>0&&!(mi[a]===0&&!un(a))&&n<8){ a--; n++; } n=0; while(b<T-1&&!(mi[b]===0&&!un(b))&&n<8){ b++; n++; }
+    const p=R[R.length-1]; if(p&&a<=p[1]) p[1]=Math.max(p[1],b); else R.push([a,b]); if(b>=t) t=b+1; }
+  const out=[]; for(const [a,b] of R){ if(b-a>70) continue; if((a>0&&mi[a]!==0)||(b<T-1&&mi[b]!==0)) continue;
+    let B=new Map([["",[1,0,""]]]);   // 字のつながり → [空きで終わる, 字で終わる]
+    for(let t=a;t<=b;t++){ const top=[]; const bl=o[t*C]; for(let k=1;k<C;k++){ const v=o[t*C+k]; if(v>0.0008&&(top.length<10||v>top[top.length-1][1])){ top.push([k,v]); top.sort((x,y)=>y[1]-x[1]); if(top.length>10) top.pop(); } }
+      const N=new Map(), g=k=>{ let e=N.get(k); if(!e) N.set(k,e=[0,0]); return e; };
+      for(const [s,[pb,pn]] of B){ const e=g(s); e[0]+=(pb+pn)*bl; const L=s?s.split(",").pop():""; for(const [k,v] of top){ if(String(k)===L){ e[1]+=pn*v; g(s+","+k)[1]+=pb*v; } else g(s?s+","+k:""+","+k)[1]+=(pb+pn)*v; } }
+      B=new Map([...N].sort((x,y)=>y[1][0]+y[1][1]-x[1][0]-x[1][1]).slice(0,30)); }
+    const al=[...B].map(([s,e])=>[s.split(",").filter(Boolean).map(k=>v5Dict[+k]||"").join(""),Math.log(e[0]+e[1]+1e-30)]).sort((x,y)=>y[1]-x[1]).slice(0,14).filter((x,i,A)=>x[1]>A[0][1]-8);
+    if(al.length<2) continue; let i=0; while(i<fr.length&&fr[i][0]<a) i++; let j=i; while(j<fr.length&&fr[j][0]<=b) j++; out.push({i,n:j-i,a,b,al}); }
+  return out; }
+/* 候補を入れた文どうしを、読みがなの辞書（kuromoji）の点数で比べ、「文の自然さ」と「形の確からしさ」を合わせていちばん良い物にする（ctxBest、裏方で動く）。
+   変えない物：数字・英字、漢数字どうし、体の部分の字、辞書にある言葉（3字以上・医療や薬の言葉・名字）、名前の旧字。字を消すのは、同じ字が重なった時だけ */
+const V5CTX={l:2500,m:0,c:6,d:99999,b:-1500,r:3000,w:4000,g:1.2};   // w＝候補の字がガリ勉の辞書の言葉になる時の後押し、g＝字1つ分の空きが残っている所を「字なし」とする時の減点
+async function v5Ctx(s,o,T,C,fr,pr,al,FM){ try{
+  const J=t=>[...t].map(c=>V5_SJ.get(c)||c).join(""), cs=[...J(s)]; if(!kuroReady||!YOMI||cs.length<3||cs.length!==fr.length||cs.length>90||!/[ぁ-ゖァ-ヺ\u3400-\u9fff]{2}/.test(s)) return s;
+  const tk=await loadKuromoji(); if(!tk.ctx) return s;
+  const R=v5Reg(o,T,C,fr,FM[0],FM[1]); if(!R.length||R.length>40) return s;
+  const SEN=(s.replace(/(さん|くん|ちゃん)$/,"").match(/[ぁ-ゖ]/g)||[]).length>=2;
+  const NUM=/[一二三四五六七八九十百千万〇]/, HK=/^[\u3400-\u9fff々ヶケノ]+$/, lock=(i,n)=>{ for(let L=2;L<=8;L++) for(let a=Math.max(0,i-L+1);a<=i&&a+L<=cs.length;a++){ if(a+L<i+n) continue; const w=cs.slice(a,a+L).join(""); if(KUSURIS.has(w)&&L>2) return true; if(!HK.test(w)) continue; if(LT_IKI.has(w)) return true; if(!YOMI.has(w)) continue; const g=String(YOMITAG.get(w)||""); if(L>=3||g||!SEN) return true; } return false; };
+  const inw=(t,i)=>{ for(let L=2;L<=8;L++) for(let a=Math.max(0,i-L+1);a<=i&&a+L<=t.length;a++){ const w=t.slice(a,a+L).join(""); if(YOMI.has(w)||LT_IKI.has(w)||KUSURIS.has(w)) return true; } return false; };   // 文でない行（言葉・名前だけ）は、替えた字が辞書の言葉になる時だけ
+  const mc=fr.map(f=>(f[0]+f[1])/2), pd=mc.slice(1).map((x,i)=>x-mc[i]).sort((x,y)=>x-y), pit=pd[pd.length>>1]||6;
+  const wd=(t,i)=>{ let z=0; for(let L=2;L<=8;L++) for(let a=Math.max(0,i-L+1);a<=i&&a+L<=t.length;a++){ const w=t.slice(a,a+L).join(""); if(!HK.test(w)) continue; if(LT_IKI.has(w)||(YOMI.has(w)&&!YOMITAG.get(w))) z=Math.max(z,L); } return z; };
+  const Q=[]; for(const g of R){ { const u=new Map(); for(const [c,q] of g.al){ const k=J(c); if(!u.has(k)) u.set(k,q); } g.al=[...u]; } const w=cs.slice(g.i,g.i+g.n).join(""), lk=g.n>0&&lock(g.i,g.n);
+    const al2=g.al.filter(([c])=>{ if(c===w) return true; if(lk||/[0-9０-９A-Za-zＡ-Ｚａ-ｚ]/.test(c+w)||/\s/.test(c+w)) return false; const x=[...w], y=[...c];
+      for(let i=0;i<Math.max(x.length,y.length);i++){ const p=x[i]||"", q=y[i]||""; if(p===q) continue; if(p&&q&&(NUM.test(p)||NUM.test(q))&&/[\u3400-\u9fff]/.test(p)&&/[\u3400-\u9fff]/.test(q)) return false; if(p&&(MEDA.has(p)||JFORM.has(p)||VAR_OLD2NEW.has(p)||/[ヶケ]/.test(p))) return false; if(p&&q&&MEDA.has(q)&&/[\u3400-\u9fff]/.test(p)){ const t=[...cs.slice(0,g.i),...y,...cs.slice(g.i+g.n)].join(""), k=g.i+i; let ok=false; for(let L=2;L<=8&&!ok;L++) for(let a=Math.max(0,k-L+1);a<=k;a++) if(LT_IKI.has([...t].slice(a,a+L).join(""))){ ok=true; break; } if(!ok) return false; } if(/[.．,，・:：]/.test(p)&&/[0-9０-９]/.test(cs[g.i+i-1]||"")) return false; if(q&&/[\u3400-\u9fff]/.test(q)&&!DB.has(q)) return false; }
+      if(!SEN&&/[^、。，．.,・]/.test(c)&&!y.every((q,i)=>x[i]===q||inw([...cs.slice(0,g.i),...y,...cs.slice(g.i+g.n)],g.i+i))) return false;
+      return true; }); if(!(al2.length>1||(al2.length&&al2[0][0]!==w))) continue;
+    if(!g.n&&g.b-g.a>=pit*0.5){ const z=al2.find(x=>!x[0]); if(z&&al2.some(x=>x[0]&&x[1]>-2.8)) z[1]-=V5CTX.g; }
+    const w0=g.n===1?wd(cs,g.i):0; Q.push({i:g.i,n:g.n,al:al2,a:g.a,b:g.b,wb:al2.map(([c])=>[...c].length===1&&/[\u3400-\u9fff]/.test(c)&&c!==w&&wd([...cs.slice(0,g.i),c,...cs.slice(g.i+g.n)],g.i)>Math.max(w0,g.n?0:Math.max(g.i?wd(cs,g.i-1):0,g.i<cs.length?wd(cs,g.i):0))?1:0)}); }
+  if(!Q.length) return s; const rare=Q.map(g=>g.al.map(([c])=>[...c].some(k=>/[\u3400-\u9fff]/.test(k)&&!(((DB.get(k)||{}).gr||99)<=8))));
+  const cur=await tk.ctx(s,Q.map((g,j)=>({i:g.i,n:g.n,al:g.al,ra:rare[j],wb:g.wb})),V5CTX); if(!cur) return s;
+  for(let j=Q.length-1;j>=0;j--){ const g=Q[j], w=cs.slice(g.i,g.i+g.n), n=[...cur[j]]; if(w.join("")===cur[j]) continue; const F=[],P=[],A=[];
+    n.forEach((c,k)=>{ const q=g.i+(w.length===n.length?k:Math.min(k,w.length-1)); if(w.length===n.length){ F.push(fr[q]); P.push(pr[q]); A.push([[c,0.9],...(al[q]||[]).filter(z=>z[0]!==c)]); } else { const t=Math.round(g.a+(k+0.5)*(g.b-g.a)/n.length); F.push([t,t]); P.push(0.86); A.push([[c,0.86]]); } });
+    cs.splice(g.i,g.n,...n); fr.splice(g.i,g.n,...F); pr.splice(g.i,g.n,...P); al.splice(g.i,g.n,...A); }
+  const t=cs.join(""); if(window.__cxLog&&t!==s) window.__cxLog.push([s,t]); return t; }catch(e){ if(window.__cxLog) window.__cxLog.push(["ERR",String(e&&e.stack)]); return s; } }
 async function v5Mid(s,o,T,C,fr,pr,al){ try{
   const cs=[...s], H=c=>/^[\u3400-\u9fff々]$/.test(c||""), id=MIDK.map(c=>v5Dict.indexOf(c)); if(cs.length!==fr.length) return s;
   const mx=(a,b)=>id.map(k=>{ let m=0,t0=a; if(k>0) for(let t=a;t<=b;t++){ const v=o[t*C+k]; if(v>m){ m=v; t0=t; } } return [m,t0]; });
@@ -5009,10 +5073,11 @@ async function v5Line(src){
   for(let i=0;i<n;i++){ x[i]=d[i*4+2]/127.5-1; x[n+i]=d[i*4+1]/127.5-1; x[2*n+i]=d[i*4]/127.5-1; }   // BGRの順
   const feeds={}; feeds[v5Sess.inputNames[0]]=new ort.Tensor("float32",x,[1,3,H,W]);
   const out=(await v5Sess.run(feeds))[v5Sess.outputNames[0]], [,T,C]=out.dims, o=out.data;
-  let s="", pmin=1, prev=-1, psum=0, pn=0; const fr=[], pr=[], al=[];   // ver.3.59：字ごとの位置（読み取りの時間の区切り）も取っておく（ふりがなの位置合わせ用）
-  for(let t=0;t<T;t++){ let bi=0,bv=-1; for(let k=0;k<C;k++){ const v=o[t*C+k]; if(v>bv){ bv=v; bi=k; } }
+  let s="", pmin=1, prev=-1, psum=0, pn=0; const fr=[], pr=[], al=[], FM=[new Float32Array(T),new Int32Array(T)];   // ver.3.59：字ごとの位置（読み取りの時間の区切り）も取っておく（ふりがなの位置合わせ用）
+  for(let t=0;t<T;t++){ let bi=0,bv=-1; for(let k=0;k<C;k++){ const v=o[t*C+k]; if(v>bv){ bv=v; bi=k; } } FM[0][t]=bv; FM[1][t]=bi;
     if(bi!==prev && bi!==0){ const ch=v5Dict[bi]||""; s+=ch; for(const _ of ch){ fr.push([t,t]); pr.push(bv); al.push(v5Top(o,t*C,C,bi)); } if(bv<pmin) pmin=bv; psum+=bv; pn++; } else if(bi===prev&&bi!==0&&fr.length) fr[fr.length-1][1]=t; prev=bi; }
-  s=await v5Mid(s,o,T,C,fr,pr,al); abFree(o); s=hyFix(s);
+  s=await v5Mid(s,o,T,C,fr,pr,al); let raw=null; if(/[0-9０-９]/.test(s)){ const k=[...s], x=[]; k.forEach((c,i)=>{ if(!/\s/.test(c)&&fr[i]) x.push((fr[i][0]+fr[i][1]+1)/2/T); }); raw=[s,x]; }   // ver.7.11：数字のある行は、読み飛ばしの確かめを v5Ctx で直す前の字でする（1日2回→12回 を見のがさないため）
+  s=await v5Ctx(s,o,T,C,fr,pr,al,FM); abFree(o); s=hyFix(s);
   let xs=null, ps=null; { const cs=[...s], keep=[], kp=[]; cs.forEach((c,i)=>{ if(!/\s/.test(c)&&fr[i]){ keep.push((fr[i][0]+fr[i][1]+1)/2/T); kp.push(pr[i]); } }); if(keep.length===[...s.replace(/\s+/g,"")].length){ xs=keep; ps=kp; } }
   const s0=s;
   s=[...s.trim()].map(c=>V5_SJ.get(c)||({"·":"・","•":"・"})[c]||c).join("");
@@ -5025,7 +5090,7 @@ async function v5Line(src){
       if(fx&&A0){ const cs=[...s], pos=[]; cs.forEach((c,i)=>{ if(!/\s/.test(c)) pos.push(i); }); const A=A0.slice(); xs=xs.slice(); ps=ps.slice(); fx.sort((x,y)=>y[0]-x[0]||y[3]-x[3]);
         for(const [i,del,c,x,q] of fx){ cs.splice(i<pos.length?pos[i]:cs.length,del,c); xs.splice(i,del,x); ps.splice(i,del,0.98); A.splice(i,del,[[c,0.98]]); if(!del) for(let j=i;j<pos.length;j++) pos[j]++; }
         s=cs.join(""); V5ALT.set(s.replace(/\s+/g,""),A); pmin=Math.min(...ps); pn=1; psum=ps.reduce((a,b)=>a+b,0)/ps.length; } }catch(e){ if(window.__glLog) window.__glLog.push(["ERR",String(e&&e.stack)]); } }
-  return {t:s, p:s?pmin:0, pa:pn?psum/pn:0, xs, ps};
+  return {t:s, p:s?pmin:0, pa:pn?psum/pn:0, xs, ps, raw};
 }
 /* 囲んだ所が何行かある時は、字のない すき間で1行ずつに分ける（縦書きは右の列から） */
 function v5Split(src,vert){
@@ -5159,6 +5224,8 @@ async function v5ReadColumn(part){
       const okLen=L(x)>=L(best) || (L(x)>=2 && L(x)>=L(best)-1);   // 字を減らすのは1字まで（2字の言葉が1字になるのは防ぐ）
       if((x.pa>best.pa+0.05 && x.p>=best.p && okLen) || (L(best)<n0 && L(x)>L(best) && L(x)<=n0 && x.pa>=0.85)) best=x; }   // 字が抜けた時は、等分して字の数がそろった案を採る
   }
+  /* ver.7.11：縦書きの つ・っ、や・ゃ などは高さだけでは決めにくい（気をっけて・上手に立っ）。ひらがなは、文としてはっきり自然な方にする */
+  if(kuroReady&&/[っつゃやゅゆょよ]/.test(best.t)&&[...best.t].length>=3){ try{ const tk=await loadKuromoji(), SW={"っ":"つ","つ":"っ","ゃ":"や","や":"ゃ","ゅ":"ゆ","ゆ":"ゅ","ょ":"よ","よ":"ょ"}; if(tk.cost){ let a=[...best.t]; for(let i=0;i<a.length;i++){ if(!SW[a[i]]) continue; const b=a.slice(); b[i]=SW[a[i]]; if(!i&&/[っゃゅょ]/.test(b[i])) continue; const c=await tk.cost([a.join(""),b.join("")]); if(c&&c[1]<c[0]-1500) a=b; } best.t=a.join(""); } }catch(e){} }
   return best;
 }
 /* 囲んだ所を読む。縦長の囲みは縦書きとして、列ごとに左へ90度回して読む */

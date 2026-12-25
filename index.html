@@ -761,7 +761,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.13（2026-12-25）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.14（2026-12-25）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -1809,9 +1809,8 @@ let PLACES=null, placesP=null;
 function loadPlaces(){
   if(!placesP) placesP=(async()=>{
     const bin=await getData("places-1.bin");
-    const st=new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
-    PLACES=(await new Response(st).text()).split("\n");
-    return PLACES;
+    const L=[]; await gzLines(bin,l=>L.push(l));   // ver.7.14
+    PLACES=L; return PLACES;
   })().catch(()=>null);
   return placesP;
 }
@@ -1819,22 +1818,34 @@ function loadPlaces(){
    中身＝郵便番号と住所データ（アドレス・ベース・レジストリ）の町・大字・字を、同じ市町村の中で前と後ろの共通部分から1つずつに分けた物（厚田区濃昼→濃昼＝ごきびる）、
    全国の駅（JR・私鉄・地下鉄・路面電車、廃止された駅も。駅データ CC BY 4.0）、市町村、使う人から教わった字（釧路町の重蘭窮など）。
    1行＝字<TAB>読み<TAB>種類（s駅・x廃止の駅・p地名・n名字）<TAB>場所の番号。1行目は場所の一覧 */
+/* ver.7.14（写真を開いた後の止まり）：地名の辞書（約29万行）を画面の係が1語ずつ入れ物（Map）に入れていて、遅いスマホで何秒も画面とふりがなを待たせていた。
+   → 裏方（Worker）が「何番目の字から始まるか」の目次だけを作り、引く時にその行だけを読む。画面を止めず、メモリも減る。引いた答えは今までと同じ。
+   目次＝字の番号（ハッシュ）→行。同じ字の行は nx でつなぐ（出てくる順）。裏方が使えない機種は画面の係が同じ仕事をする（chBuild） */
+function chHash(s){ let h=2166136261; for(let i=0;i<s.length;i++) h=Math.imul(h^s.charCodeAt(i),16777619); h^=h>>>15; return h>>>0; }
+async function chBuild(bin,nohd){
+  const u=new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()), td=new TextDecoder();
+  let nl=nohd?-1:u.indexOf(10); const loc=nohd?"":td.decode(u.subarray(1,nl)), kana=[]; let n=0; for(let i=nl+1;i<u.length;i++) if(u[i]===10) n++; n+=2;
+  const B=1<<19, off=new Uint32Array(n+1), mk=()=>({tb:new Uint32Array(B),nx:new Uint32Array(n+1),ck:new Uint32Array(n+1)}), W=mk(), V=mk(), tw=new Uint32Array(B), tv=new Uint32Array(B); let k=0;
+  const put=(o,tail,h)=>{ o.ck[k]=h; const b=h&(B-1); if(o.tb[b]) o.nx[tail[b]]=k; else o.tb[b]=k; tail[b]=k; };
+  const seen=new Set();
+  for(let p=nl+1;p<u.length;){ let e=u.indexOf(10,p); if(e<0) e=u.length; const t1=u.indexOf(9,p); if(t1>p&&t1<e){ const t2=u.indexOf(9,t1+1), w=td.decode(u.subarray(p,t1)), r=td.decode(u.subarray(t1+1,t2<0||t2>e?e:t2)).replace(/ー/g,"");
+      k++; off[k]=p; put(W,tw,chHash(w)); put(V,tv,chHash(r)); if(/[ァ-ヺ]/.test(w)&&!seen.has(w)){ seen.add(w); kana.push(w); } } p=e+1; }
+  return {u,loc,kana,off,W,V}; }
+async function chLoad(bin,nohd){ let D=null;
+  try{ D=await new Promise((ok,ng)=>{ const url=URL.createObjectURL(new Blob([chHash.toString()+"\n"+chBuild.toString()+"\nonmessage=async e=>{ try{ const r=await chBuild(e.data[0],e.data[1]); postMessage({r},[r.u.buffer,r.off.buffer,r.W.tb.buffer,r.W.nx.buffer,r.W.ck.buffer,r.V.tb.buffer,r.V.nx.buffer,r.V.ck.buffer]); }catch(x){ postMessage({ng:1}); } };"],{type:"text/javascript"}));
+      const w=new Worker(url), end=()=>{ clearTimeout(t); w.terminate(); URL.revokeObjectURL(url); }, t=setTimeout(()=>{ end(); ng(); },30000);
+      w.onmessage=e=>{ end(); e.data.r?ok(e.data.r):ng(); }; w.onerror=()=>{ end(); ng(); }; w.postMessage([bin,nohd]); }); }catch(e){ D=await chBuild(bin,nohd); }
+  const {u,off,W,V}=D, B=W.tb.length-1, td=new TextDecoder(), cache=new Map();
+  const line=k=>{ let e=u.indexOf(10,off[k]); return td.decode(u.subarray(off[k],e<0?u.length:e)); };
+  const find=w=>{ const h=chHash(w), o=[]; for(let k=W.tb[h&B];k;k=W.nx[k]) if(W.ck[k]===h){ const l=line(k); if(l.startsWith(w)&&l[w.length]==="\t") o.push(l.slice(w.length+1)); } return o; };
+  const get=w=>{ let c=cache.get(w); if(c!==undefined) return c||undefined; const L=find(w); c=L.length?L.map(x=>{ const p=x.split("\t"); return {r:p[0],k:p[1]||"",l:p[2]||""}; }):null; if(cache.size>4000) cache.clear(); cache.set(w,c); return c||undefined; };
+  const rev=r=>{ const h=chHash(r), o=[]; for(let k=V.tb[h&B];k;k=V.nx[k]) if(V.ck[k]===h){ const p=line(k).split("\t"); if(p[1].replace(/ー/g,"")===r&&!o.includes(p[0])) o.push(p[0]); } return o.length?o:undefined; };
+  return {loc:D.loc.split("|"),get,has:w=>get(w)!==undefined,kana:D.kana,rev}; }
 let CHIMEI=null, CHIREV=null, CHLOC=null, chimeiP=null;
 function loadChimei(){
   if(!chimeiP) chimeiP=(async()=>{
-    const b=await getData("chimei-9.bin");
-    const t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-    const nl=t.indexOf("\n"); CHLOC=t.slice(1,nl).split("|");
-    /* ver.6.0：国土地理院の地名を足して語が多くなったので、スマホのメモリを食わないよう 1語＝1つの文字列で持ち、使う時に分ける */
-    const m=new Map(), rv=new Map(), KN=[];
-    await eachLine(t.slice(nl+1),l=>{ const i=l.indexOf("\t"); if(i<1) return; const w=l.slice(0,i), rest=l.slice(i+1);
-      const o=m.get(w); m.set(w,o?o+"\n"+rest:rest); if(!o&&/[ァ-ヺ]/.test(w)) KN.push(w);
-      const j=rest.indexOf("\t"); const key=rest.slice(0,j).replace(/ー/g,""); const v=rv.get(key); if(v===undefined) rv.set(key,w); else if(!("\u0001"+v+"\u0001").includes("\u0001"+w+"\u0001")) rv.set(key,v+"\u0001"+w); });
-    const cache=new Map();
-    const M=m, RV=rv;
-    const get=w=>{ let c=cache.get(w); if(c) return c; const s=M.get(w); if(s===undefined) return undefined; c=s.split("\n").map(x=>{ const p=x.split("\t"); return {r:p[0],k:p[1]||"",l:p[2]||""}; }); if(cache.size>2000) cache.clear(); cache.set(w,c); return c; };
-    const m2={get, has:w=>M.has(w), kana:KN}, rv2={get:k=>{ const v=RV.get(k); return v===undefined?undefined:v.split("\u0001"); }};
-    CHIMEI=m2; CHIREV=rv2; return m2;
+    const {loc,get,has,kana,rev}=await chLoad(await getData("chimei-9.bin"));
+    CHLOC=loc; CHIMEI={get,has,kana}; CHIREV={get:rev}; await chFoldWarm(); return CHIMEI;
   })().catch(e=>{ chimeiP=null; throw e; });
   return chimeiP;
 }
@@ -2141,7 +2152,7 @@ async function loadPhoto(f,bm0){   // bm0＝もう開いてある絵（ver.6.30�
   if(photoHi) setTimeout(()=>hiBitmap(),400); else hiDrop();   // ver.3.46
   if(src.close) src.close();
   pc.width=photo.width; pc.height=photo.height; pc.getContext("2d").drawImage(photo,0,0);
-  camPrewarm();
+  camPrewarm(); loadYomi().then(()=>glWarm()).catch(()=>{});   // ver.7.14：待ち時間のうちに作っておく
   sel=null; selbox.hidden=true; setCamLang(camLang); hereBtn.disabled=true; camView.hidden=false; pz=1; pc.style.width=baseW()+"px"; photoEl.scrollLeft=0; photoEl.scrollTop=0; camRes.innerHTML=""; wordInfo.innerHTML=""; cstat.textContent="";
 }
 /* ver.3.85（作り手の指摘：撮った写真が写真アプリに残る）：スマホのカメラアプリを呼ぶと、カメラアプリが自分で写真アプリに保存してしまい、ガリ勉からは止められない。
@@ -2521,14 +2532,15 @@ function inkInv(Y,w,h){ const n=w*h; if(w<8||h<8) return 0; const H=new Uint32Ar
   return d>e*0.7?t:0; }
 async function furiAll(){
   if(!photo||(FU.run&&FU.pid===photoId)) return;
-  const my=++FU.gen; FU.run=true; FU.pid=photoId; FU.words=[]; loadEJ().catch(()=>{});
+  const my=++FU.gen; FU.run=true; FU.pid=photoId; FU.words=[]; loadEJ().catch(()=>{}); loadChimei().catch(()=>{});
   const say=t=>{ if(my!==FU.gen) return; const prev=FU.msg; FU.msg=t; if(FU.show&&(cstat.textContent===""||cstat.textContent===prev)) cstat.textContent=t; }   // なぞった所の表示は上書きしない, fail=t=>{ say(t); if(my===FU.gen) FU.run=false; };   // 見せていない時は表示を変えない
   fc.width=pc.width; fc.height=pc.height; const g=fc.getContext("2d"); g.clearRect(0,0,fc.width,fc.height); if(FU.show){ fc.hidden=false; furiPlace(); }
   say("字の場所を探しています…");
   let P=null; try{ const pp=photoBoxes(false); P=pp?await pp:null; }catch(e){}
   if(my!==FU.gen) return; if(!P||!P.bx.length){ say("字が見つかりませんでした。"); return; }
   let tk=null; try{ tk=await loadKuromoji(); await loadYomi(); }catch(e){} if(my!==FU.gen) return;
-  if(!tk){ say("読みがなの辞書を読み込めませんでした。電波の良い所でもう一度開いてください。"); return; } try{ await loadEJ(); }catch(e){}
+  if(!tk){ say("読みがなの辞書を読み込めませんでした。電波の良い所でもう一度開いてください。"); return; }
+  await breath(); if(my!==FU.gen) return;
   // 写真の白黒（字＝1）。行ごとに切り出して使う
   const W=photo.width,H=photo.height, src=document.createElement("canvas"); src.width=W; src.height=H; const sg=src.getContext("2d",{willReadFrequently:true}); sg.drawImage(photo,0,0);
   const ink=(x0,y0,w,h)=>{ const im=sg.getImageData(x0,y0,w,h).data, n=w*h, o=new Uint8Array(n), Y=new Float32Array(n); let sum=0; for(let i=0;i<n;i++){ Y[i]=im[i*4]*0.299+im[i*4+1]*0.587+im[i*4+2]*0.114; sum+=Y[i]; } const wt=inkInv(Y,w,h); if(wt){ for(let i=0;i<n;i++) o[i]=Y[i]>wt?1:0; o.inv=1; return o; } const th=sum/n-45; for(let i=0;i<n;i++) o[i]=Y[i]<th?1:0; return o; };   // ver.3.63：明るさで見る（赤だけで見ていたので、だいだい色の字が字にならなかった）
@@ -2549,7 +2561,7 @@ async function furiAll(){
         const gap=Math.max(q.y0-v.y1,v.y0-q.y1); if(gap>T*1.2) continue;
         v.x0=Math.min(v.x0,q.x0); v.x1=Math.max(v.x1,q.x1); v.y0=Math.min(v.y0,q.y0); v.y1=Math.max(v.y1,q.y1); bx[k]=null; ch=true; } } }
     return bx.filter(Boolean); })();
-  for(const b of BX){
+  const goB=pacer(15); for(const b of BX){ await goB(); if(my!==FU.gen) return;
     lid++; const x0=Math.max(0,Math.floor(b.x0)), y0=Math.max(0,Math.floor(b.y0)), x1=Math.min(W,Math.ceil(b.x1)), y1=Math.min(H,Math.ceil(b.y1)), w=x1-x0, h=y1-y0;
     if(w<4||h<4) continue; const vert=h>w*1.3, T=vert?w:h, d=ink(x0,y0,w,h), L=vert?h:w, prof=new Int32Array(L);
     for(let i=0;i<L;i++){ let c=0; if(vert){ for(let x=0;x<w;x++) c+=d[i*w+x]; } else { for(let y=0;y<h;y++) c+=d[y*w+i]; } prof[i]=c; }
@@ -2646,6 +2658,7 @@ async function furiAll(){
     if(t){ try{ await loadChimei(); await loadYomi(); t=placeAltFix(t); }catch(e){} }   // ver.6.5：地名の辞書に合わせて、読み取りの2番目以下の候補へ（袰懸）
     if(t&&best&&!(best.camAgree||best.sure)){ try{ t=await fixLine(t,tk); }catch(e){} }   // ver.3.70：なぞった時と同じ直し（陽圧・心筋梗塞など）
     if(best&&best.xs&&!q.vert&&best.xs.length===[...t].length) XS.set(q,best.xs.map(f=>box.x+f*box.w-q.x0));
+    if(/[A-Za-zＡ-Ｚａ-ｚ]{3}/.test(t)){ try{ await loadEJ(); }catch(e){} }   // ver.7.14：英和の辞書は、英単語が出てきた時だけ待つ
     TX.set(q,t); return t; };
   /* ver.7.8：線の込んだ1字（1字ずつ並んだ表も）を形で見比べる。返り値：null＝今まで通り、[{a,z,c,unk,near,rd}…]＝ますごとの答え */
   const KI=new Map(), KH={n:0}, lone=segs.filter(q=>q.z-q.a<=(q.vert?q.w:q.h)*1.35).length;   // lone＝1字だけのかたまりの数（1字ずつ並んだ表かどうか）
@@ -2659,6 +2672,7 @@ async function furiAll(){
         const eg=new Uint32Array(256), cw=c.width, cth=c.height; for(let y=0;y<cth;y++) for(let x=0;x<cw;x++) if(x<2||y<2||x>=cw-2||y>=cth-2) eg[lo[y*cw+x]]++; let bg=0,bv=-1; for(let v=2;v<=253;v++){ const k=eg[v-2]+eg[v-1]+eg[v]+eg[v+1]+eg[v+2]; if(k>=bv){ bv=k; bg=v; } }   /* 塗りつぶしに近い字は墨の方が多いので、地の色はふちで見る */ const df=new Uint32Array(256); for(let v=0;v<256;v++) df[Math.abs(v-bg)]+=hs[v]; let mx=0,cc=0; for(let v=255;v>0;v--){ cc+=df[v]; if(cc>n*0.03){ mx=v; break; } }
         if(mx<50){ D.push(null); continue; } const f=new Float32Array(n); for(let i=0;i<n;i++) f[i]=Math.min(1,Math.abs(lo[i]-bg)/mx); D.push(ktDesc(f,c.width,c.height)); let mid=0,hi=0; for(let i=0;i<n;i++){ if(f[i]>0.75) hi++; else if(f[i]>0.25) mid++; } SH.push(mid/(hi+1)); }
       if(N===1){ const x=D[0]; if(!x||x.bw>x.bh*1.35||x.bh>x.bw*1.35) return null; if(ch.length>1&&(knownW(t)||(YOMI&&YOMI.has(t))||CHIMEI.has(t))) return null; }   // 行の箱に余白があると、2字の言葉（鬼頭）も1字分の長さに見える
+      if(N===1&&ch.length===1&&ONE.ok.has(ch[0])&&SH[0]>0.8) return null;   // ver.7.14：ぼけた1字を上の oneFix で決めた時は、ぼけて形が合わないだけなので「？」にしない
       const hard=D.filter(ktHard).length;
       if(!hard||(N>1&&hard<N*0.6)){   // ver.7.9：画数の少ない字は、1字ずつ間をあけて並んだ表の時だけ、へん・つくりを見比べる
         if(D.some(x=>!x)||!ch.every(c=>/^[\u3400-\u9fff]$/.test(c))) return null; if(N===2) return null;
@@ -2668,7 +2682,7 @@ async function furiAll(){
         const sp2=new Array(N).fill(null); let any=false;   // sp2＝1字を2字に割って読んだ物（土花・牛花・口休）
         if(ch.length===N){ if(N>1&&(wordCover(ch)>ch.length*0.5||knownW(t))) return null; }
         else if(N===1){ if(ch.length!==2) return null; sp2[0]=ch; ch=[""]; }
-        else { const c3=[]; for(let k=0;k<N;k++){ let u=""; try{ const l=await ocrSerial(()=>v5Line(padCv(CV[k]))); u=kiHan(l&&l.t||""); }catch(e2){} if(my!==FU.gen) return null; const h=[...u]; if(h.length>2||(h.length&&!h.every(c=>/^[\u3400-\u9fff]$/.test(c)))) return null; if(h.length===2) sp2[k]=h; c3.push(h.length===1?h[0]:""); } ch=c3; any=true; }
+        else { const c3=[]; for(let k=0;k<N;k++){ let u=""; try{ const l=await ocrSerial(()=>v5Line(padCv(CV[k]),1)); u=kiHan(l&&l.t||""); }catch(e2){} if(my!==FU.gen) return null; const h=[...u]; if(h.length>2||(h.length&&!h.every(c=>/^[\u3400-\u9fff]$/.test(c)))) return null; if(h.length===2) sp2[k]=h; c3.push(h.length===1?h[0]:""); } ch=c3; any=true; }
         await loadBushu(); if(my!==FU.gen) return null; const out=[], GS=ch.map((c,k)=>c?bsGap(bsDesc(D[k]),c):null);
         const nh=GS.filter((G,k)=>!ch[k]||(G||[]).some(g=>g.gap>=BS_T)).length, TH=KH.n+nh>=3?BS_T3:BS_T; KH.n+=nh;   // 作り物がもう3つ以上ある表では、少し厳しく見る
         /* ver.7.10：きびしい見方（BS_T3）になるのは作り物が3つ見つかってからなので、先に見た字だけ甘いまま通っていた（疒に互＝痘）。境目の字は両方の答え（o.alt＝きびしい方）を出しておき、全部見終わってから決める */
@@ -2690,7 +2704,7 @@ async function furiAll(){
   /* 1字の絵 e の、へん・つくり（上・下）だけを読む。分ける所は、真ん中あたりで墨のいちばん少ない所 */
   const halfRead=async(e,st,k)=>{ const w=e.width,h=e.height,d=e.getContext("2d",{willReadFrequently:true}).getImageData(0,0,w,h).data, L=st==="H"?w:h, M=st==="H"?h:w, pf=new Float32Array(L), v=(x,y)=>255-d[(y*w+x)*4+1]; for(let i=0;i<L;i++) for(let j=0;j<M;j++) pf[i]+=st==="H"?v(i,j):v(j,i); let c=L>>1, b=1e9; for(let i=L*0.28|0;i<L*0.62;i++){ const z=pf[i]+Math.abs(i-L*0.46)*M*0.4; if(z<b){ b=z; c=i; } }
     const a=k?c:0, z=k?L:c, P=14, cv=document.createElement("canvas"), cw=st==="H"?z-a:w, cz=st==="H"?h:z-a; cv.width=cw+P*2; cv.height=cz+P*2; const g=cv.getContext("2d",{willReadFrequently:true}); g.fillStyle=`rgb(${d[0]},${d[1]},${d[2]})`; g.fillRect(0,0,cv.width,cv.height); g.drawImage(e,st==="H"?a:0,st==="H"?0:a,cw,cz,P,P,cw,cz);
-    try{ const l=await ocrSerial(()=>v5Line(cv)); return (l&&l.t||"").normalize("NFKC"); }catch(e2){ return ""; } };
+    try{ const l=await ocrSerial(()=>v5Line(cv,1)); return (l&&l.t||"").normalize("NFKC"); }catch(e2){ return ""; } };
   const padCv=e=>{ const P=12, cv=document.createElement("canvas"); cv.width=e.width+P*2; cv.height=e.height+P*2; const d=e.getContext("2d",{willReadFrequently:true}).getImageData(0,0,1,1).data, g=cv.getContext("2d",{willReadFrequently:true}); g.fillStyle=`rgb(${d[0]},${d[1]},${d[2]})`; g.fillRect(0,0,cv.width,cv.height); g.drawImage(e,P,P); return cv; };
   const kiLate=[], kiPlace=(q,R,last)=>{ for(const o of R){ if(o.alt&&!last){ kiLate.push([q,o]); continue; } if(o.unk) draw(q,[o.a,o.z],0,1,"？","#7a8486"); else draw(q,[o.a,o.z],0,1,o.rd); const w=q.vert?{x:q.x0,y:q.y0+o.a,w:q.w,h:o.z-o.a}:{x:q.x0+o.a,y:q.y0,w:o.z-o.a,h:q.h}; Object.assign(w,{t:o.c||"？",i:0,j:1,N:1,ki:1,unk:o.unk,near:o.near}); FU.words.push(w);
       if(window.__fuLog) window.__fuLog.push({x0:q.x0,y0:q.y0,w:q.w,h:q.h,a:o.a,z:o.z,v:q.vert,t:o.unk===1?"？":o.c,rs:[[o.c,o.rd]]}); } };
@@ -2881,7 +2895,7 @@ async function cropHi(x,y,w,h,maxSide){
 let photoBoxP=null, photoBoxOf=null;
 function photoBoxes(start){
   if(start){ const ph=photo; photoBoxOf=ph;
-    photoBoxP=(async()=>{ try{ await loadV5Det(); if(photo!==ph) return null; const k=Math.min(1,960/Math.max(ph.width,ph.height)); const bx=await v5Boxes(ph); return photo===ph?{bx,k}:null; }catch(e){ return null; } })(); }
+    photoBoxP=(async()=>{ try{ await new Promise(r=>setTimeout(r,30)); await loadV5Det(); if(photo!==ph) return null; const k=Math.min(1,960/Math.max(ph.width,ph.height)); const bx=await v5Boxes(ph); return photo===ph?{bx,k}:null; }catch(e){ return null; } })(); }
   return (photoBoxOf===photo)?photoBoxP:null;
 }
 async function preBoxes(rx0,ry0,rx1,ry1){
@@ -3085,8 +3099,7 @@ let placeMap=null;
 async function placeInfo(w){
   const mh=muniHits(w,true).filter(h=>h[0]===w||h[0].slice(0,-1)===w);
   if(mh.length) return {k:mh[0][0],r:mh[0][1],c:mh.slice(0,3).map(h=>h[3]==="都道府県"?h[0]:h[3]+h[0]).join("、")+(mh.length>3?" ほか":"")};
-  const P=await loadPlaces(); if(!P) return null;
-  await buildPlaceMap(P);
+  await buildPlaceMap(); if(!placeMap) return null;
   /* ver.2.5：同じ字で読みが違う地名（滑石＝なめし／なめいし など）は、全部の読みを出す。地元（長崎県）の読みを先頭にする */
   for(const key of [w,w+"町",w+"村",w+"市"]){ const v=placeMap.get(key); if(v){
     const list=v.map(x=>({r:x[0],home:x[1].some(i=>(CITIES[i]||"").startsWith(HOME_PREF)),c:x[1].map(i=>CITIES[i]).join("、")}));
@@ -3095,16 +3108,18 @@ async function placeInfo(w){
   return null;
 }
 const HOME_PREF=(()=>{ try{ return localStorage.getItem("homePref")||"長崎県"; }catch(e){ return "長崎県"; } })();   // ver.2.5：読みが何通りかある地名は、この県の読みを先にする
-async function buildPlaceMap(P){
-  if(placeMap) return;
-  const m=new Map();
-  for(const row of P){ const [k,r,c]=row.split("\t"); if(!m.has(k)) m.set(k,[]); m.get(k).push([r,c.split(",").map(Number)]); }
-  placeMap=m;
+/* ver.7.14（写真を開いた後に1秒ほど止まる、いちばん大きな原因だった）：約12万行を一度に細かく分けていた → 地名の辞書と同じく、裏方が目次だけ作り、引いた時にその行だけを分ける */
+let placeMapP=null;
+function buildPlaceMap(){
+  if(placeMap) return null;
+  if(!placeMapP) placeMapP=(async()=>{ const D=await chLoad(await getData("places-1.bin"),true), cache=new Map();
+    placeMap={get:w=>{ let v=cache.get(w); if(v) return v; const L=D.get(w); if(!L) return undefined; v=L.map(e=>[e.r,e.k.split(",").map(Number)]); if(cache.size>2000) cache.clear(); cache.set(w,v); return v; }}; })().catch(()=>{ placeMapP=null; });
+  return placeMapP;
 }
 /* 地元の読みがある地名（相川町→あいがわまち）。その字そのものがある時だけ */
 async function placeHome(w){
   if([...w].length<2||[...w].length>12) return null;
-  const P=await loadPlaces(); if(!P) return null; await buildPlaceMap(P);
+  await buildPlaceMap(); if(!placeMap) return null;
   const v=placeMap.get(w); if(!v) return null;
   const h=v.find(x=>x[1].some(i=>(CITIES[i]||"").startsWith(HOME_PREF)));
   return h?{r:h[0]}:null;
@@ -3136,7 +3151,7 @@ async function cityToks(f,ix,tk){
 }
 const BANCHI_RE=/^[\s　]*(?:[0-9０-９〇一二三四五六七八九十]|丁目|番地|番|字|大字|[-－ー―‐])/;
 async function addrTokens(line,tk,depth){
-  const P=await loadPlaces(); if(!P) return null; await buildPlaceMap(P); const CI=cityIndex();
+  await buildPlaceMap(); if(!placeMap) return null; const CI=cityIndex();
   const cs=[...line];
   for(let a=0;a<cs.length;a++){
     let cm=null; for(let L=Math.min(16,cs.length-a);L>=2;L--){ const f=cs.slice(a,a+L).join(""), ix=CI.get(f); if(ix){ cm={L,f,ix}; break; } }
@@ -3267,18 +3282,16 @@ const EJTOP=new Set(EJFREQ.map(w=>w.toLowerCase()));
 function loadEJ(){
   if(!EJP) EJP=(async()=>{
     const bin=await getData("ej-1.bin");
-    const st=new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
-    const txt=await new Response(st).text();
-    EJ=new Map(); EJALL=[];
-    for(const line of txt.split("\n")){
-      const i=line.indexOf("\t"); if(i<1) continue;
+    const EJ0=new Map(); EJALL=[];
+    await gzLines(bin,line=>{
+      const i=line.indexOf("\t"); if(i<1) return;
       const m=line.slice(i+1);
       for(const w of line.slice(0,i).split(",")){ const ww=w.trim(), k=ww.toLowerCase(); if(!k) continue;
         // 大文字の固有名詞（Crow＝クロー族）と普通の単語（crow＝カラス）が同じつづりの時は両方残し、普通の単語を優先する
         const e={w:ww,m}; EJALL.push(e);
-        if(!EJ.has(k)||(ww===k&&EJ.get(k).w!==k)) EJ.set(k,e); }
-    }
-    return EJ;
+        if(!EJ0.has(k)||(ww===k&&EJ0.get(k).w!==k)) EJ0.set(k,e); }
+    });
+    EJ=EJ0; return EJ;
   })().catch(e=>{ EJP=null; throw e; });
   return EJP;
 }
@@ -3967,8 +3980,16 @@ let YOMI=null, YOMIALT=null, YOMIP=null, YOMIREV=null; const YOMITAG=new Map(); 
 const breathCh=typeof MessageChannel!=="undefined"?new MessageChannel():null, breathQ=[]; if(breathCh) breathCh.port1.onmessage=()=>{ const f=breathQ.shift(); if(f) f(); };
 function breath(){ return new Promise(r=>{ if(breathCh){ breathQ.push(r); breathCh.port2.postMessage(0); } else setTimeout(r,0); }); }
 const handsOn=()=>{ try{ return !!(pinch||pan); }catch(e){ return false; } };
-function pacer(){ let t=performance.now(), w=0; return async()=>{ if(performance.now()-t<(ptrs.size?10:45)) return; await breath(); while(handsOn()&&w<3000){ await new Promise(r=>setTimeout(r,50)); w+=50; } t=performance.now(); }; }
+function pacer(ms){ let t=performance.now(), w=0; return async()=>{ if(performance.now()-t<(ptrs.size?10:ms||30)) return; await breath(); while(handsOn()&&w<3000){ await new Promise(r=>setTimeout(r,50)); w+=50; } t=performance.now(); }; }
 async function eachLine(txt,fn){ let i=0,n=0; const L=txt.length, go=pacer(); while(i<L){ let j=txt.indexOf("\n",i); if(j<0) j=L; fn(txt.slice(i,j)); i=j+1; if(++n%400===0) await go(); } }
+/* ver.7.14：辞書を丸ごと文字に戻してから1行ずつ読むと、戻す所だけで遅いスマホでは0.5秒止まっていた（英和・地名・名前）。
+   少しずつ（16KB）開きながら、開いた分の行だけ読んで一息つく */
+async function gzLines(b,fn){ const ds=new DecompressionStream("gzip"), w=ds.writable.getWriter(), S=16384; (async()=>{ for(let i=0;i<b.length;i+=S) await w.write(b.subarray(i,i+S)); await w.close(); })().catch(()=>{});
+  const rd=ds.readable.getReader(), td=new TextDecoder(), go=pacer(); let rest="", n=0;
+  for(;;){ const {done,value}=await rd.read(), t=rest+(done?td.decode():td.decode(value,{stream:true})); let i=0;
+    for(;;){ const j=t.indexOf("\n",i); if(j<0) break; fn(t.slice(i,j)); i=j+1; if(++n%200===0) await go(); }
+    rest=t.slice(i); if(done) break; await go(); }
+  if(rest) fn(rest); }
 function yomiRevKey(r){ return toHira(String(r||"")).replace(/[ー・\s]/g,""); }
 async function buildYomiRev(){
   if(YOMIREV) return YOMIREV;
@@ -4037,15 +4058,14 @@ const NAME_FIRST=[["重橋","じゅうばし"],["東嶋","ひがしじま"],["�
 function loadYomi(){
   if(!YOMIP) YOMIP=(async()=>{
     const bin=await getData("yomi-2.bin");
-    const txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     const m=new Map(), alt=new Map();
-    await eachLine(txt,l=>{ const i=l.indexOf("|"); if(i<1) return; const rs=l.slice(i+1).split(","); const w=l.slice(0,i); m.set(w,rs[0]); if(rs.length>1) alt.set(w,rs.slice(1)); });
+    await gzLines(bin,l=>{ const i=l.indexOf("|"); if(i<1) return; const rs=l.slice(i+1).split(","); const w=l.slice(0,i); m.set(w,rs[0]); if(rs.length>1) alt.set(w,rs.slice(1)); });
     /* ver.1.33：辞書（JMdict）と地名・駅名（JMnedict・郵便番号・JRの駅）のうち、まだ入っていなかった約13万5千語 */
-    try{ const b2=await getData("yomix-1.bin"); const t2=await new Response(new Blob([b2]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-      await eachLine(t2,l=>{ const [w,r,tg]=l.split("|"); if(!w||!r||m.has(w)) return; const rs=r.split(","); m.set(w,rs[0]); if(rs.length>1) alt.set(w,rs.slice(1)); if(tg) YOMITAG.set(w,tg); }); }catch(e){}
+    try{ const b2=await getData("yomix-1.bin");
+      await gzLines(b2,l=>{ const [w,r,tg]=l.split("|"); if(!w||!r||m.has(w)) return; const rs=r.split(","); m.set(w,rs[0]); if(rs.length>1) alt.set(w,rs.slice(1)); if(tg) YOMITAG.set(w,tg); }); }catch(e){}
     /* ver.1.70：名字・名前の読み（JMnedict、約20万語）。地名と同じ字の名字（勘解由小路など）は、地名の読みに名字の読みを足す */
-    try{ const b3=await getData("names-1.bin"); const t3=await new Response(new Blob([b3]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-      await eachLine(t3,l=>{ const [w,r,tg]=l.split("|"); if(!w||!r) return; const rs=r.split(","); if(tg==="g") GNL.push(l);
+    try{ const b3=await getData("names-1.bin");
+      await gzLines(b3,l=>{ const [w,r,tg]=l.split("|"); if(!w||!r) return; const rs=r.split(","); if(tg==="g") GNL.push(l);
         if(tg==="N"){ if(!m.has(w)) return; const a=alt.get(w)||[]; for(const x of rs) if(x!==m.get(w)&&!a.includes(x)) a.push(x); alt.set(w,a); const o=YOMITAG.get(w); YOMITAG.set(w,o==="s"?"sn":"pn"); return; }
         if(m.has(w)) return; if(tg==="g"&&rs.length>1) nameSort(w,rs); m.set(w,rs[0]); if(rs.length>1) alt.set(w,rs.slice(1)); YOMITAG.set(w,tg); }); }catch(e){}
     /* ver.3.19：辞書にない名前の読みを足す（使う人から教わった物）。来生＝くるふ（来る＋芝生の「ふ」） */
@@ -4438,7 +4458,9 @@ const MKATA=/[ァ-ヺ]/, MKAN=/[\u3400-\u9fff\uf900-\ufaff々]/;
 /* 形の同じ字・似た字（工エ 口ロ 力カ 夕タ 卜ト 八ハ 才オ 千チ、プブ、內内、/ノ）を1つにそろえた字で引く表。写真で 下夕・五郎左工門・オクダプリ沢 と読んでも、辞書の地名の字に戻す（字の数は同じ） */
 const FOLDC=new Map([..."工エ口ロ力カ夕タ卜ト八ハ才オ千チ二ニ一ー內内/ノ／ノプブパバピビペベポボケヶヵヶッツへヘべベぺベ丫Ｙ方ガユエヱエりリ七セxメXメ×メvツVツ7ア７ア奧奥溫温巢巣劔剱落碆磬碆薯碆著碆姥蛯蜷蛯橙榿愷榿築簗范萢仨侭枇椛鍵鑓鎚鑓単鼡揄掵轉轌榕樒嘗鴬虹虻萌萠蔭萠埗垰鍛鍜鰺鯵癩癪駱狢氈魹護枦"].reduce((a,c,i,A)=>(i%2?a:[...a,[c,A[i+1]]]),[])), foldS=t=>[...t].map(c=>FOLDC.get(c)||c).join("");
 const FOLDV=new Set(FOLDC.values()); let CHFOLD=null;
-function chFold(){ if(CHFOLD||!CHIMEI) return CHFOLD; CHFOLD=new Map(); for(const w of CHIMEI.kana){ if(!MKATA.test(w)||!MKAN.test(w)||w.length<3||/(^|[^ァ-ヺー])ニ(?![ァ-ヺー])/.test(w)||/[ヶケヵノツッガ]$/.test(w)) continue; const k=foldS(w); if(!CHFOLD.has(k)) CHFOLD.set(k,w); } return CHFOLD; }
+function chFoldAdd(m,w){ if(!MKATA.test(w)||!MKAN.test(w)||w.length<3||/(^|[^ァ-ヺー])ニ(?![ァ-ヺー])/.test(w)||/[ヶケヵノツッガ]$/.test(w)) return; const k=foldS(w); if(!m.has(k)) m.set(k,w); }
+function chFold(){ if(CHFOLD||!CHIMEI) return CHFOLD; CHFOLD=new Map(); for(const w of CHIMEI.kana) chFoldAdd(CHFOLD,w); return CHFOLD; }
+async function chFoldWarm(){ try{ const m=new Map(), go=pacer(); let n=0; for(const w of CHIMEI.kana){ chFoldAdd(m,w); if(++n%100===0) await go(); } if(!CHFOLD) CHFOLD=m; }catch(e){} }   // ver.7.14：先に作っておく
 /* 読み取りエンジンが持っていない字（碆・乢・逧 など）の入った地名：ほかの字が全部合い、当てはまる地名が1つだけの時は、その字にする（ウノ落→ウノ碆） */
 let CHRARE=null; function chRare(){ if(CHRARE||!CHIMEI||!v5Dict) return CHRARE; const S=new Set(v5Dict); CHRARE=new Map(); for(const w of CHIMEI.kana){ const c=[...w]; if(c.length<4) continue; const j=c.findIndex(x=>MKAN.test(x)&&!S.has(x)); if(j<0) continue; const k=c.slice(0,j).join("")+"?"+c.slice(j+1).join(""); CHRARE.set(k,CHRARE.has(k)&&CHRARE.get(k)!==w?"":w); } return CHRARE; }
 function foldFix(t){ if(!CHIMEI||!/[㐀-鿿々]/.test(t)||![...t].some(c=>FOLDC.has(c)||FOLDV.has(c))) return t; const F=chFold(), w=[...t], K=c=>/[ァ-ヺー]/.test(c||""); if(w.length<3||w.length>60) return t; const cov=midSpans(t), used=new Array(w.length).fill(false); for(const [k,x] of cov){ const a=[...t.slice(0,k)].length; for(let i=0;i<[...x].length;i++) used[a+i]=[...x].length; }
@@ -4589,7 +4611,7 @@ function ltTail(out){ const set=(i,r)=>{ if(out[i].reading!==r) out[i]=Object.as
     else if(w==="様"&&rd==="サマ"&&/^(に|な|だ|です|で)/.test(N)&&/[たいうるのな]$/.test(P)&&p&&/^(助動詞|動詞|形容詞|助詞|連体詞)$/.test(p.pos)) set(i,"ヨウ");
   } }
 let YOFIX=null, YOFIXP=null, YOFIXN=0;
-function loadYofix(){ if(!YOFIXP) YOFIXP=(async()=>{ const b=await getData("yofix-1.bin"), t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); const m=new Map(); await eachLine(t,l=>{ const i=l.indexOf("\t"); if(i>0){ m.set(l.slice(0,i),l.slice(i+1)); if(i>YOFIXN) YOFIXN=i; } }); YOFIX=m; })().catch(e=>{ YOFIXP=null; }); return YOFIXP; }
+function loadYofix(){ if(!YOFIXP) YOFIXP=(async()=>{ const b=await getData("yofix-1.bin"); const m=new Map(); await gzLines(b,l=>{ const i=l.indexOf("\t"); if(i>0){ m.set(l.slice(0,i),l.slice(i+1)); if(i>YOFIXN) YOFIXN=i; } }); YOFIX=m; })().catch(e=>{ YOFIXP=null; }); return YOFIXP; }
 async function ltYofix(out){ if(!YOFIX) await loadYofix(); if(!YOFIX) return; const K=/[㐀-鿿々]/;
   /* 盗撮し＝とううつし、完治し＝かんなおし：2字の漢字語＋する を、1字ずつに分けて読んでいた */
   for(let i=0;i+1<out.length;i++){ const T=out[i].surface_form+out[i+1].surface_form, m=T.match(/^([㐀-鿿]{2})([さしすせ])?$/); if(!m||[...out[i].surface_form].length!==1||(!m[2]&&!/^[さしすせ]/.test(out[i+2]?out[i+2].surface_form:""))||(i&&K.test((out[i-1].surface_form||"").slice(-1)))||out[i].nm) continue;
@@ -4973,7 +4995,7 @@ function loadV5(){
 /* ver.6.5（作り手：袰懸 を 襄懸・環懸 と読んだ）：読み取りエンジンの、字ごとの上位の候補（2番目以下）を取っておく。
    めったに使わない字（袰 など）は1番に出にくいので、地名の辞書の言葉になる候補があればそれを使う（placeAltFix） */
 const V5ALT=new Map();
-function v5Top(o,b,C,bi){ const top=[]; for(let k=1;k<C;k++){ const v=o[b+k]; if(top.length<16||v>top[top.length-1][1]){ top.push([k,v]); top.sort((x,y)=>y[1]-x[1]); if(top.length>16) top.pop(); } }
+function v5Top(o,b,C,bi){ const top=[]; let mn=-1; for(let k=1;k<C;k++){ const v=o[b+k]; if(v>mn||top.length<16){ top.push([k,v]); top.sort((x,y)=>y[1]-x[1]); if(top.length>16) top.pop(); if(top.length===16) mn=top[15][1]; } }
   return top.map(([k,v])=>[ (V5_SJ.get(v5Dict[k])||v5Dict[k]||""), v ]); }
 /* ver.6.20（作り手の決定：一 を絶対にハイフンと読まない。ガリ勉にハイフンはない）：
    日本語の中の横棒は、漢数字の 一 か、カタカナの言葉の のばす棒 ー のどちらかだけ。
@@ -5064,11 +5086,17 @@ async function v5Mid(s,o,T,C,fr,pr,al){ try{
    ②「？」に苦手な字を入れると辞書の言葉になる物を集め ③その字をスマホの書体で描いて、写真の字と形を見比べ
    ④エンジンの答えよりはっきり似ている時だけ替える。形が合わなければ何もしない */
 const GLHARD=new Set("茣苾薹擽閊諠鑿攣顴罨齦孽丱佷侫侭俠倶偸傴僣冑冦冨凜凧凪刪剄剌剗剴劃匕卆卜卩厠叭叺呍呑咄咜唎喞喨嗹嘔嘖噂噯嚀嚠嚢嚮囈囮坅埓堝墻壒壜夭嫋嬶嬾孁孃孑孒寃屓屛岨嶇嶼巓幺廏廐廿弑弖彎彳彿忝忰怏怱悋悧愾慂慇慙慫憮懃戔戛戞抃挌挍挵挾掻搨搩撚擡擯攷斟晳暈朧朮朶杮枘枳枻柮桕桛桾梘梛梻棊棲椈椶楝楤楲榠榾槨槵樒樝橅橉橛櫑櫺欅欏欛欝歔殱殷毗氐泫涜溂溌溽濶濾瀦焮煆煕煢熕熳燗燵燹牴牾狆狢獦獰獱瑚璫瓠瓤瓩甌甑畦疇疔痀痎痙痲痳痾瘻癇癈癋癤癧癪癭癰皀皐皶皻盧眛睺瞠碯磈磑禱穣穹穽窿竃笊笥筎筬筺箆箏箚箝篶簀簑簒簓簔簞簷粃粤粱糀糂糢糫糴糶紇紮紲絎絏絖絛絣綉綛綫綮緇緘縅縑縟縲縺縻繋繖繝繡繦繻纐罫羃羈羮羶腟腱膃膕膵臘臚臾舩艀艤艪艫艷芒苺茘茣荳荵荽莚菅菎菫萵葈蒭蓍蓙蓚蓴蔕蔘蔯蕁蕋蕓薐薮藋蘗蚉蛔蜑蝃蝌蝓蝙蝟蝿螭蟐蟖蟬蟯蟶蠁蠃蠊蠍蠏蠟蠧衒袞裹褊褞褸襀襤襴襷覊覦覯覿觝觴訌詈誡誷諄諌諍諚諢謚謦謳譁譎譫譬讎讚豸豼賍賎賻贄贍贏贓贔趺跏跚跫踈蹋躄躊躙躡躪躾輊輌輛輳輿轗轤辦迂迱迺逑逶遙邯酊酋酖酛醂醐醴醵醺釆鉋銓鋩鋲鏝鑚鑞鑵閏閤閦閭閹閻閾闃闋闍闢霽靄靆靉靭靱鞜鞦韃韆韲頽顇顋顚顦顬顰顱顳颪颱飜飡飳餠餢餤餬饑饗駸駻驀驎驢驩髐髑髣髤髱髴鬟鬢鬨鬮魍魘魣魳魶鮄鮠鮴鯔鯣鯥鯰鯱鯵鰆鰈鰉鰊鰌鰐鰡鰣鰤鰧鰮鰶鱇鱈鱏鱒鱓鱗鱛鱜鱝鱟鱪鱫鱮鱰鱲鱶鳰鳲鴃鴒鴣鴬鴾鵆鵐鵟鵲鵷鶫鶯鶲鶵鶸鶺鶻鷂鷉鷓鷚鷦鷭鷯鷴鷽鸊鸛鹼麈麒麨麪麭麵黐黴鼈鼉鼕鼡鼹鼺齣"); let GLIX=null;
+function glAdd(w,put){ const cs=[...w], n=cs.length; if(n<2||n>7) return; const p=[]; for(let i=0;i<n;i++) if(GLHARD.has(cs[i])) p.push(i); if(!p.length||p.length>4) return;
+    for(let m=1;m<(1<<p.length);m++){ const x=cs.slice(); p.forEach((q,j)=>{ if(m>>j&1) x[q]="？"; }); put(x.join(""),w); } }
 function glIndex(){ if(GLIX) return GLIX; if(!YOMI||!YOMI.size) return null; const ix=new Map(), put=(k,w)=>{ const a=ix.get(k); if(a){ if(!a.includes(w)) a.push(w); } else ix.set(k,[w]); };
-  const add=w=>{ const cs=[...w], n=cs.length; if(n<2||n>7) return; const p=[]; for(let i=0;i<n;i++) if(GLHARD.has(cs[i])) p.push(i); if(!p.length||p.length>4) return;
-    for(let m=1;m<(1<<p.length);m++){ const x=cs.slice(); p.forEach((q,j)=>{ if(m>>j&1) x[q]="？"; }); put(x.join(""),w); } };
+  const add=w=>glAdd(w,put);
   const re=new RegExp("["+[...GLHARD].join("")+"]","u"); for(const w of YOMI.keys()) if(re.test(w)) add(w); for(const w of LT_IKI.keys()) if(re.test(w)) add(w);
   GLIX=ix; return ix; }
+/* ver.7.14：この索引を最初に作る時（読みがなの辞書 約50万語を見る）に0.5秒ほど止まっていた → 一息つきながら先に作る。中身は同じ */
+let GLIXP=null; function glWarm(){ if(GLIX||!YOMI||!YOMI.size||typeof LT_IKI==="undefined") return null; if(!GLIXP) GLIXP=(async()=>{ const ix=new Map(), go=pacer(); let n=0;
+  const re=new RegExp("["+[...GLHARD].join("")+"]","u"), put=(k,w)=>{ const a=ix.get(k); if(a){ if(!a.includes(w)) a.push(w); } else ix.set(k,[w]); };
+  for(const w of YOMI.keys()){ if(re.test(w)) glAdd(w,put); if(++n%400===0) await go(); } for(const w of LT_IKI.keys()) if(re.test(w)) glAdd(w,put);
+  if(!GLIX) GLIX=ix; })().catch(()=>{ GLIXP=null; }); return GLIXP; }
 const GLN=28, GLC=new Map(); let GLCV=null;
 function glNorm(a,w,h){ /* 墨（0〜1）の字を GLN×GLN にそろえ、少しぼかして、平均0・長さ1にする */
   let x0=w,x1=-1,y0=h,y1=-1; for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(a[y*w+x]>0.3){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } if(x1<x0) return null;
@@ -5079,7 +5107,7 @@ function glTpl(c){ let t=GLC.get(c); if(t) return t; t=[]; if(!GLCV){ GLCV=docum
   for(const f of ["500 40px 'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans',sans-serif","40px 'Noto Serif CJK JP','Noto Serif JP','Hiragino Mincho ProN',serif"]){ g.fillStyle="#fff"; g.fillRect(0,0,60,60); g.fillStyle="#000"; g.font=f; g.textBaseline="middle"; g.textAlign="center"; g.fillText(c,30,31); const d=g.getImageData(0,0,60,60).data, a=new Float32Array(3600); for(let i=0;i<3600;i++) a[i]=1-d[i*4]/255; const n=glNorm(a,60,60); if(n) t.push(n); }
   if(GLC.size>1500) GLC.clear(); GLC.set(c,t); return t; }
 function glSim(b,c){ const M=GLN+4; let best=0; for(const t of glTpl(c)) for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ let s=0; for(let y=1;y<M-1;y++){ const r=y*M, q=(y+dy)*M+dx; for(let x=1;x<M-1;x++) s+=b[r+x]*t[q+x]; } if(s>best) best=s; } return best; }
-function glFix(d,W,H,cs,xs,ps){ /* d＝読ませた絵、cs＝字、xs＝字の位置（0〜1）、ps＝自信。返り値＝[[入れる所, 消す数(0/1), 字, 位置]] */
+async function glFix(d,W,H,cs,xs,ps){ /* d＝読ませた絵、cs＝字、xs＝字の位置（0〜1）、ps＝自信。返り値＝[[入れる所, 消す数(0/1), 字, 位置]] */
   const n=cs.length; if(!n||n>60) return null; const K=c=>/^[\u3400-\u9fff々]$/.test(c||""), J=c=>/^[\u3400-\u9fff々ぁ-ゖァ-ヺー]$/.test(c||""); if(!cs.some(J)) return null;
   const lo=new Uint8Array(W*H), hs=new Uint32Array(256); for(let i=0;i<W*H;i++){ const v=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10|0; lo[i]=v; hs[v]++; } let bg=0; for(let v=1;v<256;v++) if(hs[v]>hs[bg]) bg=v;
   let mxd=0; { let c=0; const q=new Uint32Array(256); for(let v=0;v<256;v++) q[Math.abs(v-bg)]+=hs[v]; for(let v=255;v>0;v--){ c+=q[v]; if(c>W*H*0.02){ mxd=v; break; } } } if(mxd<50) return null;
@@ -5097,21 +5125,65 @@ function glFix(d,W,H,cs,xs,ps){ /* d＝読ませた絵、cs＝字、xs＝字の�
       let a=k?cut(seq[k-1].x,q.x):Math.max(0,q.x-em*0.75), b=k<seq.length-1?cut(q.x,seq[k+1].x):Math.min(W,q.x+em*0.75); a=Math.max(a,q.x-em*0.75); b=Math.min(b,q.x+em*0.75); a=Math.max(0,Math.floor(a)); b=Math.min(W,Math.ceil(b)); const w=b-a; let r=null;
       if(w>=em*0.4){ const f=new Float32Array(w*em); for(let y=0;y<em;y++) for(let x=0;x<w;x++) f[y*w+x]=Math.min(1,Math.abs(lo[(y+y0)*W+a+x]-bg)/mxd); r=glNorm(f,w,em); } imgs.set(k,r); return r; };
   const sims=new Map(), sim=(k,c)=>{ const h=k+c; if(sims.has(h)) return sims.get(h); const m=img(k), s=m?glSim(m,c):0; sims.set(h,s); return s; };
-  const out=[], used=new Uint8Array(seq.length); const LOG=window.__glLog;
-  for(let L=Math.min(7,seq.length);L>=2;L--) for(let a=0;a+L<=seq.length;a++){ const w=seq.slice(a,a+L); if(w.some((q,j)=>used[a+j]||!(q.c==="？"||q.s||J(q.c)))) continue; const sp=[],gp=[]; w.forEach((q,j)=>{ if(q.s===2) gp.push(j); else if(q.s===1) sp.push(j); }); if(!sp.length&&!gp.length) continue; const lowm=sp.reduce((v,q,j)=>v|(ps[w[q].i]<0.97?1<<j:0),0);
+  const out=[], used=new Uint8Array(seq.length); const LOG=window.__glLog, go=pacer(12);
+  for(let L=Math.min(7,seq.length);L>=2;L--) for(let a=0;a+L<=seq.length;a++){ await go(); const w=seq.slice(a,a+L); if(w.some((q,j)=>used[a+j]||!(q.c==="？"||q.s||J(q.c)))) continue; const sp=[],gp=[]; w.forEach((q,j)=>{ if(q.s===2) gp.push(j); else if(q.s===1) sp.push(j); }); if(!sp.length&&!gp.length) continue; const lowm=sp.reduce((v,q,j)=>v|(ps[w[q].i]<0.97?1<<j:0),0);
       const part=K((seq[a-1]||{}).c)||K((seq[a+L]||{}).c);   // 漢字のつながりの途中
       let best=null; for(let m=0;m<(1<<sp.length);m++){ if(!m&&!gp.length) continue; if(m!==lowm){ let b=0; for(let x=m;x;x&=x-1) b++; if(b>2) continue; } const t=w.map(q=>q.c), wl=gp.slice(); sp.forEach((q,j)=>{ if(m>>j&1){ t[q]="？"; wl.push(q); } }); const cand=ix.get(t.join("")); if(!cand) continue;
-        for(const z of cand){ const v=[...z]; let s=0,mn=1,ok=true; for(const q of wl){ const e=sim(a+q,v[q]); s+=e; if(e<mn) mn=e; if(seq[a+q].s===1){ const r=sim(a+q,seq[a+q].c); const h=seq[a+q].i; if((ps[h]>=0.9&&e<0.72)||e<r+(cov[h]?0.08:ps[h]>=0.97?0.025:ps[h]>=0.9?0.015:0.005)+(part?0.03:0)){ if(LOG&&e>r-0.03) LOG.push(["×",z,v[q],+e.toFixed(3),seq[a+q].c,+r.toFixed(3)]); ok=false; break; } } } if(!ok) continue; s/=wl.length; if(mn<GL_T[0]) continue; if(!best||s>best.s) best={s,mn,v,wl}; } }
+        for(const z of cand){ await go(); const v=[...z]; let s=0,mn=1,ok=true; for(const q of wl){ const e=sim(a+q,v[q]); s+=e; if(e<mn) mn=e; if(seq[a+q].s===1){ const r=sim(a+q,seq[a+q].c); const h=seq[a+q].i; if((ps[h]>=0.9&&e<0.72)||e<r+(cov[h]?0.08:ps[h]>=0.97?0.025:ps[h]>=0.9?0.015:0.005)+(part?0.03:0)){ if(LOG&&e>r-0.03) LOG.push(["×",z,v[q],+e.toFixed(3),seq[a+q].c,+r.toFixed(3)]); ok=false; break; } } } if(!ok) continue; s/=wl.length; if(mn<GL_T[0]) continue; if(!best||s>best.s) best={s,mn,v,wl}; } }
       if(LOG&&best) LOG.push([w.map(q=>q.c).join(""),best.v.join(""),+best.s.toFixed(3)]);
       if(best){ for(const q of best.wl){ const e=seq[a+q]; out.push([e.i,e.s===1?1:0,best.v[q],e.x/W,best.s]); } for(let j=0;j<L;j++) used[a+j]=1; } }
   /* 1字だけの言葉（躾・罫 など） */
-  seq.forEach((q,k)=>{ if(used[k]||!q.s||(q.s===1&&(cov[q.i]||ps[q.i]>=0.97))) return; const nb=c=>K(c)||c==="？"; if(q.s===1&&(nb((seq[k-1]||{}).c)||nb((seq[k+1]||{}).c))) return; let b=null,b2=0; for(const c of GLHARD){ if(!/[\u3400-\u9fff]/.test(c)) continue; const s=sim(k,c); if(!b||s>b[1]){ b2=b?b[1]:0; b=[c,s]; } else if(s>b2) b2=s; }
-    if(LOG&&b) LOG.push([q.c,b[0],+b[1].toFixed(3),+b2.toFixed(3)]); if(!b||b[1]<GL_T[2]||(q.s===1&&b[1]<sim(k,q.c)+GL_T[3])) return; out.push([q.i,q.s===1?1:0,b[0],q.x/W,b[1]]); });
+  for(let k=0;k<seq.length;k++){ const q=seq[k]; if(used[k]||!q.s||(q.s===1&&(cov[q.i]||ps[q.i]>=0.97))) continue; const nb=c=>K(c)||c==="？"; if(q.s===1&&(nb((seq[k-1]||{}).c)||nb((seq[k+1]||{}).c))) continue; let b=null,b2=0; for(const c of GLHARD){ await go(); if(!/[\u3400-\u9fff]/.test(c)) continue; const s=sim(k,c); if(!b||s>b[1]){ b2=b?b[1]:0; b=[c,s]; } else if(s>b2) b2=s; }
+    if(LOG&&b) LOG.push([q.c,b[0],+b[1].toFixed(3),+b2.toFixed(3)]); if(!b||b[1]<GL_T[2]||(q.s===1&&b[1]<sim(k,q.c)+GL_T[3])) continue; out.push([q.i,q.s===1?1:0,b[0],q.x/W,b[1]]); }
   return out.length?out:null; }
 const GL_T=[0.64,0,0.75,0.05];   // 似ている度合いの下限（言葉・（使わない）・1字だけ）、1字だけの時の差
 /* ver.7.3：エンジンの答え（1行で約3〜6MB）は、使い終わったらすぐ空ける。片付けを待つ間に何百MBもたまっていた */
 function abFree(a){ try{ const b=a&&a.buffer; if(b&&b.transfer) b.transfer(0); }catch(e){} }
-async function v5Line(src){
+/* ver.7.14（ぼけた1字：鮎・鮨 など）：1字だけで自信のない時は、①ぼけを計算で戻した絵も作り ②元の絵と戻した絵の両方をエンジンに読ませ ③戻した絵を字の形のデータ（bushu-1.bin）と見比べ、
+   確からしさ＋似ている度合い がいちばん良い字にする。はっきり似ている字がなければ何も変えない。
+   ぼけの戻し方＝字の大きさの0.06倍のぼけと見なして逆算（ウィーナーフィルタ） */
+const ONE={ok:new Set(),T:40,N:80,ft:null,idx:null};
+function oneCrop(src){ const c=document.createElement("canvas"), k0=Math.min(1,120/Math.max(src.width,src.height)); let w=Math.max(8,Math.round(src.width*k0)), h=Math.max(8,Math.round(src.height*k0));
+  const look=(sx,sy,sw,sh,w,h)=>{ c.width=w; c.height=h; const g=c.getContext("2d",{willReadFrequently:true}); g.imageSmoothingQuality="high"; g.drawImage(src,sx,sy,sw,sh,0,0,w,h); const d=g.getImageData(0,0,w,h).data, a=new Float32Array(w*h); for(let i=0;i<a.length;i++) a[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114; return a; };
+  let a=look(0,0,src.width,src.height,w,h); const st=Float32Array.from(a).sort(), bg=st[st.length>>1], lo=bg-st[st.length*.05|0], hi=st[st.length*.95|0]-bg, sg=lo>=hi?1:-1, mx=Math.max(lo,hi); if(mx<18) return null;
+  let x0=w,x1=-1,y0=h,y1=-1; for(let y=0;y<h;y++) for(let x=0;x<w;x++) if((bg-a[y*w+x])*sg>mx*.4){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+  const bw=x1-x0+1, bh=y1-y0+1, m=Math.max(bw,bh); if(m<8||Math.min(bw,bh)<m*.3) return null;
+  /* 字を真ん中に、字の大きさを T ドットにそろえた N×N（はみ出した所は地の色） */
+  const {N,T}=ONE, k=T/m, W=Math.max(1,Math.round(w*k)), H=Math.max(1,Math.round(h*k)); a=look(0,0,src.width,src.height,W,H); const o=new Float32Array(N*N), ox=Math.round(N/2-(x0+x1+1)/2*k), oy=Math.round(N/2-(y0+y1+1)/2*k);
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const X=x+ox,Y=y+oy; if(X>=0&&Y>=0&&X<N&&Y<N) o[Y*N+X]=(bg-a[y*W+x])*sg; } c.width=0; return {f:o,bg,sg}; }
+function oneSharp(f){ const {N,T}=ONE; if(!ONE.ft){ const C=new Float32Array(N*N),S=new Float32Array(N*N),G=new Float32Array(N); for(let i=0;i<N;i++){ const q=Math.min(i,N-i)/N; G[i]=2*Math.PI*Math.PI*(T*.06)**2*q*q; for(let j=0;j<N;j++){ C[i*N+j]=Math.cos(2*Math.PI*i*j/N); S[i*N+j]=Math.sin(2*Math.PI*i*j/N); } } ONE.ft={C,S,G}; }
+  const {C,S,G}=ONE.ft, n=N*N, pass=(re,im,sg)=>{ const a=new Float32Array(n), b=new Float32Array(n); for(let y=0;y<N;y++) for(let k=0;k<N;k++){ let p=0,q=0; for(let x=0;x<N;x++){ const c=C[k*N+x], s=sg*S[k*N+x], r=re[y*N+x], i=im[y*N+x]; p+=r*c-i*s; q+=r*s+i*c; } a[k*N+y]=p; b[k*N+y]=q; } return [a,b]; };
+  let r,i; [r,i]=pass(f,new Float32Array(n),-1); [r,i]=pass(r,i,-1); for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const h=Math.exp(-(G[y]+G[x])), k=h/(h*h+.03)/n; r[y*N+x]*=k; i[y*N+x]*=k; } [r,i]=pass(r,i,1); [r]=pass(r,i,1); return r; }
+/* 24×24 に縮め、形のデータの全部の字との似ている度合い */
+function oneSims(f){ const N=ONE.N, M=N*2, U=new Float32Array(M*M); for(let y=0;y<M;y++) for(let x=0;x<M;x++){ const u=Math.max(0,Math.min(N-1.001,(x+.5)/2-.5)), v=Math.max(0,Math.min(N-1.001,(y+.5)/2-.5)), a=u|0, b=v|0, p=u-a, q=v-b, i=b*N+a; U[y*M+x]=(f[i]*(1-p)+f[i+1]*p)*(1-q)+(f[i+N]*(1-p)+f[i+N+1]*p)*q; }
+  /* 上位の墨の濃さ。字の面積は絵の広さで変わるので、字のまわり1.6倍四方の3% */ const s=[]; const e=Math.round(M*.1); for(let y=e;y<M-e;y++) for(let x=e;x<M-e;x++) s.push(U[y*M+x]); s.sort((a,b)=>b-a); const mx=s[s.length*.03|0]; if(!(mx>0)) return null;
+  let x0=M,x1=-1,y0=M,y1=-1; for(let y=0;y<M;y++) for(let x=0;x<M;x++){ const v=U[y*M+x]=Math.max(0,Math.min(1,U[y*M+x]/mx)); if(v>.35){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+  let w=x1-x0+1,h=y1-y0+1; if(w<16&&h<16) return null; if(w<h*.6||h<w*.6){ const m=Math.max(w,h); x0-=(m-w)>>1; y0-=(m-h)>>1; w=h=m; }
+  const D=new Float32Array(576); for(let j=0;j<24;j++) for(let i=0;i<24;i++){ const u0=x0+i*w/24,u1=x0+(i+1)*w/24,v0=y0+j*h/24,v1=y0+(j+1)*h/24; let z=0; for(let v=Math.floor(v0);v<v1;v++) for(let u=Math.floor(u0);u<u1;u++) if(u>=0&&v>=0&&u<M&&v<M) z+=U[v*M+u]*(Math.min(u+1,u1)-Math.max(u,u0))*(Math.min(v+1,v1)-Math.max(v,v0)); D[j*24+i]=z/((u=>u)(w/24)*h/24); }
+  let m=0; for(const v of D) m+=v; m/=576; let q=0; for(let i=0;i<576;i++){ D[i]-=m; q+=D[i]*D[i]; } q=Math.sqrt(q)||1; for(let i=0;i<576;i++) D[i]/=q;
+  const n=BS.n, u=BS.u; if(!BS.nm){ BS.nm=new Float32Array(n*2); for(let k=0;k<n*2;k++){ const p=BS.o+k*288; let a=0,b=0; for(let j=0;j<288;j++){ const v=u[p+j],y=v>>4,z=v&15; a+=y+z; b+=y*y+z*z; } BS.nm[k]=Math.sqrt(Math.max(1e-6,b-a*a/576)); } }
+  const O=new Float32Array(n), dot=(v,k)=>{ const p=BS.o+k*288; let s=0; for(let j=0;j<288;j++){ const b=u[p+j]; s+=v[2*j]*(b>>4)+v[2*j+1]*(b&15); } return s/BS.nm[k]; };
+  for(let k=0;k<n;k++) O[k]=Math.max(dot(D,k),dot(D,k+n));
+  const top=[...O.keys()].sort((a,b)=>O[b]-O[a]).slice(0,300); for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const R=new Float32Array(576); for(let y=0;y<24;y++) for(let x=0;x<24;x++) R[y*24+x]=D[((y-dy+24)%24)*24+(x-dx+24)%24]; for(const k of top) O[k]=Math.max(O[k],dot(R,k),dot(R,k+n)); }
+  return O; }
+async function oneProb(f,bg,sg){ const N=ONE.N, c=document.createElement("canvas"), q=50, e=(N-q)/2, W=86, H=48; c.width=90; c.height=q; let g=c.getContext("2d",{willReadFrequently:true}); const im=g.createImageData(90,q); for(let y=0;y<q;y++) for(let x=0;x<90;x++){ const i=(y*90+x)*4, X=x-20, v=X>=0&&X<q?bg-sg*f[(y+e)*N+X+e]:bg; im.data[i]=im.data[i+1]=im.data[i+2]=Math.max(0,Math.min(255,v)); im.data[i+3]=255; } g.putImageData(im,0,0);
+  const c2=document.createElement("canvas"); c2.width=W; c2.height=H; g=c2.getContext("2d",{willReadFrequently:true}); g.imageSmoothingQuality="high"; g.drawImage(c,0,0,W,H); const d=g.getImageData(0,0,W,H).data, n=W*H, x=new Float32Array(3*n); for(let i=0;i<n;i++) x[i]=x[n+i]=x[2*n+i]=d[i*4]/127.5-1;
+  const fd={}; fd[v5Sess.inputNames[0]]=new ort.Tensor("float32",x,[1,3,H,W]); const out=(await v5Sess.run(fd))[v5Sess.outputNames[0]], [,T,C]=out.dims, o=out.data, P=new Float32Array(C); for(let t=0;t<T;t++) for(let k=0,b=t*C;k<C;k++) if(o[b+k]>P[k]) P[k]=o[b+k]; abFree(o); return P; }
+/* 字のふちの切り立ち具合（1ドットで濃さが何割変わるか、鋭い方から3%の所）。はっきり写った字は大きい。はっきりした珍しい字・作り物の字は、今までの見比べ（7.8〜7.9）に任せる */
+function oneEdge(f){ const N=ONE.N, v=[], g=[]; for(const x of f) v.push(x); v.sort((a,b)=>b-a); const mx=v[N*N*.02|0]||1; for(let y=1;y<N-1;y++) for(let x=1;x<N-1;x++){ const i=y*N+x; g.push(Math.max(Math.abs(f[i+1]-f[i-1]),Math.abs(f[i+N]-f[i-N]))/2/mx); } g.sort((a,b)=>b-a); return g[g.length*.03|0]; }
+let ONE_EDGE=0.22;
+async function oneFix(src,t,p){ const c0=oneCrop(src); if(!c0) return null; const eg=oneEdge(c0.f); if(window.__edge) window.__edge.push([t,+eg.toFixed(3)]); if(eg>ONE_EDGE) return null; await loadBushu(); const sh=oneSharp(c0.f), O=oneSims(sh); if(!O) return null; await breath();
+  const A=await oneProb(c0.f,c0.bg,c0.sg), B=await oneProb(sh,c0.bg,c0.sg); if(!ONE.idx) ONE.idx=v5Dict.map((c,i)=>/^[\u3400-\u9fff]$/.test(c)&&DB.has(c)&&!V5_SJ.has(c)?i:0).filter(Boolean);
+  let mx=0; for(const v of O) if(v>mx) mx=v; const L=[]; for(const i of ONE.idx){ const c=v5Dict[i], k=BS.ix.get(c), s=k==null?null:O[k]; L.push([c,(Math.log(A[i]+1e-6)+Math.log(B[i]+1e-6))/2+30*((s==null?mx-.12:s)-mx),s,Math.max(A[i],B[i])]); }
+  L.sort((x,y)=>y[1]-x[1]);
+  /* 同じ字の昔の形（鰺と鯵）が競った時は、今の形にする。差は、それ以外の字と比べる */ const nw=c=>VAR_OLD2NEW.get(c)||c; { const j=L.slice(0,3).findIndex(x=>x[0]===nw(L[0][0])); if(j>0&&L[0][1]-L[j][1]<1.5) L.unshift(...L.splice(j,1)); }
+  const a=L[0], b=L.slice(1).find(x=>nw(x[0])!==nw(a[0]))||L[1]; if(window.__oneLog) window.__oneLog.push([t,p,...L.slice(0,3).map(x=>[x[0],+x[1].toFixed(2),x[2]&&+x[2].toFixed(2),+x[3].toFixed(3)])]);
+  if(a[2]==null||a[2]<ONE_MIN||a[1]-b[1]<ONE_GAP) return null; return {c:a[0],g:a[1]-b[1],s:a[2],alt:L.slice(0,16).map(x=>[x[0],x[3]])}; }
+let ONE_MIN=0.65, ONE_GAP=0.6, ONE_P=0.9;
+/* 縦長・横長でない絵で、答えが1字（か空）で、自信が低い時だけ */
+async function v5Line(src,raw){ const r=await v5Line0(src); if(raw) return r; try{ const t=(r.t||"").replace(/\s+/g,""), n=[...t].length, a=src.width/src.height;
+    if(n<=2&&r.p<ONE_P&&a>0.5&&a<2&&(!n||/^[\u3400-\u9fff]+$/.test(t))&&!(n===2&&(a>1.7||knownW(t)))){ const x=await oneFix(src,t,r.p); if(x){ ONE.ok.add(x.c); if(ONE.ok.size>200) ONE.ok.delete(ONE.ok.keys().next().value); } if(x&&x.c!==t){ V5ALT.set(x.c,[x.alt]); const p=Math.min(.95,.86+x.g*.02); return Object.assign({},r,{t:x.c,p,pa:p,xs:[.5],ps:[p],raw:null,one:1}); } if(x&&n===1&&r.p<.86) return Object.assign({},r,{p:Math.min(.95,.86+x.g*.02)}); } }catch(e){ if(window.__oneLog) window.__oneLog.push("ERR "+(e&&e.stack)); } return r; }
+async function v5Line0(src){
   const H=48, W=Math.max(16,Math.min(2400,Math.ceil(H*src.width/src.height)));
   const c=document.createElement("canvas"); c.width=W; c.height=H;
   const g=c.getContext("2d",{willReadFrequently:true}); g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.imageSmoothingQuality="high"; g.drawImage(src,0,0,W,H);
@@ -5120,7 +5192,8 @@ async function v5Line(src){
   const feeds={}; feeds[v5Sess.inputNames[0]]=new ort.Tensor("float32",x,[1,3,H,W]);
   const out=(await v5Sess.run(feeds))[v5Sess.outputNames[0]], [,T,C]=out.dims, o=out.data;
   let s="", pmin=1, prev=-1, psum=0, pn=0; const fr=[], pr=[], al=[], FM=[new Float32Array(T),new Int32Array(T)];   // ver.3.59：字ごとの位置（読み取りの時間の区切り）も取っておく（ふりがなの位置合わせ用）
-  for(let t=0;t<T;t++){ let bi=0,bv=-1; for(let k=0;k<C;k++){ const v=o[t*C+k]; if(v>bv){ bv=v; bi=k; } } FM[0][t]=bv; FM[1][t]=bi;
+  const go=pacer(10);   // ver.7.14：長い行で止まらないように一息つく。確率が半分を超えた字があれば、それが1番なので残りは見ない（答えは同じ）
+  for(let t=0;t<T;t++){ await go(); let bi=0,bv=-1; for(let k=0,b=t*C;k<C;k++){ const v=o[b+k]; if(v>bv){ bv=v; bi=k; if(v>0.501) break; } } FM[0][t]=bv; FM[1][t]=bi;
     if(bi!==prev && bi!==0){ const ch=v5Dict[bi]||""; s+=ch; for(const _ of ch){ fr.push([t,t]); pr.push(bv); al.push(v5Top(o,t*C,C,bi)); } if(bv<pmin) pmin=bv; psum+=bv; pn++; } else if(bi===prev&&bi!==0&&fr.length) fr[fr.length-1][1]=t; prev=bi; }
   s=await v5Mid(s,o,T,C,fr,pr,al); let raw=null; if(/[0-9０-９]/.test(s)){ const k=[...s], x=[]; k.forEach((c,i)=>{ if(!/\s/.test(c)&&fr[i]) x.push((fr[i][0]+fr[i][1]+1)/2/T); }); raw=[s,x]; }   // ver.7.11：数字のある行は、読み飛ばしの確かめを v5Ctx で直す前の字でする（1日2回→12回 を見のがさないため）
   s=await v5Ctx(s,o,T,C,fr,pr,al,FM); abFree(o); s=hyFix(s);
@@ -5132,7 +5205,7 @@ async function v5Line(src){
   { const k=s.replace(/\s+/g,""), A=al.filter((x,i)=>!/\s/.test([...(s0)][i]||""));   // ver.6.5：字ごとの2番目以下の候補（地名に合わせて直す時に使う）
     if(A.length===[...k].length){ V5ALT.set(k,A); if(V5ALT.size>300) V5ALT.delete(V5ALT.keys().next().value); } }
   /* ver.7.5：苦手な字を形で見比べて直す */
-  if(xs&&ps&&YOMI&&typeof LT_IKI!=="undefined"){ try{ const k0=s.replace(/\s+/g,""), A0=V5ALT.get(k0), fx=glFix(d,W,H,[...k0],xs,ps);
+  if(xs&&ps&&YOMI&&typeof LT_IKI!=="undefined"){ if(!GLIX) await glWarm(); try{ const k0=s.replace(/\s+/g,""), A0=V5ALT.get(k0), fx=await glFix(d,W,H,[...k0],xs,ps);
       if(fx&&A0){ const cs=[...s], pos=[]; cs.forEach((c,i)=>{ if(!/\s/.test(c)) pos.push(i); }); const A=A0.slice(); xs=xs.slice(); ps=ps.slice(); fx.sort((x,y)=>y[0]-x[0]||y[3]-x[3]);
         for(const [i,del,c,x,q] of fx){ cs.splice(i<pos.length?pos[i]:cs.length,del,c); xs.splice(i,del,x); ps.splice(i,del,0.98); A.splice(i,del,[[c,0.98]]); if(!del) for(let j=i;j<pos.length;j++) pos[j]++; }
         s=cs.join(""); V5ALT.set(s.replace(/\s+/g,""),A); pmin=Math.min(...ps); pn=1; psum=ps.reduce((a,b)=>a+b,0)/ps.length; } }catch(e){ if(window.__glLog) window.__glLog.push(["ERR",String(e&&e.stack)]); } }
@@ -5378,7 +5451,7 @@ async function v5Variant(prepped,best){
     const re=[]; for(let k=0;k<est;k++){ const a=Math.round(L*k/est), b=Math.round(L*(k+1)/est);
       const c=document.createElement("canvas"), sw=vert?Tk:b-a, sh=vert?b-a:Tk, pad=Math.round(Tk*0.15); c.width=sw+pad*2; c.height=sh+pad*2;
       const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(prepped,vert?x0:x0+a,vert?y0+a:y0,sw,sh,pad,pad,sw,sh);
-      const x=await v5Line(c); const ch=[...x.t][0]||""; re.push(ch==="□"?"口":ch); }
+      const x=await v5Line(c,1); const ch=[...x.t][0]||""; re.push(ch==="□"?"口":ch); }
     if(re.every(Boolean)){ chars=re; }
   }
   const N=chars.length, pos=chars.map((c,k)=>fam(c)?k:-1).filter(k=>k>=0);
@@ -5527,12 +5600,12 @@ function loadV5Det(){ if(!v5DetP) v5DetP=(async()=>{ await loadV5(); v5Det=await
 async function v5Boxes(img,MX){
   const M=MX||960, k=Math.min(1,M/Math.max(img.width,img.height)), W=Math.max(32,Math.round(img.width*k/32)*32), H=Math.max(32,Math.round(img.height*k/32)*32);
   const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(img,0,0,W,H);
-  const d=g.getImageData(0,0,W,H).data, n=W*H, x=new Float32Array(3*n), mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225];
+  const d=g.getImageData(0,0,W,H).data, n=W*H, go=pacer(12); await breath(); const x=new Float32Array(3*n), mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225];
   for(let i=0;i<n;i++){ x[i]=(d[i*4+2]/255-mean[0])/std[0]; x[n+i]=(d[i*4+1]/255-mean[1])/std[1]; x[2*n+i]=(d[i*4]/255-mean[2])/std[2]; }
   const feeds={}; feeds[v5Det.inputNames[0]]=new ort.Tensor("float32",x,[1,3,H,W]);
   const out=(await v5Det.run(feeds))[v5Det.outputNames[0]].data;
   const lab=new Uint8Array(n), boxes=[], sx=img.width/W, sy=img.height/H;
-  for(let i=0;i<n;i++){ if(lab[i]||out[i]<0.3) continue; const st=[i]; lab[i]=1; let x0=W,y0=H,x1=0,y1=0,area=0,sc=0;
+  for(let i=0;i<n;i++){ if(!(i&16383)) await go(); if(lab[i]||out[i]<0.3) continue; const st=[i]; lab[i]=1; let x0=W,y0=H,x1=0,y1=0,area=0,sc=0;
     while(st.length){ const q=st.pop(), qx=q%W, qy=(q-qx)/W; area++; sc+=out[q]; if(qx<x0)x0=qx; if(qx>x1)x1=qx; if(qy<y0)y0=qy; if(qy>y1)y1=qy;
       for(const r of [q-1,q+1,q-W,q+W]){ if(r<0||r>=n||lab[r]||out[r]<0.3) continue; if((r===q-1&&qx===0)||(r===q+1&&qx===W-1)) continue; lab[r]=1; st.push(r); } }
     if(area<12 || sc/area<0.6) continue;

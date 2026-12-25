@@ -34,7 +34,20 @@ for fk in F:
 F['wqy']=('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',40,.6)
 w6=set(TTFont(F['wqy'][0],fontNumber=0).getBestCmap()); rs=np.random.RandomState(3)
 for fk in ('med','mincho','ipa','wqy'):
-  a=[c for c in A if ord(c) in (ipa&w6)]; n=f'D_{fk}_0'; page(n,fk,random.sample(a,42)); im=cv2.imread(f'{O}/{n}.jpg').astype(np.float32); h,w=im.shape[:2]
+  iw=ipa&w6; a=[c for c in A if ord(c) in iw]; n=f'D_{fk}_0'; page(n,fk,random.sample(a,42)); im=cv2.imread(f'{O}/{n}.jpg').astype(np.float32); h,w=im.shape[:2]
   M=cv2.getRotationMatrix2D((w/2,h/2),2.0,1); im=cv2.warpAffine(im,M,(w,h),borderValue=(255,255,255)); im*=np.linspace(.62,.95,w)[None,:,None]; im+=rs.normal(0,7,im.shape); im=cv2.GaussianBlur(im,(0,0),1.6)
   cv2.imwrite(f'{O}/{n}.jpg',np.clip(im,0,255),[1,75]); gt[n]=[[*(M@[x,y,1]).tolist(),c] for x,y,c in gt[n]]
+# E＝画数の少ないJISの字、G＝その左右をつなぎかえた作り物（ver.7.9）
+E=[c for c in mk.ALL if jis(c) and 3.2<=mk.cross(mk.draw(c,g))<6.3]
+ids={l.split('\t')[1]:l.split('\t')[2][:3] for l in open(sys.argv[2],encoding='utf8') if l.count('\t')>1}; LR=[c for c in E if ids.get(c,' ')[0]=='⿰' and ids[c][1] not in '⿰⿱']; known={ids[c][1:3] for c in ids if ids[c][0]=='⿰'}
+iw=ipa&w6; LR=[c for c in LR if ord(c) in iw]
+F['serif']=(N+'NotoSerifCJK-Regular.ttc',30,.5)
+for fk in ('med','mincho','serif','ipa','wqy'):
+  a=[c for c in E if ord(c) in iw]
+  for k in range(4): page(f'E_{fk}_{k}',fk,random.sample(a,42))
+  z=[]
+  while len(z)<21:
+    x,y=random.sample(LR,2)
+    if ids[x][1]+ids[y][2] not in known and ids[x][1]!=ids[y][1] and ids[x][2]!=ids[y][2]: z+=[x+y]
+  page(f'G_{fk}_0',fk,[q for y in z for q in (random.choice(a),y)])   # 奇数番目＝左右のつなぎかえ
 json.dump(gt,open(O+'/gt.json','w'),ensure_ascii=False); print(len(A),len(B),len(gt))

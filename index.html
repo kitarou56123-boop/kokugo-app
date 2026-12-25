@@ -138,6 +138,7 @@ label.btn{display:flex;align-items:center;justify-content:center;text-align:cent
 .furi rt{font-family:var(--sans,inherit);font-size:.62rem;color:var(--accent);font-weight:600}
 .ctx{margin-top:10px;padding:10px 12px;background:var(--soft);border-radius:10px;font-size:.95rem;line-height:1.7}
 #camRes .furi.hasalt{border-bottom:0;margin:0;padding-bottom:0}
+.lowrd{background:#eceff0;color:#3d484a;border-left:5px solid #7a8486;border-radius:6px;padding:7px 10px;margin:0 0 8px;font-size:.92rem;line-height:1.5}
 .altyomi{margin:-6px 0 2px;display:flex;flex-direction:column;gap:3px}
 .altyomi>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
 .altyomi i{font-style:normal;font-size:.75rem;font-weight:700;color:var(--accentInk);background:var(--accent);border-radius:5px;padding:1px 7px}
@@ -761,7 +762,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.14（2026-12-25）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.15（2026-12-25）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -2609,8 +2610,9 @@ async function furiAll(){
   const HAN=/[\u3400-\u9fff\uf900-\ufaff々〆ヶ]/;
   // ver.3.69：読みは なぞった時・タップした時と同じ仕組み（lineTokens）で決める
   const reads=async t=>{ if(LT_HONOR[t]) return [[t,LT_HONOR[t]]]; return (await lineTokens(t,tk)).map(x=>[x.surface_form,x.reading?kata2hira(x.reading):"",x.nm||0]); };
-  const draw=(q,cells,i,L,rd,col="#c0392b")=>{ const T=q.T; let p0=cells[i], p1=cells[i+L]; const span=p1-p0, n=[...rd].length;
-    const en=col!=="#c0392b"; let fs=Math.max(en?T*0.36:T*0.2,Math.min(T*0.38,span*0.98/n)); g.fillStyle="#c0392b";   // 英単語の意味は字が多いので小さくしすぎない（はみ出してよい）
+  const LOW=(q,i,sf)=>{ const P=PS.get(q), n=[...sf].length; return !!P&&lowRd(P.slice(i,i+n),n); };   // 自信のない読み
+  const draw=(q,cells,i,L,rd,col="#c0392b")=>{ if(col==="low"){ rd=rd+"？"; col="#6b7577"; } const T=q.T; let p0=cells[i], p1=cells[i+L]; const span=p1-p0, n=[...rd].length;
+    const en=col==="#1f5fa8"; let fs=Math.max(en?T*0.36:T*0.2,Math.min(T*0.38,span*0.98/n)); g.fillStyle="#c0392b";   // 英単語の意味は字が多いので小さくしすぎない（はみ出してよい）
     if(!q.vert){ const x=q.x0+(p0+p1)/2, y=q.y0+Math.max(0,cropTop(q))-1; g.font=`bold ${fs}px "Noto Sans JP","Noto Sans CJK JP",sans-serif`; g.textAlign="center"; g.textBaseline="bottom";
       const mw=en?Math.max(span*1.6,g.measureText(rd).width):span*1.6, tw=Math.min(g.measureText(rd).width,mw); g.fillStyle="rgba(255,255,255,.85)"; g.fillRect(x-tw/2-2,y-fs-1,tw+4,fs+2); g.fillStyle=col; g.fillText(rd,x,y,mw); }
     else { const x=q.x0+Math.min(q.w,cropRight(q))+fs*0.6, y0=q.y0+p0+(span-fs*n)/2; g.font=`bold ${fs}px "Noto Sans JP","Noto Sans CJK JP",sans-serif`; g.textAlign="center"; g.textBaseline="top";
@@ -2620,14 +2622,14 @@ async function furiAll(){
   const cropRight=q=>{ for(let x=q.w-1;x>=0;x--) for(let y=q.a;y<q.z;y++) if(q.d[y*q.w+x]) return x+1; return q.w; };
   let done=0; const total=segs.length;
   // 押す言葉を記録して返す（行をまたぐ言葉をつなぐため）
-  const place=(q,t,rs)=>{ if(window.__fuLog) window.__fuLog.push({x0:q.x0,y0:q.y0,w:q.w,h:q.h,a:q.a,z:q.z,v:q.vert,t,rs:rs.map(r=>[r[0],r[1]||""])});   /* 試験の道具（tools/furi）が読んだ物を集める。ふだんは何もしない */
+  const place=(q,t,rs)=>{ if(window.__fuLog) window.__fuLog.push({x0:q.x0,y0:q.y0,w:q.w,h:q.h,a:q.a,z:q.z,v:q.vert,t,ps:PS.get(q)||null,cf:CF.get(q),rs:rs.map(r=>[r[0],r[1]||""])});   /* 試験の道具（tools/furi）が読んだ物を集める。ふだんは何もしない */
     const N=[...t].length, cells=furiCells(q.d,q.w,q.h,q.vert,q.a,q.z,N,XS.get(q)); let i=0, run=null; const out=[];
-    const flush=()=>{ if(run){ const a=cells[run.i], z=cells[run.j], w=q.vert?{x:q.x0,y:q.y0+a,w:q.w,h:z-a,t:run.t}:{x:q.x0+a,y:q.y0,w:z-a,h:q.h,t:run.t}; w.i=run.i; w.j=run.j; w.N=N; FU.words.push(w); out.push(w); run=null; } };
+    const flush=()=>{ if(run){ const a=cells[run.i], z=cells[run.j], w=q.vert?{x:q.x0,y:q.y0+a,w:q.w,h:z-a,t:run.t}:{x:q.x0+a,y:q.y0,w:z-a,h:q.h,t:run.t}; w.i=run.i; w.j=run.j; w.low=run.low; w.N=N; FU.words.push(w); out.push(w); run=null; } };
     for(const [sf,rd] of rs){ const L=[...sf].length;
       if(HAN.test(sf)){ if(rd){ const ch=[...sf], r=[...rd], hk=c=>c.replace(/[ァ-ヶ]/g,m=>String.fromCharCode(m.charCodeAt(0)-96)); let p=0, e=0;   // ver.3.59：送りがな（優しい→やさ）・前のかな（ご使用→しよう）にはふりがなを付けない
           while(e<ch.length-1&&e<r.length-1&&/[ぁ-ゖァ-ヶ]/.test(ch[ch.length-1-e])&&hk(ch[ch.length-1-e])===hk(r[r.length-1-e])) e++;
           while(p<ch.length-1-e&&p<r.length-1-e&&/[ぁ-ゖァ-ヶ]/.test(ch[p])&&hk(ch[p])===hk(r[p])) p++;
-          draw(q,cells,i+p,L-p-e,r.slice(p,r.length-e).join("")); } if(run&&!/^[㐀-鿿々〆ヶ]/.test(sf)) flush(); if(run){ run.t+=sf; run.j=i+L; } else run={t:sf,i,j:i+L}; }   /* ver.4.2：かなで始まる言葉（に関する）では、押す言葉を区切る（移行予防措置に関する認定 → 移行予防措置） */
+          draw(q,cells,i+p,L-p-e,r.slice(p,r.length-e).join(""),LOW(q,i,sf)?"low":undefined); } if(run&&!/^[㐀-鿿々〆ヶ]/.test(sf)) flush(); if(run){ run.t+=sf; run.j=i+L; } else run={t:sf,i,j:i+L}; if(LOW(q,i,sf)) run.low=1; }   /* ver.4.2：かなで始まる言葉（に関する）では、押す言葉を区切る（移行予防措置に関する認定 → 移行予防措置） */
       else if(!q.vert&&/^[A-Za-z][A-Za-z'\-]{2,}$/.test(sf.normalize("NFKC"))){ flush(); const gl=enGloss(sf.normalize("NFKC"));   // ver.3.63：英単語の上には短い日本語の意味（青）。押すと英和の意味
         if(gl){ draw(q,cells,i,L,gl,"#1f5fa8"); run={t:sf,i,j:i+L}; flush(); } }
       else flush();   // 押す言葉は、漢字の言葉が続く所をひとまとめ（長崎大学病院）
@@ -2644,7 +2646,7 @@ async function furiAll(){
     return best; };
   const prevOf=new Map(); for(const id of LG.keys()){ const n=nextLine(id); if(n!=null&&!prevOf.has(n)) prevOf.set(n,id); }
   // 読み取り（一度読んだかたまりは覚えておく）
-  const TX=new Map(), XS=new Map(), CF=new Map(), used=new Set();
+  const PS=new Map(), TX=new Map(), XS=new Map(), CF=new Map(), used=new Set();
   const ocrSeg=async q=>{ if(TX.has(q)) return TX.get(q);
     say(`ふりがなを付けています（${done}/${total}）… 知りたい言葉は押すと意味が出ます`);
     // 前後に少し余白をつけて読む。ただし その余白に引き出し線（細い横線）がある側は付けない（「一」と読むため）
@@ -2659,6 +2661,7 @@ async function furiAll(){
     if(t&&best&&!(best.camAgree||best.sure)){ try{ t=await fixLine(t,tk); }catch(e){} }   // ver.3.70：なぞった時と同じ直し（陽圧・心筋梗塞など）
     if(best&&best.xs&&!q.vert&&best.xs.length===[...t].length) XS.set(q,best.xs.map(f=>box.x+f*box.w-q.x0));
     if(/[A-Za-zＡ-Ｚａ-ｚ]{3}/.test(t)){ try{ await loadEJ(); }catch(e){} }   // ver.7.14：英和の辞書は、英単語が出てきた時だけ待つ
+    { const c=[...t], L=best&&best.lp, l=L&&L[1]?[...L[0]]:[], cf=CF.get(q); PS.set(q,lowAlign(c,l,L&&L[1],Math.min(cf,.899))); }
     TX.set(q,t); return t; };
   /* ver.7.8：線の込んだ1字（1字ずつ並んだ表も）を形で見比べる。返り値：null＝今まで通り、[{a,z,c,unk,near,rd}…]＝ますごとの答え */
   const KI=new Map(), KH={n:0}, lone=segs.filter(q=>q.z-q.a<=(q.vert?q.w:q.h)*1.35).length;   // lone＝1字だけのかたまりの数（1字ずつ並んだ表かどうか）
@@ -2801,12 +2804,19 @@ function v5Skip(c,t,xs){ try{
   let mx=0; for(let i=0;i<=cs.length;i++){ const a=i?xs[i-1]*W+hw(cs[i-1]):0, b=i<cs.length?xs[i]*W-hw(cs[i]):W; let n=0; for(let x=Math.max(0,Math.ceil(a));x<Math.min(W,b);x++) if(col[x]>=2&&col[x]<em*0.97) n++; if(n>mx) mx=n; }
   return mx/em; }catch(e){ return 0; } }
 const V5_SKIP=0.6;
+/* ver.7.15（作り手：最後は間違いを起こさない精度）：1字ずつの自信。c＝決まった字、l＝軽い読み方の字、p＝その自信、cf＝全体の自信。
+   辞書などで字を替えた所はマイナス。字の数が違う時は、両方に同じ順で出てくる字だけ軽い読み方の自信を使う（はっきりした字まで巻きこまない） */
+function lowAlign(c,l,p,cf){ const n=c.length, m=l.length; if(!p||p.length!==m||!m) return c.map(()=>cf); if(n===m) return c.map((x,i)=>x===l[i]?p[i]:-p[i]);
+  const T=Array.from({length:n+1},()=>new Uint8Array(m+1)); for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) T[i][j]=c[i]===l[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+  const o=[]; let i=0,j=0; while(i<n){ if(j<m&&c[i]===l[j]){ o.push(Math.max(p[j],cf)); i++; j++; } else if(j<m&&T[i][j+1]>=T[i+1][j]) j++; else { o.push(cf); i++; } } return o; }
+/* 印を付けるか：1字だけ・辞書で替えた言葉は0.8未満、2字以上の言葉は0.4未満（tools/jishin） */
+const lowRd=(p,n)=>!!p&&p.length>0&&Math.min(...p.map(Math.abs))<(n>1&&!p.some(x=>x<0)?.4:.8);
 function furiOCR(box,gen){ const ph=photo, pid=photoId, alive=()=>photo===ph&&photoId===pid&&FU.gen===gen&&ocrWant===null&&!selStart;
   return ocrSerial(async()=>{ if(!alive()) return null; const un=furiMute(); try{
     /* ver.3.55：まず軽い読み方（切り出してそのまま1回読む）。自信がある時はこれで決める */
-    let lx=null, lt=null;   // ver.3.61：軽い読み方の字の位置は、くわしく読み直した時も（字の数が同じなら）使う
+    let lx=null, lt=null, lp=null, l0="";   // ver.3.61：軽い読み方の字の位置は、くわしく読み直した時も（字の数が同じなら）使う
     { try{ await loadV5(); const vt=box.h>box.w*1.3, T=vt?box.w:box.h, ms=Math.min(2400,Math.max(box.w,box.h)*64/T);
-      const {c}=await cropHi(box.x,box.y,box.w,box.h,ms); if(!alive()) return null; let x=vt?await v5ReadColumn(c):await v5Line(c); if(!alive()) return null; if(!vt&&x&&x.xs) lx=x.xs;
+      const {c}=await cropHi(box.x,box.y,box.w,box.h,ms); if(!alive()) return null; let x=vt?await v5ReadColumn(c):await v5Line(c); if(!alive()) return null; if(!vt&&x&&x.xs) lx=x.xs; if(x&&x.ps){ lp=x.ps; l0=x.t.replace(/\s+/g,""); }
       /* ver.6.17：日本の辞書にない字（龅 など）が入っていたら読み違い。候補から選ぶ → だめなら切り出しの大きさを少し変えて読み直す → それでもだめなら下のくわしい読み方 */
       if(x&&x.t&&hasNoRead(x.t)){ try{ await loadChimei(); await loadYomi(); }catch(e){} let t2=placeAltFix(x.t);
         for(const f of [0.8,1.25,0.6]){ if(!hasNoRead(t2)) break; const pd=T*0.06*f, r=await cropHi(Math.max(0,box.x-pd),Math.max(0,box.y-pd),box.w+pd*2,box.h+pd*2,ms*f); if(!alive()) return null;
@@ -2823,11 +2833,11 @@ function furiOCR(box,gen){ const ph=photo, pid=photoId, alive=()=>photo===ph&&ph
         if(ok){ x={t:ok.t,p:Math.max(0.85,ok.p),xs:ok.xs}; lx=x.xs; }
         else { const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; const b=await ocrBest(P.img,P.plan,alive,null); if(!alive()) return null; if(b&&b.text&&[...b.text.replace(/\s+/g,"")].length>n0&&!hasNoRead(b.text)) return b; } }
       if(!vt&&x&&x.t&&x.xs&&x.p>=0.2&&!hasNoRead(x.t)&&skp(c,x)<V5_SKIP) lt=x;   // ver.6.18：読み飛ばしのない軽い読み（下で使う）
-      if(x&&x.t&&x.p>=0.85){ let b={xs:vt?null:x.xs,text:x.t,lines:[{t:x.t,c:x.p*100,sc:null}],score:x.p*100,conf:x.p*100,lang:vt?"jpn_vert":"jpn",psm:0,v5:true,sure:x.p>=0.9}; const xs0=b.xs; try{ b=await v5DictFix(b); }catch(e){} b.xs=xs0; return alive()?b:null; } }catch(e){} }
+      if(x&&x.t&&x.p>=0.85){ let b={xs:vt?null:x.xs,text:x.t,lines:[{t:x.t,c:x.p*100,sc:null}],score:x.p*100,conf:x.p*100,lang:vt?"jpn_vert":"jpn",psm:0,v5:true,sure:x.p>=0.9}; const xs0=b.xs; try{ b=await v5DictFix(b); }catch(e){} b.xs=xs0; b.lp=[l0,lp]; return alive()?b:null; } }catch(e){} }
     const P=await selPrep(box); if(!alive()) return null; camSelR=P.R; let b=await ocrBest(P.img,P.plan,alive,null);
     /* ver.6.18：くわしい読み方の方が字を読み飛ばして短くなった時（5.鮑子 → 5.子）は、軽い読み方の答えを使う */
     if(lt&&alive()){ const L=t=>[...String(t||"").replace(/\s+/g,"")], a=L(lt.t), h=L(b&&b.text); let i=0; for(const k of a) if(i<h.length&&k===h[i]) i++; if(h.length<a.length&&i===h.length){ b={xs:lt.xs,text:lt.t,lines:[{t:lt.t,c:lt.p*100,sc:null}],score:lt.p*100,conf:lt.p*100,lang:"jpn",psm:0,v5:true,sure:false}; try{ b=await v5DictFix(b); }catch(e){} b.xs=lt.xs; return alive()?b:null; } }
-    if(b&&lx&&b.text&&[...b.text.replace(/\s+/g,"")].length===lx.length) b.xs=lx; return alive()?b:null; } finally{ un(); } }).catch(()=>null); }
+    if(b&&lx&&b.text&&[...b.text.replace(/\s+/g,"")].length===lx.length) b.xs=lx; if(b) b.lp=[l0,lp]; return alive()?b:null; } finally{ un(); } }).catch(()=>null); }
 /* ver.3.67：行をまたぐ言葉の読みの分け方。字の音読み・訓読みで切れ目をさがす（予防＝よ｜ぼう。今までは字の数で等分して よぼ｜う になっていた） */
 function furiSplitAt(ch,k,r){ const prop=Math.max(1,Math.min(r.length-1,Math.round(r.length*k/ch.length)));
   try{ const rs=c=>{ const e=DB.get(c); const a=new Set(onList(c)); if(e) for(const x of (e.kun||[])){ const t=toHira(String(x).split(".")[0].replace(/-/g,"")); if(t) a.add(t); } return [...a]; };
@@ -2849,7 +2859,7 @@ function furiTap(path){
   if(w.ki){ showKi(w); return true; }
   if(/^[A-Za-z]/.test(w.t.normalize("NFKC"))){ const es=enParts(w.t);   // ver.3.63：英単語は英和の意味をそのまま出す（ver.3.71：引き方は enParts で共通）
     if(es.length){ const t=document.createElement("p"); t.className="section-t"; t.textContent="英単語の意味"; wordInfo.appendChild(t); for(const e of es) wordInfo.appendChild(enCard(e)); return true; } }
-  showWordResult(w.t,[{t:w.t,c:null}],{fixed:true,sure:false}); return true;
+  showWordResult(w.t,[{t:w.t,c:null}],{fixed:true,sure:false,low:w.low}); return true;
 }
 /* ver.7.8：形で見比べた字の画面。見当たらない字は、そう書いて、形の近い字と手書きへの案内を出す */
 function showKi(w){ if(!w.unk){ showWordResult(w.t,[{t:w.t,c:null}],{fixed:true,sure:true}); return; }
@@ -4742,6 +4752,7 @@ async function showWordResult(text,info,opt){
     else p.textContent=line;
     camRes.appendChild(p);
   });
+  if((opt&&opt.low)||(!(opt&&opt.fixed)&&items.some(x=>x.c!=null&&hasKanji(x.t)&&x.c<([...x.t].length>1&&(knownW(x.t)||/[ぁ-ゖァ-ヺ]/.test(x.t))?40:80)))){ const d=document.createElement("div"); d.className="lowrd"; d.textContent="？ 字がはっきり読めず、この読みは自信がありません。元の字と見比べてください。"; camRes.appendChild(d); }   // ver.7.15
   /* ver.6.7（作り手：名前・地名の読みもある字は、その読みを分かりやすいところに）：選んだ言葉のふりがなのすぐ下に、名字・地名・駅名としての読みを出す。
      言葉の全体が名字・地名の時だけ（文の中の言葉では出さない）。上のふりがなが地名の読みでもある時（京都・長崎）は、ほかの珍しい地名の読みは出さない */
   try{ const k=all.replace(/^[^\u3400-\u9fff々]+|[^\u3400-\u9fff々]+$/g,""), cur=toks.filter(x=>hasKanji(x.surface_form)).map(x=>kata2hira(x.reading||"")).join("");
@@ -5931,6 +5942,8 @@ async function ocrBest(img,plan,alive,onStep,depth){
   }
   return best;
 }
+/* ver.7.15：なぞった所が、写真のふりがなで「自信がない」言葉に3割以上重なっているか */
+function lowSel(){ try{ if(!sel||FU.pid!==photoId) return false; return FU.words.some(w=>{ if(!w.low&&!w.unk) return false; const x=Math.min(w.x+w.w,sel.x+sel.w)-Math.max(w.x,sel.x), y=Math.min(w.y+w.h,sel.y+sel.h)-Math.max(w.y,sel.y); return x>0&&y>0&&x*y>=0.3*Math.min(w.w*w.h,sel.w*sel.h); }); }catch(e){ return false; } }
 async function runOCRPlan(img,plan,pre){
   if(camBusy) return;
   const myGen=++camGen;
@@ -5950,7 +5963,7 @@ async function runOCRPlan(img,plan,pre){
     // 読みがなの辞書は大きいので、初めて使う時は読み取り用の作業者を片付けてメモリを空ける
     if(camLang!=="eng"&&!kuroReady) stopOcrWorkers();
     camSure=!!(best&&(best.camAgree||best.sure));
-    await (camLang==="eng"?showEnglishOcr:showWordResult)(best?best.text:"",best?best.lines:null);
+    await (camLang==="eng"?showEnglishOcr:showWordResult)(best?best.text:"",best?best.lines:null,lowSel()?{low:1}:undefined);
     if(pre&&sel&&camLang!=="eng"&&best&&best.text) crossJoin(sel,best.text.replace(/\s+/g,""),myGen).catch(()=>{});   // ver.3.99：行の終わりまでなぞった時は、次の行の始めとつなぐ
   }catch(e){ if(myGen===camGen) cstat.textContent="読み取りに失敗しました。通信を確認して、もう一度お試しください。"; }
   finally{ if(myGen===camGen){ ocrLog=null; camBusy=false; furiBtn.disabled=false; hereBtn.disabled=!sel; camStopUI(false); } }
@@ -6011,7 +6024,7 @@ async function crossJoin(box,text,gen){
   try{ if(FU&&FU.pid===photoId&&FU.words&&FU.words.length){ const ov=w=>{ const x0=Math.max(w.x,box.x), y0=Math.max(w.y,box.y), x1=Math.min(w.x+w.w,box.x+box.w), y1=Math.min(w.y+w.h,box.y+box.h); return x1>x0&&y1>y0?(x1-x0)*(y1-y0)/Math.max(1,Math.min(w.w*w.h,box.w*box.h)):0; };
       const hit=FU.words.filter(w=>ov(w)>=0.5).map(w=>String(w.t||"")).find(t=>!/[\s　]/.test(t)&&t.length>text.length&&t.startsWith(text));
       const run=hit?(hit.slice(text.length).match(/^[㐀-鿿々]+/)||[""])[0]:"";
-      if(run&&gen===camGen){ const jw=text+run; await showWordResult(jw,[{t:jw,c:null}]); if(gen!==camGen) return;
+      if(run&&gen===camGen){ const jw=text+run; await showWordResult(jw,[{t:jw,c:null}],lowSel()?{low:1}:undefined); if(gen!==camGen) return;
         const note=document.createElement("p"); note.className="meta"; note.style.cssText="margin:2px 0 6px;font-size:.85rem;color:var(--sub)";
         note.textContent=`言葉が次の行へ続いていたので、「${run}」とつなげて読みました（なぞった所：${text}）`; camRes.prepend(note); return; } } }catch(e){}
   const pp=photoBoxes(false); const P=pp?await pp:null; if(!P||!P.bx||!P.bx.length||gen!==camGen) return;
@@ -6038,7 +6051,7 @@ async function crossJoin(box,text,gen){
   for(const t of toks){ const l=[...t.surface_form].length; if(pos<n&&pos+l>n&&/[㐀-鿿々]/.test(t.surface_form)) cross=true; pos+=l; }
   if(!cross||gen!==camGen) return;
   const joined=text+run;
-  await showWordResult(joined,[{t:joined,c:null}]);
+  await showWordResult(joined,[{t:joined,c:null}],lowSel()?{low:1}:undefined);
   if(gen!==camGen) return;
   const note=document.createElement("p"); note.className="meta"; note.style.cssText="margin:2px 0 6px;font-size:.85rem;color:var(--sub)";
   note.textContent=`言葉が次の行へ続いていたので、「${run}」とつなげて読みました（なぞった所：${text}）`; camRes.prepend(note);

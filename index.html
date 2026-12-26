@@ -765,7 +765,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.22（2026-12-26）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.23（2026-12-26）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -5445,20 +5445,33 @@ function v5SideFix(A,st,B){
   if(!changed) return A;
   return Object.assign({},A,{t:out.join(""),xs:null,ps:null,side:true}); }
 async function v5ReadColumn(part){
-  const st=v5Stack(part); let best=await v5Line(st);
+  const st=v5Stack(part); let best=await v5Line(st), SR=null; const A0=best;
   /* 小さいかな：読んだかなの、ふつうの大きさの時の高さ（字の大きさに対する割合）より はっきり低ければ、小さいかなにする（つ→っ、よ→ょ） */
   if(st.dims && [...best.t].length===st.nch){ const a=[...best.t], em=Math.max(st.cw/0.95, Math.max(...st.dims.map(d=>d[1]))/0.94);
     a.forEach((c,i)=>{ const full=V5_FULLH[c]; if(full && st.dims[i][1]/em<full*0.9) a[i]=V5_SMALL[c]; }); best.t=a.join(""); }
   /* ver.3.74：横に寝かせた数字。字が抜けた・自信の低い字がある・数字を読んだ時だけ、回してもう一度読む */
-  if(st.chs&&best.ps&&([...best.t.replace(/\s+/g,"")].length!==st.nch||best.ps.some(p=>p<0.9)||/[0-9０-９]/.test(best.t))){ try{ const fx=v5SideFix(best,st,await v5SideDigits(part,st)); if(fx.side){ fx.pa=Math.max(fx.pa,0.97); best=fx; } }catch(e){} }
+  if(st.chs&&best.ps&&([...best.t.replace(/\s+/g,"")].length!==st.nch||best.ps.some(p=>p<0.9)||/[0-9０-９]/.test(best.t))){ try{ const SB=await v5SideDigits(part,st); SR=SB&&SB.r; const fx=v5SideFix(best,st,SB); if(fx.side){ fx.pa=Math.max(fx.pa,0.97); best=fx; } }catch(e){} }
+  /* ver.7.23（作り手の写真：赤い判子の「謹製」を 謹製装＝きんせい そう。となりの「プチッ、おいしさ新食感」も字が抜けた）：
+     列を横に寝かせたまま読んだ答え（SR、上の数字のために もう読んでいる）も候補にする。数字・一 のある列は今まで通り。
+     ①2つの読み方が同じ字なら、それで決める（等分した案が、無い字を足していた）②今の答えの字を全部同じ順で含み、もっと長ければ SR（字の抜け）③同じくらいの長さで はっきり自信が高ければ SR */
+  const srC=t=>[...String(t||"").replace(/[\s、。，．,.・」「’'"“”:：]/g,"")], srK=t=>srC(t).join("").replace(/[っゃゅょッャュョ]/g,c=>String.fromCharCode(c.charCodeAt(0)+1));
+  const srOK=SR&&SR.t&&SR.ps&&!hasNoRead(SR.t)&&!best.side&&!/[0-9０-９A-Za-z一ー－|｜l！!]/.test(SR.t+A0.t);
+  if(srOK&&srC(SR.t).length&&srK(SR.t)===srK(A0.t)&&Math.min(SR.pa,A0.pa)>=0.5){ const a=SR.p>A0.p?SR:best; return Object.assign({},a,{p:Math.max(a.p,Math.min(0.85,(SR.pa+A0.pa)/2)),pa:Math.max(a.pa,SR.pa)}); }
   if(st.geo && best.pa<0.97){
     const n0=st.nch;
     const L=x=>[...x.t].length;
     for(const n of [n0-1,n0,n0+1]){ if(n<1||n>20) continue; const x=await v5Line(v5StackN(part,st.geo,n));
       if(!x.t) continue;
+      if(n>n0&&srC(A0.t).length>=2&&srC(A0.t).length===n0&&A0.pa>=0.5&&srC(x.t).length===n0+1&&srC(x.t).slice(0,n0).join("")===srC(A0.t).join("")) continue;   // 1字多く等分した時に、終わりに無い字を足した物（謹製→謹製装）
       const okLen=L(x)>=L(best) || (L(x)>=2 && L(x)>=L(best)-1);   // 字を減らすのは1字まで（2字の言葉が1字になるのは防ぐ）
       if((x.pa>best.pa+0.05 && x.p>=best.p && okLen) || (L(best)<n0 && L(x)>L(best) && L(x)<=n0 && x.pa>=0.85)) best=x; }   // 字が抜けた時は、等分して字の数がそろった案を採る
   }
+  if(SR&&SR.t&&SR.ps&&!hasNoRead(SR.t)&&!best.side&&!/[0-9０-９A-Za-z|｜l！!]/.test(SR.t+A0.t)){ const a=srC(srK(best.t)), b=srC(srK(SR.t)); let i=0; for(const c of b) if(i<a.length&&c===a[i]) i++;
+    const cov=t=>{ try{ const c=[...ltNewForm(srC(t).join(""))]; return c.length?wordCover(c)/c.length:0; }catch(e){ return 1; } };   // 辞書の言葉でおおえる割合。今の答えより悪くなる物には替えない
+    const more=b.length>a.length&&i===a.length&&SR.pa>=0.75&&b.length>=st.nch-1&&!(b.length>st.nch&&a.length===st.nch&&a.length<=4), miss=/^[一ー－丨]?$/.test(a.join(""))&&b.length>=2&&b.length>=st.nch&&SR.pa>=0.7, far=srOK&&a.length<st.nch&&b.length>a.length&&b.length<=st.nch+1&&SR.pa>=0.78, sure=srOK&&cov(SR.t)>cov(best.t)&&b.length>=a.length&&b.length<=Math.max(a.length,Math.min(a.length+1,st.nch))&&SR.p>best.p+0.1&&SR.pa>=best.pa;
+    const extra=srOK&&b.length>=2&&a.length>b.length&&a.length>st.nch&&b.length===st.nch&&a.slice(0,b.length).join("")===b.join("")&&SR.pa>=0.6;   // 列の終わりに無い字を足した物
+    if(more||miss||far||sure||extra) best=SR; }
+  if(st.nch>=2&&/^[一ー－]$/.test(srC(best.t).join(""))) best=Object.assign({},best,{p:best.p*0.4,pa:best.pa*0.4});   // 字が2つ以上あるのに、枠の線だけを「一」と読んだ物
   /* ver.7.11：縦書きの つ・っ、や・ゃ などは高さだけでは決めにくい（気をっけて・上手に立っ）。ひらがなは、文としてはっきり自然な方にする */
   if(kuroReady&&/[っつゃやゅゆょよ]/.test(best.t)&&[...best.t].length>=3){ try{ const tk=await loadKuromoji(), SW={"っ":"つ","つ":"っ","ゃ":"や","や":"ゃ","ゅ":"ゆ","ゆ":"ゅ","ょ":"よ","よ":"ょ"}; if(tk.cost){ let a=[...best.t]; for(let i=0;i<a.length;i++){ if(!SW[a[i]]) continue; const b=a.slice(); b[i]=SW[a[i]]; if(!i&&/[っゃゅょ]/.test(b[i])) continue; const c=await tk.cost([a.join(""),b.join("")]); if(c&&c[1]<c[0]-1500) a=b; } best.t=a.join(""); } }catch(e){} }
   return best;

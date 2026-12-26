@@ -177,6 +177,7 @@ h1.logo .ver{display:block;font-family:var(--sans);font-size:.72rem;font-weight:
 #p-write .pastebtn .pushmark{position:absolute;top:-18px;right:12px;margin:0;padding:8px 16px}
 .padrow .pad{flex:1;min-width:0}
 .padrow{position:relative} .side{position:relative}
+html.inklock{touch-action:none;overflow-anchor:none}
 .padrow::before{content:"";position:absolute;left:-10px;top:-12px;right:40px;bottom:-12px;touch-action:none}   /* ver.7.19：枠のすぐ外から書き始めても線になるように（見えない受け皿） */
 .side{display:flex;flex-direction:column;gap:6px;width:48px;flex:none}
 .side .btn{flex:1;padding:0 2px;line-height:1.3;font-size:.82rem;background:var(--soft);border-color:var(--edge)}
@@ -764,7 +765,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.19（2026-12-26）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.20（2026-12-26）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -1188,13 +1189,21 @@ function pt(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/r
    ・じっと触れているだけの手のひらの点は、ほかの指で書き始めたら消す
    ・枠のすぐ外（.padrow の余白）から書き始めても線にする
    ・画面が忙しくてまとめて届いた動き（getCoalescedEvents）も、離した所も、全部線に入れる */
+/* ver.7.20（作り手の画面写真：馬の点々を書く前に画面が勝手にズレる）：画と画の間に、枠の外に触れている手のひらが画面をこすって動かしていた。
+   書き始めてから最後の画の2秒後まで、画面を動かないようにする。候補を押すか、書き終わって2秒たてば動かせる */
+const inkRoot=document.documentElement; let inkLockY=null, inkLockT=0;
+const inkNoMove=e=>{ if(e.cancelable&&inkLockY!==null) e.preventDefault(); };
+const inkStay=()=>{ if(inkLockY===null) return; const y=Math.round(scrollY), mx=inkRoot.scrollHeight-innerHeight; if(mx<inkLockY-1){ inkLockY=Math.max(0,Math.min(y,mx)); return; } if(Math.abs(y-inkLockY)>1) window.scrollTo({top:inkLockY,behavior:"instant"}); };
+function inkLock(){ clearTimeout(inkLockT); if(inkLockY!==null) return; inkLockY=scrollY; inkRoot.classList.add("inklock"); document.addEventListener("touchmove",inkNoMove,{passive:false,capture:true}); window.addEventListener("scroll",inkStay,{passive:true}); }
+function inkUnlock(){ clearTimeout(inkLockT); if(inkLockY===null) return; inkLockY=null; inkRoot.classList.remove("inklock"); document.removeEventListener("touchmove",inkNoMove,{capture:true}); window.removeEventListener("scroll",inkStay); }
 const INK=new Map(), padrow=pad.parentElement, inSide=e=>!!(e.target&&e.target.closest&&e.target.closest(".side"));
 let inkCol="#000", inkR=null;
+document.addEventListener("visibilitychange",()=>{ if(document.hidden){ INK.clear(); cur=null; document.body.classList.remove("inking"); inkUnlock(); } });   // ほかのアプリへ移った時に、止めたままにしない
 const inkPt=e=>[(e.clientX-inkR.left)/inkR.width,(e.clientY-inkR.top)/inkR.height];
 const inkExt=q=>Math.hypot(q.x1-q.x0,q.y1-q.y0);
 function inkDrop(q){ q.dead=true; const i=strokes.indexOf(q.pts); if(i>=0) strokes.splice(i,1); redraw(); }
 function inkAdd(q,p){ const a=q.pts, l=a[a.length-1]; if(l&&l[0]===p[0]&&l[1]===p[1]) return; a.push(p); q.x0=Math.min(q.x0,p[0]); q.x1=Math.max(q.x1,p[0]); q.y0=Math.min(q.y0,p[1]); q.y1=Math.max(q.y1,p[1]); if(l){ q.len+=Math.hypot(p[0]-l[0],p[1]-l[1]); if(!q.dead&&strokes.includes(a)){ const w=cv.width,h=cv.height; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle=inkCol; ctx.lineWidth=w*0.028; ctx.beginPath(); ctx.moveTo(l[0]*w,l[1]*h); ctx.lineTo(p[0]*w,p[1]*h); ctx.stroke(); } } }
-padrow.addEventListener("pointerdown",e=>{ if(inSide(e)||e.button>0) return; clearTimeout(recTimer); try{ window.getSelection().removeAllRanges(); }catch(_){} document.body.classList.add("inking");
+padrow.addEventListener("pointerdown",e=>{ if(inSide(e)||e.button>0) return; clearTimeout(recTimer); if(e.pointerType!=="mouse") inkLock(); try{ window.getSelection().removeAllRanges(); }catch(_){} document.body.classList.add("inking");
   try{ cv.setPointerCapture(e.pointerId); }catch(_){}   // もう離れた指だと失敗し、そこで止まって1画まるごと消えていた
   inkR=cv.getBoundingClientRect(); inkCol=inkColor(); const p=inkPt(e), now=performance.now();
   for(const q of INK.values()) if(!q.dead&&inkExt(q)<0.03&&now-q.t>120) inkDrop(q);   // じっと触れているだけ＝手のひら
@@ -1204,7 +1213,7 @@ for(const ev of ["touchstart","touchmove"]) padrow.addEventListener(ev,e=>{ if(e
 document.addEventListener("selectstart",e=>{ if(document.body.classList.contains("inking")) e.preventDefault(); }); cv.addEventListener("contextmenu",e=>e.preventDefault());
 padrow.addEventListener("pointermove",e=>{ const q=INK.get(e.pointerId); if(!q) return; const L=e.getCoalescedEvents?e.getCoalescedEvents():[]; for(const x of (L.length?L:[e])) inkAdd(q,inkPt(x));
   for(const r of INK.values()) if(r!==q&&!r.dead&&inkExt(r)<0.03&&performance.now()-r.t>120){ const b=r.o.find(x=>x[0]===q); if(q.len-(b?b[1]:0)>0.08) inkDrop(r); } });   // 書いている途中で置いた手のひら
-const inkEnd=e=>{ const q=INK.get(e.pointerId); if(!q) return; if(e.type==="pointerup") inkAdd(q,inkPt(e)); INK.delete(e.pointerId); if(INK.size) return; cur=null; document.body.classList.remove("inking"); schedule(); };
+const inkEnd=e=>{ const q=INK.get(e.pointerId); if(!q) return; if(e.type==="pointerup") inkAdd(q,inkPt(e)); INK.delete(e.pointerId); if(INK.size) return; cur=null; document.body.classList.remove("inking"); clearTimeout(inkLockT); if(inkLockY!==null) inkLockT=setTimeout(inkUnlock,2000); schedule(); };
 window.addEventListener("pointerup",inkEnd); window.addEventListener("pointercancel",inkEnd);
 window.addEventListener("resize",size); try{ new ResizeObserver(()=>size()).observe(pad); }catch(e){} matchMedia("(prefers-color-scheme: dark)").addEventListener("change",redraw);
 document.getElementById("undo").onclick=()=>{ strokes.pop(); redraw(); schedule(); };
@@ -1234,6 +1243,7 @@ function setWordMode(on){
 }
 function wordCandList(){ return [...wres.querySelectorAll("button.cand:not(.wdel):not(.pic)")].map(b=>b.firstChild?b.firstChild.textContent:b.textContent); }
 function wordPick(k){
+  if(!INK.size) inkUnlock();
   const out=document.getElementById("wordOut"); if(out && !out.hidden){ out.hidden=true; }
   const alts=wordCandList();
   if(wordEdit>=0 && wordEdit<wordChars.length){ wordChars[wordEdit]={c:k,alts}; }

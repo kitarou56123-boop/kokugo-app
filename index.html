@@ -762,7 +762,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.16（2026-12-26）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.17（2026-12-26）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -2531,6 +2531,16 @@ function inkInv(Y,w,h){ const n=w*h; if(w<8||h<8) return 0; const H=new Uint32Ar
   if(m1-m0<55) return 0; let lt=0; for(let v=t+1;v<256;v++) lt+=H[v]; if(lt>n*0.6||lt<n*0.03) return 0;   // 白い字は箱の半分くらいまで
   let e=0,d=0; const at=(x,y)=>{ e++; if(Y[y*w+x]<=t) d++; }, L=h>w; if(L) for(let y=0;y<h;y++){ at(0,y); at(1,y); at(w-1,y); at(w-2,y); } else for(let x=0;x<w;x++){ at(x,0); at(x,1); at(x,h-1); at(x,h-2); }   // 字の並ぶ向きに沿ったふち
   return d>e*0.7?t:0; }
+/* ver.7.17：地と字の明るさの差が小さい時（水色の地に桃色・薄い色の紙に色の字）は、「平均より45暗い所」の決まりでは字が1つも墨にならず、ふりがなが付かなかった。
+   明るさが2つの山にはっきり分かれていて、今までの決まりでは字の半分も拾えない時だけ、2つの山の間を境目にする。
+   返り値＝{t:境目, inv:地の方が暗い}（当てはまらなければ null） */
+function inkLow(Y,w,h,th0){ const n=w*h; if(w<8||h<8) return null; const H=new Uint32Array(256); for(let i=0;i<n;i++) H[Y[i]|0]++;
+  let sum=0,sq=0; for(let v=0;v<256;v++){ sum+=v*H[v]; sq+=v*v*H[v]; } let c=0,s=0,best=-1,t=0,m0=0,m1=0,lo=0; for(let v=0;v<255;v++){ c+=H[v]; s+=v*H[v]; if(!c||c===n) continue; const a=s/c, b=(sum-s)/(n-c), k=c*(n-c)*(b-a)*(b-a); if(k>best){ best=k; t=v; m0=a; m1=b; lo=c; } }
+  const D=m1-m0; if(D<16||D>=90) return null; const vr=sq/n-(sum/n)*(sum/n); if(best/n/n<vr*0.6) return null;
+  let e=0,d=0; const at=(x,y)=>{ e++; if(Y[y*w+x]<=t) d++; }, L=h>w; if(L) for(let y=0;y<h;y++){ at(0,y); at(1,y); at(w-1,y); at(w-2,y); } else for(let x=0;x<w;x++){ at(x,0); at(x,1); at(x,h-1); at(x,h-2); }
+  if(d<e*0.3){ if(lo<n*0.04||lo>n*0.55) return null; let k=0; for(let v=0;v<256&&v<th0;v++) k+=H[v]; return k<lo*0.5?{t:t+1,inv:0}:null; }
+  if(d>e*0.7&&D<55){ const hi=n-lo; return hi<n*0.04||hi>n*0.55?null:{t:t+1,inv:1}; }
+  return null; }
 async function furiAll(){
   if(!photo||(FU.run&&FU.pid===photoId)) return;
   const my=++FU.gen; FU.run=true; FU.pid=photoId; FU.words=[]; loadEJ().catch(()=>{}); loadChimei().catch(()=>{});
@@ -2544,7 +2554,7 @@ async function furiAll(){
   await breath(); if(my!==FU.gen) return;
   // 写真の白黒（字＝1）。行ごとに切り出して使う
   const W=photo.width,H=photo.height, src=document.createElement("canvas"); src.width=W; src.height=H; const sg=src.getContext("2d",{willReadFrequently:true}); sg.drawImage(photo,0,0);
-  const ink=(x0,y0,w,h)=>{ const im=sg.getImageData(x0,y0,w,h).data, n=w*h, o=new Uint8Array(n), Y=new Float32Array(n); let sum=0; for(let i=0;i<n;i++){ Y[i]=im[i*4]*0.299+im[i*4+1]*0.587+im[i*4+2]*0.114; sum+=Y[i]; } const wt=inkInv(Y,w,h); if(wt){ for(let i=0;i<n;i++) o[i]=Y[i]>wt?1:0; o.inv=1; return o; } const th=sum/n-45; for(let i=0;i<n;i++) o[i]=Y[i]<th?1:0; return o; };   // ver.3.63：明るさで見る（赤だけで見ていたので、だいだい色の字が字にならなかった）
+  const ink=(x0,y0,w,h)=>{ const im=sg.getImageData(x0,y0,w,h).data, n=w*h, o=new Uint8Array(n), Y=new Float32Array(n); let sum=0; for(let i=0;i<n;i++){ Y[i]=im[i*4]*0.299+im[i*4+1]*0.587+im[i*4+2]*0.114; sum+=Y[i]; } const wt=inkInv(Y,w,h); if(wt){ for(let i=0;i<n;i++) o[i]=Y[i]>wt?1:0; o.inv=1; return o; } let th=sum/n-45; const lw=inkLow(Y,w,h,th); if(lw&&lw.inv){ for(let i=0;i<n;i++) o[i]=Y[i]>=lw.t?1:0; o.inv=1; return o; } if(lw) th=lw.t; for(let i=0;i<n;i++) o[i]=Y[i]<th?1:0; return o; };   // ver.3.63：明るさで見る（赤だけで見ていたので、だいだい色の字が字にならなかった）
   // かたまりに分ける
   /* ver.3.73：細くて薄い「一」は、行の白黒で字にならず（横棒が空きに見える）、かたまりが「一」の終わりの小さな山から始まって
      「般社団法人」と読んでいた（貴殿を一般社団法人）。横書きのかたまりのすぐ左（右）に、字1つ分くらいの細い横線が行の真ん中の高さにあり、
@@ -2566,6 +2576,18 @@ async function furiAll(){
     lid++; const x0=Math.max(0,Math.floor(b.x0)), y0=Math.max(0,Math.floor(b.y0)), x1=Math.min(W,Math.ceil(b.x1)), y1=Math.min(H,Math.ceil(b.y1)), w=x1-x0, h=y1-y0;
     if(w<4||h<4) continue; const vert=h>w*1.3, T=vert?w:h, d=ink(x0,y0,w,h), L=vert?h:w, prof=new Int32Array(L);
     for(let i=0;i<L;i++){ let c=0; if(vert){ for(let x=0;x<w;x++) c+=d[i*w+x]; } else { for(let y=0;y<h;y++) c+=d[y*w+i]; } prof[i]=c; }
+    /* ver.7.17：色の薄い字（水色の地に桃色の「談」の言など）は、行ぜんたいの明るさで見ると墨にならず、すき間とみなされて「相｜淡を」と切れていた。
+       字1.7個分までのすき間は、その中だけの明るさで見直し、字らしい形（高さが字の半分以上・半分以上の幅に墨・塗りつぶしでない）が残っていたら墨に足す */
+    if(!d.inv){ const SM=Math.floor(T*(vert?0.95:0.55)); let Y=null, im=0;
+      for(let i=0,s=-1;i<L;i++){ if(prof[i]<=0) continue; const g=i-s-1, a=s+1, z=i; s=i; if(a===0||g<=SM||g>T*1.7) continue;
+        if(!Y){ Y=lumaOf(sg,x0,y0,w,h); let c=0; for(let k=0;k<w*h;k++) if(d[k]){ im+=Y[k]; c++; } im/=c||1; }
+        const M=vert?w:h, at=(i,k)=>vert?i*w+k:k*w+i, H=new Uint32Array(256); for(let j=a;j<z;j++) for(let k=0;k<M;k++) H[Y[at(j,k)]|0]++;
+        let gr=255; for(let c=0;gr>0;gr--){ c+=H[gr]; if(c>=g*M*0.3) break; }     // すき間の地の明るさ（明るい方から3割の所）
+        const th=gr-Math.max(12,(gr-im)*0.35); let col=0,sum=0,lo=1e9,hi=-1;
+        for(let j=a;j<z;j++){ let c=0; for(let k=0;k<M;k++) if(Y[at(j,k)]<th){ c++; if(k<lo)lo=k; if(k>hi)hi=k; } sum+=c; if(c>=M*0.08) col++; }
+        if(window.__gapLog) window.__gapLog.push([x0+(vert?0:a),y0+(vert?a:0),g,T,gr,Math.round(im),+(col/g).toFixed(2),+(sum/(g*M)).toFixed(2),+((hi-lo+1)/T).toFixed(2)]);
+        if(col<g*0.5||hi-lo+1<T*0.5||sum<g*M*0.1||sum>g*M*0.65) continue;
+        for(let j=a;j<z;j++){ let c=0; for(let k=0;k<M;k++) if(Y[at(j,k)]<th){ d[at(j,k)]=1; c++; } prof[j]=c; } } }
     let st=-1,last=-1,gap=0;
     // ver.3.58：字の後ろ（前）に続く引き出し線（図の名前の「――」）は切り落とす。細い線を「一」と読んで「いち」と付けていた
     const thin=i=>{ let lo=1e9,hi=-1; const M=vert?w:h; for(let k=0;k<M;k++){ if(vert?d[i*w+k]:d[k*w+i]){ if(k<lo)lo=k; if(k>hi)hi=k; } } return hi<0||hi-lo<T*0.22; };

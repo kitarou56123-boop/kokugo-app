@@ -762,7 +762,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.15（2026-12-25）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.16（2026-12-26）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -2613,11 +2613,17 @@ async function furiAll(){
   const LOW=(q,i,sf)=>{ const P=PS.get(q), n=[...sf].length; return !!P&&lowRd(P.slice(i,i+n),n); };   // 自信のない読み
   const draw=(q,cells,i,L,rd,col="#c0392b")=>{ if(col==="low"){ rd=rd+"？"; col="#6b7577"; } const T=q.T; let p0=cells[i], p1=cells[i+L]; const span=p1-p0, n=[...rd].length;
     const en=col==="#1f5fa8"; let fs=Math.max(en?T*0.36:T*0.2,Math.min(T*0.38,span*0.98/n)); g.fillStyle="#c0392b";   // 英単語の意味は字が多いので小さくしすぎない（はみ出してよい）
-    if(!q.vert){ const x=q.x0+(p0+p1)/2, y=q.y0+Math.max(0,cropTop(q))-1; g.font=`bold ${fs}px "Noto Sans JP","Noto Sans CJK JP",sans-serif`; g.textAlign="center"; g.textBaseline="bottom";
-      const mw=en?Math.max(span*1.6,g.measureText(rd).width):span*1.6, tw=Math.min(g.measureText(rd).width,mw); g.fillStyle="rgba(255,255,255,.85)"; g.fillRect(x-tw/2-2,y-fs-1,tw+4,fs+2); g.fillStyle=col; g.fillText(rd,x,y,mw); }
-    else { const x=q.x0+Math.min(q.w,cropRight(q))+fs*0.6, y0=q.y0+p0+(span-fs*n)/2; g.font=`bold ${fs}px "Noto Sans JP","Noto Sans CJK JP",sans-serif`; g.textAlign="center"; g.textBaseline="top";
+    if(!q.vert){ let x=q.x0+(p0+p1)/2, y=q.y0+Math.max(0,cropTop(q))-1; const CW=g.canvas.width, CH=g.canvas.height;
+      /* ver.7.16（作り手の画面写真）：写真のいちばん上の行は、ふりがなが写真の外に出て見えなかった → 上に入らない時は字の下に付ける（少しだけ足りない時は下げる） */
+      if(y-fs-1<0){ const b=q.y0+inkEnd(q,p0,p1)+1; if(fs+1-y<=fs*0.3||b+fs+2>CH) y=fs+1; else y=b+fs+2; }
+      g.font=`bold ${fs}px "Noto Sans JP","Noto Sans CJK JP",sans-serif`; g.textAlign="center"; g.textBaseline="bottom";
+      const mw=en?Math.max(span*1.6,g.measureText(rd).width):span*1.6, tw=Math.min(g.measureText(rd).width,mw); if(tw+4<CW) x=Math.max(tw/2+2,Math.min(CW-tw/2-2,x)); g.fillStyle="rgba(255,255,255,.85)"; g.fillRect(x-tw/2-2,y-fs-1,tw+4,fs+2); g.fillStyle=col; g.fillText(rd,x,y,mw); }
+    else { let x=q.x0+Math.min(q.w,cropRight(q))+fs*0.6; if(x+fs*0.55>g.canvas.width){ const l=q.x0+inkLeft(q)-fs*0.6; x=l-fs*0.55>=0?l:g.canvas.width-fs*0.55; }   // 写真の右はしの縦書きは字の左に
+      const y0=q.y0+p0+(span-fs*n)/2; g.font=`bold ${fs}px "Noto Sans JP","Noto Sans CJK JP",sans-serif`; g.textAlign="center"; g.textBaseline="top";
       g.fillStyle="rgba(255,255,255,.85)"; g.fillRect(x-fs*0.55,y0-1,fs*1.1,fs*n+2); g.fillStyle=col; [...rd].forEach((ch,k)=>g.fillText(ch,x,y0+k*fs)); } };
   // 字の上はし（横書き）・右はし（縦書き）
+  const inkEnd=(q,a,z)=>{ a=Math.max(0,Math.floor(a)); z=Math.min(q.w,Math.ceil(z)); for(let y=q.h-1;y>=0;y--) for(let x=a;x<z;x++) if(q.d[y*q.w+x]) return y+1; return q.h; };
+  const inkLeft=q=>{ for(let x=0;x<q.w;x++) for(let y=q.a;y<q.z;y++) if(q.d[y*q.w+x]) return x; return 0; };
   const cropTop=q=>{ for(let y=0;y<q.h;y++) for(let x=q.a;x<q.z;x++) if(q.d[y*q.w+x]) return y; return 0; };
   const cropRight=q=>{ for(let x=q.w-1;x>=0;x--) for(let y=q.a;y<q.z;y++) if(q.d[y*q.w+x]) return x+1; return q.w; };
   let done=0; const total=segs.length;

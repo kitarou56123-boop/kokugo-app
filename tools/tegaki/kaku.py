@@ -8,7 +8,7 @@ async def run(b,v,mode):
     await (r.fulfill(path=lp,headers={"Access-Control-Allow-Origin":"*","Content-Type":ct(lp),"Cross-Origin-Resource-Policy":"cross-origin"}) if os.path.exists(lp) else r.abort())
   await c.route(re.compile("^https://"),lambda r:r.abort()); await c.route("https://cdn.jsdelivr.net/npm/**",cdn)
   await c.route("https://huggingface.co/LT8/**",lambda r:r.fulfill(path="/home/claude/hand/"+r.request.url.split('/')[-1],headers={"Access-Control-Allow-Origin":"*"}))
-  g=await c.new_page(); g.on('pageerror',lambda e:print('ERR',str(e)[:100])); await g.goto(f'http://localhost:8765/{v}/index.html'); await g.wait_for_timeout(3000); await g.evaluate("document.getElementById('splash').remove()"); await g.evaluate("Promise.all([loadKVG(),loadHandModel()]).then(()=>0)")
+  g=await c.new_page(); g.on('pageerror',lambda e:print('ERR',str(e)[:100])); await g.goto(f'http://localhost:8765/{v}/index.html'); await g.wait_for_timeout(3000); await g.evaluate("document.getElementById('splash')&&document.getElementById('splash').remove()"); await g.evaluate("Promise.all([loadKVG(),loadHandModel()]).then(()=>0)")
   out=[]
   for k in K:
     r=await g.evaluate("""async([k,mode])=>{ Element.prototype.setPointerCapture=()=>{}; const S=ms=>new Promise(r=>setTimeout(r,ms)); document.getElementById('clear').click(); await S(20); const R=cv.getBoundingClientRect(); const d=KVG.get(k); if(!d) return null; const L=(Array.isArray(d)?d:String(d).split(/[|;]/)).map(x=>x.d||x).filter(x=>/^M/i.test(x));

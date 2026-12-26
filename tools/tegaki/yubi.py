@@ -13,5 +13,5 @@ async def main():
     b=await p.chromium.launch(args=["--no-sandbox"])
     for v in ('rel','pv'):
       c=await b.new_context(service_workers="block",viewport={'width':360,'height':672},device_scale_factor=2,has_touch=True,is_mobile=True)
-      await c.route(re.compile("^https://"),lambda r:r.abort()); g=await c.new_page(); await g.goto(f'http://localhost:8765/{v}/index.html'); await g.wait_for_timeout(3000); await g.evaluate("document.getElementById('splash').remove()"); print('##',v); print(await g.evaluate(JS))
+      await c.route(re.compile("^https://"),lambda r:r.abort()); g=await c.new_page(); await g.goto(f'http://localhost:8765/{v}/index.html'); await g.wait_for_timeout(3000); await g.evaluate("document.getElementById('splash')&&document.getElementById('splash').remove()"); print('##',v); print(await g.evaluate(JS))
 asyncio.run(main())

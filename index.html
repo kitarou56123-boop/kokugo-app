@@ -762,7 +762,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.17（2026-12-26）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.18（2026-12-26）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -2138,7 +2138,7 @@ function hiBitmap(){
 }
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) hiDrop(); });
 async function loadPhoto(f,bm0){   // bm0＝もう開いてある絵（ver.6.30）
-  if(!f) return;
+  if(!f) return; if(PZT) pzEnd();
   let src=bm0;
   if(!src) try{ src=await createImageBitmap(f,{imageOrientation:"from-image"}); }
   catch(e){ src=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ URL.revokeObjectURL(im.src); res(im); }; im.onerror=rej; im.src=URL.createObjectURL(f); }); }
@@ -2332,10 +2332,10 @@ function applyZoom(z,ax,ay){ // ax,ay: point in container viewport coords to kee
   photoEl.scrollTop=pc.offsetTop+fy*pc.clientHeight-ay;
   showSel();
 }
-function zoomCenter(z){ applyZoom(z,photoEl.clientWidth/2,photoEl.clientHeight/2); }
+function zoomCenter(z){ if(PZT) pzEnd(); applyZoom(z,photoEl.clientWidth/2,photoEl.clientHeight/2); }
 document.getElementById("zIn").onclick=()=>zoomCenter(pz*1.6);
 document.getElementById("zOut").onclick=()=>zoomCenter(pz/1.6);
-document.getElementById("zFit").onclick=()=>{ pz=1; pc.style.width=baseW()+"px"; photoEl.scrollLeft=0; photoEl.scrollTop=0; showSel(); };
+document.getElementById("zFit").onclick=()=>{ if(PZT) pzEnd(); pz=1; pc.style.width=baseW()+"px"; photoEl.scrollLeft=0; photoEl.scrollTop=0; showSel(); };
 function imgPt(e){ const r=trRect||pc.getBoundingClientRect(); return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*pc.width, Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))*pc.height]; }
 let selStart=null, prevSel=null;
 function showSel(){
@@ -2355,14 +2355,26 @@ function vp(e){ const r=gRect||photoEl.getBoundingClientRect(); return [e.client
 let gRect=null, trRect=null, trRaf=0, PZT=null, pzRaf=0; const pzw=document.getElementById("pzw");
 function pzStart(a,b){ if(PZT) pzEnd(); const sl=photoEl.scrollLeft, st=photoEl.scrollTop, cs=getComputedStyle(photoEl), eh=cs.boxSizing==="border-box"?photoEl.offsetHeight-photoEl.clientHeight:0; gRect=photoEl.getBoundingClientRect();
   PZT={z0:pz,k:1,ox:pc.offsetLeft,oy:pc.offsetTop,cw:pc.clientWidth,ch:pc.clientHeight,vw:photoEl.clientWidth,vh:photoEl.clientHeight,mh:parseFloat(cs.maxHeight)-eh||photoEl.clientHeight,eh,hh:photoEl.clientHeight,
-    d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,x:pc.offsetLeft-sl,y:pc.offsetTop-st}; PZT.x0=PZT.x; PZT.y0=PZT.y;
+    d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,x:pc.offsetLeft-sl,y:pc.offsetTop-st,tr:[]}; PZT.x0=PZT.x; PZT.y0=PZT.y;
   photoEl.style.overflow="hidden"; pzw.style.willChange="transform"; pzw.style.transformOrigin="0 0"; photoEl.scrollLeft=0; photoEl.scrollTop=0; pzDraw(); }
-function pzMove(a,b){ const P=PZT; P.a=a; P.b=b; if(!pzRaf) pzRaf=requestAnimationFrame(()=>{ pzRaf=0; if(PZT===P) pzDraw(); }); }
+function pzMove(a,b){ const P=PZT; if(!P) return; P.a=a; P.b=b; P.tr.push([performance.now(),(a[0]+b[0])/2,(a[1]+b[1])/2]); if(P.tr.length>40) P.tr.splice(0,20); if(!pzRaf) pzRaf=requestAnimationFrame(()=>{ pzRaf=0; if(PZT===P) pzDraw(); }); }
 function pzDraw(){ const P=PZT, a=P.a, b=P.b; if(a){ const m=[(a[0]+b[0])/2,(a[1]+b[1])/2], z=Math.max(1,Math.min(4,P.z0*Math.hypot(a[0]-b[0],a[1]-b[1])/P.d0)); P.k=z/P.z0;
     const w=P.cw*P.k, h=P.ch*P.k, vh=Math.min(h,P.mh); let x=m[0]-(P.mx-P.x0)*P.k, y=m[1]-(P.my-P.y0)*P.k;   // 指の下の所を指に付いて動かす
     P.x=w<=P.vw?(P.vw-w)/2:Math.max(P.vw-w,Math.min(0,x)); P.y=h<=vh?0:Math.max(vh-h,Math.min(0,y));
     if(Math.abs(vh-P.hh)>=1){ P.hh=vh; photoEl.style.height=(vh+P.eh)+"px"; } }
   pzw.style.transform=`translate(${P.x-P.ox*P.k}px,${P.y-P.oy*P.k}px) scale(${P.k})`; }
+/* ver.7.18（作り手：もう少し滑らかさが欲しい）：指を離した瞬間にピタッと止まっていた → 動かしていた速さのまま滑って、だんだん遅くなって止まる。
+   触れたらすぐ止まる。写真のはしに着いたら、その向きは止まる。最後に止めてから離した時は滑らない */
+function pzFling(){ const P=PZT; if(!P) return; if(pzRaf){ cancelAnimationFrame(pzRaf); pzRaf=0; pzDraw(); }
+  const now=performance.now(), T=P.tr.filter(q=>now-q[0]<110), n=T.length; let vx=0, vy=0; if(n>=3&&now-T[n-1][0]<60){ const dt=T[n-1][0]-T[0][0]; if(dt>=16){ vx=(T[n-1][1]-T[0][1])/dt; vy=(T[n-1][2]-T[0][2])/dt; } }
+  const v=Math.hypot(vx,vy); if(v<0.12){ pzEnd(); return; } if(v>3){ vx*=3/v; vy*=3/v; }
+  const w=P.cw*P.k, h=P.ch*P.k, vh=Math.min(h,P.mh); let t0=now; P.a=null;
+  const step=t=>{ pzRaf=0; if(PZT!==P) return; const dt=Math.max(0,Math.min(40,t-t0)); t0=t; const f=Math.exp(-dt/320);
+    let x=P.x+vx*dt, y=P.y+vy*dt; vx*=f; vy*=f;
+    if(w<=P.vw){ x=(P.vw-w)/2; vx=0; } else if(x>0||x<P.vw-w){ x=Math.max(P.vw-w,Math.min(0,x)); vx=0; }
+    if(h<=vh){ y=0; vy=0; } else if(y>0||y<vh-h){ y=Math.max(vh-h,Math.min(0,y)); vy=0; }
+    P.x=x; P.y=y; pzDraw(); if(Math.hypot(vx,vy)<0.02){ pzEnd(); return; } pzRaf=requestAnimationFrame(step); };
+  pzRaf=requestAnimationFrame(step); }
 function pzEnd(){ const P=PZT; if(!P) return; if(pzRaf){ cancelAnimationFrame(pzRaf); pzRaf=0; pzDraw(); } PZT=null; gRect=null; pz=P.z0*P.k;
   pzw.style.transform=""; pzw.style.willChange=""; photoEl.style.height=""; photoEl.style.overflow=""; pc.style.width=(baseW()*pz)+"px"; photoEl.scrollLeft=pc.offsetLeft-P.x; photoEl.scrollTop=pc.offsetTop-P.y; showSel(); }
 /* ver.2.0：字の上を指でなぞるだけで読む。なぞった線（黄色）と、指の下を拡大する丸い窓（ルーペ）を出す。
@@ -2400,6 +2412,7 @@ function isTrace(path){
   return a*s>=14 && b<=a*0.22;
 }
 photoEl.addEventListener("pointerdown",e=>{
+  if(PZT&&!pinch) pzEnd();   // ver.7.18：滑っている時に触れたら、その場で止める
   photoEl.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,vp(e));
   if(ptrs.size===1 && panMode){ const v=vp(e); pan={x:v[0],y:v[1],sl:photoEl.scrollLeft,st:photoEl.scrollTop}; }
   else if(ptrs.size===1){ prevSel=sel; gRect=photoEl.getBoundingClientRect(); trRect=pc.getBoundingClientRect(); selStart=imgPt(e); trPath=[selStart]; sel=null; selbox.hidden=true; showLoupe(e,selStart); fineKick(selStart); }
@@ -2424,7 +2437,7 @@ let trE=null; function trDraw(){ trRaf=0; const e=trE; if(!selStart||!trPath||!e
 }
 const selEnd=e=>{
   ptrs.delete(e.pointerId); trRect=null; if(!pinch) gRect=null;
-  if(pinch){ if(ptrs.size<2){ pinch=null; pzEnd(); } return; }
+  if(pinch){ if(ptrs.size<2){ pinch=null; pzFling(); } return; }
   if(pan){ pan=null; return; }
   if(!selStart) return; if(trRaf){ cancelAnimationFrame(trRaf); trRaf=0; trDraw(); } selStart=null; loupe.style.display="none";
   const path=trPath;
@@ -2682,7 +2695,7 @@ async function furiAll(){
       const d2=ink(bx[0],bx[1],bx[2],bx[3]); let n=0,th=0; for(let i=0;i<L;i++){ let lo=1e9,hi=-1; const M=q.vert?q.w:q.h; for(let k=0;k<M;k++){ if(q.vert?d2[i*q.w+k]:d2[k*L+i]){ if(k<lo)lo=k; if(k>hi)hi=k; } } if(hi>=0){ n++; if(hi-lo<q.T*0.22) th++; } } return n>=L*0.5&&th>=n*0.8; };
     const st0=(q.vert?q.y0:q.x0)+q.a, en0=(q.vert?q.y0:q.x0)+q.z, pa=lineAt(st0-P0,P0)?q.T*0.04:P0, pz=lineAt(en0,P0)?q.T*0.04:P0;
     const box=q.vert?{x:q.x0,y:Math.max(0,st0-pa),w:q.w,h:Math.min(H,en0+pz)-Math.max(0,st0-pa)}:{x:Math.max(0,st0-pa),y:q.y0,w:Math.min(W,en0+pz)-Math.max(0,st0-pa),h:q.h};
-    let best=null; const busy=()=>!!selStart||ocrWant!==null||!!pinch||!!pan;   // なぞっている・読んでいる間は待つ（そちらを先に）
+    let best=null; const busy=()=>!!selStart||ocrWant!==null||!!pinch||!!pan||!!PZT;   // なぞっている・読んでいる間は待つ（そちらを先に）
     for(let tr=0;tr<200;tr++){ if(my!==FU.gen) return ""; if(busy()){ await new Promise(r=>setTimeout(r,120)); tr-=0.5; continue; } best=await furiOCR(box,my); if(best||!busy()) break; }
     CF.set(q,best?(best.conf||0)/100:0); done++; let t=best&&best.text?best.text.replace(/\s+/g,""):""; if(q.vert) t=t.replace(/([ぁ-んァ-ン・])[一ー－](?![㐀-鿿々])/g,(m,c,o,all)=>{ const pre=all.slice(0,o); return (pre.split("（").length>pre.split("）").length)?c+"）":m; });   /* ver.4.0：（ がある時だけ。の一覧・は一日 の 一 を ） にしていた */
     if(t){ try{ await loadChimei(); await loadYomi(); t=placeAltFix(t); }catch(e){} }   // ver.6.5：地名の辞書に合わせて、読み取りの2番目以下の候補へ（袰懸）
@@ -3038,7 +3051,7 @@ async function traceBox(path){
   let t=Math.max(1,phi-plo);
   /* 3) なぞった列（行）を1字ずつに分け、なぞった範囲に真ん中が入る字だけを囲む。最初や最後の字の途中から なぞっても、その字がまるごと入る。
      かっこ「」のような小さい印は、となりの字とつなげない（一 の前の「 を入れて 二 と読まないように） */
-  const prof=bandInk(img,k,rx0,ry0,vert,plo,phi,a0,a1);
+  const prof=bandInk(img,k,rx0,ry0,vert,plo,phi,a0,a1); await selBr();
   let s0=a0-0.5*t, s1=a1+0.5*t;
   if(prof){
     const cw=prof.cw, r0=Math.max(0,Math.min(blo,a0-1.5*cw)), r1=Math.min(vert?H:W,Math.max(bhi,a1+1.5*cw)), stp=Math.max(0.5,1/k), thr=prof.max*0.04;
@@ -3092,7 +3105,8 @@ function bandInk(img,k,rx0,ry0,vert,plo,phi,a0,a1){
   const q0=Math.max(0,Math.floor(((vert?plo-rx0:plo-ry0))*k)), q1=Math.min(vert?w:h,Math.ceil(((vert?phi-rx0:phi-ry0))*k)), N=vert?h:w;
   const o=vert?ry0:rx0, i0=Math.max(0,Math.floor((a0-o)*k)), i1=Math.min(N,Math.ceil((a1-o)*k));
   if(q1<=q0) return null; const d=vert?g.getImageData(q0,0,q1-q0,h).data:g.getImageData(0,q0,w,q1-q0).data, bw=vert?q1-q0:w;   // ver.7.13：帯の所だけ読み出す（切り出し全部を毎回読んでいた）
-  const Lm=(i,q)=>{ const j=(vert?(i*bw+q-q0):((q-q0)*bw+i))*4; return .299*d[j]+.587*d[j+1]+.114*d[j+2]; };
+  const LY=new Float64Array(d.length>>2); for(let i=0,j=0;i<LY.length;i++,j+=4) LY[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2];   // ver.7.18：明るさは1回だけ計算する（同じ点を何度も計算していた）
+  const Lm=(i,q)=>LY[vert?(i*bw+q-q0):((q-q0)*bw+i)];
   const hs=new Float64Array(256); let n=0; for(let i=i0;i<i1;i++) for(let q=q0;q<q1;q++){ hs[Math.round(Lm(i,q))]++; n++; }
   if(!n) return null;
   const otsu=()=>{ let mu=0; for(let t=0;t<256;t++) mu+=t*hs[t]/n; let w0=0,m0=0,bb=-1,th=128; for(let t=0;t<256;t++){ w0+=hs[t]/n; m0+=t*hs[t]/n; if(w0<=0||w0>=1) continue; const v=(mu*w0-m0)**2/(w0*(1-w0)); if(v>bb){ bb=v; th=t; } }
@@ -3401,19 +3415,17 @@ const glossKey=x=>x.replace(/\([^)]*\)/g,"").trim().toLowerCase();
 function loadMed(){
   if(!MEDP) MEDP=(async()=>{
     const bin=await getData("med-1.bin");
-    const st=new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
-    const txt=await new Response(st).text();
-    MED=[]; MEDJA=new Map(); MEDEN=new Map();
+    const L=[], JA=new Map(), EN=new Map();   // ver.7.18：一度に開くと遅いスマホで約0.6秒止まっていた → 少しずつ。全部そろってから使う
     const addTo=(m,k,v)=>{ if(!k) return; if(!m.has(k)) m.set(k,[]); m.get(k).push(v); };
-    for(const line of txt.split("\n")){
-      const [k,ka,f,g]=line.split("|"); if(!k||!g) continue;
+    await gzLines(bin,line=>{
+      const [k,ka,f,g]=line.split("|"); if(!k||!g) return;
       const ent={ks:k.split(","),ka:(ka||"").split(","),med:f==="1",g};
-      MED.push(ent);
-      for(const x of ent.ks) addTo(MEDJA,x,ent);
-      for(const x of ent.ka) addTo(MEDJA,toHira(x),ent);
-      for(const sense of g.split(" / ")) for(const it of sense.split("; ")) addTo(MEDEN,glossKey(it),ent);
-    }
-    return MED;
+      L.push(ent);
+      for(const x of ent.ks) addTo(JA,x,ent);
+      for(const x of ent.ka) addTo(JA,toHira(x),ent);
+      for(const sense of g.split(" / ")) for(const it of sense.split("; ")) addTo(EN,glossKey(it),ent);
+    });
+    MEDJA=JA; MEDEN=EN; MED=L; return MED;
   })().catch(e=>{ MEDP=null; throw e; });
   return MEDP;
 }
@@ -4017,15 +4029,15 @@ let YOMI=null, YOMIALT=null, YOMIP=null, YOMIREV=null; const YOMITAG=new Map(); 
 /* ver.7.13：3万行ごとでは遅いスマホで1回0.5秒ほど止まるので、約8ミリ秒ごとに一息つく。指2本で動かしている間は待つ（長くても3秒） */
 const breathCh=typeof MessageChannel!=="undefined"?new MessageChannel():null, breathQ=[]; if(breathCh) breathCh.port1.onmessage=()=>{ const f=breathQ.shift(); if(f) f(); };
 function breath(){ return new Promise(r=>{ if(breathCh){ breathQ.push(r); breathCh.port2.postMessage(0); } else setTimeout(r,0); }); }
-const handsOn=()=>{ try{ return !!(pinch||pan); }catch(e){ return false; } };
-function pacer(ms){ let t=performance.now(), w=0; return async()=>{ if(performance.now()-t<(ptrs.size?10:ms||30)) return; await breath(); while(handsOn()&&w<3000){ await new Promise(r=>setTimeout(r,50)); w+=50; } t=performance.now(); }; }
+const handsOn=()=>{ try{ return !!(pinch||pan||PZT); }catch(e){ return false; } };
+function pacer(ms){ let t=performance.now(), w=0; return async()=>{ if(performance.now()-t<(handsOn()?6:ptrs.size?10:ms||30)) return; await breath(); while(handsOn()&&w<6000){ await new Promise(r=>setTimeout(r,50)); w+=50; } t=performance.now(); }; }
 async function eachLine(txt,fn){ let i=0,n=0; const L=txt.length, go=pacer(); while(i<L){ let j=txt.indexOf("\n",i); if(j<0) j=L; fn(txt.slice(i,j)); i=j+1; if(++n%400===0) await go(); } }
 /* ver.7.14：辞書を丸ごと文字に戻してから1行ずつ読むと、戻す所だけで遅いスマホでは0.5秒止まっていた（英和・地名・名前）。
    少しずつ（16KB）開きながら、開いた分の行だけ読んで一息つく */
 async function gzLines(b,fn){ const ds=new DecompressionStream("gzip"), w=ds.writable.getWriter(), S=16384; (async()=>{ for(let i=0;i<b.length;i+=S) await w.write(b.subarray(i,i+S)); await w.close(); })().catch(()=>{});
   const rd=ds.readable.getReader(), td=new TextDecoder(), go=pacer(); let rest="", n=0;
   for(;;){ const {done,value}=await rd.read(), t=rest+(done?td.decode():td.decode(value,{stream:true})); let i=0;
-    for(;;){ const j=t.indexOf("\n",i); if(j<0) break; fn(t.slice(i,j)); i=j+1; if(++n%200===0) await go(); }
+    for(;;){ const j=t.indexOf("\n",i); if(j<0) break; fn(t.slice(i,j)); i=j+1; if(++n%(ptrs.size||PZT?16:100)===0) await go(); }
     rest=t.slice(i); if(done) break; await go(); }
   if(rest) fn(rest); }
 function yomiRevKey(r){ return toHira(String(r||"")).replace(/[ー・\s]/g,""); }
@@ -6010,7 +6022,7 @@ function runPhotoOCR(source){
 async function selPrep(box){
   const x0=Math.max(0,Math.floor(box.x)), y0=Math.max(0,Math.floor(box.y));
   const x1=Math.min(photo.width,Math.ceil(box.x+box.w)), y1=Math.min(photo.height,Math.ceil(box.y+box.h));
-  const cw=Math.max(1,x1-x0), ch=Math.max(1,y1-y0);
+  const cw=Math.max(1,x1-x0), ch=Math.max(1,y1-y0); selBr(true);
   // 細かい元の写真があれば、読む瞬間だけ開いて切り出し、すぐ捨てる（小さい字の線がつぶれない・メモリを使い続けない）
   let srcImg=photo, tmp=null;
   if(photoHi){ try{ const b=await hiBitmap(); if(b&&b.width) srcImg=b; }catch(e){ srcImg=photo; } }   // ver.3.46：取っておいた細かい写真
@@ -6025,7 +6037,8 @@ async function selPrep(box){
   drawPart(bg,srcImg,hx,hy,hw,hh,big.width,big.height);
   if(tmp&&tmp.close) tmp.close();
   // 囲みの形から、縦書き・横書き・1文字を見分けて読み方を選ぶ
-  return {img:fitTextSize(cleanEdges(big)),plan:selPlan(ch/cw),R:ch/cw};
+  await selBr(); const ce=await cleanEdges(big); await selBr();   // ver.7.18：なぞっている間に止まらないよう、仕事を分けて一息つく（答えは同じ）
+  return {img:fitTextSize(ce),plan:selPlan(ch/cw),R:ch/cw};
 }
 let ocrQ=Promise.resolve();
 function ocrSerial(fn){ const p=ocrQ.then(fn,fn); ocrQ=p.catch(()=>{}); return p; }
@@ -6150,16 +6163,18 @@ function textSizeOf(src){
    ・表の罫線や囲みの線（細長い線）
    ・となりの字の切れ端（字の大きさの6割より小さいかけら）
    字と同じくらいの大きさのものは、調べたい字かもしれないので消さない */
-function cleanEdges(src){
+/* ver.7.18：なぞっている指が動いている間だけ、25ミリ秒を超えたら一息つく。指を離した後は休まず急いで読む */
+let selBrT=0; async function selBr(first){ if(first){ selBrT=performance.now(); return; } if(!selStart||performance.now()-selBrT<25) return; await breath(); selBrT=performance.now(); }
+async function cleanEdges(src){
   try{
     const W=src.width, H=src.height; if(W<8||H<8) return src;
-    const cs=textSizeOf(src); if(!cs) return src;
+    const cs=textSizeOf(src); if(!cs) return src; await selBr();
     const g=src.getContext("2d",{willReadFrequently:true}), img=g.getImageData(0,0,W,H), d=img.data, n=W*H;
     const gray=new Uint8Array(n), hs=new Float64Array(256);
     for(let i=0,j=0;j<n;i+=4,j++){ const v=Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2]); gray[j]=v; hs[v]++; }
     let mu=0; for(let t=0;t<256;t++) mu+=t*hs[t]/n;
     let w0=0,m0=0,best=-1,th=128; for(let t=0;t<256;t++){ w0+=hs[t]/n; m0+=t*hs[t]/n; if(w0<=0||w0>=1) continue; const b=(mu*w0-m0)**2/(w0*(1-w0)); if(b>best){ best=b; th=t; } }
-    let dark=0; for(let j=0;j<n;j++) if(gray[j]<=th) dark++;
+    await selBr(); let dark=0; for(let j=0;j<n;j++) if(gray[j]<=th) dark++;
     const inkDark=dark<=n/2;
     // 地の色（字でない所の真ん中の明るさ）
     const bgH=new Uint32Array(256); let bgN=0; for(let j=0;j<n;j++) if((gray[j]<=th)!==inkDark){ bgH[gray[j]]++; bgN++; }
@@ -6169,7 +6184,7 @@ function cleanEdges(src){
     const starts=[]; for(let x=0;x<W;x++){ starts.push(x,(H-1)*W+x); } for(let y=1;y<H-1;y++){ starts.push(y*W,y*W+W-1); }
     let inkN=0;
     for(const t of [th, th+(bgv-th)*0.55]){
-      lab.fill(0); let cnt=0;
+      await selBr(); lab.fill(0); let cnt=0;
       for(let j=0;j<n;j++){ const v=gray[j]; ink[j]=(inkDark?(v<=t):(v>=t))?1:0; cnt+=ink[j]; }
       inkN=Math.max(inkN,cnt);
       for(const p of starts){
@@ -6184,7 +6199,7 @@ function cleanEdges(src){
         if(line||frag) for(let k=0;k<cn;k++) rm[comp[k]]=1;
       }
     }
-    let rmN=0; for(let j=0;j<n;j++) rmN+=rm[j];
+    await selBr(); let rmN=0; for(let j=0;j<n;j++) rmN+=rm[j];
     if(!rmN || rmN>inkN*.8) return src;
     // 消した所は、まわりの地の色でぬる
     const o=document.createElement("canvas"); o.width=W; o.height=H; const og=o.getContext("2d"); const oi=og.createImageData(W,H), od=oi.data;

@@ -765,7 +765,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.21（2026-12-26）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.7.22（2026-12-26）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -2832,6 +2832,20 @@ async function furiAll(){
   /* ver.3.64：次に読む行は毎回えらび直す。拡大・移動したら、今 画面の真ん中に近い行から先に付ける
      ver.3.97：行ごとではなく、かたまり（言葉の固まり）ごとに えらび直す（作り手：拡大した言葉より先に周りから付いた。
      表や一覧は1行がいくつものかたまりに分かれ、行の左から順に読んでいたため）。行をまたぐ言葉のつなぎ・名字と名前のつなぎは今まで通り */
+  /* ver.7.22（作り手の写真：縦書きの大きな「さきいか」の か だけが離れていて 力＝りょく）：1字だけ漢字に読めたかたまりのとなりが かな だけなら、
+     となりとつなげて読み直し、そこが かな に読めたら漢字ではない（ふりがなを付けない）。字2つ分より長いのに1字にしか読めず自信も無い物も付けない */
+  const kanaLone=async(q,t)=>{ const cf=CF.get(q)||0; if(q.z-q.a>q.T*2.2&&cf<0.6) return true; if(q.z-q.a>q.T*1.7) return false;
+    const v0=x=>(x.vert?x.y0:x.x0), box=x=>x.vert?[x.x0,x.x0+x.w,x.y0+x.a,x.y0+x.z]:[x.x0+x.a,x.x0+x.z,x.y0,x.y0+x.h], B=box(q), C=[];
+    for(const n of segs){ if(n===q||n.T<q.T*0.6||n.T>q.T*1.7) continue; const N=box(n);
+      const ox=Math.min(B[1],N[1])-Math.max(B[0],N[0]), oy=Math.min(B[3],N[3])-Math.max(B[2],N[2]), one=n.z-n.a<=n.T*1.6;
+      if((n.vert||one)&&ox>0.4*Math.min(B[1]-B[0],N[1]-N[0])){ const g=Math.max(N[2]-B[3],B[2]-N[3]); if(g<q.T*2) C.push([g,n,true]); }
+      if((!n.vert||one)&&oy>0.4*Math.min(B[3]-B[2],N[3]-N[2])){ const g=Math.max(N[0]-B[1],B[0]-N[1]); if(g<q.T*2) C.push([g,n,false]); } }
+    C.sort((a,b)=>a[0]-b[0]); for(const [g,n,vt] of C.slice(0,2)){ const tn=await ocrSeg(n); if(my!==FU.gen) return true; if(!/^[ぁ-ゖァ-ヺー、。！？!?・]+$/.test(tn)) continue;
+      const N=box(n), P=q.T*0.25, x=Math.max(0,Math.min(B[0],N[0])-(vt?0:P)), y=Math.max(0,Math.min(B[2],N[2])-(vt?P:0)), w=Math.min(W,Math.max(B[1],N[1])+(vt?0:P))-x, h=Math.min(H,Math.max(B[3],N[3])+(vt?P:0))-y;
+      let u=""; try{ const o=await furiOCR({x,y,w,h},my); u=String(o&&o.text||"").replace(/\s+/g,""); }catch(e){} if(my!==FU.gen) return true;
+      if(window.__kanaLog) window.__kanaLog.push([t,tn,u]); if(!u) continue; const nx=(vt?N[2]:N[0])<(vt?B[2]:B[0]);
+      if(/[ぁ-ゖァ-ヺ]/.test(nx?u.slice(-1):u[0])&&[...u].length>=[...tn].length) return true; if(cf<0.8||/^[力工口夕卜八二才千]$/.test(t)) PS.set(q,[-.3]); return false; }
+    return false; };
   const segLine=new Map(); for(const L of order) L.forEach((q,k)=>segLine.set(q,[L,k]));
   const left=new Set(order.flat()), placed=new Set();
   const view=()=>{ if(PZT){ const s=PZT.cw*PZT.k/pc.width; return [(PZT.vw/2-PZT.x)/s,(PZT.vh/2-PZT.y)/s]; } const s=pc.clientWidth/pc.width; return [(photoEl.scrollLeft+photoEl.clientWidth/2-pc.offsetLeft)/s,(photoEl.scrollTop+photoEl.clientHeight/2-pc.offsetTop)/s]; };
@@ -2845,6 +2859,7 @@ async function furiAll(){
     if(k===L.length-1){ const nx=nextLine(id); if(nx!=null) await tryJoin(id,nx); }
     if(my!==FU.gen) return; if(used.has(q)) continue;
     const t=await ocrSeg(q); if(my!==FU.gen) return;
+    if([...t].length===1&&HAN.test(t)&&await kanaLone(q,t)){ placed.add(q); if(window.__kanaLog) window.__kanaLog.push(t); continue; } if(my!==FU.gen) return;   // ver.7.22
     if((!t||[...t].length<2)&&!/[A-Za-z0-9ぁ-ゖァ-ヺ]/.test(t)&&t!=="个"){ const R=await kiSeg(q); if(my!==FU.gen) return; if(R){ kiPlace(q,R); placed.add(q); continue; } }   // ver.7.8：エンジンが何も読めなかった字も
     if(!t||t==="个"||(!HAN.test(t)&&!/[A-Za-zＡ-Ｚａ-ｚ]{3,}/.test(t))) continue;   // ver.6.6：画面写真の「←」を 个（か）と読んでいた
     { const R=await kiSeg(q); if(my!==FU.gen) return; if(R){ kiPlace(q,R); placed.add(q); continue; } }   // ver.7.8
@@ -4343,6 +4358,8 @@ function ltJuku(tt){ for(let i=0;i<tt.length-1;i++){ const x=tt[i]; for(const [w
    直す時は tools/furi/cases4.txt に文を足し、txt.py で前後を比べる */
 const LT_STAGE=/(舞台|役者|俳優|演者|客席|花道|幕|袖|劇|芝居)/;
 const LT_CTX=[
+  /* ver.7.22（作り手の写真：ピリッと辛く濃厚な風味）：味の話なら からい。つらい の話（辛く悲しい・辛く当たる）は今まで通り */
+  ...["辛","辛い","辛く","辛かっ","辛さ","辛き","辛けれ"].map(w=>[w,"カラ"+w.slice(1).replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)),(P,N)=>/(ピリ(ッ|っ)?と?|ぴり(っ|ッ)?と?|ヒリヒリ|甘(く|くて|さと)|旨(く|くて)|うま(く|くて)|塩が?|カレー|キムチ|唐辛子|とうがらし|胡椒|わさび|ワサビ|マスタード|からし|辛子|スパイス|ラーメン|麻婆(豆腐)?|鍋|スープ|ソース|タレ|たれ|カレーライス|明太子?|(^|[^意趣興地嫌正気])味(付け)?)(が|は|も|の|で|と|、|・|とても|すごく|少し|かなり|結構|一番)*$/.test(P)||/^(さ)?(て|くて)?(、|・)?(濃厚|旨|うま|美味|おいし|香ば|味(?!方)|風味|スパイ|料理|食べ物|もの(が(好|苦手|食)|を食|は(苦手|好|食))|物(が(好|苦手|食)|を食)|ソース|タレ|カレー|ラーメン|スープ|キムチ|めの|めで|控えめ|ひかえめ|の?(調節|調整|目安|レベル)|(が|を)選|口)/.test(N)]),
   ["頬骨","ホオボネ",(P,N)=>/^(が|の)?(高|出|張|目立|突き出)/.test(N)],
   ["下野","しもの",(P,N)=>/^(さん|様|先生|氏|くん|ちゃん)/.test(N)],
   ["一条","いちじょう",(P,N)=>!/^の(光|煙|川|道|流|滝|雲|涙)/.test(N)],   // ver.6.22：里塚一条・一条さん を ひとすじ と読んでいた
@@ -15105,7 +15122,11 @@ function kira(x,y,u){ if(u<=0||u>=1) return; const a=Math.sin(u*Math.PI), r=14+5
   document.addEventListener("click",e=>{ if(e.target&&e.target.matches&&e.target.matches('input[type=file]')){ picking=true; clearTimeout(idleT); idleT=null; } },true);
   document.addEventListener("change",e=>{ if(e.target&&e.target.type==="file"){ picking=false; arm(); } },true);
   addEventListener("focus",()=>{ if(picking) setTimeout(()=>{ picking=false; arm(); },1500); });
-  const busy=()=>picking||document.hidden||!!document.querySelector(".sheet.open,.zoom.open,#so.open,#hs.open,#liveCam.open")||document.getElementById("splash")&&!document.getElementById("splash").classList.contains("hide")&&getComputedStyle(document.getElementById("splash")).display!=="none";
+  /* ver.7.22（作り手：ふりがなが全部付く前に居眠りした。これはマズい）：写真を開いている間・ふりがなを付けている間・なぞった所を読んでいる間は眠らない。
+     終わったら、そこから数え直す（FU の表示がかわるのを1秒ごとに見る） */
+  const camBusy=()=>{ try{ if(curTabN!=="cam") return false; return !!selStart||ocrWant!==null||!!(photo&&FU.run&&FU.pid===photoId&&!/^(ふりがなを付け(ました|る字が)|字が見つかり|読みがなの辞書を)/.test(FU.msg||""))||/^(読み取っています|写真を(見やすく|読み込)|字の場所)/.test(cstat.textContent||""); }catch(e){ return false; } };
+  let cb=false; setInterval(()=>{ const n=camBusy(); if(n){ if(on&&wakeAt<0) wake(); clearTimeout(idleT); idleT=null; } else if(cb) arm(); cb=n; },1000);
+  const busy=()=>picking||camBusy()||document.hidden||!!document.querySelector(".sheet.open,.zoom.open,#so.open,#hs.open,#liveCam.open")||document.getElementById("splash")&&!document.getElementById("splash").classList.contains("hide")&&getComputedStyle(document.getElementById("splash")).display!=="none";
   const arm=()=>{ clearTimeout(idleT); idleT=null; if(!on&&top()) idleT=setTimeout(go,IDLE); };
   function go(z){ if(on||!top()||busy()){ arm(); return; } on=true; let md=z==="moh"?2:z===true?1:z===false?0:-1; try{ if(md<0){ const pv=localStorage.getItem("gariben-zura"); md=pv==="0"?2:pv==="2"?1:0; } localStorage.setItem("gariben-zura",String(md)); }catch(_){ if(md<0) md=0; } ZURA=md===1; MOH=md===2;   /* ver.5.0：ハゲ → モヒカン → ズラ → ハゲ… の順番（作り手の決定。gariben-zura＝前の回 0ハゲ・2モヒカン・1ズラ） */   /* ver.3.80：ハゲの回は2回続けない（前がハゲなら次は必ずズラ。閉じても覚えておく） */ wakeAt=-1; size(); t0=performance.now(); try{ document.activeElement&&document.activeElement.blur(); }catch(e){}
     document.body.classList.remove("napback"); document.body.classList.add("nap"); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }

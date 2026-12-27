@@ -639,7 +639,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
     <button role="tab" id="t-eng" aria-selected="false">英語の辞書</button>
     <button role="tab" id="t-kot" aria-selected="false" class="two"><span>ことわざ</span><small>四字熟語</small></button>
     <button role="tab" id="t-fish" aria-selected="false">魚偏</button>
-    <button role="tab" id="t-study" aria-selected="false">勉強</button>
+    <button role="tab" id="t-study" aria-selected="false" aria-label="ガリ勉（漢字の勉強）">ガリ勉</button>
   </div>
 
   <section id="p-write">
@@ -768,7 +768,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.7（2026-12-27）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.8（2026-12-27）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -10546,7 +10546,7 @@ const H={
  "t-cam":["カメラ",["読めない字を大きく、はっきり写すほど正確に読めます。","読みたい字の上を指でなぞると、すぐ読みます（なぞっている間は指の下が丸く拡大されます）。斜めに指を動かして四角く囲んでも、指を離すとすぐ読みます。","写真は、指2本で広げると拡大、つまむと縮小、そのまま2本指で動かすと移動できます。","英語を読むときは、上の「英語を読む」に切り替えます。"]],
  "t-eng":["英語の辞書",["英語を入れると日本語の意味（英和）、日本語を入れると英語（和英）が出ます。","医学用語も調べられます。","🔊を押すと英語の発音が聞けます。"]],
  "t-kot":["ことわざ・四字熟語",["上の行（あ・か・さ…）を押すと、その行へ飛びます。同じ行をもう一度押すと、あ→い→う…と次の字へ進みます。","一覧の言葉を押すと意味が見られます。","下の入力欄に言葉を入れると、それを含むものを探せます。"]],
- "t-study":["勉強",["むずかしさと問題の種類を選んで「はじめる」を押すと、10問出ます。","四字熟語は小学6年生くらいからなので、「中学」以上を選んだ時だけボタンが出ます。","書く問題は、□に入る漢字を枠に書いて「答え合わせ」を押します。採点は手書きの読み取りなので、とめ・はねや細かい点画までは見分けられません。お手本と見比べてください。","小3・小4・小5では、まちがえた時に「まだ習っていない」のボタンが出ます。押すと、その漢字の問題は1週間出ません。","まちがえた問題はこのスマホに残り、「まちがい」でもう一度できます。正解すると消えます。","級はだいたいの目安で、漢字検定の公式の問題ではありません。"]],
+ "t-study":["ガリ勉（漢字の勉強）",["むずかしさと問題の種類を選んで「はじめる」を押すと、10問出ます。","四字熟語は小学6年生くらいからなので、「中学」以上を選んだ時だけボタンが出ます。","書く問題は、□に入る漢字を枠に書いて「答え合わせ」を押します。採点は手書きの読み取りなので、とめ・はねや細かい点画までは見分けられません。お手本と見比べてください。","小3・小4・小5では、問題の上に「まだ習っていない」のボタンがあります。押すと次の問題へ進み、その漢字の問題は1週間出ません。","まちがえた問題はこのスマホに残り、「まちがい」でもう一度できます。正解すると消えます。","級はだいたいの目安で、漢字検定の公式の問題ではありません。"]],
  "t-fish":["魚偏",["字を押すと、料理や漁法が見られます。","赤い枠は毒やトゲに注意する魚です。","「番外編」には魚偏ではない魚や海の生き物があります。"]]
 };
 const bg=document.getElementById("sbg"), sh=document.getElementById("hsheet");
@@ -10808,6 +10808,8 @@ body.zen .wrap,body.zen .pwr{opacity:0;transition:opacity 2s ease}
 </script>
 <style>/* ver.8.0（作り手の案）：勉強 */
 .tabs #t-study{display:none;font-size:.8rem;padding:6px 0}.tabs.open #t-study{display:block}
+/* ver.8.8（作り手の案）：勉強のボタンは、題字と同じ筆の書体で「ガリ勉」、赤い枠 */
+html body .tabs button#t-study{font-family:"Yuji Syuku",var(--serif);font-weight:400;font-size:1.36rem;line-height:1;letter-spacing:0;padding:0;-webkit-text-stroke:.7px currentColor;border:2px solid #c81e14!important}
 /* ver.8.5（作り手）：下の段の4つ（英語の辞書・ことわざ・魚偏・勉強）は、上の段とそろえず同じ大きさに */
 .tabs{display:flex;flex-wrap:wrap}.tabs button{box-sizing:border-box}.tabs #t-write,.tabs #t-read,.tabs #t-cam{flex:1 1 calc((100% - 13px)/3.62)}.tabs #t-more{flex:.62 1 calc((100% - 13px)*.62/3.62)}.tabs #t-eng,.tabs #t-kot,.tabs #t-fish,.tabs #t-study{flex:1 1 calc((100% - 13px)/4)}
 #p-study h2{font-size:1.02rem;margin:9px 0 5px;font-family:inherit;letter-spacing:0}

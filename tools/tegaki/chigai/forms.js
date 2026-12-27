@@ -1,0 +1,3 @@
+/* お手本の線：書き順データの形＋「令」は、下が マ の形と 印刷の形（一・フ・縦）の両方 */
+const REI={"令":2,"冷":4,"零":10,"鈴":10,"齢":14,"領":2,"嶺":5,"怜":5,"伶":4,"玲":6,"羚":8};
+const inkForms=(c,M)=>{ const k=REI[c]; if(k===undefined) return [M]; const f=M[k+1], X=f.map(p=>p[0]), Y=f.map(p=>p[1]), a=Math.min(...X), b=Math.max(...X), t=Math.min(...Y), d=Math.max(...Y), w=b-a, h=d-t, z=M[k], cy=(z[0][1]+z[z.length-1][1])/2, cx=(z[0][0]+z[z.length-1][0])/2, e=Math.max(...M[k+2].map(p=>p[1])), V=M.slice(); V[k]=[[cx-w*.27,cy],[cx,cy],[cx+w*.27,cy]]; V[k+1]=[[a,t+h*.12],[a+w*.5,t+h*.08],[b-w*.06,t+h*.05],[b-w*.07,t+h*.5],[b-w*.09,d-h*.05],[b-w*.22,d-h*.12]]; V[k+2]=[[a+w*.42,t+h*.09],[a+w*.42,(t+e)/2],[a+w*.42,e+2]]; return [M,V]; };

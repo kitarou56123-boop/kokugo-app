@@ -1,0 +1,10 @@
+# 勉強の問題（benkyo-1.bin）の作り方（ver.8.0）
+
+1. `pip download jamdict-data --no-deps --no-binary :all:` で JMdict・KANJIDIC のデータ（jam.db）を取り出す
+2. `ext.py` → W.json（言葉・読み・印）、`yoji_now.txt`（index.html の YOJI をそのまま書き出した物）
+3. `build.py` → bank.json・benkyo-1.bin（wordfreq の日本語の頻度も使う）
+
+- 手で書いた物：`yoji_add.txt`（四字熟語）・`kot_add.txt`（ことわざ・故事）・`tai_add.txt`（対義語・類義語）・`juku.txt`（熟字訓・当て字）。教わった問題はここに足す。
+- 1行：種類 番号 言葉 読み 字ごとの読み 書く字の場所 選択肢（対義語・類義語はもとの言葉） 意味
+- 作り直して公開する時は benkyo-2.bin に名前を上げ、sw.js の OLD_DATA と PREFETCH_VER も。
+- 試験：`stu.py e3,e4 wky`（言葉を全部解かせる。書く問題は KanjiVG の線をなぞる。te3.py と同じ場所に置く）

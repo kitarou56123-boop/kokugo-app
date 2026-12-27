@@ -768,7 +768,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.13（2026-12-27）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.14（2026-12-27）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -5815,7 +5815,7 @@ async function v5Photo(img){
 let camSelR=0;
 /* ver.1.81：初めて開いた時に、辞書・手書き・カメラの部品を裏で全部取り込んでおく（約80MB。2回目からは通信しない）。
    途中で閉じても、次に開いた時に続きから取り込む。電波がない所でも全部の機能が使えるように */
-const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="20";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
+const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="21";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
 /* ver.7.1：かざりの書体も全部取っておく（今までは、画面に出た字の分だけ その場で取りに行っていた＝トップ画面の後も通信していた） */
 async function fontGrab(grab){ try{ const l=document.querySelector('link[href^="https://fonts.googleapis.com/"]'); if(!l) return;
     const r=await fetch(l.href); if(!r.ok) return; const us=[...new Set([...(await r.text()).matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))]; if(!us.length) return;
@@ -5828,7 +5828,7 @@ async function prefetchAll(){
   const grab=async u=>{ const r=await fetch(u); if(!r.ok && r.type!=="opaque") throw new Error(u); await r.arrayBuffer(); };
   if(done) return fontGrab(grab);
   const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
-    "chimei-9.bin","yofix-1.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin","nari-5.bin","imi-1.bin","katachi-1.bin","bushu-1.bin","benkyo-5.bin",
+    "chimei-9.bin","yofix-1.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin","nari-5.bin","imi-1.bin","katachi-1.bin","bushu-1.bin","benkyo-6.bin",
     ...["","-natsu","-aki","-fuyu"].flatMap(k=>["sakura-tree"+k+".webp","sakura-tree"+k+"-night.webp"])];   // ver.7.0：季節の木の絵も
   try{
     for(const b of bins) await grab(b);
@@ -7361,7 +7361,7 @@ const KOT=`青は藍より出でて藍より青し|あおはあいよりいで�
 火の消えたよう|ひのきえたよう|急に活気がなくなって、さびしくなるようす。
 火を付ける|ひをつける|きっかけをつくること。
 火蓋を切る|ひぶたをきる|戦いや競争を始めること。
-油が乗る|あぶらがのる|調子が出て、仕事などがうまく進むこと。
+脂が乗る|あぶらがのる|調子が出て、仕事などがうまく進むこと。「油が乗る」とも書く。
 風当たりが強い|かぜあたりがつよい|周りからの非難や圧力が、きびしいこと。
 風の便り|かぜのたより|どこからともなく伝わってくる、うわさ。
 風を切る|かぜをきる|勢いよく進むこと。
@@ -10420,6 +10420,9 @@ document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closes
   const tried=()=>{ try{ return JSON.parse(localStorage.getItem("gariben-upd")||"null")||{}; }catch(e){ return {}; } };
   const blocked=v=>{ const u=tried(); return u.v===v&&(u.n>=2||Date.now()-u.t<600000); };
   const get=async u=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),60000); try{ const r=await fetch(u,{cache:"no-cache",signal:c.signal}); return r.ok?await r.text():""; }finally{ clearTimeout(t); } };
+  /* ver.8.14（作り手：「あぶらがのる」は 脂 でも正しい）：別の書き方のある字は、どれを書いても正解（tools/benkyo/betsu.txt → q.v＝「場所:字」）。同じ字のくり返し（意気揚揚）は 々 でもよい */
+  const alts=q=>{ const C=[...q.w], x=(q.v||"").split(",").find(s=>+s.split(":")[0]===q.p&&s.includes(":")); return x?[...x.split(":")[1]]:[]; };
+  const altNote=q=>{ const A=alts(q); return A.length&&!"wg".includes(q.K)?`<br>${A.map(a=>`「${esc([...q.w].map((c,i)=>i===q.p?a:c).join(""))}」`).join("")}とも書きます。`:""; };
   async function check(){ if(checking||ready||document.hidden||navigator.onLine===false||Date.now()-last<60000) return; checking=true; last=Date.now();
     try{ const v=num(await get("spec.html")); if(v>mine&&!blocked(v)){ const got=num(await get(location.pathname)); if(got>mine){ await new Promise(r=>setTimeout(r,1500)); ready=got; } } }catch(e){} checking=false; }
   function idle(){ try{
@@ -10845,7 +10848,7 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
 </style>
 <script>
 /* ver.8.0（作り手の案）：勉強。読み・書き・四字熟語の問題を10問ずつ（読みに熟字訓、書きにことわざ・対義語・類義語も混ぜる）。まちがえた問題はスマホの中に残し、それだけをもう一度できる。
-   問題は benkyo-5.bin（約2万問、作り方は tools/benkyo）。通信はしない。書く問題は「手で書く」の枠（.padrow）をそのまま借り、手書きの読み取りで採点する */
+   問題は benkyo-6.bin（約2万問、作り方は tools/benkyo）。通信はしない。書く問題は「手で書く」の枠（.padrow）をそのまま借り、手書きの読み取りで採点する */
 (function(){
   const sec=document.getElementById("p-study"), KEY="gariben-benkyo";
   /* むずかしさ（作り手と決めた：上の段 小3・小4・小5、下の段 中学＝3級相当・高校＝2級相当・難関＝1級相当。勉強だけは小3から）。L＝問題の番号（build.py）：3〜6＝その学年の字、71〜74＝常用漢字の残りをよく使う順に、8・9＝常用漢字の外 */
@@ -10859,8 +10862,8 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const HAN=/[\u3400-\u9fff\u{20000}-\u{3ffff}]/u, shuf=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
   let BK=null, BKP=null, run=null, no=0;   // run＝今の10問、no＝画面が変わるたびに増える番号（おそい採点の答えを捨てる）
-  function load(){ if(!BKP) BKP=(async()=>{ const b=await getData("benkyo-5.bin"), t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); BK=[];
-      await eachLine(t,l=>{ const a=l.split("\t"); if(a.length>7) BK.push({k:a[0],L:+a[1],w:a[2],r:a[3],a:a[4],i:a[5],d:a[6],m:a[7]}); }); return BK; })().catch(e=>{ BKP=null; throw e; }); return BKP; }
+  function load(){ if(!BKP) BKP=(async()=>{ const b=await getData("benkyo-6.bin"), t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); BK=[];
+      await eachLine(t,l=>{ const a=l.split("\t"); if(a.length>7) BK.push({k:a[0],L:+a[1],w:a[2],r:a[3],a:a[4],i:a[5],d:a[6],m:a[7],v:a[8]||""}); }); return BK; })().catch(e=>{ BKP=null; throw e; }); return BKP; }
   /* 書く枠を借りる・返す */
   const pr=document.getElementById("pad").parentElement, home=document.createComment("padrow"); pr.before(home); let lent=false;
   const wipe=()=>{ clearTimeout(recTimer); recId++; strokes=[]; redraw(); };
@@ -10932,18 +10935,21 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
     document.getElementById("stQuit").onclick=()=>{ if(run.i||run.Q[0].res!==undefined||run.nl.length) result(); else menu(); }; const nl=document.getElementById("stNl"); if(nl) nl.onclick=skip; unSet();
   }
   const myInk=()=>{ if(!strokes.length) return ""; const o=document.createElement("canvas"); o.width=o.height=208; const g=o.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,208,208); const [w,h]=padWH(208); g.translate((208-w)/2,(208-h)/2); drawOn(g,w,h,"#1f2a33",208*.03); return o.toDataURL(); };
+  /* ver.8.14（作り手：「あぶらがのる」は 脂 でも正しい）：別の書き方のある字は、どれを書いても正解（tools/benkyo/betsu.txt → q.v＝「場所:字」）。同じ字のくり返し（意気揚揚）は 々 でもよい */
+  const alts=q=>{ const C=[...q.w], x=(q.v||"").split(",").find(s=>+s.split(":")[0]===q.p&&s.includes(":")); return x?[...x.split(":")[1]]:[]; };
+  const altNote=q=>{ const A=alts(q); return A.length&&!"wg".includes(q.K)?`<br>${A.map(a=>`「${esc([...q.w].map((c,i)=>i===q.p?a:c).join(""))}」`).join("")}とも書きます。`:""; };
   async function check(){ const id=no, q=run.Q[run.i], c=[...q.w][q.p], b=document.getElementById("stChk"); if(!strokes.length) return; b.disabled=true; b.textContent="見ています…"; const pic=myInk();
     try{ await loadHandModel(); const t=await makeHandTensor(), r=await runModel(t); if(id!==no) return;
-      const R=rankCands(handSoftmax(Array.from(r.logits.data))).map(x=>x.char), same=x=>x===c||({"カ":"力","ロ":"口","エ":"工","ニ":"二","ハ":"八","ト":"卜","タ":"夕","チ":"千","オ":"才","ー":"一","ヒ":"匕"})[x]===c;   // 形の同じ片仮名は同じ字とみる
+      const R=rankCands(handSoftmax(Array.from(r.logits.data))).map(x=>x.char), AL=alts(q), same=x=>x===c||AL.includes(x)||(x==="々"&&q.p>0&&[...q.w][q.p-1]===c)||({"カ":"力","ロ":"口","エ":"工","ニ":"二","ハ":"八","ト":"卜","タ":"夕","チ":"千","オ":"才","ー":"一","ヒ":"匕"})[x]===c;   // 形の同じ片仮名は同じ字とみる
       const at=R.findIndex(same);
-      if(at===0) judge(true,pic,""); else judge(null,pic,R[0]||"",at>0);
+      if(at===0) judge(true,pic,AL.includes(R[0])?R[0]:""); else judge(null,pic,R[0]||"",at>0);
     }catch(e){ if(id!==no) return; judge(null,pic,"",false); } }
   /* ok＝true 正解／false わからない／null 別の字に読めた（お手本と見比べて自分で決めてもらう） */
   function judge(ok,pic,got,near){ const q=run.Q[run.i], c=[...q.w][q.p], bx=sec.querySelector(".bx"); back(); sec.classList.remove("wr"); document.getElementById("stPad").remove(); document.getElementById("stW").remove(); { const b=document.getElementById("stNl"); if(b) sec.appendChild(b); } if(bx){ bx.className="hit"; bx.textContent=c; bx.style.cssText=""; }
     const cmp=`<div class="stcmp">${pic?`<div><img src="${pic}" alt="書いた字">書いた字</div>`:""}<div><span>${esc(c)}</span>お手本</div></div>`, R=document.getElementById("stR");
     if(ok===null){ R.innerHTML=`<div class="stc stm"><span class="x">${near?Y("おしい！","惜しい！"):"ちがう字かもしれません"}</span> ${got?`「${esc(got)}」と読めました。`:"字を読み取れませんでした。"}${Y("お手本とくらべてください。","お手本と見比べてください。")}${cmp}</div><div class="stg"><button type="button" class="stb" id="stY">合っていた</button><button type="button" class="stb rd" id="stN">まちがえた</button></div>`;
-      document.getElementById("stY").onclick=()=>{ R.innerHTML=""; done(true,line(q),cmp); }; document.getElementById("stN").onclick=()=>{ R.innerHTML=""; done(false,line(q),cmp); }; R.scrollIntoView({block:"nearest"}); return; }
-    done(ok,line(q),cmp); }
+      document.getElementById("stY").onclick=()=>{ R.innerHTML=""; done(true,line(q)+altNote(q),cmp); }; document.getElementById("stN").onclick=()=>{ R.innerHTML=""; done(false,line(q)+altNote(q),cmp); }; R.scrollIntoView({block:"nearest"}); return; }
+    done(ok,line(q)+(ok&&got?"":altNote(q)),ok&&got?`<br><b>「${esc([...q.w].map((x,i)=>i===q.p?got:x).join(""))}」も正しい書き方です。</b>${cmp}`:cmp); }
   const line=q=>q.K==="t"||q.K==="r"?`<b>${esc(q.d)}</b> ${q.K==="t"?"⇔":"≒"} <b>${esc(q.w)}</b>（${esc(q.r)}）${q.m?`<br><b>${esc(q.w)}</b>＝${esc(q.m)}`:""}`:`<b>${esc(q.w)}</b>（${esc(q.r)}）${esc(q.m)}`;
   function done(ok,txt,cmp){ const q=run.Q[run.i], k=key(q); q.res=ok; if(ok) delete ST.miss[k]; else { ST.miss[k]=(ST.miss[k]||0)+1; const a=Object.keys(ST.miss); if(a.length>1000) delete ST.miss[a[0]]; } save();
     const last=run.i>=run.Q.length-1, R=document.getElementById("stR"); R.innerHTML=`<div class="stc stm" style="margin-top:8px"><span class="${ok?"o":"x"}">${ok?"正解！":"ざんねん"}</span>${cmp||"<br>"}${txt}</div><button type="button" class="stgo" id="stNx">${last?Y("けっかを見る","結果を見る"):"次の問題"}</button>`; if(ok){ const b=document.getElementById("stNl"); if(b) b.style[document.getElementById("stA")?"visibility":"display"]=document.getElementById("stA")?"hidden":"none"; }

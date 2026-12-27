@@ -8,5 +8,6 @@
 
 - 手で書いた物：`yoji_add.txt`（四字熟語）・`kot_add.txt`（ことわざ・故事）・`tai_add.txt`（対義語・類義語）・`juku.txt`（熟字訓・当て字）。教わった問題はここに足す。
 - 1行：種類 番号 言葉 読み 字ごとの読み 書く字の場所 選択肢（対義語・類義語はもとの言葉） 意味
-- 作り直して公開する時は benkyo-5.bin に名前を上げ、sw.js の OLD_DATA と PREFETCH_VER も。
+- `betsu_add.py`（ver.8.14）：bank2.json に、別の書き方の一覧 `betsu.txt` を9列目として足し、**benkyo-6.bin**（アプリが使う物）を作る。regrade.py の後に必ず動かす。
+- 作り直して公開する時は benkyo-7.bin に名前を上げ、sw.js の OLD_DATA と PREFETCH_VER も。
 - 試験：`stu.py e3,e4 wky`（言葉を全部解かせる。書く問題は KanjiVG の線をなぞる。te3.py と同じ場所に置く）

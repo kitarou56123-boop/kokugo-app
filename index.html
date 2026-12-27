@@ -768,7 +768,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.0（2026-12-27）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.1（2026-12-27）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -10823,8 +10823,19 @@ body.zen .wrap,body.zen .pwr{opacity:0;transition:opacity 2s ease}
 .sth{font-size:.88rem;line-height:1.45;margin-top:3px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.stans .stb{padding:13px 4px;font-size:1.05rem}
 .stb.ok{border:2.5px solid #2e8b57;color:#2e8b57;opacity:1}.stb.ng{border:2.5px solid #c0392b;color:#c0392b;opacity:1}
 .stm{font-size:.95rem;line-height:1.55}.stm .o{color:#2e8b57;font-weight:800;font-size:1.1rem}.stm .x{color:#c0392b;font-weight:800;font-size:1.1rem}
-.stcmp{display:flex;justify-content:center;gap:12px;margin:4px 0}.stcmp div{text-align:center;font-size:.78rem;color:var(--sub)}.stcmp img,.stcmp span{display:block;width:104px;height:104px;border:1px solid var(--line);border-radius:6px;background:#fff;box-sizing:border-box}.stcmp img{object-fit:contain}.stcmp span{font:500 88px/104px var(--serif);color:#1f2a33;text-align:center}
-#p-study .padrow{margin-bottom:7px}#p-study .padrow .pad{aspect-ratio:1/.92}
+.stcmp{display:flex;justify-content:center;gap:12px;margin:4px 0}.stcmp div{text-align:center;font-size:.78rem;color:var(--sub)}.stcmp img,.stcmp span{display:block;width:148px;height:148px;border:1px solid var(--line);border-radius:6px;background:#fff;box-sizing:border-box}.stcmp img{object-fit:contain}.stcmp span{font:500 126px/146px var(--serif);color:#1f2a33;text-align:center}
+/* ver.8.1（作り手の案）：問題の間は、上の題・ボタンを消して「×」だけに。書く枠は画面の左右いっぱい、下のボタンのすぐ上まで */
+body.stplay .wrap{padding:0;max-width:none}body.stplay .wrap>:not(#p-study){display:none!important}
+body.stplay #p-study{box-sizing:border-box;max-width:560px;margin:0 auto;padding:6px 10px 10px;min-height:100vh;min-height:100dvh}
+.sttop{display:flex;align-items:center;gap:9px;font-size:.86rem;font-weight:700;margin-bottom:6px;white-space:nowrap}.sttop .stbar{flex:1;margin:0}
+.sttop button{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--edge);background:var(--surface);color:var(--ink);font:700 1.25rem/1 sans-serif;padding:0;cursor:pointer}
+body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:4px 0 max(6px,env(safe-area-inset-bottom));overflow:hidden}
+.wr .sttop{margin:0 8px 4px}.wr .stc{margin:0 6px 5px;padding:2px 8px 4px;border-width:1.5px;flex:none}
+.wr .stln{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px}.wr .stk{font-size:1rem;line-height:1.35}.wr .stq{font-size:1.75rem;line-height:1.25}.wr .stq.ss{font-size:1.3rem}.wr .stq .bx{border-width:2px}
+.wr .sth{font-size:.8rem;line-height:1.35;margin-top:0;text-align:center}
+.wr #stPad{flex:1;min-height:0;display:flex}.wr .padrow{flex:1;min-width:0;margin:0}.wr .padrow::before{left:0;right:0;top:-5px;bottom:-4px}.wr .padrow .side{display:none}
+.wr .padrow .pad{aspect-ratio:auto;height:100%;box-sizing:border-box;border-left-width:1px;border-right-width:1px;border-radius:0}
+.wr #stW{display:flex;gap:5px;margin:6px 6px 0;flex:none}.wr #stW .stb{flex:1 1 auto;padding:12px 4px;font-size:.92rem;white-space:nowrap}.wr #stW #stChk{flex:2.4 1 auto}
 .stl{padding:7px 0;border-bottom:1px solid var(--line);font-size:.9rem;line-height:1.5}.stl:last-child{border:0}.stl button{font:600 1.35rem var(--serif);color:var(--ink);background:none;border:0;border-bottom:1px dotted var(--edge);padding:0 1px;margin-right:1px;cursor:pointer}.stl em{font-style:normal;color:#c0392b;font-weight:700;margin:0 6px}
 .stnote{font-size:.78rem;color:var(--sub);line-height:1.5;margin:6px 2px}
 </style>
@@ -10850,7 +10861,7 @@ body.zen .wrap,body.zen .pwr{opacity:0;transition:opacity 2s ease}
   function lend(box){ box.appendChild(pr); lent=true; wipe(); }
   function back(){ if(!lent) return; lent=false; home.after(pr); inkUnlock(); wipe(); }
   window.stInk=()=>{ if(!lent) return false; const b=document.getElementById("stChk"); if(b) b.disabled=!strokes.length; return true; };   // schedule から：勉強の時は「手で書く」の候補を出さない
-  const show=h=>{ back(); no++; sec.innerHTML=h; window.scrollTo({top:0}); };
+  const show=(h,play)=>{ back(); no++; document.body.classList.toggle("stplay",!!play); sec.classList.toggle("wr",play==="wr"); sec.innerHTML=h; window.scrollTo({top:0}); };
   const key=q=>q.K+"|"+q.w+("kyptr".includes(q.K)?"|"+q.p:"");
   const kdOf=K=>({w:"読み",g:"読み（特別な読み）",k:"書き",y:"四字熟語",p:"ことわざ・故事",t:"対義語",r:"類義語"}[K]||"");
   const missN=()=>Object.keys(ST.miss).length;
@@ -10883,18 +10894,19 @@ body.zen .wrap,body.zen .pwr{opacity:0;transition:opacity 2s ease}
     if(Q.some(q=>"kyptr".includes(q.K))) loadHandModel().catch(()=>{});
     ask(); }
 
-  const head=q=>`<div class="strow"><span>${kdOf(q.K)}</span><span>${run.i+1} / ${run.Q.length}</span><button type="button" id="stQuit">やめる</button></div><div class="stbar"><i style="width:${(run.i+1)/run.Q.length*100}%"></i></div>`;
+  const head=q=>`<div class="sttop"><button type="button" id="stQuit" aria-label="やめる">✕</button><span>${kdOf(q.K)}</span><div class="stbar"><i style="width:${(run.i+1)/run.Q.length*100}%"></i></div><span>${run.i+1} / ${run.Q.length}</span></div>`;
   const sz=w=>[...w].length<=4?"":[...w].length<=8?" s":" ss";
   const parts=(q,p)=>{ const a=q.a?q.a.split("/"):null; return a&&a.length===[...q.w].length?a.map((x,i)=>i===p?`<u>${esc(x)}</u>`:esc(x)).join(""):esc(q.r); };
   function ask(){ const q=run.Q[run.i], C=[...q.w];
     if(q.K==="w"||q.K==="g"){
       const A=q.r, O=shuf([A].concat(q.d.split("/").filter(Boolean).slice(0,3)));
-      show(head(q)+`<div class="stc"><div class="stq${sz(q.w)}">${esc(q.w)}</div><div class="stk">なんと読みますか</div></div><div class="stg stans" id="stA">${O.map((o,i)=>`<button type="button" class="stb" data-i="${i}">${esc(o)}</button>`).join("")}</div><div id="stR"></div>`);
+      show(head(q)+`<div class="stc"><div class="stq${sz(q.w)}">${esc(q.w)}</div><div class="stk">なんと読みますか</div></div><div class="stg stans" id="stA">${O.map((o,i)=>`<button type="button" class="stb" data-i="${i}">${esc(o)}</button>`).join("")}</div><div id="stR"></div>`,"rd");
       sec.querySelectorAll("#stA .stb").forEach(b=>b.onclick=()=>{ const ok=O[+b.dataset.i]===A; sec.querySelectorAll("#stA .stb").forEach((x,i)=>{ x.disabled=true; if(O[i]===A) x.classList.add("ok"); }); if(!ok) b.classList.add("ng"); done(ok,line(q)); });
     } else {
       const c=C[q.p], tr=q.K==="t"||q.K==="r", m=tr?"":q.m.split(c).join("〇");
-      show(head(q)+`<div class="stc" style="padding:6px 10px">${tr?`<div class="stk">「${esc(q.d)}」の${q.K==="t"?"対義語（反対の意味）":"類義語（似た意味）"}</div>`:""}<div class="stk">${q.K==="p"?esc(q.r):parts(q,q.p)}</div><div class="stq${sz(q.w)||" s"}">${C.map((x,i)=>i===q.p?'<span class="bx"></span>':esc(x)).join("")}</div>${m?`<div class="sth">${esc(m)}</div>`:""}</div><div id="stPad"></div><div class="stg" id="stW"><button type="button" class="stb" id="stNo">わからない</button><button type="button" class="stb" id="stChk" aria-pressed="true" disabled>答え合わせ</button></div><div id="stR"></div>`);
+      show(head(q)+`<div class="stc">${tr?`<div class="stk">「${esc(q.d)}」の${q.K==="t"?"対義語（反対の意味）":"類義語（似た意味）"}</div>`:""}<div class="stln"><div class="stk">${q.K==="p"?esc(q.r):parts(q,q.p)}</div><div class="stq${sz(q.w)||" s"}">${C.map((x,i)=>i===q.p?'<span class="bx"></span>':esc(x)).join("")}</div></div>${m?`<div class="sth">${esc(m)}</div>`:""}</div><div id="stPad"></div><div id="stW"><button type="button" class="stb" id="stUn">1画戻す</button><button type="button" class="stb" id="stCl">消す</button><button type="button" class="stb" id="stNo">わからない</button><button type="button" class="stb" id="stChk" aria-pressed="true" disabled>答え合わせ</button></div><div id="stR"></div>`,"wr");
       lend(document.getElementById("stPad")); document.getElementById("hint").textContent="□に入る漢字を書いてください";
+      document.getElementById("stUn").onclick=()=>document.getElementById("undo").click(); document.getElementById("stCl").onclick=()=>document.getElementById("clear").click();
       document.getElementById("stNo").onclick=()=>judge(false,null,"");
       document.getElementById("stChk").onclick=check; }
     document.getElementById("stQuit").onclick=()=>{ if(run.i||run.Q[0].res!==undefined) result(); else menu(); };
@@ -10907,7 +10919,7 @@ body.zen .wrap,body.zen .pwr{opacity:0;transition:opacity 2s ease}
       if(at===0) judge(true,pic,""); else judge(null,pic,R[0]||"",at>0);
     }catch(e){ if(id!==no) return; judge(null,pic,"",false); } }
   /* ok＝true 正解／false わからない／null 別の字に読めた（お手本と見比べて自分で決めてもらう） */
-  function judge(ok,pic,got,near){ const q=run.Q[run.i], c=[...q.w][q.p], bx=sec.querySelector(".bx"); back(); document.getElementById("stPad").remove(); document.getElementById("stW").remove(); if(bx){ bx.className="hit"; bx.textContent=c; bx.style.cssText=""; }
+  function judge(ok,pic,got,near){ const q=run.Q[run.i], c=[...q.w][q.p], bx=sec.querySelector(".bx"); back(); sec.classList.remove("wr"); document.getElementById("stPad").remove(); document.getElementById("stW").remove(); if(bx){ bx.className="hit"; bx.textContent=c; bx.style.cssText=""; }
     const cmp=`<div class="stcmp">${pic?`<div><img src="${pic}" alt="書いた字">書いた字</div>`:""}<div><span>${esc(c)}</span>お手本</div></div>`, R=document.getElementById("stR");
     if(ok===null){ R.innerHTML=`<div class="stc stm"><span class="x">${near?"惜しい！":"ちがう字かもしれません"}</span> ${got?`「${esc(got)}」と読めました。`:"字を読み取れませんでした。"}お手本と見比べてください。${cmp}</div><div class="stg"><button type="button" class="stb" id="stY">合っていた</button><button type="button" class="stb rd" id="stN">まちがえた</button></div>`;
       document.getElementById("stY").onclick=()=>{ R.innerHTML=""; done(true,line(q),cmp); }; document.getElementById("stN").onclick=()=>{ R.innerHTML=""; done(false,line(q),cmp); }; R.scrollIntoView({block:"nearest"}); return; }
@@ -10925,7 +10937,7 @@ body.zen .wrap,body.zen .pwr{opacity:0;transition:opacity 2s ease}
     const ag=document.getElementById("stAg"); if(ag) ag.onclick=()=>start(bad);
     run={Q:[],i:0,end:1}; document.getElementById("stMr").onclick=e=>{ e.target.id="stGo"; if(ST.kd==="m"&&!missN()){ menu(); return; } start(); }; document.getElementById("stEnd").onclick=()=>{ tabBox.classList.add("open"); syncMore(); menu(); }; }
   /* showTab から */
-  window.stTab=n=>{ sec.hidden=n!=="study"; if(n==="study"){ menu(); load().catch(()=>{}); } else { back(); document.getElementById("hint").textContent="ここに漢字を1文字書いてください"; if(run||sec.innerHTML){ run=null; no++; sec.innerHTML=""; } } };
+  window.stTab=n=>{ sec.hidden=n!=="study"; document.body.classList.remove("stplay"); if(n==="study"){ menu(); load().catch(()=>{}); } else { back(); document.getElementById("hint").textContent="ここに漢字を1文字書いてください"; if(run||sec.innerHTML){ run=null; no++; sec.innerHTML=""; } } };
   /* 「戻る」：問題の途中は、選ぶ画面へ（字の画面が開いている時は、それを閉じるだけ） */
   addEventListener("popstate",e=>{ if(curTabN!=="study"||!run||document.querySelector(".sheet.open,#so.open,#hs.open,#hsheet.open")) return; e.stopImmediatePropagation(); tabBox.classList.add("open"); syncMore(); menu(); try{ history.pushState({g:1},""); }catch(_){} });
   window._gbSt={start,get run(){return run;},ST,load,get BK(){return BK;}};   // 試験用

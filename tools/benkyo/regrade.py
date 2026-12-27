@@ -1,4 +1,4 @@
-# 小3〜小5の問題を、字だけでなく言葉の難しさでも選び直す（ver.8.2）。bank.json → benkyo-4.bin。もとの一覧は grade.txt、足した対義語は tai_easy.txt
+# 小3〜小5の問題を、字だけでなく言葉の難しさでも選び直す（ver.8.2）。bank.json → benkyo-5.bin。もとの一覧は grade.txt、足した対義語は tai_easy.txt
 import json,re,gzip
 from collections import Counter
 from wordfreq import get_frequency_dict
@@ -41,6 +41,11 @@ for l in open('tai_easy.txt'):
     L,x,rx,y,ry=a
     for p,q,r in((x,y,ry),(y,x,rx)):
         if not any(o[0]=='t' and o[2]==q and o[6]==p for o in out): out.append(['t',int(L),q,r,'','0',p,''])
+# はんたいの言葉・にた意味の言葉にも、その言葉の意味を付ける（imi_tai.txt。ある物は imi_ko から。ver.8.6）
+KT={(int(a[0]),a[1]):a[2] for a in(l.rstrip('\n').split('|') for l in open('imi_tai.txt') if l.strip())}
+KA={w:m for L in(5,4,3) for w,m in KO[L].items()}
+for o in out:
+    if o[0] in 'tr' and o[1]<=5: o[7]=KT.get((o[1],o[2])) or KA[o[2]]
 print('無い',len(miss),' '.join(miss)); print(sorted(Counter((b[0],b[1]) for b in out if b[1]<=5 or b[1] in(70,75)).items()),len(out))
-open('benkyo-4.bin','wb').write(gzip.compress('\n'.join('\t'.join(map(str,o)) for o in out).encode(),9,mtime=0))
+open('benkyo-5.bin','wb').write(gzip.compress('\n'.join('\t'.join(map(str,o)) for o in out).encode(),9,mtime=0))
 json.dump(out,open('bank2.json','w'),ensure_ascii=False)

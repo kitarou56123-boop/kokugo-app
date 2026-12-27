@@ -1,4 +1,4 @@
-# 小3〜小5の問題を、字だけでなく言葉の難しさでも選び直す（ver.8.2）。bank.json → benkyo-3.bin。もとの一覧は grade.txt、足した対義語は tai_easy.txt
+# 小3〜小5の問題を、字だけでなく言葉の難しさでも選び直す（ver.8.2）。bank.json → benkyo-4.bin。もとの一覧は grade.txt、足した対義語は tai_easy.txt
 import json,re,gzip
 from collections import Counter
 from wordfreq import get_frequency_dict
@@ -28,10 +28,12 @@ for b in B:
     out.append(b)
 # 小3〜小5の意味は、小学生向けに書いた物（imi_ko3〜5.txt。習わない漢字は使わない。ver.8.3）
 KO={L:dict(l.rstrip('\n').split('|') for l in open(f'imi_ko{L}.txt') if l.strip()) for L in(3,4,5)}
+KP=dict(l.rstrip('\n').split('|') for l in open('imi_kop.txt') if l.strip())
 KD={'快い':'ここちよい/かいよい/きもちよい','志す':'めざす/こころみす/しめす','飛ぶ':'ひぶ/はぶ/およぶ','低い':'ていい/ひろい/ふかい','悲しい':'ひしい/さびしい/くやしい','飛ばす':'ひばす/ころばす/のばす','防ぐ':'ぼうぐ/ささぐ/つなぐ'}   # 選択肢の形がそろっていなかった物
 KG={'大人':'大きくなって、子どもではなくなった人。','時計':'今、何時何分かを知る道具。','八百屋':'やさいを売る店。','川原':'川のそばの、石やすなの多い所。','河原':'川のそばの、石やすなの多い所。','迷子':'道がわからなくなったり、親とはぐれたりした子。','一日':'月のいちばんはじめの日。','母さん':'母をよぶ言葉。','父さん':'父をよぶ言葉。','若人':'わかい人。','吹雪':'強い風といっしょに、はげしくふる雪。','五月雨':'昔のこよみの五月ごろに、ふり続く雨。','日和':'天気のよいこと。空のようす。','大和':'日本の古いよび名。'}
 for o in out:
     if o[0]=='w' and o[1]<=5: o[7]=KO[o[1]][o[2]]; o[6]=KD.get(o[2],o[6])
+    elif o[0]=='p' and o[1]<=5: o[7]=KP.get(o[2],o[7])   # ことわざも（ver.8.5）
     elif o[0]=='g' and o[1]<=5: o[7]=KG.get(o[2],o[7])
 for l in open('tai_easy.txt'):
     a=l.strip().split('|')
@@ -40,5 +42,5 @@ for l in open('tai_easy.txt'):
     for p,q,r in((x,y,ry),(y,x,rx)):
         if not any(o[0]=='t' and o[2]==q and o[6]==p for o in out): out.append(['t',int(L),q,r,'','0',p,''])
 print('無い',len(miss),' '.join(miss)); print(sorted(Counter((b[0],b[1]) for b in out if b[1]<=5 or b[1] in(70,75)).items()),len(out))
-open('benkyo-3.bin','wb').write(gzip.compress('\n'.join('\t'.join(map(str,o)) for o in out).encode(),9,mtime=0))
+open('benkyo-4.bin','wb').write(gzip.compress('\n'.join('\t'.join(map(str,o)) for o in out).encode(),9,mtime=0))
 json.dump(out,open('bank2.json','w'),ensure_ascii=False)

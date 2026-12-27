@@ -768,7 +768,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.1（2026-12-27）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.2（2026-12-27）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -5815,7 +5815,7 @@ async function v5Photo(img){
 let camSelR=0;
 /* ver.1.81：初めて開いた時に、辞書・手書き・カメラの部品を裏で全部取り込んでおく（約80MB。2回目からは通信しない）。
    途中で閉じても、次に開いた時に続きから取り込む。電波がない所でも全部の機能が使えるように */
-const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="16";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
+const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="17";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
 /* ver.7.1：かざりの書体も全部取っておく（今までは、画面に出た字の分だけ その場で取りに行っていた＝トップ画面の後も通信していた） */
 async function fontGrab(grab){ try{ const l=document.querySelector('link[href^="https://fonts.googleapis.com/"]'); if(!l) return;
     const r=await fetch(l.href); if(!r.ok) return; const us=[...new Set([...(await r.text()).matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))]; if(!us.length) return;
@@ -5828,7 +5828,7 @@ async function prefetchAll(){
   const grab=async u=>{ const r=await fetch(u); if(!r.ok && r.type!=="opaque") throw new Error(u); await r.arrayBuffer(); };
   if(done) return fontGrab(grab);
   const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
-    "chimei-9.bin","yofix-1.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin","nari-5.bin","imi-1.bin","katachi-1.bin","bushu-1.bin","benkyo-1.bin",
+    "chimei-9.bin","yofix-1.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin","nari-5.bin","imi-1.bin","katachi-1.bin","bushu-1.bin","benkyo-2.bin",
     ...["","-natsu","-aki","-fuyu"].flatMap(k=>["sakura-tree"+k+".webp","sakura-tree"+k+"-night.webp"])];   // ver.7.0：季節の木の絵も
   try{
     for(const b of bins) await grab(b);
@@ -10546,7 +10546,7 @@ const H={
  "t-cam":["カメラ",["読めない字を大きく、はっきり写すほど正確に読めます。","読みたい字の上を指でなぞると、すぐ読みます（なぞっている間は指の下が丸く拡大されます）。斜めに指を動かして四角く囲んでも、指を離すとすぐ読みます。","写真は、指2本で広げると拡大、つまむと縮小、そのまま2本指で動かすと移動できます。","英語を読むときは、上の「英語を読む」に切り替えます。"]],
  "t-eng":["英語の辞書",["英語を入れると日本語の意味（英和）、日本語を入れると英語（和英）が出ます。","医学用語も調べられます。","🔊を押すと英語の発音が聞けます。"]],
  "t-kot":["ことわざ・四字熟語",["上の行（あ・か・さ…）を押すと、その行へ飛びます。同じ行をもう一度押すと、あ→い→う…と次の字へ進みます。","一覧の言葉を押すと意味が見られます。","下の入力欄に言葉を入れると、それを含むものを探せます。"]],
- "t-study":["勉強",["むずかしさと問題の種類を選んで「はじめる」を押すと、10問出ます。","書く問題は、□に入る漢字を枠に書いて「答え合わせ」を押します。採点は手書きの読み取りなので、とめ・はねや細かい点画までは見分けられません。お手本と見比べてください。","まちがえた問題はこのスマホに残り、「まちがい」でもう一度できます。正解すると消えます。","級はだいたいの目安で、漢字検定の公式の問題ではありません。"]],
+ "t-study":["勉強",["むずかしさと問題の種類を選んで「はじめる」を押すと、10問出ます。","四字熟語は小学6年生くらいからなので、「中学」以上を選んだ時だけボタンが出ます。","書く問題は、□に入る漢字を枠に書いて「答え合わせ」を押します。採点は手書きの読み取りなので、とめ・はねや細かい点画までは見分けられません。お手本と見比べてください。","まちがえた問題はこのスマホに残り、「まちがい」でもう一度できます。正解すると消えます。","級はだいたいの目安で、漢字検定の公式の問題ではありません。"]],
  "t-fish":["魚偏",["字を押すと、料理や漁法が見られます。","赤い枠は毒やトゲに注意する魚です。","「番外編」には魚偏ではない魚や海の生き物があります。"]]
 };
 const bg=document.getElementById("sbg"), sh=document.getElementById("hsheet");
@@ -10809,7 +10809,7 @@ body.zen .wrap,body.zen .pwr{opacity:0;transition:opacity 2s ease}
 <style>/* ver.8.0（作り手の案）：勉強 */
 .tabs #t-study{display:none;font-size:.8rem;padding:6px 0}.tabs.open #t-study{display:block}
 #p-study h2{font-size:1.02rem;margin:9px 0 5px;font-family:inherit;letter-spacing:0}
-.stg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stg.g4{grid-template-columns:repeat(4,1fr)}.stg.g4 .stb{padding:11px 0;font-size:.94rem;letter-spacing:-.03em;white-space:nowrap}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stg.g4{grid-template-columns:repeat(4,1fr)}.stg.g3{grid-template-columns:repeat(3,1fr)}#stL .stb{line-height:1.3}#stL .stb:nth-child(n+6){padding:6px 0;font-size:.9rem}.stg.g4 .stb{padding:11px 0;font-size:.94rem;letter-spacing:-.03em;white-space:nowrap}
 .stb{font:inherit;min-width:0;background:var(--surface);color:var(--ink);border:1.5px solid var(--edge);border-radius:10px;font-weight:700;font-size:.98rem;padding:8px 3px;line-height:1.25;cursor:pointer}
 .stb small{display:block;font-weight:500;font-size:.7rem;color:var(--sub)}.stb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accentInk)}.stb[aria-pressed="true"] small{color:inherit;opacity:.85}
 .stb.rd{border-color:#c0392b;color:#c0392b}.stb.rd[aria-pressed="true"]{background:#c0392b;color:#fff}.stb:disabled{opacity:.5}
@@ -10841,11 +10841,13 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
 </style>
 <script>
 /* ver.8.0（作り手の案）：勉強。読み・書き・四字熟語の問題を10問ずつ（読みに熟字訓、書きにことわざ・対義語・類義語も混ぜる）。まちがえた問題はスマホの中に残し、それだけをもう一度できる。
-   問題は benkyo-1.bin（約2万問、作り方は tools/benkyo）。通信はしない。書く問題は「手で書く」の枠（.padrow）をそのまま借り、手書きの読み取りで採点する */
+   問題は benkyo-2.bin（約2万問、作り方は tools/benkyo）。通信はしない。書く問題は「手で書く」の枠（.padrow）をそのまま借り、手書きの読み取りで採点する */
 (function(){
   const sec=document.getElementById("p-study"), KEY="gariben-benkyo";
   /* むずかしさ（作り手の決定：上の段 小3・小4・小5・中学、下の段 高校・普通3級・難しい2級・難関1級。勉強だけは小3から）。L＝問題の番号（build.py）：3〜6＝その学年の字、71〜74＝常用漢字の残りをよく使う順に、8・9＝常用漢字の外 */
-  const LV=[["e3","小3",[3]],["e4","小4",[4]],["e5","小5",[5]],["j","中学",[6,71]],["h","高校",[73]],["k3","普通3級",[71,72]],["k2","難しい2級",[73,74]],["k1","難関1級",[8,9]]];
+  const LV=[["e3","小3",[3]],["e4","小4",[4]],["e5","小5",[5]],["j","中学",[6,71,70]],["h","高校",[73,75]],["k3","普通<br>検定3級",[71,72]],["k2","難しい<br>検定2級",[73,74]],["k1","難関<br>検定1級",[8,9]]];
+  /* ver.8.2：小3〜小5は、字だけでなく言葉もその学年の子にわかる物だけ（tools/benkyo/grade.txt）。70・75＝字は小5までだが言葉が大人向けの物（中学・高校で3割まで）。四字熟語は小6（漢検5級）からなので、小3〜小5ではボタンを出さない（作り手の案） */
+  const noY=()=>"e3e4e5".includes(ST.lv);
   /* 種類は4つ（作り手の決定）。読み＝言葉の読み＋熟字訓・当て字、書き＝言葉の書き取り＋ことわざ・故事＋対義語・類義語 */
   const KD=[["w","読み"],["k","書き"],["y","四字熟語"]], MIX={w:[["w",8],["g",2]],k:[["k",6],["p",2],["t",2]],y:[["y",10]]};
   let ST={lv:"e3",kd:"w",miss:{},seen:[]}; try{ const o=JSON.parse(localStorage.getItem(KEY)||"null"); if(o) ST=Object.assign(ST,o); if(!LV.some(x=>x[0]===ST.lv)) ST.lv="e3"; if(!"wkym".includes(ST.kd)) ST.kd="w"; }catch(e){}
@@ -10853,7 +10855,7 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const HAN=/[\u3400-\u9fff\u{20000}-\u{3ffff}]/u, shuf=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
   let BK=null, BKP=null, run=null, no=0;   // run＝今の10問、no＝画面が変わるたびに増える番号（おそい採点の答えを捨てる）
-  function load(){ if(!BKP) BKP=(async()=>{ const b=await getData("benkyo-1.bin"), t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); BK=[];
+  function load(){ if(!BKP) BKP=(async()=>{ const b=await getData("benkyo-2.bin"), t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); BK=[];
       await eachLine(t,l=>{ const a=l.split("\t"); if(a.length>7) BK.push({k:a[0],L:+a[1],w:a[2],r:a[3],a:a[4],i:a[5],d:a[6],m:a[7]}); }); return BK; })().catch(e=>{ BKP=null; throw e; }); return BKP; }
   /* 書く枠を借りる・返す */
   const pr=document.getElementById("pad").parentElement, home=document.createComment("padrow"); pr.before(home); let lent=false;
@@ -10866,11 +10868,11 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
   const kdOf=K=>({w:"読み",g:"読み（特別な読み）",k:"書き",y:"四字熟語",p:"ことわざ・故事",t:"対義語",r:"類義語"}[K]||"");
   const missN=()=>Object.keys(ST.miss).length;
 
-  function menu(){ run=null; const n=missN(), ms=ST.kd==="m"&&n;
+  function menu(){ run=null; if(ST.kd==="y"&&noY()) ST.kd="k"; const KS=KD.filter(x=>x[0]!=="y"||!noY()), n=missN(), ms=ST.kd==="m"&&n;
     if(ST.kd==="m"&&!n) ST.kd="w";
     show(`<h2>むずかしさ</h2><div class="stg g4" id="stL">${LV.map(x=>`<button type="button" class="stb" data-l="${x[0]}" aria-pressed="${!ms&&ST.lv===x[0]}">${x[1]}</button>`).join("")}</div>
-      <h2>問題の種類</h2><div class="stg g4" id="stK">${KD.map(x=>`<button type="button" class="stb" data-k="${x[0]}" aria-pressed="${ST.kd===x[0]}">${x[1]}</button>`).join("")}<button type="button" class="stb rd" data-k="m" aria-pressed="${!!ms}" ${n?"":"disabled"}>まちがい</button></div>
-      <div class="stnote" id="stTx">${ms?`まちがえた問題が ${n}問 たまっています。正解すると消えます。`:{w:"漢字を見て、読みを4つから選びます。",k:"□に入る漢字を手で書きます。ことわざ・対義語・類義語も出ます。",y:"□に入る漢字を手で書きます。"}[ST.kd]}</div>
+      <h2>問題の種類</h2><div class="stg g4${noY()?" g3":""}" id="stK">${KS.map(x=>`<button type="button" class="stb" data-k="${x[0]}" aria-pressed="${ST.kd===x[0]}">${x[1]}</button>`).join("")}<button type="button" class="stb rd" data-k="m" aria-pressed="${!!ms}" ${n?"":"disabled"}>まちがい</button></div>
+      <div class="stnote" id="stTx">${ms?`まちがえた問題が ${n}問 たまっています。正解すると消えます。`:{w:"漢字を見て、読みを4つから選びます。",k:"□に入る漢字を手で書きます。"+(noY()&&ST.lv!=="e5"?"ことわざ・対義語":"ことわざ・対義語・類義語")+"も出ます。",y:"□に入る漢字を手で書きます。"}[ST.kd]}</div>
       <button type="button" class="stgo" id="stGo">はじめる（10問）</button><div class="stnote" id="stNote">級はだいたいの目安です。漢字検定の公式の問題ではありません。成績はこのスマホの中だけに残ります。</div>`);
     sec.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ ST.lv=b.dataset.l; if(ST.kd==="m") ST.kd="w"; save(); menu(); });
     sec.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ ST.kd=b.dataset.k; save(); menu(); });
@@ -10886,7 +10888,7 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
     else if(ST.kd==="m"){ const m=Object.keys(ST.miss), H=new Map(BK.map(b=>[b.k+"|"+b.w,b])); for(const k of shuf(m)){ const [K,w,p]=k.split("|"), b=H.get((K==="k"?"w":K)+"|"+w); if(!b){ delete ST.miss[k]; continue; } Q.push(Object.assign({K,p:+p||0},b)); if(Q.length>=10) break; } save(); }
     else { const seen=new Set(ST.seen), LS=(LV.find(x=>x[0]===ST.lv)||LV[0])[2], used=new Set();
       const pick=(K,n)=>{ const f=b=>K==="k"?b.k==="w"&&b.i:K==="t"?b.k==="t"||b.k==="r":b.k===K; const P=BK.filter(b=>LS.includes(b.L)&&f(b)).map(b=>{ const s=spots(b); return Object.assign({K:K==="k"?"k":b.k,p:s.length?s[Math.random()*s.length|0]:0},b); });
-        let c=0; for(const q of shuf(P.filter(q=>!seen.has(q.K+"|"+q.w))).concat(shuf(P.filter(q=>seen.has(q.K+"|"+q.w))))){ if(c>=n) break; if(used.has(q.w)) continue; used.add(q.w); Q.push(q); c++; } return c; };
+        let c=0, e=0; const mx=Math.ceil(n*.3); for(const q of shuf(P.filter(q=>!seen.has(q.K+"|"+q.w))).concat(shuf(P.filter(q=>seen.has(q.K+"|"+q.w))))){ if(c>=n) break; if(used.has(q.w)) continue; if(q.L===70||q.L===75){ if(e>=mx) continue; e++; } used.add(q.w); Q.push(q); c++; } return c; };
       const M=MIX[ST.kd]; for(const [K,n] of M.slice(1)) pick(K,n); pick(M[0][0],10-Q.length); shuf(Q);
       ST.seen=ST.seen.concat(Q.map(q=>q.K+"|"+q.w)).slice(-800); save(); }
     if(!Q.length){ menu(); return; }

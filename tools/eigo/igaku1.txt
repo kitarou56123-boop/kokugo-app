@@ -1,0 +1,511 @@
+薏苡仁|coix seed; Job's tears
+黄芩|scutellaria root
+地黄|rehmannia root
+白朮|atractylodes rhizome
+吸入薬|inhaled medicine; inhalant
+口腔内崩壊錠|orally disintegrating tablet; ODT
+徐放錠|sustained-release tablet; extended-release tablet
+腸溶錠|enteric-coated tablet
+毎食後|after each meal; after meals
+毎食前|before each meal; before meals
+食直前|immediately before a meal
+食直後|immediately after a meal
+就寝前|before bedtime
+就寝時|at bedtime
+眠前|before bedtime
+起床時|on waking; upon rising
+朝夕食後|after breakfast and dinner
+疼痛時|as needed for pain
+発熱時|as needed for fever
+不眠時|as needed for insomnia
+嘔気時|as needed for nausea
+便秘時|as needed for constipation
+一包化|unit-dose packaging; one-dose packaging
+皮下注|subcutaneous injection; SC injection
+皮内注射|intradermal injection
+自己注射|self-injection
+持続皮下注|continuous subcutaneous infusion
+生理食塩液|physiological saline; normal saline
+注射用水|water for injection
+抗凝固薬|anticoagulant
+抗血小板薬|antiplatelet drug; antiplatelet agent
+血栓溶解薬|thrombolytic; thrombolytic agent
+解熱鎮痛薬|antipyretic analgesic
+制吐剤|antiemetic
+併用禁忌|contraindicated combination
+併用注意|precaution for co-administration
+慎重投与|careful administration
+残薬|leftover medicine; unused medication
+冷所保存|store in a cool place
+沈降炭酸カルシウム|precipitated calcium carbonate
+慢性硬膜下血腫|chronic subdural hematoma; CSDH
+急性硬膜外血腫|acute epidural hematoma; AEDH
+正常圧水頭症|normal pressure hydrocephalus; NPH
+筋強直性ジストロフィー|myotonic dystrophy
+後縦靱帯骨化症|ossification of the posterior longitudinal ligament; OPLL
+黄色靱帯骨化症|ossification of the ligamentum flavum; OLF
+頸椎症性脊髄症|cervical spondylotic myelopathy; CSM
+頚椎症|cervical spondylosis
+頸椎椎間板ヘルニア|cervical disc herniation; cervical herniated disc
+腰部脊柱管狭窄症|lumbar spinal stenosis; lumbar spinal canal stenosis; LSS
+脊柱側弯症|scoliosis
+腰椎圧迫骨折|lumbar compression fracture
+胸椎圧迫骨折|thoracic compression fracture
+大腿骨頸部骨折|femoral neck fracture
+大腿骨転子部骨折|trochanteric fracture of the femur; intertrochanteric fracture
+橈骨遠位端骨折|distal radius fracture
+上腕骨近位端骨折|proximal humeral fracture
+脛骨高原骨折|tibial plateau fracture
+踵骨骨折|calcaneal fracture
+腱板断裂|rotator cuff tear
+半月板損傷|meniscal tear; meniscal injury
+前十字靱帯損傷|anterior cruciate ligament injury; ACL injury
+足底腱膜炎|plantar fasciitis
+肘部管症候群|cubital tunnel syndrome
+偽痛風|pseudogout
+化膿性関節炎|septic arthritis; pyogenic arthritis
+類天疱瘡|pemphigoid; bullous pemphigoid
+心室頻拍|ventricular tachycardia; VT
+期外収縮|extrasystole; premature contraction
+房室ブロック|atrioventricular block; AV block
+大動脈弁狭窄症|aortic stenosis; AS
+僧帽弁閉鎖不全症|mitral regurgitation; MR
+感染性心内膜炎|infective endocarditis; IE
+肥大型心筋症|hypertrophic cardiomyopathy; HCM
+下肢静脈瘤|varicose veins of the lower extremities; varicose veins
+糖尿病性腎症|diabetic nephropathy
+気管支拡張症|bronchiectasis
+食道裂孔ヘルニア|hiatal hernia; hiatus hernia
+食道静脈瘤|esophageal varices
+虚血性腸炎|ischemic colitis
+偽膜性腸炎|pseudomembranous colitis
+総胆管結石|common bile duct stone; choledocholithiasis
+急性胆嚢炎|acute cholecystitis
+慢性腎臓病|chronic kidney disease; CKD
+急性腎障害|acute kidney injury; AKI
+神経因性膀胱|neurogenic bladder
+播種性血管内凝固症候群|disseminated intravascular coagulation; DIC
+中殿筋|gluteus medius; gluteus medius muscle
+腸腰筋|iliopsoas; iliopsoas muscle
+脊柱起立筋|erector spinae; erector spinae muscles
+腓骨神経|peroneal nerve; fibular nerve
+正中神経|median nerve
+内側顆|medial condyle
+外側顆|lateral condyle
+手背|dorsum of the hand; back of the hand
+掻痒感|itching; pruritus
+瘙痒感|itching; pruritus
+滲出液|exudate
+半側空間無視|unilateral spatial neglect; hemispatial neglect; USN
+見当識障害|disorientation
+意識消失|loss of consciousness; LOC
+対光反射|light reflex; pupillary light reflex
+項部硬直|nuchal rigidity; neck stiffness
+腹部膨満|abdominal distension; abdominal bloating
+反跳痛|rebound tenderness
+蠕動音|bowel sounds
+るい痩|emaciation
+血算|complete blood count; CBC
+尿素窒素|urea nitrogen; blood urea nitrogen; BUN
+動脈血液ガス|arterial blood gas; ABG
+胸部単純撮影|plain chest X-ray; chest radiograph
+下部消化管|lower gastrointestinal tract; lower GI tract
+骨髄穿刺|bone marrow aspiration
+胸腔ドレーン|chest tube; thoracic drain
+末梢静脈|peripheral vein
+酸素療法|oxygen therapy
+鼻腔カニューレ|nasal cannula
+腸瘻|enterostomy; intestinal fistula
+尿道留置カテーテル|indwelling urethral catheter; Foley catheter
+摘便|manual disimpaction; digital removal of feces
+体位変換|repositioning; change of position
+仰臥位|supine position
+側臥位|lateral decubitus position; side-lying position
+腹臥位|prone position
+半坐位|semi-sitting position; Fowler's position
+端坐位|sitting on the edge of the bed
+長坐位|long sitting position; long sitting
+喀痰吸引|sputum suctioning
+抜鉤|staple removal
+排膿|drainage of pus
+心肺蘇生|cardiopulmonary resuscitation; CPR
+腰椎麻酔|spinal anesthesia
+観血的整復固定術|open reduction and internal fixation; ORIF
+人工骨頭置換術|bipolar hemiarthroplasty; hemiarthroplasty; BHA
+人工膝関節全置換術|total knee arthroplasty; total knee replacement; TKA; TKR
+椎弓切除術|laminectomy
+椎体形成術|vertebroplasty; balloon kyphoplasty; BKP
+開頭血腫除去術|craniotomy for hematoma evacuation
+胃切除|gastrectomy
+腹腔鏡下|laparoscopic
+申し送り|handover; patient handoff
+身体拘束|physical restraint
+感染対策|infection control
+言語聴覚士|speech-language-hearing therapist; speech therapist; ST
+大腿義足|transfemoral prosthesis; above-knee prosthesis; AK prosthesis
+下腿義足|transtibial prosthesis; below-knee prosthesis; BK prosthesis
+短下肢装具|ankle-foot orthosis; AFO
+長下肢装具|knee-ankle-foot orthosis; KAFO
+体幹装具|spinal orthosis; trunk orthosis
+頸椎装具|cervical orthosis; CO
+足底装具|foot orthosis; FO
+硬性装具|rigid orthosis
+軟性コルセット|soft corset; soft lumbosacral orthosis
+硬性コルセット|rigid corset; rigid spinal orthosis
+採型|casting; impression taking
+仮合わせ|trial fitting; check fitting
+足継手|ankle joint; prosthetic ankle joint; orthotic ankle joint
+膝継手|knee joint; prosthetic knee joint; orthotic knee joint
+可動域|range of motion; ROM
+関節可動域|range of motion; joint range of motion; ROM
+徒手筋力検査|manual muscle test; manual muscle testing; MMT
+回内|pronation
+回外|supination
+内反|varus; inversion
+外反|valgus; eversion
+内反尖足|equinovarus; talipes equinovarus
+下垂足|foot drop; drop foot
+反張膝|genu recurvatum; back knee
+脚長差|leg length discrepancy; LLD
+間欠性跛行|intermittent claudication
+間歇性跛行|intermittent claudication
+杖歩行|cane walking; walking with a cane
+免荷|non-weight bearing; NWB; off-loading
+部分荷重|partial weight bearing; PWB
+立脚期|stance phase
+遊脚期|swing phase
+踵接地|heel strike; heel contact; initial contact
+治療用装具|therapeutic orthosis
+廃用性萎縮|disuse atrophy
+偽関節|pseudarthrosis; nonunion
+遷延癒合|delayed union
+関節裂隙|joint space
+骨端線|epiphyseal line; growth plate
+海綿骨|cancellous bone; trabecular bone
+皮質骨|cortical bone
+剥離骨折|avulsion fracture
+破裂骨折|burst fracture
+椎体|vertebral body
+椎弓|vertebral arch; lamina
+脊髄損傷|spinal cord injury; SCI
+頸髄損傷|cervical spinal cord injury
+馬尾|cauda equina
+馬尾症候群|cauda equina syndrome
+後弯|kyphosis
+前弯|lordosis
+亀背|gibbus; hunchback deformity
+脊椎分離症|spondylolysis
+脊椎すべり症|spondylolisthesis
+発育性股関節形成不全|developmental dysplasia of the hip; DDH
+大腿骨頭壊死|avascular necrosis of the femoral head; osteonecrosis of the femoral head
+後十字靱帯|posterior cruciate ligament; PCL
+内側側副靱帯|medial collateral ligament; MCL
+足関節捻挫|ankle sprain
+足根管症候群|tarsal tunnel syndrome
+凹足|pes cavus; high arch
+槌趾|hammer toe
+内反小趾|tailor's bunion; bunionette
+中足骨頭|metatarsal head
+外果|lateral malleolus
+内果|medial malleolus
+腓骨頭|fibular head; head of the fibula
+大結節|greater tubercle
+肩峰|acromion
+橈側|radial side
+尺側|ulnar side
+掌側|palmar side; volar side
+前額面|frontal plane; coronal plane
+長母指伸筋|extensor pollicis longus; EPL
+短母指外転筋|abductor pollicis brevis; APB
+深指屈筋|flexor digitorum profundus; FDP
+総指伸筋|extensor digitorum communis; EDC
+棘上筋|supraspinatus
+肩甲下筋|subscapularis
+小円筋|teres minor
+腹斜筋|oblique abdominal muscles; abdominal obliques
+薄筋|gracilis
+内転筋群|adductor muscles; hip adductors
+長腓骨筋|peroneus longus; fibularis longus
+足底筋膜|plantar fascia
+視神経乳頭|optic disc; optic nerve head
+湿性咳嗽|wet cough; productive cough
+肺葉切除|lobectomy; pulmonary lobectomy
+鎖骨下静脈|subclavian vein
+内頸静脈|internal jugular vein
+大腿静脈|femoral vein
+足背動脈|dorsalis pedis artery
+心嚢液|pericardial fluid; pericardial effusion
+徐拍|bradycardia
+左室駆出率|left ventricular ejection fraction; LVEF
+経皮的冠動脈形成術|percutaneous coronary intervention; PCI
+冠動脈造影|coronary angiography; CAG
+血管内治療|endovascular treatment; EVT
+浮腫性|edematous
+肝性脳症|hepatic encephalopathy
+腹腔内出血|intra-abdominal bleeding; intraperitoneal hemorrhage
+消化管穿孔|gastrointestinal perforation
+消化管出血|gastrointestinal bleeding; GI bleeding
+鮮血便|bright red bloody stool; hematochezia
+黒色便|black stool; melena; tarry stool
+肛門周囲膿瘍|perianal abscess
+肛囲膿瘍|perianal abscess
+絞扼性|strangulated
+吻合部|anastomotic site; anastomosis
+縫合不全|anastomotic leakage; suture failure
+内シャント|arteriovenous fistula; AV fistula; AVF
+導尿カテーテル|urinary catheter
+血尿素|blood urea
+膀胱留置|indwelling bladder catheterization
+皮膚掻痒症|pruritus; cutaneous pruritus
+皮膚瘙痒症|pruritus; cutaneous pruritus
+瘙痒症|pruritus
+胼胝腫|callus; callosity
+上皮化|epithelialization
+褥創|pressure ulcer; pressure injury; bedsore; decubitus ulcer
+体圧分散|pressure redistribution
+除圧|pressure relief; decompression
+離被架|bed cradle
+滅菌手袋|sterile gloves
+留置針|indwelling needle; peripheral venous catheter
+三方活栓|three-way stopcock
+輸液ポンプ|infusion pump
+酸素濃縮器|oxygen concentrator
+吸引器|suction machine; aspirator
+打腱器|reflex hammer
+蓄尿|urine collection; urine storage
+喀痰培養|sputum culture
+血液培養|blood culture
+薬剤感受性|drug susceptibility
+抗体価|antibody titer
+炎症反応|inflammatory response; inflammatory markers
+凝固能|coagulability; clotting ability
+前頭側頭型認知症|frontotemporal dementia; FTD
+拒薬|medication refusal
+服薬管理|medication management
+配薬|medication distribution
+与薬|administration of medication; medication administration
+持参薬|medicines brought by the patient
+手指衛生|hand hygiene
+転倒転落|falls; falling
+離床センサー|bed exit sensor; bed alarm
+地域包括ケア|community-based integrated care
+退院調整|discharge planning
+診療情報提供書|referral letter; patient referral document
+癤腫|furuncle; boil
+癰腫|carbuncle
+頬骨弓|zygomatic arch
+頬骨骨折|zygomatic fracture; cheekbone fracture
+睫毛乱生|trichiasis
+睫毛内反|epiblepharon
+睫毛内反症|epiblepharon
+上顎洞|maxillary sinus
+篩骨洞|ethmoid sinus
+梨状窩|piriform sinus; piriform recess
+口蓋扁桃|palatine tonsil
+口峡|fauces
+舌小帯|lingual frenulum
+棘間|interspinous
+指節骨|phalanx; phalanges
+母指球|thenar eminence; thenar
+小指球|hypothenar eminence; hypothenar
+手関節|wrist joint; wrist
+膝窩部|popliteal region; popliteal fossa
+腸骨稜|iliac crest
+腋窩部|axillary region; axilla
+肘窩部|cubital fossa; antecubital fossa
+殿部|buttocks; gluteal region
+臀筋|gluteal muscles; glutes
+季肋部|hypochondrium; hypochondriac region
+心窩部|epigastrium; epigastric region
+臍部|umbilical region; umbilicus
+側腹部|flank
+円回内筋|pronator teres
+方形回内筋|pronator quadratus
+虫様筋|lumbrical muscle; lumbricals
+骨間筋|interosseous muscle; interossei
+斜角筋|scalene muscle; scalenes
+淡蒼球|globus pallidus
+尋常性疣贅|verruca vulgaris; common wart
+伝染性膿痂疹|impetigo; impetigo contagiosa
+壊死組織|necrotic tissue
+痂皮形成|crust formation; scab formation
+苔癬化|lichenification
+浸軟|maceration
+嵌入爪|ingrown nail; ingrown toenail
+爪床|nail bed
+皮下気腫|subcutaneous emphysema
+衄血|epistaxis; nosebleed
+努力呼吸|labored breathing
+端座位|sitting on the edge of the bed
+砕石位|lithotomy position
+排痰|expectoration; airway clearance
+粗動|flutter
+不全麻痺|paresis; incomplete paralysis
+拘攣|contracture; spasm
+膝立位|kneeling position
+鵞足|pes anserinus
+側弯|scoliosis; lateral curvature
+側彎|scoliosis; lateral curvature
+骨端|epiphysis
+靴型装具|orthopedic shoes; therapeutic footwear
+動揺歯|loose tooth; mobile tooth
+頤部|chin; mental region
+頤下|submental
+吸啜|sucking; suckling
+顎下|submandibular
+顎下部|submandibular region
+顎下腺炎|submandibular sialadenitis
+鼡径靱帯|inguinal ligament
+癬症|tinea; ringworm
+顱頂部|parietal region; vertex
+顴骨部|zygomatic region
+顆上骨折|supracondylar fracture
+外顆|lateral condyle
+内顆|medial condyle
+齲蝕症|dental caries
+齦炎|gingivitis
+疣状|verrucous; warty
+肛囲|perianal
+瘡痂|scab; crust
+瘡面|wound surface
+脛骨粗面|tibial tuberosity
+脛腓関節|tibiofibular joint
+足趾骨|toe phalanges
+載距突起|sustentaculum tali
+靱帯骨化症|ligament ossification
+椎弓根|pedicle; vertebral pedicle
+仙骨部|sacral region
+尾骨部|coccygeal region
+腸脛靱帯|iliotibial band; iliotibial tract; ITB
+十字靱帯|cruciate ligament
+踵腓靱帯|calcaneofibular ligament; CFL
+足底腱膜|plantar aponeurosis; plantar fascia
+踵部|heel; heel region
+趾尖|toe tip
+指尖|fingertip
+爪郭|nail fold
+指趾|digits; fingers and toes
+頸部郭清|neck dissection
+頸神経|cervical nerve
+項靱帯|nuchal ligament
+眉弓|superciliary arch; brow ridge
+眼瞼縁|eyelid margin
+流涙|lacrimation; epiphora
+霰粒|chalazion
+黄斑変性|macular degeneration
+硝子体出血|vitreous hemorrhage
+耳下部|parotid region
+鼻根部|nasal root; nasion
+鼻背|dorsum of the nose; nasal dorsum
+人中部|philtrum
+口囲|perioral
+舌縁|lateral border of the tongue
+舌背|dorsum of the tongue
+気管軟骨|tracheal cartilage
+嚥下痛|odynophagia; pain on swallowing
+噎せ|choking
+嘔逆|retching
+悪露滞留|lochiostasis; retention of lochia
+会陰裂傷|perineal laceration; perineal tear
+腎瘻|nephrostomy
+膀胱瘻|cystostomy; vesicostomy
+血性|bloody; sanguineous
+鬱血性|congestive
+毛細血管拡張|telangiectasia
+痙性|spasticity; spastic
+痙笑|risus sardonicus
+丘疹性|papular
+紅暈|red halo; areola
+悪寒戦慄|shaking chills; rigors
+癌性|cancerous; carcinomatous
+切断端|stump; amputation stump; residual limb
+弾性包帯|elastic bandage
+肝硬|liver cirrhosis; cirrhosis; LC
+瘤径|aneurysm diameter
+瘤壁|aneurysm wall
+瘤頸|aneurysm neck
+瘤内|intra-aneurysmal
+肝内|intrahepatic
+肝外|extrahepatic
+肝腫|hepatomegaly
+肝縁|liver edge
+肝左葉|left lobe of the liver
+肝右葉|right lobe of the liver
+胆道|biliary tract
+胆泥|biliary sludge
+胆砂|gallbladder gravel
+胆摘|cholecystectomy
+胆壁|gallbladder wall
+膵頭|pancreatic head
+膵尾|pancreatic tail
+膵体|pancreatic body
+膵石|pancreatic stone
+膵嚢胞|pancreatic cyst
+脾摘|splenectomy
+脾門|splenic hilum
+脾梗塞|splenic infarction
+腎杯|renal calyx
+腎門|renal hilum
+腎癌|renal cancer; kidney cancer; renal cell carcinoma; RCC
+腎摘|nephrectomy
+肺底|lung base
+肺区域|bronchopulmonary segment
+筋腹|muscle belly
+筋層|muscle layer; muscularis
+筋原性|myogenic
+筋内|intramuscular
+筋間|intermuscular
+筋弛緩|muscle relaxation
+皮内|intradermal
+皮節|dermatome
+皮切|skin incision
+皮丘|wheal
+血疱|blood blister; hemorrhagic bulla
+尿比重|urine specific gravity
+便塊|fecal mass
+骨頭|bone head; femoral head
+骨皮質|bone cortex; cortical bone
+骨梁|trabecula; trabeculae
+骨欠損|bone defect
+骨転移|bone metastasis
+骨性|osseous; bony
+骨破壊|bone destruction
+骨接合|osteosynthesis
+眼痛|eye pain; ophthalmalgia
+咽後|retropharyngeal
+喉痛|sore throat
+腹満|abdominal distension; abdominal fullness
+腹圧|abdominal pressure; intra-abdominal pressure
+手根|carpus; carpal
+指節|phalanx; phalangeal
+爪囲|periungual
+爪下|subungual
+股部|thigh; groin
+肘部|elbow region
+顎裂|cleft alveolus; alveolar cleft
+弁輪|valve annulus
+弁置換|valve replacement
+髄節|spinal cord segment
+髄外|extramedullary
+髄内|intramedullary
+硬便|hard stool
+動脈弁|semilunar valve
+心肥大|cardiac hypertrophy; cardiomegaly
+心基部|base of the heart
+脳槽|cerebral cistern
+胃体|gastric body
+胃角|gastric angle
+痰量|sputum volume
+創縁|wound edge; wound margin
+瘤切除|aneurysmectomy
+肝切除|hepatectomy; liver resection
+胆嚢摘出|cholecystectomy
+骨移植|bone graft; bone grafting
+眼周囲|periocular; periorbital
+歯周囲|periodontal
+舌切除|glossectomy
+膜内|intramembranous
+腔内|intracavitary; intraluminal
+胸内|intrathoracic
+腹内|intra-abdominal
+節外|extranodal

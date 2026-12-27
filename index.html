@@ -768,7 +768,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.22（2026-12-28）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.23（2026-12-28）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -3457,7 +3457,7 @@ function loadEJ(){
         const e={w:ww,m}; EJALL.push(e);
         if(!EJ0.has(k)||(ww===k&&EJ0.get(k).w!==k)) EJ0.set(k,e); }
     });
-    EJ=EJ0; return EJ;
+  EJ=EJ0; try{ await loadIgaku(); }catch(e){} return EJ;
   })().catch(e=>{ EJP=null; throw e; });
   return EJP;
 }
@@ -3543,6 +3543,23 @@ function loadMed(){
   })().catch(e=>{ MEDP=null; throw e; });
   return MEDP;
 }
+/* ver.8.23（作り手：英和・和英に足す物は？ 特に医学）：
+   ・igaku-1.bin＝医学・義肢装具の日英（約1,400語。日本語|よみ|英語、略語も）。読みがなの辞書（med-1.bin）とは別にして、カメラの読みは変えない
+   ・waei-1.bin＝ふつうの和英（JMdict から約10万語）。量が多いので表にせず、1つの長い文字のまま持って探す（英語の画面を開いた時だけ読む） */
+let IGP=null, IGJA=new Map(), IGEN=new Map(), IGL=[];
+function loadIgaku(){ if(!IGP) IGP=(async()=>{ const b=await getData("igaku-1.bin"), ad=(m,k,v)=>{ if(!k) return; const a=m.get(k); if(!a) m.set(k,[v]); else if(!a.includes(v)) a.push(v); };
+    await gzLines(b,l=>{ const [k,ka,g]=l.split("|"); if(!g) return; const e={ks:k.split(","),ka:ka.split(","),med:true,ig:1,g}; IGL.push(e); e.ks.forEach(x=>ad(IGJA,x,e)); e.ka.forEach(x=>ad(IGJA,toHira(x),e)); for(const t of g.split(/ \/ |; /)) ad(IGEN,glossKey(t),e); }); })().catch(e=>{ IGP=null; throw e; }); return IGP; }
+// 英語のつづり違い（複数形・イギリス式）も試す
+function enVar(k){ const o=[k], b=k.replace(/ae|oe/g,"e").replace(/our\b/g,"or").replace(/isation/g,"ization").replace(/fibre/g,"fiber").replace(/centre/g,"center"); if(b!==k) o.push(b);
+  for(const x of o.slice()){ if(/ies$/.test(x)) o.push(x.slice(0,-3)+"y"); if(/[^s]s$/.test(x)) o.push(x.slice(0,-1)); if(/es$/.test(x)) o.push(x.slice(0,-2),x.slice(0,-2)+"is"); } return o; }
+function medByEn(key){ for(const k of enVar(key)){ const a=IGEN.get(k)||[], b=((MEDEN&&MEDEN.get(k))||[]).filter(m=>!a.some(x=>x.ks.some(y=>m.ks.includes(y)))); if(a.length||b.length) return a.concat(b); } return []; }
+let WAP=null, WAT="";
+function loadWaei(){ if(!WAP) WAP=(async()=>{ const b=await getData("waei-1.bin"); WAT="\n"+await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text()+"\n"; })().catch(e=>{ WAP=null; throw e; }); return WAP; }
+const waEnt=(i,q)=>{ const a=WAT.lastIndexOf("\n",i)+1, z=WAT.indexOf("\n",i), [k,ka,p,g]=WAT.slice(a,z).split("|"); const ks=k.split(","); if(q&&ks.includes(q)) ks.sort((x,y)=>(y===q)-(x===q)); return {ks,ka:ka.split(","),med:false,pri:p==="1",g,at:a}; };
+function waByJa(s){ const out=new Map(), k=toHira(s); for(const q of new Set([s,k,toKata(k)])) for(let i=WAT.indexOf(q);i>=0;i=WAT.indexOf(q,i+q.length)){ if(!"\n,|".includes(WAT[i-1])||!",|".includes(WAT[i+q.length])) continue; const e=waEnt(i,q); if(e.ks.includes(q)||e.ka.includes(q)) out.set(e.at,e); }
+  return [...out.values()].sort((a,b)=>(b.ks.includes(s)-a.ks.includes(s))||(b.pri-a.pri)).slice(0,8); }
+function waByEn(key){ const out=new Map(); for(const v of enVar(key)){ const re=new RegExp("(?:[|/;] ?)(?:to |an? |the )?"+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?= \\(|;| \\/|\\n)","gi"); let m; while((m=re.exec(WAT))&&out.size<60){ const e=waEnt(m.index+1); out.set(e.at,e); } if(out.size) break; }
+  return [...out.values()].map((e,i)=>({e,s:(e.pri?0:5)+(glossKey(e.g.split(/; | \/ /)[0]).replace(/^(to|an?|the) /,"")===key?0:3)+i*.01})).sort((a,b)=>a.s-b.s).map(x=>x.e).slice(0,6); }
 function medCard(ent){
   const d=document.createElement("div"); d.className="eword";
   const h=document.createElement("div"); h.className="eh";
@@ -3562,19 +3579,19 @@ async function engSearch(){
   const s=eq.value.trim(); eres.innerHTML="";
   if(!s){ emeta.textContent=""; return; }
   emeta.textContent="辞書を準備しています…";
-  try{ await loadEJ(); await loadMed(); }catch(e){ emeta.textContent="辞書を読み込めませんでした。"; return; }
+  try{ await loadEJ(); await loadMed(); }catch(e){ emeta.textContent="辞書を読み込めませんでした。"; return; } try{ await loadWaei(); }catch(e){}
   if(eq.value.trim()!==s) return;
   let total=0;
-  if(/^[A-Za-z][A-Za-z '\-.]*$/.test(s)){
+  if(/^[A-Za-z0-9][A-Za-z0-9 '\-.&/]*$/.test(s)&&/[A-Za-z]/.test(s)){
     // 英和（一般）
     const key=s.toLowerCase(), out=[], seen=new Set();
     const hit=EJ.get(key)||null, f=hit?null:ejFind(s);
     if(hit){ out.push([hit,""]); seen.add(hit.w.toLowerCase()); }
     else if(f){ out.push([f,`（${s} の元の形）`]); seen.add(f.w.toLowerCase()); }
     // 英和（医学・専門用語）
-    let meds=(MEDEN.get(key)||[]).slice();
-    if(!meds.length && key.length>=4){ const re=new RegExp("\\b"+key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b"); for(const [k2,arr] of MEDEN){ if(re.test(k2)) meds.push(...arr); if(meds.length>60) break; } }
-    meds=[...new Set(meds)].sort((a,b)=>b.med-a.med).slice(0,12);
+    let meds=medByEn(key);
+    if(!meds.length && key.length>=4){ const re=new RegExp("\\b"+key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b"); for(const M of [IGEN,MEDEN]) for(const [k2,arr] of M){ if(re.test(k2)) meds.push(...arr.filter(m=>m.med)); if(meds.length>60) break; } }
+    { const ig=new Set(); meds.forEach(m=>{ if(m.ig) m.ks.forEach(x=>ig.add(x)); }); meds=[...new Set(meds)].filter(m=>m.ig||!m.ks.some(x=>ig.has(x))).sort((a,b)=>(b.med-a.med)||((b.ig||0)-(a.ig||0))).slice(0,12); }
     if(key.length>=2){
       const pre=[];
       for(const [k,e] of EJ){ if(k!==key && k.startsWith(key) && !seen.has(k)) pre.push(e); if(pre.length>400) break; }
@@ -3582,16 +3599,20 @@ async function engSearch(){
       pre.slice(0,12).forEach(e=>out.push([e,""]));
     }
     if(out.length && out[0][1]!==undefined && (hit||f)){ section("英和"); eres.appendChild(eCard(out[0][0],out[0][1])); total++; }
+    const gen=meds.filter(m=>!m.med); meds=meds.filter(m=>m.med);
     if(meds.length){ section("医学・専門用語の日本語"); meds.forEach(m=>eres.appendChild(medCard(m))); total+=meds.length; }
+    { const w=gen.concat(!hit&&!f&&WAT?waByEn(key):[]).filter(e=>!meds.some(m=>m.ks.includes(e.ks[0]))).slice(0,hit||f?4:8); if(w.length){ section("日本語で言うと"); w.forEach(e=>eres.appendChild(medCard(e))); total+=w.length; } }
     const rest=(hit||f)?out.slice(1):out;
     if(rest.length){ section(`「${s}」で始まる単語`); rest.forEach(([e,n])=>eres.appendChild(eCard(e,n))); total+=rest.length; }
     emeta.textContent=total?`「${s}」の英和`:`「${s}」は辞書に見つかりませんでした。つづりを確かめてください。`;
   } else {
     // 和英（医学・専門用語）
     const k=toHira(s);
-    let meds=[...(MEDJA.get(s)||[]),...(MEDJA.get(k)||[])];
-    meds=[...new Set(meds)].sort((a,b)=>b.med-a.med).slice(0,10);
-    if(meds.length){ section("医学・専門用語"); meds.forEach(m=>eres.appendChild(medCard(m))); total+=meds.length; }
+    let meds=[...(IGJA.get(s)||[]),...(IGJA.get(k)||[]),...(MEDJA.get(s)||[]),...(MEDJA.get(k)||[])]; const wa=WAT?waByJa(s):[];
+    { const ig=new Set(); meds.forEach(m=>{ if(m.ig) m.ks.forEach(x=>ig.add(x)); }); meds=[...new Set(meds)].filter(m=>m.ig||!m.ks.some(x=>ig.has(x))).slice(0,18); }
+    const md=meds.filter(m=>m.med).slice(0,10), gen=meds.filter(m=>!m.med).concat(wa).slice(0,10);   // ver.8.23：医学と、ふつうの言葉を分ける
+    if(md.length){ section("医学・専門用語"); md.forEach(m=>eres.appendChild(medCard(m))); total+=md.length; }
+    if(gen.length){ section("和英"); gen.forEach(m=>eres.appendChild(medCard(m))); total+=gen.length; } meds=md.concat(gen);
     // 和英（一般）
     const rev=buildRev();
     let list=(rev.get(k)||[]).slice(), partial=false, viaYomi="";
@@ -3610,11 +3631,11 @@ async function engSearch(){
     }
     const best=new Map();
     for(const x of list){ const id=x.e.w.toLowerCase(); if(!best.has(id)||best.get(id).score>x.score) best.set(id,x); }
-    const arr=[...best.values()].sort((a,b)=>a.score-b.score).slice(0,15);
+    const arr=[...best.values()].filter(x=>/性|陰/.test(s)||!/性交|陰部|売春/.test(x.e.m)).sort((a,b)=>a.score-b.score).slice(0,15);
     if(arr.length){ section(partial?`意味に「${s}」を含む英単語`:viaYomi?`一般の英単語（「${viaYomi}」の読みで探しました）`:"一般の英単語（上ほどよく使う）"); arr.forEach(x=>eres.appendChild(eCard(x.e,""))); total+=arr.length; }
     // 医学用語の部分一致（例：「骨」→ 大腿骨など）
     if(!meds.length && [...s].length>=2 && /[\u3400-\u9fff]/.test(s)){
-      const pm=MED.filter(m=>m.ks.some(x=>x.includes(s))).sort((a,b)=>b.med-a.med||a.ks[0].length-b.ks[0].length).slice(0,10);
+      const pm=IGL.concat(MED.filter(m=>!m.ks.some(x=>IGJA.has(x)))).filter(m=>m.ks.some(x=>x.includes(s))).sort((a,b)=>b.med-a.med||a.ks[0].length-b.ks[0].length).slice(0,10);
       if(pm.length){ section(`「${s}」を含む医学・専門用語`); pm.forEach(m=>eres.appendChild(medCard(m))); total+=pm.length; }
     }
     emeta.textContent=total?`「${s}」の和英`:`「${s}」の英語は見つかりませんでした。漢字に変換して入れると見つかりやすくなります。`;
@@ -4012,7 +4033,8 @@ async function isJunkLine(line,tk){
 }
 /* ver.3.63：英和辞書にない医療の英語（パンフレットや説明書によく出るもの） */
 const ENX={insufflation:"送気；空気を吹き込むこと",exsufflation:"排気；空気を吐き出させること",nppv:"非侵襲的陽圧換気（マスクで呼吸を助ける）",tppv:"気管切開下の陽圧換気",cpap:"持続陽圧呼吸療法",bipap:"二相性陽圧換気",peep:"呼気終末陽圧",spo2:"経皮的動脈血酸素飽和度",ventilation:"換気",ventilator:"人工呼吸器",tracheostomy:"気管切開",suction:"吸引",cough:"せき",assist:"補助",airway:"気道",oxygen:"酸素",nebulizer:"ネブライザー（吸入器）",catheter:"カテーテル",sputum:"たん",aspiration:"誤嚥；吸引",dysphagia:"嚥下障害",exhalation:"呼気；息を吐くこと",inhalation:"吸入；息を吸うこと",inspiration:"吸気",expiration:"呼気",peak:"ピーク；最大",flow:"流れ；流量",pressure:"圧力"};
-function enEntry(w){ w=String(w).normalize("NFKC"); const k=w.toLowerCase().replace(/[^a-z0-9]/g,""); if(ENX[k]) return {w:w,m:ENX[k],asked:w,base:k}; return EJ?ejFind(w):null; }
+function enEntry(w){ w=String(w).normalize("NFKC"); const k=w.toLowerCase().replace(/[^a-z0-9]/g,""); if(ENX[k]) return {w:w,m:ENX[k],asked:w,base:k}; const f=EJ?ejFind(w):null; if(f&&/^[A-Z]{3,}$/.test(w)){ const b=(IGEN.get(w.toLowerCase())||[]).filter(m=>m.g.split(/ \/ |; /).includes(w)); if(b.length) return {...f,m:f.m+" / 【医学】"+b.map(m=>m.ks[0]).slice(0,3).join("；")}; }
+  if(f||k.length<3) return f; const a=medByEn(w.toLowerCase()).filter(m=>m.med); return a.length?{w:w,m:[...new Set(a.map(m=>m.ks[0]))].slice(0,3).join("；"),asked:w,base:k}:null; }   // ver.8.23
 /* ver.3.71：英単語の意味の引き方を1つにまとめた（写真の上の青い字・タップ・英文をなぞった時・日本語の中の英単語で同じ）。
    ハイフンでつながった語（Insufflation-Exsufflation）は、まとめて辞書にない時は分けて引く */
 // 分けて引くのは、どの部分も3文字以上の時だけ（MI-E・e-mail を mi・e と引かないように）
@@ -5815,7 +5837,7 @@ async function v5Photo(img){
 let camSelR=0;
 /* ver.1.81：初めて開いた時に、辞書・手書き・カメラの部品を裏で全部取り込んでおく（約80MB。2回目からは通信しない）。
    途中で閉じても、次に開いた時に続きから取り込む。電波がない所でも全部の機能が使えるように */
-const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="23";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
+const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="24";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
 /* ver.7.1：かざりの書体も全部取っておく（今までは、画面に出た字の分だけ その場で取りに行っていた＝トップ画面の後も通信していた） */
 async function fontGrab(grab){ try{ const l=document.querySelector('link[href^="https://fonts.googleapis.com/"]'); if(!l) return;
     const r=await fetch(l.href); if(!r.ok) return; const us=[...new Set([...(await r.text()).matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))]; if(!us.length) return;
@@ -5827,7 +5849,7 @@ async function prefetchAll(){
   try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}   // ver.7.0：スマホの容量が足りない時に、保存した辞書を勝手に消されないように頼む
   const grab=async u=>{ const r=await fetch(u); if(!r.ok && r.type!=="opaque") throw new Error(u); await r.arrayBuffer(); };
   if(done) return fontGrab(grab);
-  const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
+  const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","igaku-1.bin","waei-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
     "chimei-9.bin","yofix-1.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin","nari-5.bin","imi-1.bin","katachi-1.bin","bushu-1.bin","benkyo-8.bin",
     ...["","-natsu","-aki","-fuyu"].flatMap(k=>["sakura-tree"+k+".webp","sakura-tree"+k+"-night.webp"])];   // ver.7.0：季節の木の絵も
   try{
@@ -10547,7 +10569,7 @@ const H={
  "t-write":["手で書く",["枠に漢字を1字書くと、下に候補が出ます。","候補を押すと上の欄にたまります。続けて次の字を書くと、4字までの言葉をまとめて調べられます（「この言葉を調べる」）。","上の欄の字（✎印）を押すと、選び直し・くわしく見る・消すができます。","「部品で探す」では、字の中に見える部品を押していくと候補が絞られます。","保険証や戸籍で見る古い形（木へんに神の「榊」など）で書いても、元の字が候補に出ます。","字の画面の「昔の形」「ほかの形」の絵を押すと、その形を文字か画像でコピーできます。"]],
  "t-read":["よみで探す",["1文字の漢字は、入力するとすぐ下に出ます。","地名は、読みがはっきり地名と分かるとき（例：ながさき）だけ出ます。","熟語や言葉は「探す」かキーボードの決定で探します。","難しい漢字は、コピーして貼り付けても調べられます。"]],
  "t-cam":["カメラ",["読めない字を大きく、はっきり写すほど正確に読めます。","読みたい字の上を指でなぞると、すぐ読みます（なぞっている間は指の下が丸く拡大されます）。斜めに指を動かして四角く囲んでも、指を離すとすぐ読みます。","写真は、指2本で広げると拡大、つまむと縮小、そのまま2本指で動かすと移動できます。","英語を読むときは、上の「英語を読む」に切り替えます。"]],
- "t-eng":["英語の辞書",["英語を入れると日本語の意味（英和）、日本語を入れると英語（和英）が出ます。","医学用語も調べられます。","🔊を押すと英語の発音が聞けます。"]],
+ "t-eng":["英語の辞書",["英語を入れると日本語の意味（英和）、日本語を入れると英語（和英）が出ます。","医学・義肢装具の言葉も調べられます。AFO・MRSA のような略語を入れても出ます。","🔊を押すと英語の発音が聞けます。"]],
  "t-kot":["ことわざ・四字熟語",["上の行（あ・か・さ…）を押すと、その行へ飛びます。同じ行をもう一度押すと、あ→い→う…と次の字へ進みます。","一覧の言葉を押すと意味が見られます。","下の入力欄に言葉を入れると、それを含むものを探せます。"]],
  "t-study":["ガリ勉（漢字の勉強）",["むずかしさと問題の種類を選んで「はじめる」を押すと、10問出ます。","四字熟語は小学6年生くらいからなので、「小学6年」から上を選んだ時だけボタンが出ます。","書く問題は、□に入る漢字を枠に書いて「答え合わせ」を押します。線のつき出しや、画の足りない所は、赤い丸で知らせます。とめ・はねなどの細かい所までは見分けられないので、お手本と見比べてください。","小学3年〜6年では、問題の画面に「まだ習っていない」のボタンがあります。押すと次の問題へ進み、その漢字の問題は1週間出ません。","まちがえた問題はこのスマホに残り、「おさらい」でもう一度できます。正解すると消えます。「おさらい」を選んで「まちがえた問題を全部消す」を押すと、まとめて消せます。","級はだいたいの目安で、漢字検定の公式の問題ではありません。「漢字検定」は日本漢字能力検定協会の登録商標で、このアプリは協会とは関係ありません。","成績はこのスマホの中だけに残ります。"]],
  "t-fish":["魚偏",["字を押すと、料理や漁法が見られます。","赤い枠は毒やトゲに注意する魚です。","「番外編」には魚偏ではない魚や海の生き物があります。"]]

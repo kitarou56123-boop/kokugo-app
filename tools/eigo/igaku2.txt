@@ -1,0 +1,802 @@
+義肢装具士|ぎしそうぐし|prosthetist and orthotist; certified prosthetist and orthotist; prosthetist; orthotist; PO; CPO
+義肢装具|ぎしそうぐ|prosthetics and orthotics; P&O
+義肢|ぎし|prosthesis; prosthetic limb; artificial limb
+装具|そうぐ|orthosis; brace; orthoses
+義足|ぎそく|leg prosthesis; prosthetic leg; artificial leg
+義手|ぎしゅ|upper limb prosthesis; prosthetic arm; prosthetic hand
+義足ソケット|ぎそくそけっと|prosthetic socket; socket
+ライナー|らいなー|liner; silicone liner; gel liner
+断端|だんたん|residual limb; stump
+断端袋|だんたんぶくろ|stump sock; residual limb sock
+断端痛|だんたんつう|stump pain; residual limb pain
+幻肢|げんし|phantom limb
+幻肢痛|げんしつう|phantom limb pain; PLP
+足部|そくぶ|foot; prosthetic foot
+エネルギー蓄積型足部|えねるぎーちくせきがたそくぶ|energy storing and returning foot; ESAR foot
+筋電義手|きんでんぎしゅ|myoelectric prosthesis; myoelectric arm; myoelectric hand
+能動義手|のうどうぎしゅ|body-powered prosthesis
+装飾用義手|そうしょくようぎしゅ|cosmetic prosthesis; passive prosthesis
+股義足|こぎそく|hip disarticulation prosthesis; HD prosthesis
+膝義足|ひざぎそく|knee disarticulation prosthesis; KD prosthesis
+サイム切断|さいむせつだん|Syme amputation; Syme's amputation
+大腿切断|だいたいせつだん|transfemoral amputation; above-knee amputation; transfemoral; AKA; TFA
+下腿切断|かたいせつだん|transtibial amputation; below-knee amputation; transtibial; BKA; TTA
+前腕切断|ぜんわんせつだん|transradial amputation; transradial
+上腕切断|じょうわんせつだん|transhumeral amputation; transhumeral
+足趾切断|そくしせつだん|toe amputation
+中足骨切断|ちゅうそくこつせつだん|transmetatarsal amputation; TMA
+関節離断|かんせつりだん|disarticulation
+足底板|そくていばん|insole; foot orthosis; arch support
+インソール|いんそーる|insole; shoe insert
+アーチサポート|あーちさぽーと|arch support
+膝装具|ひざそうぐ|knee orthosis; knee brace; KO
+股装具|こそうぐ|hip orthosis; HO
+骨盤帯付長下肢装具|こつばんたいつきちょうかしそうぐ|hip-knee-ankle-foot orthosis; HKAFO
+胸腰仙椎装具|きょうようせんついそうぐ|thoracolumbosacral orthosis; TLSO
+腰仙椎装具|ようせんついそうぐ|lumbosacral orthosis; LSO
+頸胸椎装具|けいきょうついそうぐ|cervicothoracic orthosis; CTO
+頸椎カラー|けいついからー|cervical collar; neck collar
+手関節装具|しゅかんせつそうぐ|wrist orthosis; wrist brace; WHO
+肩装具|かたそうぐ|shoulder orthosis; SO
+肘装具|ひじそうぐ|elbow orthosis; EO
+両側支柱|りょうがわしちゅう|double upright
+支柱付短下肢装具|しちゅうつきたんかしそうぐ|metal upright AFO; double upright AFO
+プラスチック短下肢装具|ぷらすちっくたんかしそうぐ|plastic AFO; plastic ankle-foot orthosis
+免荷装具|めんかそうぐ|weight-bearing relief orthosis; off-loading orthosis
+夜間装具|やかんそうぐ|night splint; night orthosis
+側弯装具|そくわんそうぐ|scoliosis brace; Boston brace
+リーメンビューゲル装具|りーめんびゅーげるそうぐ|Pavlik harness
+外転装具|がいてんそうぐ|abduction orthosis; abduction brace
+対立装具|たいりつそうぐ|opponens splint; thumb opposition splint
+カックアップ装具|かっくあっぷそうぐ|cock-up splint; wrist cock-up splint
+ダイヤルロック|だいやるろっく|dial lock joint
+リングロック|りんぐろっく|ring lock; drop lock
+継手|つぎて|joint; orthotic joint; prosthetic joint
+アライメント|あらいめんと|alignment
+初期屈曲角|しょきくっきょくかく|initial flexion angle
+陽性モデル|ようせいもでる|positive model; positive mold
+陰性モデル|いんせいもでる|negative model; negative cast; negative mold
+ギプス|ぎぷす|cast; plaster cast; plaster
+ギプス包帯|ぎぷすほうたい|plaster bandage; casting tape
+シーネ|しーね|splint
+採寸|さいすん|measurement; taking measurements
+適合|てきごう|fitting; fit
+周径|しゅうけい|circumference; girth
+下肢長|かしちょう|leg length; lower limb length
+熱可塑性樹脂|ねつかそせいじゅし|thermoplastic resin; thermoplastic
+炭素繊維|たんそせんい|carbon fiber; carbon fibre
+補高|ほこう|shoe lift; heel lift
+踵補高|かかとほこう|heel lift
+ウェッジ|うぇっじ|wedge
+外側ウェッジ|がいそくうぇっじ|lateral wedge
+中足骨パッド|ちゅうそくこつぱっど|metatarsal pad; MT pad
+内側縦アーチ|ないそくたてあーち|medial longitudinal arch
+横アーチ|よこあーち|transverse arch
+車椅子|くるまいす|wheelchair; WC
+電動車椅子|でんどうくるまいす|power wheelchair; electric wheelchair
+座位保持装置|ざいほじそうち|seating system; postural support device
+歩行器|ほこうき|walker; walking frame
+歩行車|ほこうしゃ|rollator; wheeled walker
+杖|つえ|cane; walking stick
+多点杖|たてんづえ|quad cane
+松葉杖|まつばづえ|crutches; crutch; axillary crutches
+ロフストランド杖|ろふすとらんどづえ|forearm crutch; Lofstrand crutch
+福祉用具|ふくしようぐ|assistive device; assistive technology; assistive products
+自助具|じじょぐ|self-help device; assistive device
+理学療法士|りがくりょうほうし|physical therapist; physiotherapist; PT
+作業療法士|さぎょうりょうほうし|occupational therapist; OT
+理学療法|りがくりょうほう|physical therapy; physiotherapy; PT
+作業療法|さぎょうりょうほう|occupational therapy; OT
+言語療法|げんごりょうほう|speech therapy; ST
+日常生活動作|にちじょうせいかつどうさ|activities of daily living; ADL
+手段的日常生活動作|しゅだんてきにちじょうせいかつどうさ|instrumental activities of daily living; IADL
+生活の質|せいかつのしつ|quality of life; QOL
+機能的自立度評価法|きのうてきじりつどひょうかほう|functional independence measure; FIM
+バーセルインデックス|ばーせるいんでっくす|Barthel index; BI
+歩行|ほこう|gait; walking; ambulation
+歩行分析|ほこうぶんせき|gait analysis
+歩行周期|ほこうしゅうき|gait cycle
+歩行訓練|ほこうくんれん|gait training; ambulation training
+歩容|ほよう|gait pattern
+歩幅|ほはば|step length; stride
+重複歩|じゅうふくほ|stride
+歩隔|ほかく|step width; stride width
+荷重応答期|かじゅうおうとうき|loading response
+立脚中期|りっきゃくちゅうき|midstance
+立脚終期|りっきゃくしゅうき|terminal stance
+遊脚中期|ゆうきゃくちゅうき|midswing
+爪先離地|つまさきりち|toe off
+踏み切り|ふみきり|push-off
+ぶん回し歩行|ぶんまわしほこう|circumduction gait
+鶏歩|けいほ|steppage gait
+トレンデレンブルグ歩行|とれんでれんぶるぐほこう|Trendelenburg gait
+はさみ足歩行|はさみあしほこう|scissor gait
+床反力|ゆかはんりょく|ground reaction force; GRF
+筋電図|きんでんず|electromyogram; electromyography; EMG
+筋力|きんりょく|muscle strength
+筋力低下|きんりょくていか|muscle weakness
+筋萎縮|きんいしゅく|muscle atrophy; muscular atrophy
+筋緊張|きんきんちょう|muscle tone; muscle tonus
+筋膜|きんまく|fascia
+荷重|かじゅう|weight bearing; load
+全荷重|ぜんかじゅう|full weight bearing; FWB
+荷重時痛|かじゅうじつう|pain on weight bearing
+屈曲|くっきょく|flexion
+伸展|しんてん|extension
+外転|がいてん|abduction
+内転|ないてん|adduction
+内旋|ないせん|internal rotation; medial rotation; IR
+外旋|がいせん|external rotation; lateral rotation; ER
+背屈|はいくつ|dorsiflexion
+底屈|ていくつ|plantarflexion; plantar flexion
+掌屈|しょうくつ|palmar flexion; volar flexion
+橈屈|とうくつ|radial deviation
+尺屈|しゃっくつ|ulnar deviation
+側屈|そっくつ|lateral flexion; side bending
+回旋|かいせん|rotation
+挙上|きょじょう|elevation
+外がえし|そとがえし|eversion
+内がえし|うちがえし|inversion
+矢状面|しじょうめん|sagittal plane
+水平面|すいへいめん|transverse plane; horizontal plane
+近位|きんい|proximal
+遠位|えんい|distal
+内側|ないそく|medial
+外側|がいそく|lateral
+前方|ぜんぽう|anterior
+後方|こうほう|posterior
+腹側|ふくそく|ventral
+背側|はいそく|dorsal
+浅層|せんそう|superficial
+深部|しんぶ|deep part; deep
+両側性|りょうそくせい|bilateral
+片側性|へんそくせい|unilateral
+同側|どうそく|ipsilateral
+対側|たいそく|contralateral; opposite side
+外反母趾|がいはんぼし|hallux valgus; bunion
+外反膝|がいはんひざ|genu valgum; knock knees; valgus knee
+内反膝|ないはんひざ|genu varum; bow legs; varus knee
+外反扁平足|がいはんへんぺいそく|pes planovalgus; flatfoot valgus
+扁平足|へんぺいそく|flatfoot; flat feet; pes planus
+内反足|ないはんそく|clubfoot; talipes equinovarus
+尖足|せんそく|equinus foot; talipes equinus; equinus
+踵足|しょうそく|calcaneus foot; talipes calcaneus
+母趾|ぼし|hallux; big toe; great toe
+足趾|そくし|toe; toes
+変形|へんけい|deformity
+拘縮|こうしゅく|contracture
+変形性関節症|へんけいせいかんせつしょう|osteoarthritis; OA
+変形性膝関節症|へんけいせいしつかんせつしょう|knee osteoarthritis; osteoarthritis of the knee; knee OA
+変形性股関節症|へんけいせいこかんせつしょう|hip osteoarthritis; osteoarthritis of the hip
+変形性脊椎症|へんけいせいせきついしょう|spondylosis; spondylosis deformans
+関節リウマチ|かんせつりうまち|rheumatoid arthritis; RA
+椎間板ヘルニア|ついかんばんへるにあ|herniated disc; disc herniation; slipped disc; herniation
+椎間板|ついかんばん|intervertebral disc; intervertebral disk
+神経根症|しんけいこんしょう|radiculopathy
+脊髄症|せきずいしょう|myelopathy
+神経障害|しんけいしょうがい|neuropathy; nerve disorder
+末梢神経障害|まっしょうしんけいしょうがい|peripheral neuropathy
+糖尿病性神経障害|とうにょうびょうせいしんけいしょうがい|diabetic neuropathy
+糖尿病性足潰瘍|とうにょうびょうせいそくかいよう|diabetic foot ulcer; DFU
+糖尿病足病変|とうにょうびょうあしびょうへん|diabetic foot
+閉塞性動脈硬化症|へいそくせいどうみゃくこうかしょう|arteriosclerosis obliterans; ASO
+末梢動脈疾患|まっしょうどうみゃくしっかん|peripheral arterial disease; peripheral artery disease; PAD
+重症下肢虚血|じゅうしょうかしきょけつ|critical limb ischemia; chronic limb-threatening ischemia; CLI; CLTI
+骨折|こっせつ|fracture; bone fracture; fx
+開放骨折|かいほうこっせつ|open fracture; compound fracture
+閉鎖骨折|へいさこっせつ|closed fracture
+粉砕骨折|ふんさいこっせつ|comminuted fracture
+疲労骨折|ひろうこっせつ|stress fracture; fatigue fracture
+病的骨折|びょうてきこっせつ|pathological fracture; pathologic fracture
+圧迫骨折|あっぱくこっせつ|compression fracture; vertebral compression fracture; VCF
+脆弱性骨折|ぜいじゃくせいこっせつ|fragility fracture
+骨盤骨折|こつばんこっせつ|pelvic fracture
+肋骨骨折|ろっこつこっせつ|rib fracture
+脱臼|だっきゅう|dislocation; luxation
+亜脱臼|あだっきゅう|subluxation
+捻挫|ねんざ|sprain
+肉離れ|にくばなれ|muscle strain; pulled muscle
+アキレス腱断裂|あきれすけんだんれつ|Achilles tendon rupture
+腱鞘炎|けんしょうえん|tenosynovitis; tendovaginitis
+腱炎|けんえん|tendinitis; tendonitis
+滑液包炎|かつえきほうえん|bursitis
+五十肩|ごじゅうかた|frozen shoulder; adhesive capsulitis
+手根管症候群|しゅこんかんしょうこうぐん|carpal tunnel syndrome; CTS
+ばね指|ばねゆび|trigger finger; snapping finger
+腰痛|ようつう|low back pain; lower back pain; lumbago; LBP
+坐骨神経痛|ざこつしんけいつう|sciatica
+骨粗鬆症|こつそしょうしょう|osteoporosis
+骨密度|こつみつど|bone mineral density; bone density; BMD
+仮骨|かこつ|callus; bone callus
+骨癒合|こつゆごう|bone union; bony fusion
+骨棘|こっきょく|osteophyte; bone spur
+骨壊死|こつえし|osteonecrosis; avascular necrosis; AVN
+骨髄炎|こつずいえん|osteomyelitis
+骨肉腫|こつにくしゅ|osteosarcoma
+骨折線|こっせつせん|fracture line
+創外固定|そうがいこてい|external fixation
+内固定|ないこてい|internal fixation
+髄内釘|ずいないてい|intramedullary nail; IM nail
+人工関節|じんこうかんせつ|artificial joint; joint prosthesis
+人工股関節全置換術|じんこうこかんせつぜんちかんじゅつ|total hip arthroplasty; total hip replacement; THA; THR
+関節鏡|かんせつきょう|arthroscope; arthroscopy
+関節固定術|かんせつこていじゅつ|arthrodesis; joint fusion
+脊椎固定術|せきついこていじゅつ|spinal fusion
+骨切り術|こつきりじゅつ|osteotomy
+関節穿刺|かんせつせんし|arthrocentesis; joint aspiration
+牽引|けんいん|traction
+徒手整復|としゅせいふく|manual reduction; closed reduction
+デブリードマン|でぶりーどまん|debridement
+陰圧閉鎖療法|いんあつへいさりょうほう|negative pressure wound therapy; NPWT; VAC
+皮膚移植|ひふいしょく|skin graft; skin grafting
+植皮|しょくひ|skin graft; skin grafting
+皮弁|ひべん|flap; skin flap
+瘢痕|はんこん|scar; cicatrix
+胼胝|べんち|callus; callosity
+鶏眼|けいがん|corn; clavus
+巻き爪|まきづめ|ingrown nail; pincer nail
+脳卒中|のうそっちゅう|stroke; cerebrovascular accident; CVA
+脳梗塞|のうこうそく|cerebral infarction; ischemic stroke; CI
+脳出血|のうしゅっけつ|cerebral hemorrhage; intracerebral hemorrhage; hemorrhagic stroke; ICH
+くも膜下出血|くもまくかしゅっけつ|subarachnoid hemorrhage; SAH
+一過性脳虚血発作|いっかせいのうきょけつほっさ|transient ischemic attack; TIA
+頭部外傷|とうぶがいしょう|head injury; head trauma; traumatic brain injury; TBI
+脳幹|のうかん|brainstem; brain stem
+大脳皮質|だいのうひしつ|cerebral cortex
+高次脳機能障害|こうじのうきのうしょうがい|higher brain dysfunction; cognitive dysfunction
+片麻痺|かたまひ|hemiplegia; hemiparesis
+右片麻痺|みぎかたまひ|right hemiplegia
+左片麻痺|ひだりかたまひ|left hemiplegia
+対麻痺|ついまひ|paraplegia
+四肢麻痺|ししまひ|quadriplegia; tetraplegia
+単麻痺|たんまひ|monoplegia
+痙縮|けいしゅく|spasticity
+弛緩性麻痺|しかんせいまひ|flaccid paralysis
+痙性麻痺|けいせいまひ|spastic paralysis
+固縮|こしゅく|rigidity
+運動失調|うんどうしっちょう|ataxia
+感覚障害|かんかくしょうがい|sensory disturbance; sensory impairment
+しびれ|しびれ|numbness; tingling; paresthesia
+脳性麻痺|のうせいまひ|cerebral palsy; CP
+二分脊椎|にぶんせきつい|spina bifida
+ポリオ|ぽりお|poliomyelitis; polio
+筋ジストロフィー|きんじすとろふぃー|muscular dystrophy; MD
+デュシェンヌ型筋ジストロフィー|でゅしぇんぬがたきんじすとろふぃー|Duchenne muscular dystrophy; DMD
+筋萎縮性側索硬化症|きんいしゅくせいそくさくこうかしょう|amyotrophic lateral sclerosis; Lou Gehrig's disease; ALS
+多発性硬化症|たはつせいこうかしょう|multiple sclerosis; MS
+パーキンソン病|ぱーきんそんびょう|Parkinson's disease; Parkinson disease; PD
+重症筋無力症|じゅうしょうきんむりょくしょう|myasthenia gravis; MG
+脊髄小脳変性症|せきずいしょうのうへんせいしょう|spinocerebellar degeneration; spinocerebellar ataxia; SCD
+多系統萎縮症|たけいとういしゅくしょう|multiple system atrophy; MSA
+進行性核上性麻痺|しんこうせいかくじょうせいまひ|progressive supranuclear palsy; PSP
+ギランバレー症候群|ぎらんばれーしょうこうぐん|Guillain-Barre syndrome; GBS
+シャルコーマリートゥース病|しゃるこーまりーとぅーすびょう|Charcot-Marie-Tooth disease; CMT
+腓骨神経麻痺|ひこつしんけいまひ|peroneal nerve palsy; fibular nerve palsy
+橈骨神経麻痺|とうこつしんけいまひ|radial nerve palsy; wrist drop
+顔面神経麻痺|がんめんしんけいまひ|facial nerve palsy; facial palsy; Bell's palsy
+アルツハイマー型認知症|あるつはいまーがたにんちしょう|Alzheimer's disease; Alzheimer's dementia; AD
+レビー小体型認知症|れびーしょうたいがたにんちしょう|dementia with Lewy bodies; Lewy body dementia; DLB
+血管性認知症|けっかんせいにんちしょう|vascular dementia; VaD
+軽度認知障害|けいどにんちしょうがい|mild cognitive impairment; MCI
+せん妄|せんもう|delirium
+廃用症候群|はいようしょうこうぐん|disuse syndrome; deconditioning
+サルコペニア|さるこぺにあ|sarcopenia
+フレイル|ふれいる|frailty; frail
+ロコモティブシンドローム|ろこもてぃぶしんどろーむ|locomotive syndrome
+悪液質|あくえきしつ|cachexia
+深部静脈血栓症|しんぶじょうみゃくけっせんしょう|deep vein thrombosis; deep venous thrombosis; DVT
+肺塞栓症|はいそくせんしょう|pulmonary embolism; PE
+弾性ストッキング|だんせいすとっきんぐ|compression stockings; elastic stockings
+リンパ浮腫|りんぱふしゅ|lymphedema
+浮腫|ふしゅ|edema; oedema; swelling
+心不全|しんふぜん|heart failure; HF; CHF
+鬱血性心不全|うっけつせいしんふぜん|congestive heart failure; CHF
+心筋梗塞|しんきんこうそく|myocardial infarction; heart attack; MI
+急性心筋梗塞|きゅうせいしんきんこうそく|acute myocardial infarction; AMI
+狭心症|きょうしんしょう|angina pectoris; angina; AP
+心房細動|しんぼうさいどう|atrial fibrillation; AF; AFib
+心室細動|しんしつさいどう|ventricular fibrillation; VF
+細動|さいどう|fibrillation
+頻脈|ひんみゃく|tachycardia
+徐脈|じょみゃく|bradycardia
+不整脈|ふせいみゃく|arrhythmia; irregular heartbeat
+心停止|しんていし|cardiac arrest
+心電図|しんでんず|electrocardiogram; electrocardiography; ECG; EKG
+心エコー|しんえこー|echocardiography; echocardiogram; UCG
+心臓カテーテル検査|しんぞうかてーてるけんさ|cardiac catheterization
+冠動脈バイパス術|かんどうみゃくばいぱすじゅつ|coronary artery bypass grafting; CABG
+ペースメーカー|ぺーすめーかー|pacemaker; cardiac pacemaker; PM
+自動体外式除細動器|じどうたいがいしきじょさいどうき|automated external defibrillator; AED
+除細動器|じょさいどうき|defibrillator
+高血圧|こうけつあつ|hypertension; high blood pressure; HTN; HT
+低血圧|ていけつあつ|hypotension; low blood pressure
+起立性低血圧|きりつせいていけつあつ|orthostatic hypotension; postural hypotension; OH
+血圧|けつあつ|blood pressure; BP
+脈拍|みゃくはく|pulse; pulse rate; PR
+心拍数|しんぱくすう|heart rate; HR
+呼吸数|こきゅうすう|respiratory rate; RR
+体温|たいおん|body temperature; BT
+体重|たいじゅう|body weight; BW
+体格指数|たいかくしすう|body mass index; BMI
+生命徴候|せいめいちょうこう|vital signs; vitals; VS
+意識レベル|いしきれべる|level of consciousness; LOC; Glasgow Coma Scale; GCS
+大動脈瘤|だいどうみゃくりゅう|aortic aneurysm
+腹部大動脈瘤|ふくぶだいどうみゃくりゅう|abdominal aortic aneurysm; AAA
+大動脈解離|だいどうみゃくかいり|aortic dissection
+脂質異常症|ししついじょうしょう|dyslipidemia; hyperlipidemia; DL; HL
+糖尿病|とうにょうびょう|diabetes mellitus; diabetes; DM
+二型糖尿病|にがたとうにょうびょう|type 2 diabetes; type 2 diabetes mellitus; T2DM
+低血糖|ていけっとう|hypoglycemia; low blood sugar
+高血糖|こうけっとう|hyperglycemia; high blood sugar
+血糖値|けっとうち|blood glucose level; blood sugar; BS; BG
+肺炎|はいえん|pneumonia
+誤嚥性肺炎|ごえんせいはいえん|aspiration pneumonia
+慢性閉塞性肺疾患|まんせいへいそくせいはいしっかん|chronic obstructive pulmonary disease; COPD
+気胸|ききょう|pneumothorax; collapsed lung; PTX
+間質性肺炎|かんしつせいはいえん|interstitial pneumonia; interstitial lung disease; IP; ILD
+急性呼吸窮迫症候群|きゅうせいこきゅうきゅうはくしょうこうぐん|acute respiratory distress syndrome; ARDS
+呼吸不全|こきゅうふぜん|respiratory failure
+呼吸困難|こきゅうこんなん|dyspnea; shortness of breath; difficulty breathing; SOB; DOE
+無呼吸|むこきゅう|apnea; apnoea
+睡眠時無呼吸症候群|すいみんじむこきゅうしょうこうぐん|sleep apnea syndrome; sleep apnea; SAS
+喘鳴|ぜんめい|wheezing; wheeze; stridor
+血痰|けったん|bloody sputum; hemoptysis
+在宅酸素療法|ざいたくさんそりょうほう|home oxygen therapy; HOT
+気管切開|きかんせっかい|tracheostomy; tracheotomy
+気管挿管|きかんそうかん|tracheal intubation; endotracheal intubation; intubation
+経鼻胃管|けいびいかん|nasogastric tube; NG tube
+胃瘻|いろう|gastrostomy; percutaneous endoscopic gastrostomy; PEG
+経管栄養|けいかんえいよう|tube feeding; enteral nutrition; EN
+中心静脈栄養|ちゅうしんじょうみゃくえいよう|total parenteral nutrition; TPN; IVH
+中心静脈カテーテル|ちゅうしんじょうみゃくかてーてる|central venous catheter; central line; CVC; CV
+人工肛門|じんこうこうもん|stoma; colostomy; artificial anus
+イレウス|いれうす|ileus; intestinal obstruction; bowel obstruction
+腸閉塞|ちょうへいそく|intestinal obstruction; bowel obstruction; small bowel obstruction; SBO
+胃食道逆流症|いしょくどうぎゃくりゅうしょう|gastroesophageal reflux disease; acid reflux; GERD
+下血|げけつ|melena; hematochezia; lower gastrointestinal bleeding
+吐血|とけつ|hematemesis; vomiting blood
+嘔吐|おうと|vomiting; emesis
+痔|じ|hemorrhoids; hemorrhoid; piles
+潰瘍性大腸炎|かいようせいだいちょうえん|ulcerative colitis; UC
+クローン病|くろーんびょう|Crohn's disease; CD
+過敏性腸症候群|かびんせいちょうしょうこうぐん|irritable bowel syndrome; IBS
+肝硬変|かんこうへん|liver cirrhosis; cirrhosis; LC
+肝細胞癌|かんさいぼうがん|hepatocellular carcinoma; HCC
+腎不全|じんふぜん|renal failure; kidney failure; RF
+血液透析|けつえきとうせき|hemodialysis; HD
+腹膜透析|ふくまくとうせき|peritoneal dialysis; PD
+尿路感染症|にょうろかんせんしょう|urinary tract infection; UTI
+尿路結石|にょうろけっせき|urolithiasis; urinary stone
+腎結石|じんけっせき|kidney stone; nephrolithiasis
+前立腺肥大症|ぜんりつせんひだいしょう|benign prostatic hyperplasia; BPH
+尿失禁|にょうしっきん|urinary incontinence
+尿閉|にょうへい|urinary retention
+頻尿|ひんにょう|frequent urination; pollakiuria
+多尿|たにょう|polyuria
+乏尿|ぼうにょう|oliguria
+無尿|むにょう|anuria
+血尿|けつにょう|hematuria; blood in urine
+蛋白尿|たんぱくにょう|proteinuria
+夜間頻尿|やかんひんにょう|nocturia
+クレアチニン|くれあちにん|creatinine; Cr
+推算糸球体濾過量|すいさんしきゅうたいろかりょう|estimated glomerular filtration rate; eGFR
+白血球|はっけっきゅう|white blood cell; leukocyte; WBC
+赤血球|せっけっきゅう|red blood cell; erythrocyte; RBC
+血小板|けっしょうばん|platelet; thrombocyte; PLT
+ヘモグロビン|へもぐろびん|hemoglobin; haemoglobin; Hb; Hgb
+C反応性蛋白|しーはんのうせいたんぱく|C-reactive protein; CRP
+赤沈|せきちん|erythrocyte sedimentation rate; ESR
+貧血|ひんけつ|anemia; anaemia
+点状出血|てんじょうしゅっけつ|petechiae; petechia
+敗血症|はいけつしょう|sepsis; septicemia
+蜂窩織炎|ほうかしきえん|cellulitis
+壊死性筋膜炎|えしせいきんまくえん|necrotizing fasciitis
+壊疽|えそ|gangrene
+壊死|えし|necrosis
+帯状疱疹|たいじょうほうしん|herpes zoster; shingles; HZ
+院内感染|いんないかんせん|nosocomial infection; hospital-acquired infection; nosocomial; HAI
+標準予防策|ひょうじゅんよぼうさく|standard precautions
+個人防護具|こじんぼうごぐ|personal protective equipment; PPE
+多剤耐性菌|たざいたいせいきん|multidrug-resistant bacteria; multidrug-resistant organism; MDRO
+メチシリン耐性黄色ブドウ球菌|めちしりんたいせいおうしょくぶどうきゅうきん|methicillin-resistant Staphylococcus aureus; MRSA
+手術部位感染|しゅじゅつぶいかんせん|surgical site infection; SSI
+医原性|いげんせい|iatrogenic
+アナフィラキシー|あなふぃらきしー|anaphylaxis; anaphylactic shock
+褥瘡|じょくそう|pressure ulcer; pressure injury; bedsore; decubitus ulcer; decubitus
+滲出|しんしゅつ|exudation
+発赤|ほっせき|redness; erythema
+びらん|びらん|erosion
+水疱|すいほう|blister; bulla; vesicle
+皮膚剥離|ひふはくり|skin tear; skin avulsion
+スキンテア|すきんてあ|skin tear
+創傷|そうしょう|wound
+創傷治癒|そうしょうちゆ|wound healing
+抜糸|ばっし|suture removal; stitch removal
+縫合|ほうごう|suture; suturing; stitches
+結紮|けっさつ|ligation
+止血|しけつ|hemostasis; stop bleeding
+切開排膿|せっかいはいのう|incision and drainage; I&D
+生検|せいけん|biopsy; Bx
+病理診断|びょうりしんだん|pathological diagnosis
+悪性腫瘍|あくせいしゅよう|malignant tumor; malignancy; cancer
+良性腫瘍|りょうせいしゅよう|benign tumor
+転移|てんい|metastasis; metastases; mets
+再発|さいはつ|recurrence; relapse
+寛解|かんかい|remission
+化学療法|かがくりょうほう|chemotherapy; chemo
+放射線療法|ほうしゃせんりょうほう|radiation therapy; radiotherapy; RT
+緩和ケア|かんわけあ|palliative care
+終末期|しゅうまつき|end of life; terminal stage
+蘇生処置拒否|そせいしょちきょひ|do not resuscitate; do not attempt resuscitation; DNR; DNAR
+磁気共鳴画像|じききょうめいがぞう|magnetic resonance imaging; MRI
+コンピューター断層撮影|こんぴゅーたーだんそうさつえい|computed tomography; tomography; CT scan; CT
+陽電子放射断層撮影|ようでんしほうしゃだんそうさつえい|positron emission tomography; PET
+超音波検査|ちょうおんぱけんさ|ultrasonography; ultrasound; US
+内視鏡検査|ないしきょうけんさ|endoscopy; endoscopic examination
+上部消化管内視鏡|じょうぶしょうかかんないしきょう|upper gastrointestinal endoscopy; gastroscopy; EGD
+大腸内視鏡|だいちょうないしきょう|colonoscopy; CF
+腹腔鏡|ふくくうきょう|laparoscope; laparoscopy
+気管支鏡|きかんしきょう|bronchoscopy; bronchoscope
+脳波|のうは|electroencephalogram; brain waves; EEG
+既往歴|きおうれき|past medical history; medical history; PMH; PH
+現病歴|げんびょうれき|history of present illness; HPI; PI
+家族歴|かぞくれき|family history; FH
+主訴|しゅそ|chief complaint; CC
+身体所見|しんたいしょけん|physical findings; physical examination; PE
+鑑別診断|かんべつしんだん|differential diagnosis; DDx
+診断|しんだん|diagnosis; Dx
+治療|ちりょう|treatment; therapy; Tx
+処方|しょほう|prescription; Rx
+手術|しゅじゅつ|surgery; operation; OP; Ope
+症状|しょうじょう|symptom; symptoms; Sx
+病歴|びょうれき|history; medical history; Hx
+予後|よご|prognosis
+合併症|がっぺいしょう|complication; complications
+副作用|ふくさよう|side effect; adverse effect; adverse drug reaction; ADR
+禁忌|きんき|contraindication
+適応|てきおう|indication
+転帰|てんき|outcome
+後遺症|こういしょう|sequela; sequelae; aftereffects
+経過観察|けいかかんさつ|follow-up; observation; watchful waiting; f/u
+絶飲食|ぜついんしょく|nothing by mouth; nil per os; NPO
+内服|ないふく|oral administration; by mouth; per os; PO
+頓服|とんぷく|as needed medication; as-needed dose; PRN
+一日三回|いちにちさんかい|three times a day; TID
+一日二回|いちにちにかい|twice a day; twice daily; BID
+一日一回|いちにちいっかい|once a day; once daily; QD
+静脈注射|じょうみゃくちゅうしゃ|intravenous injection; IV injection; IV
+筋肉注射|きんにくちゅうしゃ|intramuscular injection; IM injection; IM
+皮下注射|ひかちゅうしゃ|subcutaneous injection; SC; SQ
+点滴|てんてき|intravenous drip; IV drip; drip infusion; IV; DIV
+輸血|ゆけつ|blood transfusion; transfusion; BTF
+坐薬|ざやく|suppository
+貼付剤|ちょうふざい|patch; transdermal patch
+軟膏|なんこう|ointment
+点眼薬|てんがんやく|eye drops
+非ステロイド性抗炎症薬|ひすてろいどせいこうえんしょうやく|nonsteroidal anti-inflammatory drug; NSAID; NSAIDs
+鎮痛薬|ちんつうやく|analgesic; painkiller; pain reliever
+お薬手帳|おくすりてちょう|medication record book; medicine notebook
+集中治療室|しゅうちゅうちりょうしつ|intensive care unit; ICU
+高度治療室|こうどちりょうしつ|high care unit; high dependency unit; HCU; HDU
+新生児集中治療室|しんせいじしゅうちゅうちりょうしつ|neonatal intensive care unit; NICU
+救急外来|きゅうきゅうがいらい|emergency room; emergency department; ER; ED
+手術室|しゅじゅつしつ|operating room; operating theater; OR
+外来|がいらい|outpatient department; outpatient clinic; OPD
+病棟|びょうとう|ward; hospital ward
+入院|にゅういん|hospitalization; admission; inpatient; Adm
+退院|たいいん|discharge; discharge from hospital
+転院|てんいん|hospital transfer; transfer to another hospital
+回復期リハビリテーション病棟|かいふくきりはびりてーしょんびょうとう|convalescent rehabilitation ward; subacute rehabilitation ward
+看護師長|かんごしちょう|head nurse; nurse manager; charge nurse
+看護師|かんごし|nurse; registered nurse; RN; Ns
+准看護師|じゅんかんごし|licensed practical nurse; assistant nurse; LPN
+薬剤師|やくざいし|pharmacist
+管理栄養士|かんりえいようし|registered dietitian; RD
+診療放射線技師|しんりょうほうしゃせんぎし|radiological technologist; radiographer; RT
+臨床検査技師|りんしょうけんさぎし|clinical laboratory technician; medical technologist; MT
+臨床工学技士|りんしょうこうがくぎし|clinical engineer; clinical engineering technologist; CE; ME
+医療ソーシャルワーカー|いりょうそーしゃるわーかー|medical social worker; MSW
+介護支援専門員|かいごしえんせんもんいん|care manager; CM
+介護福祉士|かいごふくしし|certified care worker; CCW
+主治医|しゅじい|attending physician; primary doctor; doctor in charge
+整形外科|せいけいげか|orthopedics; orthopaedics; orthopedic surgery
+整形外科医|せいけいげかい|orthopedic surgeon; orthopedist
+形成外科|けいせいげか|plastic surgery; plastic and reconstructive surgery
+脳神経外科|のうしんけいげか|neurosurgery
+脳神経内科|のうしんけいないか|neurology
+循環器内科|じゅんかんきないか|cardiology; cardiovascular medicine
+呼吸器内科|こきゅうきないか|respiratory medicine; pulmonology
+消化器内科|しょうかきないか|gastroenterology
+内分泌内科|ないぶんぴつないか|endocrinology
+泌尿器科|ひにょうきか|urology
+皮膚科|ひふか|dermatology
+眼科|がんか|ophthalmology
+耳鼻咽喉科|じびいんこうか|otorhinolaryngology; otolaryngology; ear, nose and throat; ENT
+産婦人科|さんふじんか|obstetrics and gynecology; OB/GYN
+小児科|しょうにか|pediatrics; paediatrics
+精神科|せいしんか|psychiatry
+麻酔科|ますいか|anesthesiology; department of anesthesiology
+放射線科|ほうしゃせんか|radiology
+リハビリテーション科|りはびりてーしょんか|rehabilitation medicine; physical medicine and rehabilitation; PM&R
+電子カルテ|でんしかるて|electronic medical record; electronic health record; EMR; EHR
+同意書|どういしょ|consent form; informed consent form
+説明と同意|せつめいとどうい|informed consent; IC
+診断書|しんだんしょ|medical certificate
+紹介状|しょうかいじょう|referral letter; letter of referral
+身体障害者手帳|しんたいしょうがいしゃてちょう|physical disability certificate; disability certificate
+健康保険|けんこうほけん|health insurance
+褥瘡対策|じょくそうたいさく|pressure ulcer prevention
+転倒予防|てんとうよぼう|fall prevention
+介助|かいじょ|assistance; assist
+全介助|ぜんかいじょ|total assistance; dependent
+見守り|みまもり|supervision
+自立|じりつ|independent; independence
+寝たきり|ねたきり|bedridden; bedbound
+臥床|がしょう|bed rest; lying in bed
+離床|りしょう|getting out of bed; mobilization; early mobilization
+移乗|いじょう|transfer
+整容|せいよう|grooming
+更衣|こうい|dressing; changing clothes
+清拭|せいしき|bed bath; sponge bath
+排泄|はいせつ|toileting; excretion
+食事介助|しょくじかいじょ|feeding assistance; meal assistance
+嚥下障害|えんげしょうがい|dysphagia; swallowing disorder; difficulty swallowing
+構音障害|こうおんしょうがい|dysarthria
+失語症|しつごしょう|aphasia
+失行|しっこう|apraxia
+疼痛|とうつう|pain
+激痛|げきつう|severe pain; excruciating pain
+圧痛|あっつう|tenderness; tender
+自発痛|じはつつう|spontaneous pain
+関節痛|かんせつつう|arthralgia; joint pain
+筋肉痛|きんにくつう|myalgia; muscle pain; muscle soreness
+頭痛|ずつう|headache; HA
+胸痛|きょうつう|chest pain; CP
+腹痛|ふくつう|abdominal pain; stomachache
+発熱|はつねつ|fever; pyrexia
+悪心|おしん|nausea; N/V
+眩暈|げんうん|dizziness; vertigo
+耳鳴り|みみなり|tinnitus; ringing in the ears
+食欲不振|しょくよくふしん|loss of appetite; anorexia
+倦怠感|けんたいかん|fatigue; malaise; tiredness
+掻痒|そうよう|pruritus; itching
+チアノーゼ|ちあのーぜ|cyanosis
+痙攣|けいれん|convulsion; seizure; spasm; cramp
+失神|しっしん|syncope; fainting
+昏睡|こんすい|coma
+昏迷|こんめい|stupor
+脱水|だっすい|dehydration
+腫脹|しゅちょう|swelling
+熱感|ねっかん|heat sensation; warmth; feeling of heat
+内出血|ないしゅっけつ|internal bleeding; bruise; ecchymosis
+打撲|だぼく|contusion; bruise
+挫創|ざそう|contused wound
+擦過傷|さっかしょう|abrasion; scrape
+裂傷|れっしょう|laceration
+熱傷|ねっしょう|burn; burn injury
+凍傷|とうしょう|frostbite
+温熱療法|おんねつりょうほう|thermotherapy; heat therapy; hot pack
+寒冷療法|かんれいりょうほう|cryotherapy; cold therapy
+電気療法|でんきりょうほう|electrotherapy
+経皮的電気神経刺激|けいひてきでんきしんけいしげき|transcutaneous electrical nerve stimulation; TENS
+機能的電気刺激|きのうてきでんきしげき|functional electrical stimulation; FES
+関節|かんせつ|joint; articulation
+股関節|こかんせつ|hip joint; hip
+膝関節|しつかんせつ|knee joint; knee
+足関節|そくかんせつ|ankle joint; ankle; talocrural joint
+肩関節|かたかんせつ|shoulder joint; glenohumeral joint
+肘関節|ちゅうかんせつ|elbow joint; elbow
+距骨下関節|きょこつかかんせつ|subtalar joint; STJ
+距腿関節|きょたいかんせつ|talocrural joint; ankle joint
+中足趾節関節|ちゅうそくしせつかんせつ|metatarsophalangeal joint; MTP joint; MTP
+中手指節関節|ちゅうしゅしせつかんせつ|metacarpophalangeal joint; MCP joint; MP joint; MCP
+近位指節間関節|きんいしせつかんかんせつ|proximal interphalangeal joint; PIP joint; PIP
+遠位指節間関節|えんいしせつかんかんせつ|distal interphalangeal joint; DIP joint; DIP
+仙腸関節|せんちょうかんせつ|sacroiliac joint; SI joint; SIJ
+頸椎|けいつい|cervical spine; cervical vertebra; C-spine
+胸椎|きょうつい|thoracic spine; thoracic vertebra; T-spine
+腰椎|ようつい|lumbar spine; lumbar vertebra; L-spine
+仙骨|せんこつ|sacrum
+尾骨|びこつ|coccyx; tailbone
+骨盤|こつばん|pelvis
+腸骨|ちょうこつ|ilium
+坐骨|ざこつ|ischium
+恥骨|ちこつ|pubis; pubic bone
+坐骨結節|ざこつけっせつ|ischial tuberosity
+大転子|だいてんし|greater trochanter
+上前腸骨棘|じょうぜんちょうこつきょく|anterior superior iliac spine; ASIS
+上後腸骨棘|じょうこうちょうこつきょく|posterior superior iliac spine; PSIS
+大腿骨|だいたいこつ|femur; thigh bone
+膝蓋骨|しつがいこつ|patella; kneecap
+脛骨|けいこつ|tibia; shin bone
+腓骨|ひこつ|fibula
+距骨|きょこつ|talus
+踵骨|しょうこつ|calcaneus; heel bone
+舟状骨|しゅうじょうこつ|navicular; navicular bone; scaphoid
+立方骨|りっぽうこつ|cuboid; cuboid bone
+楔状骨|けつじょうこつ|cuneiform bone; cuneiform
+中足骨|ちゅうそくこつ|metatarsal; metatarsal bone; metatarsus
+中手骨|ちゅうしゅこつ|metacarpal; metacarpal bone
+手根骨|しゅこんこつ|carpal bone; carpal bones
+上腕骨|じょうわんこつ|humerus
+橈骨|とうこつ|radius
+尺骨|しゃっこつ|ulna
+鎖骨|さこつ|clavicle; collarbone
+肩甲骨|けんこうこつ|scapula; shoulder blade
+胸骨|きょうこつ|sternum; breastbone
+剣状突起|けんじょうとっき|xiphoid process
+肋骨|ろっこつ|rib; ribs
+棘突起|きょくとっき|spinous process
+横突起|おうとっき|transverse process
+大腿四頭筋|だいたいしとうきん|quadriceps; quadriceps femoris; quads
+ハムストリングス|はむすとりんぐす|hamstrings; hamstring; hamstring muscles
+下腿三頭筋|かたいさんとうきん|triceps surae; calf muscle
+腓腹筋|ひふくきん|gastrocnemius; gastrocnemius muscle
+ヒラメ筋|ひらめきん|soleus; soleus muscle
+前脛骨筋|ぜんけいこつきん|tibialis anterior; tibialis anterior muscle; TA
+後脛骨筋|こうけいこつきん|tibialis posterior; tibialis posterior muscle; TP
+大殿筋|だいでんきん|gluteus maximus; gluteus maximus muscle
+小殿筋|しょうでんきん|gluteus minimus
+大腿筋膜張筋|だいたいきんまくちょうきん|tensor fasciae latae; TFL
+大腿二頭筋|だいたいにとうきん|biceps femoris
+縫工筋|ほうこうきん|sartorius
+大腰筋|だいようきん|psoas major; psoas muscle
+梨状筋|りじょうきん|piriformis; piriformis muscle
+三角筋|さんかくきん|deltoid; deltoid muscle
+上腕二頭筋|じょうわんにとうきん|biceps; biceps brachii
+上腕三頭筋|じょうわんさんとうきん|triceps; triceps brachii
+大胸筋|だいきょうきん|pectoralis major
+僧帽筋|そうぼうきん|trapezius; trapezius muscle
+広背筋|こうはいきん|latissimus dorsi; lats
+前鋸筋|ぜんきょきん|serratus anterior
+腹直筋|ふくちょくきん|rectus abdominis; abs
+腹横筋|ふくおうきん|transversus abdominis; transverse abdominal muscle
+多裂筋|たれつきん|multifidus
+回旋筋腱板|かいせんきんけんばん|rotator cuff
+棘下筋|きょくかきん|infraspinatus
+腕橈骨筋|わんとうこつきん|brachioradialis
+胸鎖乳突筋|きょうさにゅうとつきん|sternocleidomastoid; SCM
+アキレス腱|あきれすけん|Achilles tendon; calcaneal tendon
+膝蓋腱|しつがいけん|patellar tendon
+前十字靱帯|ぜんじゅうじじんたい|anterior cruciate ligament; ACL
+外側側副靱帯|がいそくそくふくじんたい|lateral collateral ligament; fibular collateral ligament; LCL
+前距腓靱帯|ぜんきょひじんたい|anterior talofibular ligament; ATFL
+半月板|はんげつばん|meniscus; menisci
+軟骨|なんこつ|cartilage
+滑膜|かつまく|synovium; synovial membrane
+関節液|かんせつえき|synovial fluid; joint fluid
+坐骨神経|ざこつしんけい|sciatic nerve
+大腿神経|だいたいしんけい|femoral nerve
+脛骨神経|けいこつしんけい|tibial nerve
+尺骨神経|しゃっこつしんけい|ulnar nerve
+橈骨神経|とうこつしんけい|radial nerve
+腕神経叢|わんしんけいそう|brachial plexus
+腱反射|けんはんしゃ|deep tendon reflex; tendon reflex; DTR
+膝窩|しっか|popliteal fossa; back of the knee
+鼠径部|そけいぶ|groin; inguinal region
+腋窩|えきか|axilla; armpit
+足底|そくてい|sole; plantar surface; sole of the foot
+土踏まず|つちふまず|arch of the foot; foot arch
+手掌|しゅしょう|palm
+指尖部|しせんぶ|fingertip
+大腿|だいたい|thigh
+下腿|かたい|lower leg; calf; leg
+上肢|じょうし|upper limb; upper extremity; UE
+下肢|かし|lower limb; lower extremity; LE
+体幹|たいかん|trunk; torso
+四肢|しし|limbs; extremities
+臥位|がい|lying position; recumbent position; recumbent
+座位|ざい|sitting position; sitting
+立位|りつい|standing position; standing
+大静脈|だいじょうみゃく|vena cava; caval vein
+上大静脈|じょうだいじょうみゃく|superior vena cava; SVC
+下大静脈|かだいじょうみゃく|inferior vena cava; IVC
+肺胞|はいほう|alveolus; alveoli; pulmonary alveoli
+心筋|しんきん|myocardium; heart muscle; cardiac muscle
+海馬|かいば|hippocampus
+網膜症|もうまくしょう|retinopathy
+結膜炎|けつまくえん|conjunctivitis; pink eye
+中耳炎|ちゅうじえん|otitis media; otitis; OM
+メラノーマ|めらのーま|melanoma; malignant melanoma
+悪性リンパ腫|あくせいりんぱしゅ|malignant lymphoma; lymphoma; ML
+帝王切開|ていおうせっかい|cesarean section; caesarean section; C-section; cesarean; CS
+妊娠高血圧症候群|にんしんこうけつあつしょうこうぐん|hypertensive disorders of pregnancy; HDP
+陣痛|じんつう|labor pains; contractions
+紫斑|しはん|purpura
+静脈瘤|じょうみゃくりゅう|varicose vein; varices; varix
+血腫|けっしゅ|hematoma
+狭窄|きょうさく|stenosis; stricture
+閉塞|へいそく|occlusion; obstruction
+梗塞|こうそく|infarction
+虚血|きょけつ|ischemia
+塞栓|そくせん|embolus; embolism
+血栓|けっせん|thrombus; blood clot; thrombosis
+外傷|がいしょう|trauma; injury
+心的外傷後ストレス障害|しんてきがいしょうごすとれすしょうがい|post-traumatic stress disorder; PTSD
+注意欠如多動症|ちゅういけつじょたどうしょう|attention deficit hyperactivity disorder; ADHD
+自閉スペクトラム症|じへいすぺくとらむしょう|autism spectrum disorder; ASD
+統合失調症|とうごうしっちょうしょう|schizophrenia
+双極性障害|そうきょくせいしょうがい|bipolar disorder
+脊髄|せきずい|spinal cord
+脊柱|せきちゅう|spinal column; spine; vertebral column
+脊椎|せきつい|spine; vertebrae; vertebra
+生理食塩水|せいりしょくえんすい|physiological saline; normal saline; saline; NS
+経皮的酸素飽和度|けいひてきさんそほうわど|peripheral oxygen saturation; oxygen saturation; SpO2
+パルスオキシメーター|ぱるすおきしめーたー|pulse oximeter
+温熱|おんねつ|heat; warm compress
+温湿布|おんしっぷ|warm compress; hot compress
+冷湿布|れいしっぷ|cold compress; cooling patch
+検体|けんたい|specimen; sample
+切断|せつだん|amputation
+切除|せつじょ|resection; excision; removal
+剥離|はくり|detachment; dissection; avulsion
+解離|かいり|dissociation; dissection
+拡張|かくちょう|dilatation; dilation
+硬化|こうか|sclerosis; hardening
+浸潤|しんじゅん|infiltration; invasion
+郭清|かくせい|dissection; lymph node dissection
+離断|りだん|disarticulation; transection
+失語|しつご|aphasia
+強直|きょうちょく|ankylosis; rigidity
+強直性脊椎炎|きょうちょくせいせきついえん|ankylosing spondylitis
+縫工|ほうこう|sartorius
+創部|そうぶ|wound; wound site; surgical site
+消毒|しょうどく|disinfection; antisepsis
+洗浄|せんじょう|irrigation; lavage; cleansing
+輸液|ゆえき|infusion; fluid therapy; IV fluids
+曝露|ばくろ|exposure
+廃液|はいえき|drainage fluid; waste fluid; effluent
+管内|かんない|intraluminal; inside the tube
+末梢|まっしょう|peripheral; periphery
+悪性|あくせい|malignant; malignancy
+良性|りょうせい|benign
+急性|きゅうせい|acute
+慢性|まんせい|chronic
+亜急性|あきゅうせい|subacute
+先天性|せんてんせい|congenital
+後天性|こうてんせい|acquired
+特発性|とくはつせい|idiopathic
+進行性|しんこうせい|progressive
+麦粒|ばくりゅう|hordeolum; stye
+丘疹|きゅうしん|papule
+面皰|めんぽう|comedo; comedone; acne
+糜爛|びらん|erosion
+排便|はいべん|defecation; bowel movement; BM
+体位|たいい|posture; body position; position
+生食|せいしょく|normal saline; saline; NS
+顕微鏡|けんびきょう|microscope
+聴診器|ちょうしんき|stethoscope
+血圧計|けつあつけい|sphygmomanometer; blood pressure monitor
+注射器|ちゅうしゃき|syringe
+担架|たんか|stretcher
+O脚|おーきゃく|bow legs; bowlegs; genu varum
+X脚|えっくすきゃく|knock knees; knock-knees; genu valgum
+義肢製作所|ぎしせいさくしょ|prosthetic and orthotic workshop; P&O workshop
+インソール採型|いんそーるさいけい|foot casting; foot impression
+褥瘡予防マットレス|じょくそうよぼうまっとれす|pressure-relieving mattress
+胆嚢炎|たんのうえん|cholecystitis
+膵炎|すいえん|pancreatitis
+腹水|ふくすい|ascites
+腎症|じんしょう|nephropathy; kidney disease
+静脈|じょうみゃく|vein; vena
+動脈|どうみゃく|artery
+胃炎|いえん|gastritis
+肝炎|かんえん|hepatitis
+腎炎|じんえん|nephritis
+膀胱炎|ぼうこうえん|cystitis; bladder infection
+虫垂炎|ちゅうすいえん|appendicitis
+腹膜炎|ふくまくえん|peritonitis
+髄膜炎|ずいまくえん|meningitis
+気管支炎|きかんしえん|bronchitis
+胸膜炎|きょうまくえん|pleurisy; pleuritis
+憩室炎|けいしつえん|diverticulitis
+関節炎|かんせつえん|arthritis
+皮膚炎|ひふえん|dermatitis
+扁桃炎|へんとうえん|tonsillitis
+胆石症|たんせきしょう|cholelithiasis; gallstones
+気管支喘息|きかんしぜんそく|bronchial asthma; asthma; BA
+痛風|つうふう|gout
+血友病|けつゆうびょう|hemophilia; haemophilia
+白血病|はっけつびょう|leukemia; leukaemia
+白内障|はくないしょう|cataract
+緑内障|りょくないしょう|glaucoma

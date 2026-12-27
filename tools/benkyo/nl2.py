@@ -29,7 +29,7 @@ async def main():
      # 最後の問題で押す→結果→取りけす
      await g.evaluate("_gbSt.ST.nl={};_gbSt.start(_gbSt.BK.filter(b=>b.k==='w'&&b.L===3).slice(0,1).map(b=>Object.assign({K:'w',p:0},b)))"); await g.wait_for_selector('#stA'); await g.click('#stNl'); await g.wait_for_selector('#stMr'); await g.screenshot(path=f'n2_{vw}end.png'); await g.click('#stUd'); print('最後で押して取りけし',await g.evaluate(S),await g.query_selector('#stA') is not None)
      # 正解した後は隠れる
-     k=await g.evaluate("(()=>{const r=_gbSt.run,q=r.Q[r.i];return [...document.querySelectorAll('#stA .stb')].findIndex(b=>b.textContent===q.r)})()"); await g.click(f'#stA .stb:nth-child({k+1})'); print('正解後',await g.evaluate("getComputedStyle(stNl).visibility"))
+     k=await g.evaluate("(()=>{const r=_gbSt.run,q=r.Q[r.i];return [...document.querySelectorAll('#stA .stb')].findIndex(b=>b.textContent===q.r)})()"); await g.click(f'#stA .stb:nth-child({k+1})'); print('正解後',await g.evaluate("getComputedStyle(document.getElementById('stNl')).visibility"))
      # たくさん押しても10問・止めた字は出ない
      await g.evaluate("_gbSt.ST.nl={}"); await go('e3','k')
      for _ in range(80): 

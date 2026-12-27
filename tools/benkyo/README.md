@@ -1,12 +1,12 @@
-# 勉強の問題（benkyo-2.bin）の作り方（ver.8.2）
+# 勉強の問題（benkyo-3.bin）の作り方（ver.8.2）
 
 1. `pip download jamdict-data --no-deps --no-binary :all:` で JMdict・KANJIDIC のデータ（jam.db）を取り出す
 2. `ext.py` → W.json（言葉・読み・印）、`yoji_now.txt`（index.html の YOJI をそのまま書き出した物）
 3. `build.py` → bank.json（wordfreq の日本語の頻度も使う）
 
-4. `regrade.py` → **benkyo-2.bin**。小3〜小5 の問題は `grade.txt`（手で選んだ一覧）にある物だけ残し、字がやさしくても言葉が大人向けの物は 70（中学）・75（高校）へ。四字熟語は 6（中学）以上だけ。`tai_easy.txt`＝足したやさしい対義語（読み付き）
+4. `regrade.py` → **benkyo-3.bin**。小3〜小5 の問題は `grade.txt`（手で選んだ一覧）にある物だけ残し、字がやさしくても言葉が大人向けの物は 70（中学）・75（高校）へ。四字熟語は 6（中学）以上だけ。`tai_easy.txt`＝足したやさしい対義語（読み付き）。`imi_ko3〜5.txt`＝小学生向けの意味（その学年までの漢字だけ。`chk.py 学年` で確かめる）
 
 - 手で書いた物：`yoji_add.txt`（四字熟語）・`kot_add.txt`（ことわざ・故事）・`tai_add.txt`（対義語・類義語）・`juku.txt`（熟字訓・当て字）。教わった問題はここに足す。
 - 1行：種類 番号 言葉 読み 字ごとの読み 書く字の場所 選択肢（対義語・類義語はもとの言葉） 意味
-- 作り直して公開する時は benkyo-3.bin に名前を上げ、sw.js の OLD_DATA と PREFETCH_VER も。
+- 作り直して公開する時は benkyo-4.bin に名前を上げ、sw.js の OLD_DATA と PREFETCH_VER も。
 - 試験：`stu.py e3,e4 wky`（言葉を全部解かせる。書く問題は KanjiVG の線をなぞる。te3.py と同じ場所に置く）

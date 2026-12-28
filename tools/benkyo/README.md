@@ -10,5 +10,6 @@
 - 1行：種類 番号 言葉 読み 字ごとの読み 書く字の場所 選択肢（対義語・類義語はもとの言葉） 意味
 - `betsu_add.py`（ver.8.14）：bank2.json に、別の書き方の一覧 `betsu.txt` を9列目として、中学から上の対義語・類義語の意味 `imi_tai2.txt` を8列目に足し、**benkyo-8.bin**（アプリが使う物）を作る。regrade.py の後に必ず動かす。
 - 小学6年（ver.8.17）：言葉と意味 `imi_ko6.txt`、もとの一覧に無かった言葉 `ko6_add.txt`（読みの区切り・書く字の場所）、えらぶ答え `ko6_dis.txt`、中学へ回すことわざ・四字熟語と書き直した意味 `ko6_kot.txt`。全部 `betsu_add.py` で入る。
-- 作り直して公開する時は benkyo-9.bin に名前を上げ、sw.js の OLD_DATA と PREFETCH_VER も。
+- 中学の書き（ver.8.24）：`kaki_j.txt`＝手で選んだ普段使う言葉（C 中学の漢字・S 小学校の漢字・T 対義語類義語）。`kaki_add.py もと 新しい物` で10列目に印 j。betsu_add.py の後に必ず動かす（今の benkyo-9.bin は benkyo-8.bin から）。
+- 作り直して公開する時は benkyo-10.bin に名前を上げ、sw.js の OLD_DATA と PREFETCH_VER も。
 - 試験：`stu.py e3,e4 wky`（言葉を全部解かせる。書く問題は KanjiVG の線をなぞる。te3.py と同じ場所に置く）

@@ -5,6 +5,7 @@ A='/home/claude/kokugo-app/'; ST='/home/claude/toku/db/out/main/station.csv'
 P='x 北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split()
 rd=lambda f:[x for l in open(f,encoding='utf8') if l[0]!='#' for x in l.split()]
 BAD=set(rd('nozoku.txt')) if __import__('os').path.exists('nozoku.txt') else set()
+BAD|=set(open('yasashii.txt',encoding='utf8').read().split())   # ver.8.31：有名で読めてしまう物（作り手：木っ端微塵にされてこそ特級）
 C=collections.defaultdict(list); T=gzip.open(A+'chimei-9.bin','rt',encoding='utf8').read().split('\n'); LOC=T[0][1:].split('|')
 for l in T[1:]:
   a=l.split('\t')

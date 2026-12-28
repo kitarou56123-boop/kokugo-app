@@ -725,7 +725,15 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
     <div class="meta" id="kmeta"></div>
     <div class="klist" id="klist"></div>
   </section>
-  <section id="p-study" hidden></section>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fude" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="4" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="1.5" result="d1"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="d1" in2="n" scale="1.2" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.8 1.55" result="m"/>
+    <feComposite in="d" in2="m" operator="in"/>
+  </filter></svg><section id="p-study" hidden></section>
 
   <section id="p-fish" hidden>
     <button class="btn fmode" id="fmode">番外編（魚偏ではない魚）</button>
@@ -768,7 +776,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.25（2026-12-28）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.26（2026-12-28）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -5837,7 +5845,7 @@ async function v5Photo(img){
 let camSelR=0;
 /* ver.1.81：初めて開いた時に、辞書・手書き・カメラの部品を裏で全部取り込んでおく（約80MB。2回目からは通信しない）。
    途中で閉じても、次に開いた時に続きから取り込む。電波がない所でも全部の機能が使えるように */
-const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="25";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
+const PREFETCH_KEY="gariben-prefetch", PREFETCH_VER="26";   /* ver.5.5：地名・駅名（chimei-1.bin）を足したので取り直す */   // ver.3.16：取っておく物が増えたので、みんなもう一度取り直す。ver.3.26：手書きエンジンを軽い版にしたので取り直す
 /* ver.7.1：かざりの書体も全部取っておく（今までは、画面に出た字の分だけ その場で取りに行っていた＝トップ画面の後も通信していた） */
 async function fontGrab(grab){ try{ const l=document.querySelector('link[href^="https://fonts.googleapis.com/"]'); if(!l) return;
     const r=await fetch(l.href); if(!r.ok) return; const us=[...new Set([...(await r.text()).matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))]; if(!us.length) return;
@@ -5850,7 +5858,7 @@ async function prefetchAll(){
   const grab=async u=>{ const r=await fetch(u); if(!r.ok && r.type!=="opaque") throw new Error(u); await r.arrayBuffer(); };
   if(done) return fontGrab(grab);
   const bins=["yomi-2.bin","yomix-1.bin","names-1.bin","places-1.bin","med-1.bin","igaku-1.bin","waei-1.bin","ej-1.bin","pred-3.bin","kvg-2.bin","kext-2.bin","kradx-2.bin",
-    "chimei-9.bin","yofix-1.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin","nari-5.bin","imi-1.bin","katachi-1.bin","bushu-1.bin","benkyo-9.bin",
+    "chimei-9.bin","yofix-1.bin","mjv-1.bin","gjv-1.bin","gju-2.bin","mjr-1.bin","rarex-1.bin","rarem-1.bin","v5dict-1.bin","nari-5.bin","imi-1.bin","katachi-1.bin","bushu-1.bin","benkyo-10.bin",
     ...["","-natsu","-aki","-fuyu"].flatMap(k=>["sakura-tree"+k+".webp","sakura-tree"+k+"-night.webp"])];   // ver.7.0：季節の木の絵も
   try{
     for(const b of bins) await grab(b);
@@ -10444,7 +10452,7 @@ document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closes
   const get=async u=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),60000); try{ const r=await fetch(u,{cache:"no-cache",signal:c.signal}); return r.ok?await r.text():""; }finally{ clearTimeout(t); } };
   /* ver.8.14（作り手：「あぶらがのる」は 脂 でも正しい）：別の書き方のある字は、どれを書いても正解（tools/benkyo/betsu.txt → q.v＝「場所:字」）。同じ字のくり返し（意気揚揚）は 々 でもよい */
   const alts=q=>{ const C=[...q.w], x=(q.v||"").split(",").find(s=>+s.split(":")[0]===q.p&&s.includes(":")); return x?[...x.split(":")[1]]:[]; };
-  const altNote=q=>{ const A=alts(q); return A.length&&!"wg".includes(q.K)?`<br>${A.map(a=>`「${esc([...q.w].map((c,i)=>i===q.p?a:c).join(""))}」`).join("")}とも書きます。`:""; };
+  const altNote=q=>{ const A=alts(q); return A.length&&!"wgc".includes(q.K)?`<br>${A.map(a=>`「${esc([...q.w].map((c,i)=>i===q.p?a:c).join(""))}」`).join("")}とも書きます。`:""; };
   async function check(){ if(checking||ready||document.hidden||navigator.onLine===false||Date.now()-last<60000) return; checking=true; last=Date.now();
     try{ const v=num(await get("spec.html")); if(v>mine&&!blocked(v)){ const got=num(await get(location.pathname)); if(got>mine){ await new Promise(r=>setTimeout(r,1500)); ready=got; } } }catch(e){} checking=false; }
   function idle(){ try{
@@ -10571,7 +10579,7 @@ const H={
  "t-cam":["カメラ",["読めない字を大きく、はっきり写すほど正確に読めます。","読みたい字の上を指でなぞると、すぐ読みます（なぞっている間は指の下が丸く拡大されます）。斜めに指を動かして四角く囲んでも、指を離すとすぐ読みます。","写真は、指2本で広げると拡大、つまむと縮小、そのまま2本指で動かすと移動できます。","英語を読むときは、上の「英語を読む」に切り替えます。"]],
  "t-eng":["英語の辞書",["英語を入れると日本語の意味（英和）、日本語を入れると英語（和英）が出ます。","医学・義肢装具の言葉も調べられます。AFO・MRSA のような略語を入れても出ます。","🔊を押すと英語の発音が聞けます。"]],
  "t-kot":["ことわざ・四字熟語",["上の行（あ・か・さ…）を押すと、その行へ飛びます。同じ行をもう一度押すと、あ→い→う…と次の字へ進みます。","一覧の言葉を押すと意味が見られます。","下の入力欄に言葉を入れると、それを含むものを探せます。"]],
- "t-study":["ガリ勉（漢字の勉強）",["むずかしさと問題の種類を選んで「はじめる」を押すと、10問出ます。","四字熟語は小学6年生くらいからなので、「小学6年」から上を選んだ時だけボタンが出ます。","書く問題は、□に入る漢字を枠に書いて「答え合わせ」を押します。線のつき出しや、画の足りない所は、赤い丸で知らせます。とめ・はねなどの細かい所までは見分けられないので、お手本と見比べてください。","小学3年〜6年では、問題の画面に「まだ習っていない」のボタンがあります。押すと次の問題へ進み、その漢字の問題は1週間出ません。","まちがえた問題はこのスマホに残り、「おさらい」でもう一度できます。正解すると消えます。「おさらい」を選んで「まちがえた問題を全部消す」を押すと、まとめて消せます。","「中学」の書きは、小学校で習う漢字を中心に、普段使う言葉を出します。漢字検定3級の力試しには「高校」の書きもどうぞ。","級はだいたいの目安で、漢字検定の公式の問題ではありません。「漢字検定」は日本漢字能力検定協会の登録商標で、このアプリは協会とは関係ありません。","成績はこのスマホの中だけに残ります。"]],
+ "t-study":["ガリ勉（漢字の勉強）",["むずかしさと問題の種類を選んで「はじめる」を押すと、10問出ます。","四字熟語は小学6年生くらいからなので、「小学6年」から上を選んだ時だけボタンが出ます。","書く問題は、□に入る漢字を枠に書いて「答え合わせ」を押します。線のつき出しや、画の足りない所は、赤い丸で知らせます。とめ・はねなどの細かい所までは見分けられないので、お手本と見比べてください。","小学3年〜6年では、問題の画面に「まだ習っていない」のボタンがあります。押すと次の問題へ進み、その漢字の問題は1週間出ません。","まちがえた問題はこのスマホに残り、「おさらい」でもう一度できます。正解すると消えます。「おさらい」を選んで「まちがえた問題を全部消す」を押すと、まとめて消せます。","「中学」の書きは、小学校で習う漢字を中心に、普段使う言葉を出します。漢字検定3級の力試しには「高校」の書きもどうぞ。","「特級」は、漢字検定には無いガリ勉だけの問題です。字はやさしいのに、知らないと読めない駅・地名・名字が出ます。同じ字でも、場所や家で読み方が違うことがあります。","級はだいたいの目安で、漢字検定の公式の問題ではありません。「漢字検定」は日本漢字能力検定協会の登録商標で、このアプリは協会とは関係ありません。","成績はこのスマホの中だけに残ります。"]],
  "t-fish":["魚偏",["字を押すと、料理や漁法が見られます。","赤い枠は毒やトゲに注意する魚です。","「番外編」には魚偏ではない魚や海の生き物があります。"]]
 };
 const bg=document.getElementById("sbg"), sh=document.getElementById("hsheet");
@@ -10843,7 +10851,7 @@ html:root[data-theme="dark"] body .tabs button#t-study[aria-selected="false"]{ba
 /* ver.8.5（作り手）：下の段の4つ（英語の辞書・ことわざ・魚偏・勉強）は、上の段とそろえず同じ大きさに */
 .tabs{display:flex;flex-wrap:wrap}.tabs button{box-sizing:border-box}.tabs #t-write,.tabs #t-read,.tabs #t-cam{flex:1 1 calc((100% - 13px)/3.62)}.tabs #t-more{flex:.62 1 calc((100% - 13px)*.62/3.62)}.tabs #t-eng,.tabs #t-kot,.tabs #t-fish,.tabs #t-study{flex:1 1 calc((100% - 13px)/4)}
 #p-study h2{font-size:1.02rem;margin:9px 0 5px;font-family:inherit;letter-spacing:0}
-.stg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stg.g4{grid-template-columns:repeat(4,1fr)}.stg.g3{grid-template-columns:repeat(3,1fr)}#stL .stb{line-height:1.3}.stg#stL{grid-template-columns:repeat(12,1fr)}#stL .stb{font-size:.98rem;padding:12px 0;grid-column:span 3;letter-spacing:-.03em}#stL .stb:nth-child(n+5){font-size:1.06rem;padding:7px 0;grid-column:span 3}#stL small{font-size:.72rem;letter-spacing:-.04em}.stg.g4 .stb{padding:11px 0;font-size:.94rem;letter-spacing:-.03em;white-space:nowrap}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stg.g4{grid-template-columns:repeat(4,1fr)}.stg.g3{grid-template-columns:repeat(3,1fr)}.stg.g4.g2{grid-template-columns:1fr 1fr}@font-face{font-family:TokuFude;src:url(data:font/woff2;base64,d09GMgABAAAAAAUQAA8AAAAACOwAAAS8AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYFSHCoGYAA0EQgKh0yFZgE2AiQDCAsGAAQgBYMwByAXJBgGG/kGUZRQTgrBj8K44Y4BkymO0JYm2vGHUi6ivk1xjOD7/X577vmCWIiQmmtWSb8R2huaRZKGTOokEkwnc49/z5qXpESa1lmZWZyWTg/sHmB/0T/dT5ElRgpPbfRP7/TF/72q0DLa/1xT/+G1UOK9AzvSE7r1XyRVPY/0KJL5gCIxbRgJNBsP3GdzTa4JPnrQrCUyRq5Hr0cfJYA+lXohcGfnMwvB+XhAZzOEnnfWNEHoRUVrAzhfV7RWgPNNBdsKobgABcHMnrPpwAVIBDE5NRsgOqg8gepYBA3i8ri2svSz/0wYRWdbS2umvjuhhWmhZHoAWv/KAc5cYVkeabBWiwDUeizQyvMxFTig3GElwAq+ij3+kQLKIBcU36fZyiwDMNkbUE/A22sDWg2iAQSgTGA/Mb6wpwjCTuAIvZJAAy1Ahd7t/8qqSQ0gAKK7pBCEJGgdydhMnwGA3WT1n0ErGLTyZrCUjthYR95uedVPn0NCQLXxAds8sM2CRUtdz7dve3OFrExcuHRHT6bGdKnp27E8FsqpO5TV+seEE8U3jeWqhkjDFARUoybC+amXEEvoTYHK971alzmwudo1VCYutdcFF8tDwqJke1O5rIH2Wkdq6ns/H+pq1MfNsLWgq7FGMVNCUOK73JlJQybFSCJSxmKfbnQCzNq1i9THOx21bYGu6bBC3u7cSWnNIIXjdyCAWm8vrG716uZSuwWRRbGlGZ8DableP1EU7UZE5+7qzSAnKgsSdS3o5OtW1FgmzpwLNptaoaiizlCVy6lq21y19FWPesrxqSf9y9bVds+dS3KQrajIzn8uvtSX8RXGVcuiGH3n1DzowHPxBNPyHEpykgolPAlP4RlCFtFxEXlP335lzmX82C1Wy5Pz5LRJFcf7sjNLFb6sOrecGozSXLkSnjtidnu4rwDOWuqe4b1CqJi3OblkMUwLWdEQzYkIkyInsrx4UW07MbXePNv7amixzfFMpKnWHlPIxCbJtW94fvSQMpuabegz2ytPOvTliSlR9Pz+xfKUaa7LTl5vf96HK+UaIf5T7BZDufi6xebRvn1yZ7gImN20QK9w6d0nZlhe5vFAMSkweOddY2cLe7crugaViUvZUVv10th1XJu3Mp+9xVvq/ZKefeLzd19XOZ+Pu/lVGaZguwNf9R7NVYr4KuHsd4W1q2ZNSLvUf4PUzuhu2tmgC9hcX+uGBHyFnrBxpkYIt8iiLT1DJSMTRc7nN+51KnUc2FkuOLlddXP5VurQg3Q4NcsOq7vcBQABpBFTp2LdvWWRX/tw/C3g6/2cdgB+mCezIKRuz+tJAujAuH/Tav49BfkrhCavQ1SyxBeTB10qc+GAFoh2lSGKWgIkPwBYQJRWCxipvQIu0GmBYO+XwKEP4zO46AiGBG3aDdCpQZ16LJo/X/780ArVq0ErZdWogTHXgW2I16jyTI9jxarXplMX0BVFLFY7mRLOh486DYxnYlXJW5U2LXxkaNDKilWhVptWrFoV4WZkyACrI73fbQ2M5/s0scpXo45VswqdAnjz5ctfhAyJGBFeBw/xolbRw2iJF6t5nadhzT46rbOMCE4Z1mf+mmMM0N+/GH9bx1bOPQ9/PoYhplAO) format('woff2');unicode-range:U+7279}@font-face{font-family:TokuFude;src:url(data:font/woff2;base64,d09GMgABAAAAAATwAA8AAAAACIwAAAScAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYFSHCoGYAA0EQgKhmyFJgE2AiQDCAsGAAQgBYMwByAXJBgGG7kGKB4HdsNXoVchNLosZBg+goj9H/+z1ekCegLxLbsf7eqzR75kZvdAfwkVXcOZ8RHM7679PXyytsM0M5KYJUuM5O3FpGIlkTI54f//qfo/ZwlNDGhII5R03vOoa1nBtq2lFagXqDppTLHaWAZc23JRvEdLOCQi8l0iDQ0tY3eFAL60ASGMLVfheIFa20eGBIuOt2kRFp3OKzzUup5XcKh1O28psMAKAIUhGX+C+YQFQGMIJBTgJUIcBvUAcZMwRGPRuS1DLMPWLxOmYaiyUmgfznk2O6IbGobAoFJ/MhCKWRFlucjNuao6B+yA0adlFh6oKaoRQFXzk7RgJBUBFWBRxZd6qpa7A5Qanh9X6F5uEphJkgqEAKjU6heQqi8plEIk5ogxW5AKhGFSHB7vnFjGvEACAAkK/sAg2lstSBaQVAmujHOxA1uV4xwCBs+j0LQULPYM9ESXtcHL17hobGkkHPNETpLIqzJMS8jZ3dNY1I5b1UjLindpe7dRayzMJRpjjIgVpKKGG72xdWEpJ7UGFTe3G5um+ngRKCVKFUDrcpKgGIuGIG/Js3x5OeylgIXy+9uWlpZCi2QZXo9ypa3XLxJVrri7Pi+UlpChq5tGX/K8uKnDJIpEK8aC/cKTg7UxasdIS7RWGvT6tf3JGzFihan1dbuXXAe0qq4Krd8cVMliVJFIuLj94rqhIV7Iz+MVXYbi7u5uLGmcxrxFChSKJkydjB1bWFPTUwEUjY6iel1dFUhymYxbGTu37vb/GSt5mueXj27oMak5pLS9O38NgujJuoOvoVNtKjzsCkRn/NdeaMJ02aiLqT/kXC5dlSjlF9bpyGdjWH73oGsbYzeHT/tiE5SheoVl16yrb5lTPQPmhVT2qyvlalRiqs32m82joOWlRZ+v0eNDVgttOXRor/CNR+vSyqijqHvZ+MpXY3UFElbTcMe+2nIZq4fc8HOLjmzJ0mnLsuaaaslljXJx9RXX3b/V4sWKTZKvyVz3wKYeU697pOz1i0eozOBUlpbfOl5oH/Zxj67WVezzb3T2tP32k37fU3l+XkKWKzHnvlXMl+9oX5+JJyImzV2SDIdD+OhNQEbKxGWvDPegwa81vr5uO/xbvPVM2tTiV0HllqkynbKrNPqjkLApbtf1pTezVvJqEnTW5ndZz7QOEjGx5xMinavIk2xjalPr7LU2/VqH9z7O/2qTrbCy70lCkxvphNM//CatNJxpeRsABNCMXUXDPp8NKfbNV+uXAHc+SL0AeNHwwXyyuMP6sU4LwqIAEDCT/j8E/ZIsWOnHCFpQ8jVDBi/4+ScIusmHJoQQ4wdsAEcVwilRFcEcUjX5GFENafiresRL4vmWVFKAjaho+BjwsHBYFIgnlnjiBId8TpuPYyPAY1++VEWAhgTWx9dbcKgYmBQI5RoWFhomK2KI4Sp8rs6GoMdFNsgR30kKIY3DwHVgGcLZLjGCnwxWDzdbYINA9LY5QcNiI4FjMCaa2O6NGexkz521BOfGdNGJPK6A3A36acS3HCpU9VYQC6GObhl5qJdQDF//B+qXY2aqM9QH3x4SZ8PYDQ==) format('woff2');unicode-range:U+7D1A}#stL .stb[data-l="x"],#stL .stb[data-l="x"][aria-pressed="true"]{grid-column:1/-1!important;background:radial-gradient(ellipse at 50% 55%,#3A0508 0%,#0A0002 70%);border:2px solid #4A0A0A;box-shadow:inset 0 0 14px #000;line-height:1!important;overflow:hidden;padding:5px 0 8px!important}#stL .stb[data-l="x"][aria-pressed="true"]{border-color:#E01818}#stL .stb[data-l="x"] small{color:#c9a3a0!important;opacity:1;letter-spacing:0;font-size:.74rem;margin-top:3px}.tokt{display:inline-flex;align-items:center;gap:.12em;font-family:TokuFude,"Yuji Syuku",serif;font-weight:400;font-size:2.05rem;letter-spacing:0;color:#B30E0E;filter:url(#fude);text-shadow:0 0 1px #000,0 0 3px #000,0 0 10px rgba(200,0,0,.9),0 0 22px rgba(120,0,0,.9)}.tokt i{font-style:normal;display:inline-block;transform:rotate(-4deg)}.tokt i+i{transform:rotate(3deg) translateY(1px)}#stL .stb{line-height:1.3}.stg#stL{grid-template-columns:repeat(12,1fr)}#stL .stb{font-size:.98rem;padding:12px 0;grid-column:span 3;letter-spacing:-.03em}#stL .stb:nth-child(n+5){font-size:1.06rem;padding:7px 0;grid-column:span 3}#stL small{font-size:.72rem;letter-spacing:-.04em}.stg.g4 .stb{padding:11px 0;font-size:.94rem;letter-spacing:-.03em;white-space:nowrap}
 .stb{font:inherit;min-width:0;background:var(--surface);color:var(--ink);border:1.5px solid var(--edge);border-radius:10px;font-weight:700;font-size:.98rem;padding:8px 3px;line-height:1.25;cursor:pointer}
 .stb small{display:block;font-weight:500;font-size:.7rem;color:var(--sub)}.stb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accentInk)}.stb[aria-pressed="true"] small{color:inherit;opacity:.85}
 .stb.rd{border-color:#c0392b;color:#c0392b}.stb.rd[aria-pressed="true"]{background:#c0392b;color:#fff}.stb:disabled{opacity:.5}
@@ -10875,13 +10883,14 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
 </style>
 <script>
 /* ver.8.0（作り手の案）：勉強。読み・書き・四字熟語の問題を10問ずつ（読みに熟字訓、書きにことわざ・対義語・類義語も混ぜる）。まちがえた問題はスマホの中に残し、それだけをもう一度できる。
-   問題は benkyo-9.bin（約2万問、作り方は tools/benkyo）。通信はしない。書く問題は「手で書く」の枠（.padrow）をそのまま借り、手書きの読み取りで採点する */
+   問題は benkyo-10.bin（約2万問、作り方は tools/benkyo）。通信はしない。書く問題は「手で書く」の枠（.padrow）をそのまま借り、手書きの読み取りで採点する */
 (function(){
   const sec=document.getElementById("p-study"), KEY="gariben-benkyo";
   /* むずかしさ（作り手と決めた：上の段 小3・小4・小5、下の段 中学＝3級・高校＝2級・難関＝準1級・最難関＝1級相当。勉強だけは小3から）。L＝問題の番号（build.py）：3〜6＝その学年の字、71〜74＝常用漢字の残りをよく使う順に、8・9＝常用漢字の外 */
-  const LV=[["e3","小学3年",[3]],["e4","小学4年",[4]],["e5","小学5年",[5]],["e6","小学6年",[6]],["j","中学<small>3級相当</small>",[71,72,70,75]],["h","高校<small>2級相当</small>",[73,74]],["k0","難関<small>準1級相当</small>",[8]],["k1","最難関<small>1級相当</small>",[9]]]   /* ver.8.25（作り手と決めた）：1級がどんな物か試したい人のために、混ぜていた準1級くらいの字（8）と1級くらいの字（9）を分けた。k1＝1級のまま */, OLDL={k3:"j",k2:"h"};   // ver.8.12：中学と3級相当・高校と2級相当は6〜8割が同じ問題だったので1つに（8→6個）
+  const LV=[["e3","小学3年",[3]],["e4","小学4年",[4]],["e5","小学5年",[5]],["e6","小学6年",[6]],["j","中学<small>3級相当</small>",[71,72,70,75]],["h","高校<small>2級相当</small>",[73,74]],["k0","難関<small>準1級相当</small>",[8]],["k1","最難関<small>1級相当</small>",[9]],["x","<span class=\"tokt\"><i>特</i><i>級</i></span><small>1級の人も読めない？　駅・地名・名字</small>",[10]]]   /* ver.8.25（作り手と決めた）：1級がどんな物か試したい人のために、混ぜていた準1級くらいの字（8）と1級くらいの字（9）を分けた。k1＝1級のまま */, OLDL={k3:"j",k2:"h"};   // ver.8.12：中学と3級相当・高校と2級相当は6〜8割が同じ問題だったので1つに（8→6個）
   /* ver.8.2：小3〜小5は、字だけでなく言葉もその学年の子にわかる物だけ（tools/benkyo/grade.txt）。70・75＝字は小5までだが言葉が大人向けの物（中学で3割まで）。四字熟語は小6（漢検5級）からなので、小3〜小5ではボタンを出さない（作り手の案） */
-  const noY=()=>"e3e4e5".includes(ST.lv);
+  /* ver.8.26（作り手の案：1級を超えた「特級」。画数が多いだけでは1級の人には楽）：字はやさしいのに決まりでは読めない駅・地名・名字の読み（tools/benkyo/tokkyu、種類 c・番号10）。見た目は作り手のオセロの「異常」と同じ（筆の書体 Yuji Boku は「特」「級」だけ入れた。OFL） */
+  const isX=()=>ST.lv==="x", noY=()=>isX()||"e3e4e5".includes(ST.lv);
   /* 種類は4つ（作り手の決定）。読み＝言葉の読み＋熟字訓・当て字、書き＝言葉の書き取り＋ことわざ・故事＋対義語・類義語 */
   const KD=[["w","読み"],["k","書き"],["y","四字熟語"]], MIX={w:[["w",8],["g",2]],k:[["k",6],["p",2],["t",2]],y:[["y",10]]};
   let ST={lv:"e3",kd:"w",miss:{},seen:[]}; try{ const o=JSON.parse(localStorage.getItem(KEY)||"null"); if(o) ST=Object.assign(ST,o); ST.lv=OLDL[ST.lv]||ST.lv; if(!LV.some(x=>x[0]===ST.lv)) ST.lv="e3"; if(!"wkym".includes(ST.kd)) ST.kd="w"; }catch(e){}
@@ -10889,7 +10898,7 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const HAN=/[\u3400-\u9fff\u{20000}-\u{3ffff}]/u, shuf=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
   let BK=null, BKP=null, run=null, no=0;   // run＝今の10問、no＝画面が変わるたびに増える番号（おそい採点の答えを捨てる）
-  function load(){ if(!BKP) BKP=(async()=>{ const b=await getData("benkyo-9.bin"), t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); BK=[];
+  function load(){ if(!BKP) BKP=(async()=>{ const b=await getData("benkyo-10.bin"), t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); BK=[];
       await eachLine(t,l=>{ const a=l.split("\t"); if(a.length>7) BK.push({k:a[0],L:+a[1],w:a[2],r:a[3],a:a[4],i:a[5],d:a[6],m:a[7],v:a[8]||"",j:a[9]==="j"}); }); return BK; })().catch(e=>{ BKP=null; throw e; }); return BKP; }
   /* 書く枠を借りる・返す */
   const pr=document.getElementById("pad").parentElement, home=document.createComment("padrow"); pr.before(home); let lent=false;
@@ -10898,21 +10907,21 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
   function back(){ if(!lent) return; lent=false; home.after(pr); inkUnlock(); wipe(); }
   window.stInk=()=>{ if(!lent) return false; const b=document.getElementById("stChk"); if(b) b.disabled=!strokes.length; return true; };   // schedule から：勉強の時は「手で書く」の候補を出さない
   const show=(h,play)=>{ back(); no++; document.body.classList.toggle("stplay",!!play); sec.classList.toggle("wr",play==="wr"); sec.innerHTML=h; window.scrollTo({top:0}); };
-  const key=q=>q.K+"|"+q.w+("kyptr".includes(q.K)?"|"+q.p:"");
+  const key=q=>q.K+"|"+q.w+("kyptr".includes(q.K)?"|"+q.p:q.K==="c"?"|"+q.a:"");
   /* ver.8.6（作り手：「対義語」は3年生には読めない）：小3〜小5では、画面の言葉も習った漢字だけに。対義語・類義語にも言葉の意味を付けた（tools/benkyo/imi_tai.txt） */
-  const kid=()=>noY()||ST.lv==="e6", Y=(a,b)=>kid()?a:b, TW=q=>q.L<=6?(q.K==="t"?"はんたいの言葉":"にた意味の言葉"):q.K==="t"?"対義語":"類義語";
-  const kdOf=K=>({w:"読み",g:Y("読み（とくべつな読み）","読み（特別な読み）"),k:"書き",y:"四字熟語",p:Y("ことわざ","ことわざ・故事"),t:Y("はんたいの言葉","対義語"),r:Y("にた意味の言葉","類義語")}[K]||"");
+  const kid=()=>!isX()&&(noY()||ST.lv==="e6"), Y=(a,b)=>kid()?a:b, TW=q=>q.L<=6?(q.K==="t"?"はんたいの言葉":"にた意味の言葉"):q.K==="t"?"対義語":"類義語";
+  const kdOf=K=>({w:"読み",c:"特級",g:Y("読み（とくべつな読み）","読み（特別な読み）"),k:"書き",y:"四字熟語",p:Y("ことわざ","ことわざ・故事"),t:Y("はんたいの言葉","対義語"),r:Y("にた意味の言葉","類義語")}[K]||"");
   /* ver.8.4（作り手と決めた）：小3〜小5だけ「まだ習っていない」。習う月は教科書でちがうので、押した字の問題を1週間出さない（まちがいにも数えない）。ST.nl＝字（その学年の字が無い言葉は言葉ごと）→押した時 */
   const NLD=7*864e5, nlOn=c=>ST.nl&&ST.nl[c]&&Date.now()-ST.nl[c]<NLD;
   const gradeOf=c=>(DB.get(c)||{}).gr, nlOf=q=>{ if("kpytr".includes(q.K)) return [[...q.w][q.p]]; const a=[...new Set([...q.w].filter(c=>gradeOf(c)===q.L))]; return a.length?a:[q.w]; };
   const nlHit=w=>nlOn(w)||[...w].some(nlOn);
   const missN=()=>Object.keys(ST.miss).length;
 
-  function menu(){ run=null; if(ST.kd==="y"&&noY()) ST.kd="k"; const KS=KD.filter(x=>x[0]!=="y"||!noY()), n=missN(), ms=ST.kd==="m"&&n;
+  function menu(){ run=null; if(ST.kd==="y"&&noY()) ST.kd="k"; if(isX()&&ST.kd==="k") ST.kd="w"; const KS=KD.filter(x=>(x[0]!=="y"||!noY())&&(x[0]!=="k"||!isX())), n=missN(), ms=ST.kd==="m"&&n;
     if(ST.kd==="m"&&!n) ST.kd="w";
     show(`<h2>むずかしさ</h2><div class="stg g4 g3" id="stL">${LV.map(x=>`<button type="button" class="stb" data-l="${x[0]}" aria-pressed="${!ms&&ST.lv===x[0]}">${x[1]}</button>`).join("")}</div>
-      <h2>${Y("問題のしゅるい","問題の種類")}</h2><div class="stg g4${noY()?" g3":""}" id="stK">${KS.map(x=>`<button type="button" class="stb" data-k="${x[0]}" aria-pressed="${ST.kd===x[0]}">${x[1]}</button>`).join("")}<button type="button" class="stb rd" data-k="m" aria-pressed="${!!ms}" ${n?"":"disabled"}>おさらい</button></div>
-      <div class="stnote" id="stTx">${ms?`まちがえた問題が ${n}問あります。正解すると消えます。`:{w:Y("漢字を見て、読みを4つからえらびます。","漢字を見て、読みを4つから選びます。"),k:"□に入る漢字を手で書きます。"+(kid()?"ことわざ・はんたいの言葉"+("e5e6".includes(ST.lv)?"・にた意味の言葉":""):"ことわざ・対義語・類義語")+"も出ます。",y:"□に入る漢字を手で書きます。"}[ST.kd]}</div>
+      <h2>${Y("問題のしゅるい","問題の種類")}</h2><div class="stg g4${isX()?" g2":noY()?" g3":""}" id="stK">${KS.map(x=>`<button type="button" class="stb" data-k="${x[0]}" aria-pressed="${ST.kd===x[0]}">${x[1]}</button>`).join("")}<button type="button" class="stb rd" data-k="m" aria-pressed="${!!ms}" ${n?"":"disabled"}>おさらい</button></div>
+      <div class="stnote" id="stTx">${ms?`まちがえた問題が ${n}問あります。正解すると消えます。`:{w:isX()?"駅・地名・名字を見て、読みを4つから選びます。":Y("漢字を見て、読みを4つからえらびます。","漢字を見て、読みを4つから選びます。"),k:"□に入る漢字を手で書きます。"+(kid()?"ことわざ・はんたいの言葉"+("e5e6".includes(ST.lv)?"・にた意味の言葉":""):"ことわざ・対義語・類義語")+"も出ます。",y:"□に入る漢字を手で書きます。"}[ST.kd]}</div>
       <button type="button" class="stgo" id="stGo">はじめる（10問）</button>${ms?`<div id="stClr" style="margin-top:12px;text-align:center"><button type="button" class="stb rd" id="stCa" style="padding:10px 18px;font-size:.92rem">まちがえた問題を全部消す</button></div>`:""}<div class="stnote" id="stNote">級は漢字検定の目安です。公式ではありません。</div>`);
     sec.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ ST.lv=b.dataset.l; if(ST.kd==="m") ST.kd="w"; save(); menu(); });
     sec.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ ST.kd=b.dataset.k; save(); menu(); });
@@ -10928,13 +10937,13 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
     try{ await load(); }catch(e){ if(id!==no) return; menu(); document.getElementById("stNote").textContent="問題を読み込めませんでした。はじめの1回だけ、電波のある所で押してください。"; return; }
     if(id!==no) return; let Q=[], more=null;
     if(list) Q=list.map(q=>Object.assign({},q,{res:undefined}));
-    else if(ST.kd==="m"){ const m=Object.keys(ST.miss), H=new Map(BK.map(b=>[b.k+"|"+b.w,b])); for(const k of shuf(m)){ const [K,w,p]=k.split("|"), b=H.get((K==="k"?"w":K)+"|"+w); if(!b){ delete ST.miss[k]; continue; } Q.push(Object.assign({K,p:+p||0},b)); if(Q.length>=10) break; } save(); }
+    else if(ST.kd==="m"){ const m=Object.keys(ST.miss), H=new Map(BK.map(b=>[b.k+"|"+b.w+(b.k==="c"?"|"+b.a:""),b])); for(const k of shuf(m)){ const [K,w,p]=k.split("|"), b=H.get((K==="k"?"w":K)+"|"+w+(K==="c"?"|"+p:"")); if(!b){ delete ST.miss[k]; continue; } Q.push(Object.assign({K,p:+p||0},b)); if(Q.length>=10) break; } save(); }
     else { const rep=q=>q.K==="r"?"t":q.K, seen=new Set(ST.seen), LS=(LV.find(x=>x[0]===ST.lv)||LV[0])[2], used=new Set();
       /* ver.8.24（作り手：何人かで試したら、読めても中学の書きが書けない）：中学の書きは、小学校の漢字7割・中学で習う漢字3割で、普段使う言葉だけ（tools/benkyo/kaki_j.txt、印 j）。外した中学の漢字の言葉（狙撃・兵糧など）は高校の書きへ（半分まで） */
       const KJ=ST.kd==="k"&&ST.lv==="j", KH=ST.kd==="k"&&ST.lv==="h", MID=b=>b.L===71||b.L===72, inLv=b=>KJ?LS.includes(b.L)&&(b.k==="p"?b.L<=71:b.j):LS.includes(b.L)||KH&&MID(b)&&!b.j&&b.k!=="p", few=q=>KJ?q.K!=="t"&&q.K!=="r"&&MID(q):KH?MID(q):q.L===70||q.L===75;
       const pick=(K,n)=>{ const f=b=>K==="k"?b.k==="w"&&b.i:K==="t"?b.k==="t"||b.k==="r":b.k===K; const P=BK.filter(b=>inLv(b)&&f(b)&&!(b.L<=6&&nlHit(b.w))).map(b=>{ const s=spots(b); return Object.assign({K:K==="k"?"k":b.k,p:s.length?s[Math.random()*s.length|0]:0},b); });
         let c=0, e=0; const mx=Math.ceil(n*(KH?.5:.3)); for(const q of shuf(P.filter(q=>!seen.has(q.K+"|"+q.w))).concat(shuf(P.filter(q=>seen.has(q.K+"|"+q.w))))){ if(c>=n) break; if(used.has(q.w)) continue; if(few(q)){ if(e>=mx) continue; e++; } used.add(q.w); Q.push(q); c++; } return c; };
-      const M=MIX[ST.kd]; for(const [K,n] of M.slice(1)) pick(K,n); pick(M[0][0],10-Q.length); shuf(Q); more=qs=>{ const a=Q; Q=[]; for(const q of qs) pick(rep(q),1); const n=Q; Q=a; ST.seen=ST.seen.concat(n.map(q=>q.K+"|"+q.w)).slice(-800); return n; };   // ver.8.7：「まだ習っていない」で減った分を、同じ種類の問題で足す
+      const M=isX()?[["c",10]]:MIX[ST.kd]; for(const [K,n] of M.slice(1)) pick(K,n); pick(M[0][0],10-Q.length); shuf(Q); more=qs=>{ const a=Q; Q=[]; for(const q of qs) pick(rep(q),1); const n=Q; Q=a; ST.seen=ST.seen.concat(n.map(q=>q.K+"|"+q.w)).slice(-800); return n; };   // ver.8.7：「まだ習っていない」で減った分を、同じ種類の問題で足す
       ST.seen=ST.seen.concat(Q.map(q=>q.K+"|"+q.w)).slice(-800); save(); }
     if(!Q.length){ menu(); return; }
     run={Q,i:0,more,nl:[]}; tabBox.classList.remove("open"); syncMore();
@@ -10953,9 +10962,9 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
   const sz=w=>[...w].length<=4?"":[...w].length<=8?" s":" ss";
   const parts=(q,p)=>{ const a=q.a?q.a.split("/"):null; return a&&a.length===[...q.w].length?a.map((x,i)=>i===p?`<u>${esc(x)}</u>`:esc(x)).join(""):esc(q.r); };
   function ask(){ const q=run.Q[run.i], C=[...q.w];
-    if(q.K==="w"||q.K==="g"){
+    if("wgc".includes(q.K)){
       const A=q.r, O=shuf([A].concat(q.d.split("/").filter(Boolean).slice(0,3)));
-      show(head(q)+`<div class="stc"><div class="stq${sz(q.w)}">${esc(q.w)}</div><div class="stk">なんと読みますか</div></div>${q.L<=6?nlBt:""}<div class="stg stans" id="stA">${O.map((o,i)=>`<button type="button" class="stb" data-i="${i}">${esc(o)}</button>`).join("")}</div><div id="stR"></div>`,"rd");
+      show(head(q)+`<div class="stc"><div class="stq${sz(q.w)}">${esc(q.w)}</div><div class="stk">${q.K==="c"?`${esc(q.a)}です。`:""}なんと読みますか</div></div>${q.L<=6?nlBt:""}<div class="stg stans" id="stA">${O.map((o,i)=>`<button type="button" class="stb" data-i="${i}">${esc(o)}</button>`).join("")}</div><div id="stR"></div>`,"rd");
       sec.querySelectorAll("#stA .stb").forEach(b=>b.onclick=()=>{ const ok=O[+b.dataset.i]===A; sec.querySelectorAll("#stA .stb").forEach((x,i)=>{ x.disabled=true; if(O[i]===A) x.classList.add("ok"); }); if(!ok) b.classList.add("ng"); done(ok,line(q)); });
     } else {
       const c=C[q.p], tr=q.K==="t"||q.K==="r", m=tr?"":q.m.split(c).join("〇");
@@ -10969,7 +10978,7 @@ body.stplay #p-study.wr{display:flex;flex-direction:column;height:100vh;height:1
   const myInk=D=>{ if(!strokes.length) return ""; const o=document.createElement("canvas"); o.width=o.height=208; const g=o.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,208,208); const [w,h]=padWH(208), P=strokes.flat(), X=P.map(p=>p[0]*w), Y=P.map(p=>p[1]*h), a=Math.min(...X), b=Math.max(...X), e=Math.min(...Y), f=Math.max(...Y), z=Math.min(3,166/Math.max(b-a,f-e,1)); /* 小さく書いた字も、枠いっぱいに大きく見せる */ g.translate(104-(a+b)/2*z,104-(e+f)/2*z); drawOn(g,w*z,h*z,"#1f2a33",208*.03); if(D){ g.beginPath(); g.arc(D.x*z,D.y*z,27,0,7); g.lineWidth=5; g.strokeStyle="#d1342b"; g.stroke(); } return o.toDataURL(); };
   /* ver.8.14（作り手：「あぶらがのる」は 脂 でも正しい）：別の書き方のある字は、どれを書いても正解（tools/benkyo/betsu.txt → q.v＝「場所:字」）。同じ字のくり返し（意気揚揚）は 々 でもよい */
   const alts=q=>{ const C=[...q.w], x=(q.v||"").split(",").find(s=>+s.split(":")[0]===q.p&&s.includes(":")); return x?[...x.split(":")[1]]:[]; };
-  const altNote=q=>{ const A=alts(q); return A.length&&!"wg".includes(q.K)?`<br>${A.map(a=>`「${esc([...q.w].map((c,i)=>i===q.p?a:c).join(""))}」`).join("")}とも書きます。`:""; };
+  const altNote=q=>{ const A=alts(q); return A.length&&!"wgc".includes(q.K)?`<br>${A.map(a=>`「${esc([...q.w].map((c,i)=>i===q.p?a:c).join(""))}」`).join("")}とも書きます。`:""; };
   /* ver.8.16（作り手の画面写真：縦の線が「フ」を突きぬけた「冷」を正解にした）：読み取りは全体の形だけを見るので、字が合っていても、書き順データと1画ずつ見くらべて、
      つき出し（out）・つきぬけ不足（in）・画の足りない（less）・多い（more）がはっきりある時は、正解にせず、その所に赤い丸を付けて自分で決めてもらう。続けて書いた画は よい。試験 tools/tegaki/chigai */
   /* 書いた線（画ごとの点の列）を、書き順データの線と画ごとに見くらべる。返す物：{t:種類, x,y:場所（書いた線の座標）} か null */

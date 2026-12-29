@@ -776,7 +776,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.36（2026-12-29）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.37（2026-12-29）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -1110,11 +1110,21 @@ for(const [k,st,on,kun,m] of [
   if(!MEAN.has(k)) MEAN.set(k,m);
 }
 
-/* ver.8.36（作り手：久々の「々」だけ出せる・調べられるように）：々 は漢字ではなく「くり返しの印」なので、漢字の辞書（DB）には入れず、別に持つ */
-const NOMA={r:"のま・おどりじ・どうのじてん",keys:new Set(["のま","のまてん","おどりじ","どうのじてん","くりかえし","くりかえしきごう","おなじ"]),
-  m:"前の字をもう一度くり返す印。漢字ではなく記号。",yo:"決まった読みはなく、前の字の読みをくり返す（にごることもある）。久々＝ひさびさ、人々＝ひとびと、時々＝ときどき、佐々木＝ささき",
-  na:"のま（片仮名の「ノ」と「マ」に見えるので）、踊り字（おどりじ）、同の字点（どうのじてん）",ut:"「おなじ」「くりかえし」「どう」と打って変換すると、出ることが多い"};
-MEAN.set("々",NOMA.m);
+/* ver.8.36〜8.37（作り手：久々の「々」だけ出せる・調べられるように。〆・〃・ヶ も）：漢字ではなく印なので、漢字の辞書（DB）には入れず、別に持つ。
+   r＝札の読み、m＝意味、yo＝読み、na＝呼び名、ut＝打ち方、st＝画数、c＝手書きの候補の札、keys＝よみで探すで打った時に出す言葉（打っている途中でも出る） */
+const SYMS=new Map(Object.entries({
+ "々":{r:"のま・おどりじ・どうのじてん",m:"前の字をもう一度くり返す印。漢字ではなく記号。",yo:"決まった読みはなく、前の字の読みをくり返す（にごることもある）。久々＝ひさびさ、人々＝ひとびと、時々＝ときどき、佐々木＝ささき",
+  na:"のま（片仮名の「ノ」と「マ」に見えるので）、踊り字（おどりじ）、同の字点（どうのじてん）",ut:"「おなじ」「くりかえし」「どう」と打って変換すると、出ることが多い",st:3,c:"くり返し",
+  keys:"のま ノマ のまてん ノマ点 おどりじ 踊り字 踊字 躍り字 どうのじてん 同の字点 くりかえし 繰り返し 繰返し 繰返 くり返し くりかえす 繰り返す くり返す くりかえしきごう くりかえしふごう 繰り返し記号 繰返し記号 くり返し記号 繰り返し符号 くり返し符号 おなじ 同じ"},
+ "〆":{r:"しめ",m:"「しめ」と読む印。「締」「閉」のかわりに使う。封筒のふたの合わせ目に書くと「たしかに閉じました」という印。",yo:"しめ。〆切＝しめきり、〆鯖＝しめさば、〆る＝しめる",
+  na:"しめ",ut:"「しめ」と打って変換すると、出ることが多い",st:2,c:"しめ",keys:"しめ シメ しめる 締め 締める しめきごう しめきり 締め切り 締切 締切り"},
+ "〃":{r:"ののじてん",m:"「上と同じ」という印（縦書きでは「右と同じ」）。表や一覧で、同じ言葉を何度も書くかわりに使う。",yo:"決まった読みはない。声に出す時は「同じく」「同上（どうじょう）」などと言う",
+  na:"ノノ字点（ののじてん。片仮名の「ノ」が2つに見えるので）、ノノ点",ut:"「おなじ」「どう」と打って変換すると、出ることが多い",st:2,c:"同じ印",keys:"ののじてん ノノ字点 ののてん ノノ点 おなじ 同じ おなじく 同じく どうじょう 同上"},
+ "ヶ":{r:"か・が",m:"物を数える時や、地名に使う印。小さい片仮名の「ケ」に見えるが、漢字の「箇」や「个」を略した形といわれる。",yo:"数える時は「か」（三ヶ月＝さんかげつ、一ヶ所＝いっかしょ）。地名では「が」が多い（霞ヶ関＝かすみがせき、八ヶ岳＝やつがたけ）",
+  na:"小書きのケ（こがきのけ）、小さいケ",ut:"「け」と打って小さい字にして変換するか、「かしょ」「かげつ」と打って変換すると、出ることが多い",st:3,c:"小さいケ",keys:"ゖ ケ ちいさいけ 小さいけ 小さいケ こがきのけ 小書きのケ かしょ 箇所 か所 かげつ 箇月 か月"}
+}));
+for(const [k,e] of SYMS){ e.keys=new Set(e.keys.split(" ")); MEAN.set(k,e.m); }
+function symsOf(raw){ const s=String(raw||"").trim(), o=[]; for(const [k,e] of SYMS) if(s===k||e.keys.has(s)) o.push(k); return o; }
 
 function meaningOf(k){
   if(MEAN.has(k)) return {text:MEAN.get(k),via:null};
@@ -1329,7 +1339,7 @@ function wordPickInfo(k){
   }
   const m=meaningOf(k);
   const line=document.createElement("span");
-  line.textContent=k==="々"?`々：${NOMA.m}${NOMA.yo}`:`${k}：${parts.join("／")}${m?"　"+m.text:""}`;
+  line.textContent=SYMS.has(k)?`${k}：${SYMS.get(k).m}${SYMS.get(k).yo}`:`${k}：${parts.join("／")}${m?"　"+m.text:""}`;
   const more=document.createElement("button"); more.type="button"; more.className="wmore"; more.textContent="くわしく・書き順";
   more.onclick=()=>openSheet(k);
   const row=document.createElement("div"); row.className="wline"; row.append(line,more);
@@ -1619,7 +1629,7 @@ function showCands(top,shapes,olds){
   top.forEach(x=>{ const b=candBtn(x.char); const small=document.createElement("small");
     if(x.vari){ b.classList.add("old"); b.title="異体字（名前に使う字）"; small.textContent="異体字"; }
     else if(x.old){ b.classList.add("old"); b.title="旧字・異体字の候補"; small.textContent="旧字"; }
-    else if(x.sure){ b.classList.add("shape"); b.title="エンジンにない珍しい字ですが、形がよく一致しました"; small.textContent=x.char==="々"?"くり返し":"珍しい字"; }
+    else if(x.sure){ b.classList.add("shape"); b.title="エンジンにない珍しい字ですが、形がよく一致しました"; small.textContent=SYMS.has(x.char)?SYMS.get(x.char).c:"珍しい字"; }
     else { b.title=`一致度 ${(x.p*100).toFixed(1)}%`; small.textContent=`${(x.p*100).toFixed(1)}%`; }
     b.appendChild(small); wres.appendChild(b); picCand(x.char); });
   if(shapes.length){
@@ -1691,10 +1701,12 @@ function prepareRare(){
   rareTab={ch,ix,w,n}; return rareTab;
 }
 /* ver.8.36：手書きエンジンは「々」を知らない（タ・夂・久・マ などと答える）。々 をいろいろに崩して書いた時の反応の代表8つ（字12＋重み12）と比べて候補に出す。作り方 tools/tegaki/noma */
-const NOMASIG="反夕マ又只久及欠穴令収タ473636332626262422201918;久マ欠た夕穴令セ勺反そて464039292825232320201918;タ夕反マ久女又欠友冬父及514833262522222020181817;夕久欠マ反タ又令友勺及く464035333126242019191717;久欠穴夕次た力セてそ及乃723822222020191818151312;マ令夕久タ勺欠反冬セ友く593130272726262321201614;夕久タ反又欠女友及父勺斥683229272222191817171414;タ勺夕令やマ反欠久斥冬及644242211919191513131211".split(";").map(s=>({c:[...s.slice(0,12)],w:s.slice(12).match(/../g).map(x=>x/100)}));
-let NOMAIX=null;
-function nomaScore(h){ if(!NOMAIX||NOMAIX.L!==handLabels){ const m=new Map(handLabels.map((x,i)=>[x&&x.char,i])); NOMAIX={L:handLabels,s:NOMASIG.map(q=>q.c.map(c=>m.get(c)))}; }
-  let b=0; NOMASIG.forEach((q,j)=>{ let s=0; q.w.forEach((v,k)=>{ const i=NOMAIX.s[j][k]; if(i!==undefined) s+=v*h[i]; }); if(s>b) b=s; }); return b; }
+const SYMSIG=[["々","反夕マ又只久及欠穴令収タ473636332626262422201918;久マ欠た夕穴令セ勺反そて464039292825232320201918;タ夕反マ久女又欠友冬父及514833262522222020181817;夕久欠マ反タ又令友勺及く464035333126242019191717;久欠穴夕次た力セてそ及乃723822222020191818151312;マ令夕久タ勺欠反冬セ友く593130272726262321201614;夕久タ反又欠女友及父勺斥683229272222191817171414;タ勺夕令やマ反欠久斥冬及644242211919191513131211"],
+["〆","メナよ入チンムみ凶イのト990504030303030303020202;メンム凶よみナチの入ソト971009090908080707070505;メのみムンよ叶ひ凶チ入か723227252219191816151513;メナンイ汰づ入チみ奈叶十685325251916161312090808;メナンチイ入のムみづよ叶951410090909090908080806"],
+["〃","リハル小川ノり八引じ辺凡725129211615121009070505;ハノルリ八小じ川ん人い爪735529201310070606050505;ルノハリん八小じレ人爪に595745171515111010090908;ハリノ八ル小川り引い凡心912517161313110806040404;ノハルリ八じんレい小に人903516100908070606060505"]].map(([ch,t])=>({ch,g:t.split(";").map(s=>({c:[...s.slice(0,12)],w:s.slice(12).match(/../g).map(x=>x/100)}))}));
+let SYMIX=null;
+function symScores(h){ if(SYMIX!==handLabels){ const m=new Map(handLabels.map((x,i)=>[x&&x.char,i])); for(const S of SYMSIG) for(const q of S.g) q.i=q.c.map(c=>m.get(c)); SYMIX=handLabels; }
+  return SYMSIG.map(S=>{ let b=0; for(const q of S.g){ let s=0; q.w.forEach((v,k)=>{ const i=q.i[k]; if(i!==undefined) s+=v*h[i]; }); if(s>b) b=s; } return [S.ch,b*0.85]; }); }
 /* エンジンの候補と、表から見つけた珍しい字を、同じ物差し（似ている度合い）で並べる */
 function top8(a){ const o=[]; for(let i=0;i<a.length;i++){ const v=a[i]; if(o.length===8&&!(v>a[o[7]])) continue; let j=o.length; while(j>0&&v>a[o[j-1]]) j--; o.splice(j,0,i); if(o.length>8) o.pop(); } return o; }
 function rankCands(probs){
@@ -1705,7 +1717,8 @@ function rankCands(probs){
   for(let r=0;r<T.n;r++){ let s=0; for(let k=0;k<12;k++) s+=h[T.ix[r*12+k]]*T.w[r*12+k]; us[r]=s; }
   const ro=top8(us);
   for(const r of ro){ const c=T.ch[r]; if(c.normalize("NFC")!==c) continue; /* 互換漢字（見た目が同じ別の番号の字）は出さない */ if(!all.some(x=>x.char===c)){ const e=DB.get(c); all.push({char:c,s:us[r]*0.85*(e&&e.ext?0.9:1),rare:true}); } }
-  { const s=nomaScore(h)*0.85; if(s>=0.6*Math.max(...all.map(x=>x.s))) all.push({char:"々",s,rare:true}); }
+  { const mx=Math.max(...all.map(x=>x.s)); for(const [c,s] of symScores(h)) if(s>=0.6*mx) all.push({char:c,s,rare:true});
+    const k=all.find(x=>x.char==="ケ"); if(k&&k.s>=0.6*mx) all.push({char:"ヶ",s:k.s*0.85,rare:true}); }   // 大きさは読み取りの前にそろえるので、ケ と ヶ は形で見分けられない → 両方出す
   all.sort((a,b)=>b.s-a.s);
   // エンジンがとても自信がある時（9割以上）は、その字を必ず1番目に
   const pt=probs[order[0]];
@@ -1792,7 +1805,10 @@ function searchSingle(){
   const s=toHira(q.value.trim());
   singleWrap.innerHTML="";
   if(!s) return;
-  const han=[...new Set([...s].filter(c=>/\p{Script=Han}/u.test(c)))];
+  const sy=symsOf(q.value); { if(sy.length){   // ver.8.37（作り手の画面写真：「繰り返し」と打った時も、ここに 々 が出るように）
+    const t=document.createElement("p"); t.className="section-t"; t.textContent="印の字　押すと読み方が見られます"; singleWrap.appendChild(t);
+    const g=document.createElement("div"); g.className="grid"; sy.forEach(k=>g.appendChild(candBtn(k))); singleWrap.appendChild(g); } }
+  const han=[...new Set([...q.value.trim()].filter(c=>(/\p{Script=Han}/u.test(c)||(SYMS.has(c)&&[...s].length>1))&&!sy.includes(c)))];
   if(han.length){
     const t=document.createElement("p"); t.className="section-t"; t.textContent=`貼り付けた漢字（${han.length}字）　押すと読み方が見られます`; singleWrap.appendChild(t);
     const g=document.createElement("div"); g.className="grid"; han.slice(0,40).forEach(k=>g.appendChild(candBtn(k))); singleWrap.appendChild(g);
@@ -1810,7 +1826,7 @@ function searchSingle(){
   if(!list.length && nlist.length){ showNameRead(s,nlist,true); return; }
   const t=document.createElement("p"); t.className="section-t"; t.textContent=list.length?`「${s}」と読む漢字（${list.length}字・よく使う順）`:`「${s}」と1文字で読む漢字は見つかりません`;
   singleWrap.appendChild(t);
-  if(!list.length){ t.classList.add("nf"); if(document.querySelector("#wordsWrap .reqlink")){ t.remove(); return; } const a=document.createElement("a"); a.className="reqlink"; a.href="https://docs.google.com/forms/d/e/1FAIpQLSfz4t4h0UfDlg1K5QwOX7UMt8j8BWSzXr2-k0NrNnsQX-EJhw/viewform"; a.target="_blank"; a.rel="noopener"; a.textContent="📮 この字が出ない時は知らせる"; singleWrap.appendChild(a); return; }
+  if(!list.length){ if(sy.length){ t.remove(); return; } t.classList.add("nf"); if(document.querySelector("#wordsWrap .reqlink")){ t.remove(); return; } const a=document.createElement("a"); a.className="reqlink"; a.href="https://docs.google.com/forms/d/e/1FAIpQLSfz4t4h0UfDlg1K5QwOX7UMt8j8BWSzXr2-k0NrNnsQX-EJhw/viewform"; a.target="_blank"; a.rel="noopener"; a.textContent="📮 この字が出ない時は知らせる"; singleWrap.appendChild(a); return; }
   freqStroke(list);
   if(nlist.length) showNameRead(s,nlist,false);
 }
@@ -3384,7 +3400,7 @@ async function addrTokens(line,tk,depth){
   }
   return null;
 }
-function charBtns(w){ const c=document.createElement("div"); c.className="w-chars"; [...new Set([...w])].filter(ch=>DB.has(ch)||ch==="々").forEach(ch=>{ const x=document.createElement("button"); x.textContent=ch; x.setAttribute("aria-label",ch+"を詳しく"); x.onclick=()=>openSheet(ch); c.appendChild(x); }); wzBtn(w,c); return c; }
+function charBtns(w){ const c=document.createElement("div"); c.className="w-chars"; [...new Set([...w])].filter(ch=>DB.has(ch)||SYMS.has(ch)).forEach(ch=>{ const x=document.createElement("button"); x.textContent=ch; x.setAttribute("aria-label",ch+"を詳しく"); x.onclick=()=>openSheet(ch); c.appendChild(x); }); wzBtn(w,c); return c; }
 /* ver.3.96：熟語（2字以上で漢字を含む言葉）を大きく見る「🔍 大きく」。言葉の字（太字）を押しても同じ */
 function wzBtn(w,c){ if([...w].length<2||[...w].length>12||!/[\u3400-\u9fff\uf900-\ufaff々\u{20000}-\u{3134f}]/u.test(w)) return; const x=document.createElement("button"); x.className="wzb"; x.textContent="🔍 大きく"; x.setAttribute("aria-label",w+"を大きく見る"); x.onclick=()=>openWordZoom(w); c.appendChild(x); }
 
@@ -5012,7 +5028,7 @@ async function showWordResult(text,info,opt){
   { const k=all.replace(/^[^\u3400-\u9fff々]+|[^\u3400-\u9fff々]+$/g,"");   // ver.6.6：五月｜七日 のように分かれる名字も、つなげたカードを必ず出す
     if(NAMESUR.has(k)){ const c=cands.find(x=>x.w===k); if(c) c.must=true; else { push(k,toks.filter(x=>hasKanji(x.surface_form)).map(x=>x.reading||x.surface_form).join(""),true); cands.unshift(cands.pop()); } } }
   const engShown=await addEnglishCards(all);
-  if(all==="々"){ const box=document.createElement("div"); box.className="words"; box.appendChild(await wordCard("々",NOMA.r,NOMA.m+NOMA.yo+"。")); if(myGen!==camGen) return; wordInfo.appendChild(box); }
+  if(SYMS.has(all)){ const e=SYMS.get(all), box=document.createElement("div"); box.className="words"; box.appendChild(await wordCard(all,e.r,e.m+e.yo+"。")); if(myGen!==camGen) return; wordInfo.appendChild(box); cstat.textContent="読み取りが終わりました。"; return; }
   if(!cands.length){ if(tk) cstat.textContent=engShown?"読み取りが終わりました。英単語の意味を下に表示しています。":"読み取りが終わりました。"; return; }
   // 3) 意味を調べてカード表示
   cstat.textContent="言葉の意味を調べています…";
@@ -6688,7 +6704,8 @@ wordBtn.onclick=async()=>{
     for(const [w,r,m] of rows) if(w&&hit(w,r)) found.set(w,{word:w,reading:r||"",meaning:m||""});
     // ver.1.12：読みが2つある言葉・神社・地名、ギリシャ文字や数学の記号、1字だけの漢字
     for(const [w,rs,m] of EXTRA_WORDS) if(w===raw || rs.some(r=>norm(r)===n)) found.set(w,{word:w,reading:rs.join("・"),meaning:m});
-    if(raw==="々"||NOMA.keys.has(n)) found.set("々",{word:"々",reading:NOMA.r,meaning:NOMA.m+NOMA.yo+"。"});
+    const symTail=[];   // 「同じ」「締め切り」など、ふつうの言葉として引く物は、印の札を後ろに
+    for(const k of symsOf(raw)){ if(raw!==k&&/^(しめる|締|おなじ|同じ|同上|どうじょう|かしょ|箇|か所|かげつ|か月|ケ)/.test(raw)){ symTail.push(k); continue; } const e=SYMS.get(k); found.set(k,{word:k,reading:e.r,meaning:e.m+e.yo+"。"}); }
     if([...raw].length===1 && DB.has(raw) && !found.has(raw)){ const e=DB.get(raw); const on=e.on.map(x=>toHira(x).replace(/[.\-]/g,"")), kun=e.kun.map(x=>x.replace(/-/g,"").replace(/\./,"（")+(x.includes(".")?"）":"")); const mm=meaningOf(raw); found.set(raw,{word:raw,reading:[...on,...kun.map(k=>k.replace(/（|）/g,""))].join("・"),meaning:[on.length?"音："+on.join("、"):"",kun.length?"訓："+kun.join("、"):"",mm?mm.text:""].filter(Boolean).join("　")}); }
     if(hasKanji) for(const x of KNAME) if(x.w===raw && !found.has(x.w)) found.set(x.w,{word:x.w,reading:x.r||"",meaning:`「${x.k}」のこと（漢字での書き方）。`});
     if(!hasKanji) for(const x of KNAME) if(norm(x.k)===n && !found.has(x.w)) found.set(x.w,{word:x.w,reading:x.r||"",meaning:`「${x.k}」のこと（漢字での書き方）。`});
@@ -6725,7 +6742,7 @@ wordBtn.onclick=async()=>{
     try{ if(CHIMEI) for(const [k,v] of [...found]){ if(!v.yo||YOMITAG.get(v.word)) continue; const es=CHIMEI.get(v.word)||[], r0=v.reading.split("・")[0];
       if(es.some(e=>/s/.test(e.k)&&kanaKey(e.r)===kanaKey(r0))&&!es.some(e=>e.r===r0)){ const c=found.get(v.word+"\u0001")||chimeiCard(v.word); if(c){ found.delete(k); found.set(v.word+"\u0001",c); chimeiHit=true; } } } }catch(e){}
     if(!found.has(raw)&&!chimeiHit&&[...raw].length>1){ const m=await imiGet(raw); if(m) found.set(raw,{word:raw,reading:/^[ぁ-んァ-ヴー・]+$/.test(raw)?"":((YOMI&&YOMI.get(raw))||readCache.get(raw)||""),meaning:m}); }   // ver.7.0：カタカナの言葉（マネージャー など）も
-    const arr=[...found.values()].slice(0,20);
+    const arr=[...found.values()].slice(0,20); for(const k of symTail){ const e=SYMS.get(k); arr.push({word:k,reading:e.r,meaning:e.m+e.yo+"。"}); }
     await Promise.all(arr.map(async v=>{ if(!v.word||!(v.yo||/^英語：/.test(v.meaning||"")||CATONLY.has(v.meaning))) return; const m=await imiGet(v.word); if(m){ const g=/^【[^】]*】/.exec(v.meaning||""), e=/^英語：/.test(v.meaning||"")?"　（"+v.meaning+"）":""; v.meaning=(g?g[0]:"")+m+e; } }));   // 1字ずつの意味のかわりに、言葉の意味
     // 漢字で入力された言葉：一字ずつの意味と英語で説明する
     let own=null;
@@ -6795,7 +6812,7 @@ function openSheet(k){
     if(NANORI.has(k)) add("名前の読み", NANORI.get(k).split(",").join("、"));
     if(e.st) add("画数", e.st+"画");
     { const g=e.gr, gl=g>=1&&g<=6?`小学${g}年で習う字`:g===8?"中学で習う字（常用漢字）":(g===9||g===10)?"人の名前に使える字（人名用漢字）":"学校では習わない字（常用外）"; add("学年", gl); }   // ver.3.20：「中学以降」をくわしく
-  } else if(k==="々"){ add("読み",NOMA.yo); add("呼び名",NOMA.na); add("画数","3画"); add("打ち方",NOMA.ut); }
+  } else if(SYMS.has(k)){ const y=SYMS.get(k); add("読み",y.yo); add("呼び名",y.na); add("画数",y.st+"画"); add("打ち方",y.ut); }
   else add("", "この字の読みデータは入っていません。");
   { const n=NARI.get(k); if(n){ const t=document.createElement("dt"); t.textContent="成り立ち"; const d=document.createElement("dd"); nariFill(d,n); d.className="nari"; const at=dl.children[2]||null; dl.insertBefore(t,at); dl.insertBefore(d,at); } }   // ver.3.20：字の成り立ち（意味のすぐ下）
   { const addV=(label,list)=>{ if(!list||!list.length) return; const t=document.createElement("dt"); t.textContent=label; const d=document.createElement("dd"); const w=document.createElement("div"); w.className="vrow";
@@ -10661,7 +10678,7 @@ function loadKVG(){
     const st=new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
     const txt=await new Response(st).text();
     const m=new Map(); for(const l of txt.split("\n")){ const i=l.indexOf("\t"); if(i>0) m.set(l.slice(0,i),l.slice(i+1)); }
-    m.set("々","M50.75,19.5c0.1,1.3,0.37,3.74-0.19,5.21C43.57,43,32.73,60.29,14.5,75.04|M45,44.35c1.05,0,3.62,0.35,6.26,0.1c9.18-0.85,25.21-3.31,29.06-3.67c4.26-0.4,6.46,4.28,4.68,6.25C78.32,54.46,67.5,67,57.81,79.22|M42.52,68.33c10.16,5.01,26.25,20.59,28.79,28.38"); KVG=m; return m;   // ver.8.36：々 も（KanjiVG 03005）
+    m.set("々","M50.75,19.5c0.1,1.3,0.37,3.74-0.19,5.21C43.57,43,32.73,60.29,14.5,75.04|M45,44.35c1.05,0,3.62,0.35,6.26,0.1c9.18-0.85,25.21-3.31,29.06-3.67c4.26-0.4,6.46,4.28,4.68,6.25C78.32,54.46,67.5,67,57.81,79.22|M42.52,68.33c10.16,5.01,26.25,20.59,28.79,28.38"); for(const [k,d] of [["〆","M90.75,15.75c0,2.75-1.2,5.3-3.75,8c-8.5,9-51.38,49.11-65.5,69.5c-2.25,3.25-4.24,2.41-2-1.5c3.05-5.31,4.92-14.54,6.98-23.5|M30.51,53.75c1.74-4.61,3.87-8.14,6.74-9.5c13.53-6.43,24,11,28.75,17.75"],["ヶ","M43.63,36.96c0.35,1.53,0.32,3.55-0.47,5.22c-3.88,8.28-7.4,15.8-15.16,24.59|M41.15,52.82c1.71,0.7,3.34,0.83,5.32,0.4c10.14-2.21,20.48-3.92,28.71-5.22c2.9-0.46,5.02-0.6,7.43-0.4|M62.5,53.83c0.35,1.53,0.4,3.43-0.07,5.22c-2.91,11.04-7.43,25.1-19.78,35.24"]]) m.set(k,d); KVG=m; return m;   // ver.8.36〜8.37：々・〆・ヶ も（KanjiVG 03005・03006・030f6）
   })().catch(e=>{ KVGP=null; throw e; });
   return KVGP;
 }

@@ -26,9 +26,9 @@ async def main():
       await g.evaluate("(document.querySelector('.wmore')||{click(){}}).click()"); await g.wait_for_timeout(1500); await g.screenshot(path='/tmp/nm_c.png'); print('字の画面',(await g.evaluate("sheet.innerText")).replace('\n',' ')[:400]); await g.evaluate("closeSheet()")
       await g.evaluate("[...document.querySelectorAll('button')].find(b=>/この言葉を.*調べる/s.test(b.textContent)&&b.offsetParent)?.click()"); await g.wait_for_timeout(2500); await g.screenshot(path="/tmp/nm_f.png"); print("調べる",(await g.evaluate("document.getElementById('wordOut').innerText")).replace('\n',' ')[:300])
     await g.evaluate("document.getElementById('t-read').click()")
-    for q in ['々','久々','のま','おどりじ','くりかえし','くりかえしきごう','どうのじてん','どう','〃','ゝ','〆','ヶ','仝']:
-      await g.fill('#q',q); await g.press('#q','Enter'); await g.wait_for_timeout(1800); print('よみ',q,'→',(await g.evaluate("document.getElementById('p-read').innerText")).replace('\n',' ')[:260])
-      if q in('々','のま'): await g.screenshot(path=f'/tmp/nm_{"d" if q=="々" else "e"}.png')
-    print('カメラ',(await g.evaluate("""(async()=>{ const o={}; for(const t of ['々','久々','〆']){ try{ await showWordResult(t); }catch(e){ o[t]='E'+e; continue; } await new Promise(r=>setTimeout(r,1500)); o[t]=camRes.innerText+' | '+wordInfo.innerText; } return JSON.stringify(o); })()"""))[:700])
+    for q in ['繰り返し','くりかえし','同じ','おなじ','しめ','締め切り','同上','かしょ','か','々','〆','〃','ヶ','ヶ月','久々','〆切','ケ']:
+      await g.fill('#q',q); await g.wait_for_timeout(150); print('打つ途中',q,'→',(await g.evaluate("singleWrap.innerText")).replace('\n',' ')[:90]); (await g.screenshot(path='/tmp/nm_i.png')) if q=='繰り返し' else 0; await g.press('#q','Enter'); await g.wait_for_timeout(1800); print('よみ',q,'→',(await g.evaluate("document.getElementById('p-read').innerText")).replace('\n',' ')[:260])
+      if q in('繰り返し','同じ'): await g.screenshot(path=f'/tmp/nm_{"g" if q=="同じ" else "h"}.png')
+    print('カメラ',(await g.evaluate("""(async()=>{ const o={}; for(const t of ['々','〆','〃','ヶ','久々','〆切']){ try{ camRes.innerHTML='';wordInfo.innerHTML=''; await showWordResult(t); }catch(e){ o[t]='E'+e; continue; } await new Promise(r=>setTimeout(r,900)); o[t]=wordInfo.innerText.slice(0,90); } return JSON.stringify(o); })()""")))
     await b.close()
 asyncio.run(main())

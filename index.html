@@ -776,7 +776,7 @@ body.dusk.kotbg #dusk::after{content:"";position:absolute;inset:0;background:rad
 <style>body.fishbg .pwr small{color:#12485f}body.fishbg .pwr b{color:#1f3a68}.credx{text-align:center;margin:4px 0 0}.credx summary{display:inline-block;cursor:pointer;font-size:.75rem;color:var(--sub);text-decoration:underline;list-style:none}.credx summary::-webkit-details-marker{display:none}.credx[open] summary{margin-bottom:2px}
 /* ver.6.2：性能表への入り口 */.specln{display:block;width:max-content;margin:6px auto 0;padding:5px 14px;border:1px solid var(--sub);border-radius:999px;font-size:.8rem;color:var(--ink);background:var(--surface);text-decoration:none}</style>
 <p class="pwr"><small>Presented by</small><b>おっさん</b></p>
-  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.33（2026-12-29）</p>
+  <p class="meta" style="text-align:center;margin:4px 0 0">ver.8.34（2026-12-29）</p>
   <a class="specln" href="spec.html">📊 性能表「おっさんの頭脳」</a>
   <details class="credx"><summary>情報提供先一覧</summary><p class="meta credits" style="margin-top:4px;text-align:center">漢字の読みデータ：KANJIDIC（EDRDG、CC BY-SA 4.0）<br>字の部品の分け方：CHISE IDS・cjkvi-ids（GPL v2、加工して作成）<br>英和辞書データ：EJDict-hand（kujirahand、CC0）<br>医学・専門用語：JMdict（EDRDG、CC BY-SA 4.0）<br>部品データ：KRADFILE・RADKFILE（EDRDG、CC BY-SA 4.0）<br>言葉・地名・名字・名前の追加：JMdict・JMnedict（EDRDG、CC BY-SA 4.0）<br>　　JmdictFurigana（Doublevil）、@furifont/dictionary<br>戸籍・人名の字：MJ文字情報一覧表<br>　　（IPA・文字情報技術促進協議会、CC BY-SA 2.1 JP）、Mojidata<br>名前・戸籍の字の形：IPAmj明朝（IPA、<a href="IPA_Font_License_Agreement_v1.0.txt" style="color:inherit">IPAフォントライセンスv1.0</a>）<br>役所の追加の字の形：追加文字行政事務標準明朝フォント<br>　　（デジタル庁、<a href="GJ_OFL.txt" style="color:inherit">SIL OFL 1.1</a>）<br>書き順データ：<a href="https://kanjivg.tagaini.net" style="color:inherit">KanjiVG</a>（Ulrich Apel、CC BY-SA 3.0）<br>地名データ：日本郵便 郵便番号データ（<a href="https://github.com/kufu/jpostcode-data" style="color:inherit">jpostcode-data</a>経由）<br>地名・駅名の追加：Geolonia 住所データ（アドレス・ベース・レジストリ等、CC BY 4.0）<br>　　駅データ（Seo-4d696b75/station_database、CC BY 4.0）<br>　　国土地理院 電子国土基本図（地名情報）・地名集日本を加工して作成<br>地元の呼び名：<a href="bus-credits.html" style="color:inherit">全国のバス停データ</a>（GTFSデータリポジトリ、CC BY 4.0 など）を加工</p></details>
 
@@ -4255,7 +4255,7 @@ function nameReadings(w,dictRs){   // [{r}]  辞書にある読みのうち、�
 }
 function nameSort(w,rs){ const sc=new Map(rs.map(r=>[r,nameScore(w,r)])); rs.sort((a,b)=>sc.get(b)-sc.get(a)); return rs; }
 const NAME_EXTRA=[["来生","くるふ"]];   // ver.3.19：辞書にない名前の読み（使う人から教わった物）
-const NAME_FIRST=[["重橋","じゅうばし"],["東嶋","ひがしじま"],["我妻","わがつま"],["鬼頭","きとう"],["百目鬼","どうめき"],
+const NAME_FIRST=[["重橋","じゅうばし"],["東嶋","ひがしじま"],["我妻","わがつま"],["鬼頭","きとう"],["百目鬼","どうめき"],["小圷","こあくつ"],["大圷","おおあくつ"],
   /* ver.8.33 */ ["黒葛原","つづらはら"],["天女目","なばため"],["二十五里","ついへいじ"],["甲把","がっぱ"],["大豆生田","まみうだ"],["左近充","さこんじゅう"],["音揃","おんぞろ"],["梅干野","ほやの"],["王来王家","おくおか"],["西海枝","さいかち"],["道祖尾","さいのお"],["纐纈","こうけつ"],["勘解由小路","かでのこうじ"],["東風平","こちんだ"],["喜屋武","きゃん"],["具志頭","ぐしちゃん"],["三才山","みさやま"],["主計町","かずえまち"]];   /* ver.3.88：東嶋＝ひがしじま（とうしま と読んでいた。作り手の地元の読み） */
 //   // ver.3.42：読みが何通りかある名前で、地元（使う人のまわり）の読みを先に出す（重橋＝じゅうばし。しげはし とも）
 function loadYomi(){
@@ -5291,7 +5291,8 @@ async function v5Mid(s,o,T,C,fr,pr,al){ try{
    ①読み飛ばした所（字と字の間に墨が残っている所）と、自信がなく辞書の言葉にもならない字を「？」にして
    ②「？」に苦手な字を入れると辞書の言葉になる物を集め ③その字をスマホの書体で描いて、写真の字と形を見比べ
    ④エンジンの答えよりはっきり似ている時だけ替える。形が合わなければ何もしない */
-const GLHARD=new Set("茣苾薹擽閊諠鑿攣顴罨齦孽丱佷侫侭俠倶偸傴僣冑冦冨凜凧凪刪剄剌剗剴劃匕卆卜卩厠叭叺呍呑咄咜唎喞喨嗹嘔嘖噂噯嚀嚠嚢嚮囈囮坅埓堝墻壒壜夭嫋嬶嬾孁孃孑孒寃屓屛岨嶇嶼巓幺廏廐廿弑弖彎彳彿忝忰怏怱悋悧愾慂慇慙慫憮懃戔戛戞抃挌挍挵挾掻搨搩撚擡擯攷斟晳暈朧朮朶杮枘枳枻柮桕桛桾梘梛梻棊棲椈椶楝楤楲榠榾槨槵樒樝橅橉橛櫑櫺欅欏欛欝歔殱殷毗氐泫涜溂溌溽濶濾瀦焮煆煕煢熕熳燗燵燹牴牾狆狢獦獰獱瑚璫瓠瓤瓩甌甑畦疇疔痀痎痙痲痳痾瘻癇癈癋癤癧癪癭癰皀皐皶皻盧眛睺瞠碯磈磑禱穣穹穽窿竃笊笥筎筬筺箆箏箚箝篶簀簑簒簓簔簞簷粃粤粱糀糂糢糫糴糶紇紮紲絎絏絖絛絣綉綛綫綮緇緘縅縑縟縲縺縻繋繖繝繡繦繻纐罫羃羈羮羶腟腱膃膕膵臘臚臾舩艀艤艪艫艷芒苺茘茣荳荵荽莚菅菎菫萵葈蒭蓍蓙蓚蓴蔕蔘蔯蕁蕋蕓薐薮藋蘗蚉蛔蜑蝃蝌蝓蝙蝟蝿螭蟐蟖蟬蟯蟶蠁蠃蠊蠍蠏蠟蠧衒袞裹褊褞褸襀襤襴襷覊覦覯覿觝觴訌詈誡誷諄諌諍諚諢謚謦謳譁譎譫譬讎讚豸豼賍賎賻贄贍贏贓贔趺跏跚跫踈蹋躄躊躙躡躪躾輊輌輛輳輿轗轤辦迂迱迺逑逶遙邯酊酋酖酛醂醐醴醵醺釆鉋銓鋩鋲鏝鑚鑞鑵閏閤閦閭閹閻閾闃闋闍闢霽靄靆靉靭靱鞜鞦韃韆韲頽顇顋顚顦顬顰顱顳颪颱飜飡飳餠餢餤餬饑饗駸駻驀驎驢驩髐髑髣髤髱髴鬟鬢鬨鬮魍魘魣魳魶鮄鮠鮴鯔鯣鯥鯰鯱鯵鰆鰈鰉鰊鰌鰐鰡鰣鰤鰧鰮鰶鱇鱈鱏鱒鱓鱗鱛鱜鱝鱟鱪鱫鱮鱰鱲鱶鳰鳲鴃鴒鴣鴬鴾鵆鵐鵟鵲鵷鶫鶯鶲鶵鶸鶺鶻鷂鷉鷓鷚鷦鷭鷯鷴鷽鸊鸛鹼麈麒麨麪麭麵黐黴鼈鼉鼕鼡鼹鼺齣"); let GLIX=null;
+/* ver.8.34（作り手の画面写真：小圷 が 小蝦＝こえび）：エンジンの字の一覧に無い、名字・地名の字も足した（国字など。旧字の仲間は読みが同じなので入れない） */
+const GLHARD=new Set("枦硲椛萓槫鳫椚檪葮箟秡圦乢莇樌逧楜硴錺榁埣椨橲屶岶柆櫁畩舮鈩娚陦哘㔟㞍垪垳墹圷挧昿椢槝畭肬蓜蚫詑迚鵤穐籏釼鑓茣苾薹擽閊諠鑿攣顴罨齦孽丱佷侫侭俠倶偸傴僣冑冦冨凜凧凪刪剄剌剗剴劃匕卆卜卩厠叭叺呍呑咄咜唎喞喨嗹嘔嘖噂噯嚀嚠嚢嚮囈囮坅埓堝墻壒壜夭嫋嬶嬾孁孃孑孒寃屓屛岨嶇嶼巓幺廏廐廿弑弖彎彳彿忝忰怏怱悋悧愾慂慇慙慫憮懃戔戛戞抃挌挍挵挾掻搨搩撚擡擯攷斟晳暈朧朮朶杮枘枳枻柮桕桛桾梘梛梻棊棲椈椶楝楤楲榠榾槨槵樒樝橅橉橛櫑櫺欅欏欛欝歔殱殷毗氐泫涜溂溌溽濶濾瀦焮煆煕煢熕熳燗燵燹牴牾狆狢獦獰獱瑚璫瓠瓤瓩甌甑畦疇疔痀痎痙痲痳痾瘻癇癈癋癤癧癪癭癰皀皐皶皻盧眛睺瞠碯磈磑禱穣穹穽窿竃笊笥筎筬筺箆箏箚箝篶簀簑簒簓簔簞簷粃粤粱糀糂糢糫糴糶紇紮紲絎絏絖絛絣綉綛綫綮緇緘縅縑縟縲縺縻繋繖繝繡繦繻纐罫羃羈羮羶腟腱膃膕膵臘臚臾舩艀艤艪艫艷芒苺茘茣荳荵荽莚菅菎菫萵葈蒭蓍蓙蓚蓴蔕蔘蔯蕁蕋蕓薐薮藋蘗蚉蛔蜑蝃蝌蝓蝙蝟蝿螭蟐蟖蟬蟯蟶蠁蠃蠊蠍蠏蠟蠧衒袞裹褊褞褸襀襤襴襷覊覦覯覿觝觴訌詈誡誷諄諌諍諚諢謚謦謳譁譎譫譬讎讚豸豼賍賎賻贄贍贏贓贔趺跏跚跫踈蹋躄躊躙躡躪躾輊輌輛輳輿轗轤辦迂迱迺逑逶遙邯酊酋酖酛醂醐醴醵醺釆鉋銓鋩鋲鏝鑚鑞鑵閏閤閦閭閹閻閾闃闋闍闢霽靄靆靉靭靱鞜鞦韃韆韲頽顇顋顚顦顬顰顱顳颪颱飜飡飳餠餢餤餬饑饗駸駻驀驎驢驩髐髑髣髤髱髴鬟鬢鬨鬮魍魘魣魳魶鮄鮠鮴鯔鯣鯥鯰鯱鯵鰆鰈鰉鰊鰌鰐鰡鰣鰤鰧鰮鰶鱇鱈鱏鱒鱓鱗鱛鱜鱝鱟鱪鱫鱮鱰鱲鱶鳰鳲鴃鴒鴣鴬鴾鵆鵐鵟鵲鵷鶫鶯鶲鶵鶸鶺鶻鷂鷉鷓鷚鷦鷭鷯鷴鷽鸊鸛鹼麈麒麨麪麭麵黐黴鼈鼉鼕鼡鼹鼺齣"); let GLIX=null;
 function glAdd(w,put){ const cs=[...w], n=cs.length; if(n<2||n>7) return; const p=[]; for(let i=0;i<n;i++) if(GLHARD.has(cs[i])) p.push(i); if(!p.length||p.length>4) return;
     for(let m=1;m<(1<<p.length);m++){ const x=cs.slice(); p.forEach((q,j)=>{ if(m>>j&1) x[q]="？"; }); put(x.join(""),w); } }
 function glIndex(){ if(GLIX) return GLIX; if(!YOMI||!YOMI.size) return null; const ix=new Map(), put=(k,w)=>{ const a=ix.get(k); if(a){ if(!a.includes(w)) a.push(w); } else ix.set(k,[w]); };
@@ -5325,12 +5326,14 @@ async function glFix(d,W,H,cs,xs,ps){ /* d＝読ませた絵、cs＝字、xs＝�
     const m=Math.round((r-l+1)/em); if(m<1||m>2) continue; for(let j=0;j<m;j++) gaps.push({at:i,x:l+(r-l+1)*(j+0.5)/m,g:1}); }
   const knw=w=>!!dictReading(w)||LT_IKI.has(w)||((YOMI.has(w)&&!YOMITAG.get(w))); const cov=new Uint8Array(n);
   for(let a=0;a<n;a++) for(let L=Math.min(8,n-a);L>=2;L--){ const w=cs.slice(a,a+L).join(""); if(/[\u3400-\u9fff]/.test(w)&&knw(w)){ for(let i=a;i<a+L;i++) cov[i]=1; break; } }
+  for(let i=0;i<n;i++) if(cs[i]==="蝦"||cs[i]==="坏"){ cov[i]=0; ps=ps.slice(); ps[i]=Math.min(ps[i],0.85); }   // ver.8.34：エンジンは 圷 を知らず 蝦・坏 と答える（小圷→小蝦）。自信があっても、必ず形を見比べる
   const seq=[]; for(let i=0;i<=n;i++){ for(const q of gaps) if(q.at===i) seq.push({c:"？",x:q.x,s:2,i}); if(i<n) seq.push({c:cs[i],x:X[i],i,s:(K(cs[i])&&(!cov[i]||ps[i]<0.9))||(ps[i]<0.75&&!J(cs[i])&&!/[ー・、。（）()]/.test(cs[i])&&(K(cs[i-1])||K(cs[i+1])))?1:0}); }
   if(!seq.some(q=>q.s)) return null; const ix=glIndex(); if(!ix) return null;
   const imgs=new Map(), img=k=>{ if(imgs.has(k)) return imgs.get(k); const q=seq[k], cut=(a,b)=>{ let m=1e9,p=(a+b)/2; const u=a+(b-a)*0.2, v=b-(b-a)*0.2, c0=p; for(let x=Math.round(u);x<=v;x++) if(x>=0&&x<W){ const s=col[x]+Math.abs(x-c0)*0.12; if(s<m){ m=s; p=x; } } return p; };
-      let a=k?cut(seq[k-1].x,q.x):Math.max(0,q.x-em*0.75), b=k<seq.length-1?cut(q.x,seq[k+1].x):Math.min(W,q.x+em*0.75); a=Math.max(a,q.x-em*0.75); b=Math.min(b,q.x+em*0.75); a=Math.max(0,Math.floor(a)); b=Math.min(W,Math.ceil(b)); const w=b-a; let r=null;
-      if(w>=em*0.4){ const f=new Float32Array(w*em); for(let y=0;y<em;y++) for(let x=0;x<w;x++) f[y*w+x]=Math.min(1,Math.abs(lo[(y+y0)*W+a+x]-bg)/mxd); r=glNorm(f,w,em); } imgs.set(k,r); return r; };
-  const sims=new Map(), sim=(k,c)=>{ const h=k+c; if(sims.has(h)) return sims.get(h); const m=img(k), s=m?glSim(m,c):0; sims.set(h,s); return s; };
+      let a=k?cut(seq[k-1].x,q.x):Math.max(0,q.x-em*0.75), b=k<seq.length-1?cut(q.x,seq[k+1].x):Math.min(W,q.x+em*0.75); a=Math.max(a,q.x-em*0.75); b=Math.min(b,q.x+em*0.75); a=Math.max(0,Math.floor(a)); b=Math.min(W,Math.ceil(b)); const r=[], put=(a,b)=>{ const w=b-a; if(w<em*0.4) return; const f=new Float32Array(w*em); for(let y=0;y<em;y++) for(let x=0;x<w;x++) f[y*w+x]=Math.min(1,Math.abs(lo[(y+y0)*W+a+x]-bg)/mxd); const m=glNorm(f,w,em); if(m) r.push(m); };
+      put(a,b); /* ver.8.34：切れ目がとなりの字の途中（小 の右の点の手前）になることがあるので、近くの空いた所で切った絵も比べる */ const alt=p=>{ const o=[]; let s=-1; for(let x=Math.max(0,Math.round(p-em*0.65));x<=Math.min(W,p+em*0.65);x++){ const e=x<W&&col[x]<=em*0.08; if(e&&s<0) s=x; if(!e&&s>=0){ const m=(s+x)>>1; if(Math.abs(m-p)>em*0.08) o.push(m); s=-1; } } return o.sort((x,y)=>Math.abs(x-p)-Math.abs(y-p)).slice(0,4); };
+      if(k&&K(seq[k-1].c)) for(const x of alt(a)) if(x<q.x) put(x,b); if(k<seq.length-1&&K(seq[k+1].c)) for(const x of alt(b)) if(x>q.x) put(a,x); imgs.set(k,r); return r; };
+  const sims=new Map(), sim=(k,c)=>{ const h=k+c; if(sims.has(h)) return sims.get(h); let s=0; for(const m of img(k)) s=Math.max(s,glSim(m,c)); sims.set(h,s); return s; };
   const out=[], used=new Uint8Array(seq.length); const LOG=window.__glLog, go=pacer(12);
   for(let L=Math.min(7,seq.length);L>=2;L--) for(let a=0;a+L<=seq.length;a++){ await go(); const w=seq.slice(a,a+L); if(w.some((q,j)=>used[a+j]||!(q.c==="？"||q.s||J(q.c)))) continue; const sp=[],gp=[]; w.forEach((q,j)=>{ if(q.s===2) gp.push(j); else if(q.s===1) sp.push(j); }); if(!sp.length&&!gp.length) continue; const lowm=sp.reduce((v,q,j)=>v|(ps[w[q].i]<0.97?1<<j:0),0);
       const part=K((seq[a-1]||{}).c)||K((seq[a+L]||{}).c);   // 漢字のつながりの途中
